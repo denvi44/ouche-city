@@ -102,7 +102,7 @@ func _build() -> void:
 		tr.texture = logo
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(380, 208) * Settings.text_scale       # ratio du logo : 663 x 363
+		tr.custom_minimum_size = Vector2(400, 202) * Settings.text_scale       # ratio du logo : 1067 x 538
 		box.add_child(tr)
 	else:
 		var title := Label.new()
@@ -351,4 +351,7 @@ func _set_status(text: String) -> void:
 
 
 func _go_world() -> void:
+	Net.show_loading("Chargement du village")
+	for i in 4:
+		await get_tree().process_frame          # l'écran de chargement est dessiné avant la construction du monde
 	get_tree().change_scene_to_file(WORLD)

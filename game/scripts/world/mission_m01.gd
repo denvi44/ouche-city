@@ -23,6 +23,9 @@ const NEAR_BARRAGE := 16.0          # distance (m) à laquelle Ginette est « su
 const NEAR_DIVERSION := 30.0        # distance (m) à laquelle Kévin peut faire diversion
 const CONFISCATED := 3              # bouteilles saisies par le gendarme si le bluff rate
 const OPTIONS := ["bluff", "detour", "diversion"]
+const GATE_BACK := [110.0, 60.0, 26.0]   # checkpoints : distances (m) avant le barrage, mesurées sur l'itinéraire ; à franchir dans l'ordre, dans le sens de la route
+const GATE_RADIUS := 8.5
+const OPEN_SHOT_FALLBACK := 0.6          # s qui restent après la fin de la scène avant que la barrière s'ouvre pour de bon
 # Événements de route (missions/m01 : "potholes", "slow_tractor", "cows").
 const POTHOLE_FRACTIONS := [0.12, 0.28, 0.42, 0.66, 0.80]   # positions sur l'itinéraire (0 = départ, 1 = barrage)
 const TRACTOR_FROM := 0.33
@@ -58,6 +61,13 @@ var money := 0
 var driver := 0
 var crates := {}                # id -> {"state": ground|carried|loaded, "carrier": peer, "pos": Vector3, "bottles": int}
 var barrage_passed := false
+var gates: Array = []                    # Vector2 (x, z) des checkpoints, dans l'ordre
+var gate_dirs: Array = []                # Vector2 : sens de la route à chaque checkpoint
+var gate_idx := 0                        # prochain checkpoint à franchir
+var opening_left := 0.0                  # s avant l'ouverture réelle de la barrière (scène du barrage)
+var outcome := ""                        # bluff_ok | bluff_fail | detour | diversion
+var _gate_nodes: Array = []
+var _warn_cd := 0.0
 var checkpoint_left := 0.0      # s restantes pour choisir (étape « checkpoint »)
 var failed_options: Array = []  # options déjà tentées en vain
 var barrier_open := false
@@ -323,11 +333,16 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= time_limit:
 		_finish(false, "Temps écoulé : la foire est finie, le calva reste à la cave.")
+	elif step == "opening":
+		opening_left -= delta
+		if opening_left <= 0.0:
+			_open_barrier()
 	elif step == "road" and van and zones.has("barrage"):
+		_tick_gates(delta)
 		var d := van.global_position.distance_to(zones.barrage)
-		if d < 220.0:
+		if d < 220.0 and gate_idx >= gates.size():
 			_radio("barrage_vu", "Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.")
-		if d < ZONE_RADIUS:
+		if d < ZONE_RADIUS and gate_idx >= gates.size():
 			step = "checkpoint"
 			checkpoint_left = CHECKPOINT_TIME
 			failed_options.clear()
@@ -353,6 +368,30 @@ func _physics_process(delta: float) -> void:
 	if _sync_t >= SYNC_PERIOD and (_dirty or fmod(elapsed, 1.0) < delta):
 		_sync_t = 0.0
 		_push_state()
+
+
+## Checkpoints d'approche : on les franchit dans l'ordre et dans le sens de la route, sinon le barrage ne se déclenche pas.
+func _tick_gates(delta: float) -> void:
+	_warn_cd = maxf(_warn_cd - delta, 0.0)
+	if gate_idx >= gates.size():
+		return
+	var vp := Vector2(van.global_position.x, van.global_position.z)
+	var vf: Vector3 = van.forward()
+	if vp.distance_to(gates[gate_idx]) < GATE_RADIUS:
+		if Vector2(vf.x, vf.z).dot(gate_dirs[gate_idx]) > 0.2:
+			gate_idx += 1
+			if gate_idx >= gates.size():
+				_log("Dernier checkpoint passé : le barrage est droit devant.")
+				_radio("cp_fin", "Dernier checkpoint ! Le barrage est devant vous, doucement.")
+			else:
+				_log("Checkpoint %d/%d franchi." % [gate_idx, gates.size()])
+			_mark()
+		elif _warn_cd <= 0.0:
+			_warn_cd = 6.0
+			_radio("cp_sens", "Vous passez à contresens : refaites le checkpoint %d dans le bon sens !" % (gate_idx + 1))
+	elif _warn_cd <= 0.0 and van.global_position.distance_to(zones.barrage) < ZONE_RADIUS * 2.0:
+		_warn_cd = 8.0
+		_radio("cp_ordre", "Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d." % (gate_idx + 1))
 
 
 # --- Événements de route ------------------------------------------------------------------------
@@ -389,7 +428,14 @@ func _build_hazards() -> void:
 	route_length = RoadNav.length_of(route)
 	if route.size() < 4 or route_length < 80.0:
 		return
-	var h := {"potholes": [], "tractor": [], "cows": {}}
+	var h := {"potholes": [], "tractor": [], "cows": {}, "gates": []}
+	gates.clear()
+	gate_dirs.clear()
+	for back in GATE_BACK:
+		var rg := route_at(maxf(route_length - float(back), 8.0))
+		gates.append(rg.pos)
+		gate_dirs.append(rg.dir)
+		h.gates.append([rg.pos.x, rg.pos.y, rg.dir.x, rg.dir.y])
 	# Nids-de-poule : sur la chaussée, un peu décalés pour qu'on puisse en éviter certains.
 	for i in POTHOLE_FRACTIONS.size():
 		var r := route_at(route_length * POTHOLE_FRACTIONS[i])
@@ -445,11 +491,21 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 		var v := Vector2(pp[0], pp[1])
 		potholes.append(v)
 		_pothole_nodes.append(_make_pothole(v))
+	gates.clear()
+	gate_dirs.clear()
+	for gn in _gate_nodes:
+		gn.queue_free()
+	_gate_nodes.clear()
+	for g in h.get("gates", []):
+		gates.append(Vector2(g[0], g[1]))
+		gate_dirs.append(Vector2(g[2], g[3]))
+		_gate_nodes.append(_make_gate(_gate_nodes.size()))
 	tractor_start = Vector2(h.tractor[0], h.tractor[1])
 	if tractor == null:
 		tractor = Tractor.new()
 		tractor.name = "Tracteur"
 		w.add_child(tractor)
+		tractor.add_to_group("blocks_traffic")             # les voitures ambiantes s'arrêtent derrière le tracteur
 	tractor.teleport(Vector3(tractor_start.x, w.builder.height_at(tractor_start.x, tractor_start.y) + 0.4, tractor_start.y), float(h.tractor[2]))
 	var o := Vector2(h.cows.origin[0], h.cows.origin[1])
 	var across := Vector2(h.cows.across[0], h.cows.across[1])
@@ -465,6 +521,7 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 			cw = Cow.new()
 			cw.name = "Vache_%d" % i
 			w.add_child(cw)
+			cw.add_to_group("blocks_traffic")
 			cows.append(cw)
 		cw.origin = o
 		cw.across = across
@@ -474,6 +531,39 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 		var cp := o + dir * (i - 1) * 2.4 - across * half
 		cw.teleport(Vector3(cp.x, w.builder.height_at(cp.x, cp.y) + 0.4, cp.y), atan2(-across.x, -across.y))
 	hazards_ready = true
+
+
+## Checkpoint : deux poteaux rouge et blanc de part et d'autre de la route et une bannière numérotée, orientés dans le sens de la route.
+func _make_gate(i: int) -> Node3D:
+	var w := get_parent()
+	var p: Vector2 = gates[i]
+	var d: Vector2 = gate_dirs[i]
+	var n := Node3D.new()
+	n.name = "Checkpoint_%d" % (i + 1)
+	n.position = Vector3(p.x, w.builder.road_surface_y(p, w.builder.height_at(p.x, p.y) + 0.1), p.y)
+	n.rotation.y = atan2(-d.x, -d.y)
+	var k := PropKit.new()
+	var half := 5.2
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.13, 0.13, 4.2, Vector3(sx * half, 2.1, 0), Color(0.92, 0.92, 0.92), Vector3.ZERO, 8)
+		for q in 3:
+			k.add_cyl(0.135, 0.135, 0.4, Vector3(sx * half, 0.5 + q * 1.3, 0), Color(0.85, 0.15, 0.12), Vector3.ZERO, 8)
+	k.add_box(Vector3(half * 2.0, 0.5, 0.12), Vector3(0, 4.0, 0), Color(0.95, 0.95, 0.95), Vector3.ZERO, true)
+	for q in 8:
+		if q % 2 == 0:
+			k.add_box(Vector3(half * 2.0 / 8.0, 0.5, 0.14), Vector3(-half + half * 2.0 / 8.0 * (float(q) + 0.5), 4.0, 0), Color(0.85, 0.15, 0.12), Vector3.ZERO, true)
+	n.add_child(k.build())
+	var l := Label3D.new()
+	l.text = "CHECKPOINT %d" % (i + 1)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = 64
+	l.pixel_size = 0.006
+	l.outline_size = 12
+	l.position = Vector3(0, 5.0, 0)
+	l.no_depth_test = true
+	n.add_child(l)
+	w.add_child(n)
+	return n
 
 
 ## Nid-de-poule : cuvette sombre cernée d'un bourrelet d'enrobé en relief et de deux cônes orange, bien visibles de loin.
@@ -642,21 +732,25 @@ func choose(option: String) -> void:
 			if roll < p:
 				_log("Ça passe : le gendarme lève la barrière en souriant.")
 				bark("m01_bluff_ok", 60.0)
+				outcome = "bluff_ok"
 			else:
+				outcome = "bluff_fail"
 				var lost := mini(CONFISCATED, cargo)
 				cargo -= lost
 				_log("Raté ! Le gendarme « goûte pour vérifier » : %d bouteilles saisies." % lost)
 				bark("m01_bluff_fail", 60.0)
-			_open_barrier()
+			_begin_opening()
 		"detour":
 			elapsed += DETOUR_COST
 			_log("Détour par les chemins de terre : +%d s au compteur." % int(DETOUR_COST))
-			_open_barrier()
+			outcome = "detour"
+			_begin_opening()
 		"diversion":
 			if distance_to_zone(ID_KEVIN, "barrage") < NEAR_DIVERSION:
 				_log("Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !")
 				bark("m01_diversion", 60.0)
-				_open_barrier()
+				outcome = "diversion"
+				_begin_opening()
 			else:
 				elapsed += DIVERSION_FAIL_COST
 				failed_options.append("diversion")
@@ -665,12 +759,26 @@ func choose(option: String) -> void:
 	_mark()
 
 
+## La scène du barrage (une par issue) joue pendant que la barrière reste fermée ; elle s'ouvre à la fin de la scène (ou après sa durée si aucune n'est jouée).
+func _begin_opening() -> void:
+	step = "opening"
+	checkpoint_left = 0.0
+	opening_left = 0.3 if DisplayServer.get_name() == "headless" else CinematicPlayer.total_duration(CinematicPlayer.load_def("m01_barrage_" + outcome)) + 1.0
+
+
+## Appelée par le directeur de cinématiques quand une scène se termine : la barrière peut s'ouvrir.
+func cinematic_finished(id: String) -> void:
+	if is_server() and step == "opening" and id.begins_with("m01_barrage"):
+		opening_left = minf(opening_left, OPEN_SHOT_FALLBACK)
+
+
 func _open_barrier() -> void:
 	barrage_passed = true
 	barrier_open = true
 	step = "fair"
 	checkpoint_left = 0.0
 	_radio("foire", "La voie est libre ! Le stand du Comité est place Carnot, je vous vois d'ici.")
+	_mark()
 
 
 func _radio(key: String, text: String) -> void:
@@ -760,7 +868,7 @@ func state() -> Dictionary:
 		cs[id] = [crates[id].state, crates[id].carrier]
 	return {"step": step, "started": started, "elapsed": elapsed, "cargo": cargo, "broken": broken,
 		"medal": medal, "money": money, "driver": driver, "crates": cs, "messages": messages, "barrage": barrage_passed,
-		"cp_left": checkpoint_left, "failed": failed_options, "open": barrier_open,
+		"cp_left": checkpoint_left, "failed": failed_options, "open": barrier_open, "gt": gate_idx, "oc": outcome, "ol": opening_left,
 		"tractor": tractor_active, "cows": cows_active, "jolt": jolt_serial, "horn": horn_serial}
 
 
@@ -801,6 +909,9 @@ func _sync(s: Dictionary) -> void:
 	checkpoint_left = s.cp_left
 	failed_options = s.failed
 	barrier_open = s.open
+	gate_idx = s.gt
+	outcome = s.oc
+	opening_left = s.ol
 	if tractor and s.tractor != tractor_active:
 		tractor_active = s.tractor
 		tractor.set_active(tractor_active)
@@ -882,8 +993,13 @@ func _refresh_nodes() -> void:
 	var open := barrier_open or step in ["fair", "done"]
 	if _barrier_body:
 		_barrier_body.collision_layer = 0 if open else 1
+		if open:
+			_barrier_body.remove_from_group("blocks_traffic")
+		else:
+			_barrier_body.add_to_group("blocks_traffic")      # les voitures ambiantes ne traversent pas la barrière fermée
 	if _barrier_bar:
-		_barrier_bar.position.y = 3.2 if open else 1.0       # la barre se relève
+		var raise_now := open or (step == "opening" and (CinematicPlayer.shot_index >= 2 or not CinematicPlayer.active))
+		_barrier_bar.position.y = 3.2 if raise_now else 1.0       # la barre se relève
 	for id in _crate_nodes:
 		var n: Node3D = _crate_nodes[id]
 		var c: Dictionary = crates[id]
@@ -928,9 +1044,9 @@ func _audio_events() -> void:
 		Sfx.play("chime")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if medal != "" else "chime")
+			Sfx.play("jingle_win" if medal != "" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	if now.last != _snd.last and String(now.last).begins_with("Kévin Radio"):
 		Sfx.play("radio_blip")
 	_snd = now
@@ -938,6 +1054,8 @@ func _audio_events() -> void:
 
 func _process(_delta: float) -> void:
 	_audio_events()
+	if step == "opening":
+		_refresh_nodes()          # la barre se lève au dernier plan de la scène
 	# Une caisse portée suit son porteur.
 	for id in crates:
 		if crates[id].state == "carried" and _crate_nodes.has(id):
@@ -1010,7 +1128,11 @@ func objective() -> String:
 					left += 1
 			return "Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d." % [crates.size(), left]
 		"road":
-			return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Direction le barrage de l'avenue du Bosc-Tenney."
+			if gate_idx < gates.size():
+				return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Passez les checkpoints dans l'ordre (%d/%d) pour arriver au barrage du Bosc-Tenney dans le bon sens." % [gate_idx, gates.size()]
+			return "Dernier checkpoint passé : le barrage de l'avenue du Bosc-Tenney est droit devant. Doucement !"
+		"opening":
+			return "Le barrage : on discute avec le gendarme…"
 		"checkpoint":
 			var opts := "[1] Bluffer (Ginette)  ·  [2] Contourner (+%d s)  ·  [3] Diversion (Kévin)%s" % [int(DETOUR_COST), "  — diversion ratée" if "diversion" in failed_options else ""]
 			return "Barrage de gendarmes ! %s. Décision dans %d s, sinon Ginette s'en charge." % [opts, int(ceil(checkpoint_left))]
@@ -1045,7 +1167,10 @@ func hud_markers() -> Array:
 			if out.is_empty() and van:
 				out.append(marker(van.global_position, "Camionnette", C_PLACE))
 		"road", "checkpoint":
-			if zones.has("barrage"):
+			if gate_idx < gates.size() and van:
+				var gp: Vector2 = gates[gate_idx]
+				out.append(marker(Vector3(gp.x, van.global_position.y, gp.y), "Checkpoint %d/%d" % [gate_idx + 1, gates.size()], C_GOAL))
+			elif zones.has("barrage"):
 				out.append(marker(zones.barrage, "Barrage du Bosc-Tenney", C_DANGER))
 			if van:
 				for pp in potholes:       # un nid-de-poule annoncé à moins de 60 m : on freine avant de le percuter

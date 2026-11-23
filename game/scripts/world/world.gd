@@ -24,7 +24,14 @@ func _exit_tree() -> void:
 	Sfx.stop_mission_music()
 
 
+func _hide_loading_later() -> void:
+	for i in 40:
+		await get_tree().process_frame
+	Net.hide_loading()
+
+
 func _ready() -> void:
+	_hide_loading_later.call_deferred()          # une fois le monde construit (et quelques images affichées), l'écran de chargement s'efface
 	_build_environment()
 	builder = CityBuilder.new()
 	mission_key = str(Net.arg("mission", Net.mission_id))

@@ -116,7 +116,7 @@ func _run() -> void:
 	check(mission.medal == "gold", "médaille d'or : huit vaches")
 	var prog = root.get_node("Progress")
 	check(prog.mission_state("m05_vaches_en_goguette") == "done" and prog.data.reputation.get("campagne", 0) >= 1, "progression : mission 5 terminée, réputation Campagne")
-	check(root.get_node("Sfx").counts.get("whistle", 0) >= 2 and root.get_node("Sfx").counts.get("fanfare", 0) >= 1, "sifflets et fanfare")
+	check(root.get_node("Sfx").counts.get("whistle", 0) >= 2 and root.get_node("Sfx").counts.get("jingle_win", 0) >= 1, "sifflets et fanfare")
 	world.queue_free()
 	await frames(5)
 

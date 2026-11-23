@@ -174,7 +174,7 @@ func _run() -> void:
 	check(prog.mission_state("m03_battle_sono") == "done", "progression : mission 3 terminée")
 	check(prog.is_available("m04_mechoui_saint_jean", ["m03_battle_sono"]), "mission 4 débloquée")
 	check(prog.data.reputation.get("pommiers", 0) >= 1, "réputation Pommiers +1")
-	check(sfx.counts.get("fanfare", 0) >= 1, "fanfare de victoire")
+	check(sfx.counts.get("jingle_win", 0) >= 1, "jingle de victoire")
 	world.queue_free()
 	await frames(5)
 

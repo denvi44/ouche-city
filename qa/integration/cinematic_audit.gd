@@ -3,7 +3,7 @@ extends SceneTree
 ## le sujet, le lecteur joue réellement une scène complète (travelling, légendes, fondus, passage, rétablissement de la caméra
 ## et du jeu). Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
-const IDS := ["intro", "launch", "done", "failed", "bridge", "epilogue"]
+const IDS := ["intro", "launch", "done", "failed", "bridge", "epilogue", "barrage_bluff_ok", "barrage_bluff_fail", "barrage_detour", "barrage_diversion"]
 var fails := 0
 
 
@@ -47,7 +47,7 @@ func _run() -> void:
 		for w in IDS:
 			var d := CinematicPlayer.load_def("%s_%s" % [m, w])
 			if d.is_empty():
-				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and m in ["m08", "m09"]) or (w == "epilogue" and not (m in ["m08", "m09"]))
+				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and m in ["m08", "m09"]) or (w == "epilogue" and not (m in ["m08", "m09"])) or (w.begins_with("barrage_") and m != "m01")
 				check(facultative, "%s_%s : absente (facultatives : failed, bridge de la dernière mission, epilogue des autres)" % [m, w])
 				continue
 			count += 1

@@ -95,12 +95,41 @@ static func _multimesh(root: Node3D, name: String, k: PropKit, xfs: Array, outli
 		root.add_child(mi)
 
 
+## Comme `_multimesh`, mais découpé en cellules carrées de `cell` m : chaque cellule est un MultiMesh avec sa propre distance de visibilité (`range_end`, mesurée
+## depuis le centre de la cellule). Sans ça, un MultiMesh unique couvre toute la tuile et reste entièrement dessiné (ombres comprises) dès qu'un seul objet est en vue.
+static func _multimesh_cells(root: Node3D, name: String, k: PropKit, xfs: Array, cell: float, range_end: float, outline := true) -> void:
+	var buckets := {}
+	for xf: Transform3D in xfs:
+		var key := Vector2i(int(floor(xf.origin.x / cell)), int(floor(xf.origin.z / cell)))
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(xf)
+	for key in buckets:
+		var group: Array = buckets[key]
+		var centre := Vector3.ZERO
+		for xf: Transform3D in group:
+			centre += xf.origin
+		centre /= float(group.size())
+		var rebased := []
+		for xf: Transform3D in group:
+			rebased.append(Transform3D(xf.basis, xf.origin - centre))
+		var holder := Node3D.new()
+		holder.name = "%s_%d_%d" % [name, key.x, key.y]
+		holder.position = centre
+		root.add_child(holder)
+		_multimesh(holder, name, k, rebased, outline)
+		for c in holder.get_children():
+			if c is GeometryInstance3D:
+				(c as GeometryInstance3D).visibility_range_end = range_end
+				(c as GeometryInstance3D).visibility_range_end_margin = 10.0
+
+
 ## Mobilier d'une tuile : lampadaires. (Les commerces ont le leur : `shop_furniture`.)
 static func build_tile(data: Dictionary, height_at: Callable, avoid: Array = []) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Mobilier"
 	var spots := lamp_spots(data, height_at, avoid)
-	_multimesh(root, "Lampadaires", kit("lamp"), spots)
+	_multimesh_cells(root, "Lampadaires", kit("lamp"), spots, 80.0, 190.0)
 	# Pas de collision pour les mâts : fins (28 cm), ils coinçaient les compagnons IA sur les routes de campagne (bissection m05).
 	return root
 
@@ -199,7 +228,7 @@ static func build_shops(pois: Array, height_at: Callable, rings: Array = [], roa
 	root.name = "MobilierCommerces"
 	var spots := shop_spots(pois, height_at, rings, roads)
 	for name in spots:
-		_multimesh(root, name.capitalize(), kit(name), spots[name])
+		_multimesh_cells(root, name.capitalize(), kit(name), spots[name], 60.0, {"planter": 110.0, "bench": 120.0, "bollard": 90.0}.get(name, 120.0))
 	# On ne traverse ni les jardinières, ni les bancs, ni les bornes.
 	_collisions(root, spots.planter, Vector3(0, 0.45, 0), Vector3(1.0, 0.9, 0.5), Vector2.ZERO)
 	_collisions(root, spots.bench, Vector3(0, 0.45, 0), Vector3(1.75, 0.9, 0.6), Vector2.ZERO)

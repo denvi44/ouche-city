@@ -46,6 +46,8 @@ func _run() -> void:
 			ev.keycode = KEY_ENTER
 			ev.pressed = true
 			hud._unhandled_input(ev)
+			for f in 10:
+				await physics_frame
 			check(net.mission_id == want, "%s : Entrée charge %s (mission_id = %s)" % [key, want, net.mission_id])
 		world.queue_free()
 		await physics_frame

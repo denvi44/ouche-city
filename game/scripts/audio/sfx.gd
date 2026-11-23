@@ -21,6 +21,8 @@ const CATALOG := {
 	"moo": {"gen": "moo", "caption": "[Meuglement]", "db": -2.0, "bus": "Effets"},
 	"chime": {"gen": "chime", "caption": "", "db": -5.0, "bus": "Effets"},
 	"fail": {"gen": "fail", "caption": "[Échec]", "db": -4.0, "bus": "Effets"},
+	"jingle_win": {"gen": "jingle_win", "caption": "[Jingle : mission réussie]", "db": -3.0, "bus": "Effets"},
+	"jingle_fail": {"gen": "jingle_fail", "caption": "[Jingle : mission ratée]", "db": -3.0, "bus": "Effets"},
 	"fanfare": {"gen": "fanfare", "caption": "[Fanfare de victoire]", "db": -4.0, "bus": "Effets"},
 	"step": {"gen": "step", "caption": "", "db": -12.0, "bus": "Effets"},
 	"radio_blip": {"gen": "radio_blip", "caption": "[Radio : Kévin Radio parle]", "db": -6.0, "bus": "Effets"},
@@ -43,12 +45,15 @@ const CATALOG := {
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
 	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
-	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"],
+	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
 	"sigh": ["PFFFF…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
 }
-const ONOMA_COOLDOWN := 0.35
+const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
+const ONOMA_GLOBAL_COOLDOWN := 3.0          # s minimum entre deux onomatopées quelles qu'elles soient : elles ne couvrent plus l'écran
+const ONOMA_PRIORITY := ["fail", "glass", "sigh", "fanfare", "thud", "jingle_win", "jingle_fail"]     # événements de jeu importants : ignorent le délai global
+const ONOMA_QUIET := ["radio_blip", "beep", "bell", "sizzle", "crate", "moo", "coin", "bark"]     # sons fréquents ou discrets : pas d'onomatopée (le sous-titre [..] reste)
 const LOOPS := {
 	"engine": {"gen": "engine_loop", "bus": "Effets"},
 	"tractor": {"gen": "tractor_loop", "bus": "Effets"},
@@ -64,6 +69,7 @@ var counts := {}                ## nombre de fois où chaque son a été demand�
 var radio_on := false
 var onoma_log: Array[String] = []     ## dernières onomatopées émises (tests)
 var _onoma_t := {}
+var _onoma_last := -100.0
 
 var _cache := {}
 var _pool_2d: Array[AudioStreamPlayer] = []
@@ -150,12 +156,13 @@ func _log(name: String, pos: Variant = null) -> void:
 
 ## Émet l'onomatopée d'un son (au plus une fois par 0,35 s et par son), si l'option est active.
 func _onoma(name: String, pos: Variant) -> void:
-	if not ONOMA.has(name) or not Settings.onomatopees:
+	if not ONOMA.has(name) or not Settings.onomatopees or name in ONOMA_QUIET:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(_onoma_t.get(name, -10.0)) < ONOMA_COOLDOWN:
+	if now - float(_onoma_t.get(name, -100.0)) < ONOMA_COOLDOWN or (now - _onoma_last < ONOMA_GLOBAL_COOLDOWN and not name in ONOMA_PRIORITY):
 		return
 	_onoma_t[name] = now
+	_onoma_last = now
 	say_onoma(ONOMA[name][0], pos, ONOMA[name][1])
 
 

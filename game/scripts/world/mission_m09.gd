@@ -854,9 +854,9 @@ func _audio_events() -> void:
 			"launch":
 				Sfx.play("thud")
 			"done":
-				Sfx.play("fanfare")
+				Sfx.play("jingle_win")
 			"failed":
-				Sfx.play("fail")
+				Sfx.play("jingle_fail")
 	_snd = now
 
 

@@ -634,9 +634,9 @@ func _audio_events() -> void:
 		Sfx.play("crate")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 

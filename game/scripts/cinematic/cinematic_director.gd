@@ -47,6 +47,8 @@ func _on_changed() -> void:
 	if s == _last_step:
 		return
 	_last_step = s
+	if s == "opening":
+		play("%s_barrage_%s" % [world.mission_key, str(mission.get("outcome"))])      # mission 1 : le barrage s'ouvre, une scène par issue
 	if s == "launch":
 		play("%s_launch" % world.mission_key)         # mission 9 : le tir, les dégâts, la fuite des Bretons
 	if s == "done" or s == "failed":
@@ -78,4 +80,6 @@ func play(id: String) -> void:
 			p.live_anchors = Callable(mission, "cinematic_anchors")
 		p.start(d, _anchors())
 		await p.finished
+		if mission != null and mission.has_method("cinematic_finished"):
+			mission.cinematic_finished(cid)
 	_busy = false

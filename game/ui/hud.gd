@@ -406,12 +406,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var m := get_parent().get("mission") as MissionBase
 		var k := _next_key(m) if m else ""
 		if k != "":
-			Net.leave()
-			get_tree().paused = false
-			Net.mission_id = k
-			if Net.host_solo() == OK:
-				get_tree().change_scene_to_file("res://scenes/temoin_rue_sainte_foy.tscn")
 			get_viewport().set_input_as_handled()
+			Net.go_to_mission(k)
 			return
 	if event.is_action_pressed("map_toggle"):
 		_bigmap.visible = not _bigmap.visible

@@ -41,7 +41,9 @@ def test_histoire_liee_entre_les_missions():
 def test_cinematique_valide(path):
     d = load(path)
     jsonschema.validate(d, SCHEMA)
-    assert d["id"] == path.stem and d["id"] == f"{d['mission']}_{d['when']}"
+    assert d["id"] == path.stem
+    # une scène « opening » (le barrage de la mission 1) porte le nom de son issue : m01_barrage_<issue>
+    assert d["id"] == f"{d['mission']}_{d['when']}" or (d["when"] == "opening" and d["id"].startswith(f"{d['mission']}_barrage_"))
     assert d["mission"] in MISSIONS
     if d["when"] == "intro":
         assert d.get("title") and d.get("subtitle"), "l'introduction a un carton de titre"

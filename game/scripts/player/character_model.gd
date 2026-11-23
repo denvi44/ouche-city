@@ -11,6 +11,7 @@ extends Node3D
 ## Hauteur totale ≈ 1,85 m (capsule de collision du joueur : 1,8 m).
 
 signal step_taken(side: int)
+signal wedgie_peak                  ## le slip est au plus haut : la mission y accroche le « OUILLE ! » et l'onomatopée
 
 const SHOULDER_Y := 1.4
 const HIP_Y := 0.84
@@ -29,6 +30,12 @@ var _hips: Node3D
 var _torso: Node3D
 var _head: Node3D
 var _held: Node3D
+var _briefs: MeshInstance3D          # le slip qu'on remonte (caché hors animation)
+var _wedgie_t := -1.0
+var _pull_t := -1.0
+var _wedgie_peaked := false
+const WEDGIE_DUR := 1.7
+const PULL_DUR := 0.7
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _leg_l: Node3D
@@ -271,6 +278,10 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	_elbow_l = al[1]
 	_arm_r = ar[0]
 	_elbow_r = ar[1]
+	_briefs = _d(_hips, "cyl", Vector3(0.26, 0.12, 0.21), Color(0.97, 0.97, 1.0), Vector3(0, 0.02, 0.0), Vector3.ZERO, true)
+	_briefs.name = "Slip"
+	_briefs.scale = Vector3(1.0, 1.0, 0.8)
+	_briefs.visible = false
 	_held = PropKit.camembert().build()      # le camembert tenu à bout de bras (visible seulement en portage)
 	_held.name = "Porte"
 	_held.scale = Vector3.ONE * 1.7
@@ -421,6 +432,74 @@ func _process(delta: float) -> void:
 	_turn_rate = lerpf(_turn_rate, wrapf(yaw - _last_yaw_body, -PI, PI) / maxf(delta, 0.0001), clampf(10.0 * delta, 0.0, 1.0))
 	_last_yaw_body = yaw
 	animate(delta, target_speed)
+
+
+## Le « tir de slip » (slapstick, mission 14). La victime : `play_wedgie()` ; l'auteur : `play_pull()` (le bras part vers le haut).
+func play_wedgie() -> void:
+	_wedgie_t = 0.0
+	_wedgie_peaked = false
+
+
+func play_pull() -> void:
+	_pull_t = 0.0
+
+
+func is_wedgie_playing() -> bool:
+	return _wedgie_t >= 0.0
+
+
+## Courbe 0 → 1 → 0 de la victime : sursaut (0–0,12 s), le slip monte (jusqu'à 0,55 s), maintien sur la pointe des pieds, retombée (1,1–1,7 s).
+static func wedgie_curve(t: float) -> float:
+	var u := 0.0
+	if t < 0.12:
+		u = t / 0.12 * 0.25
+	elif t < 0.55:
+		u = 0.25 + (t - 0.12) / 0.43 * 0.75
+	elif t < 1.1:
+		u = 1.0
+	else:
+		u = 1.0 - clampf((t - 1.1) / 0.6, 0.0, 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+func _apply_wedgie(delta: float) -> void:
+	if _pull_t >= 0.0:
+		_pull_t += delta
+		if _pull_t >= PULL_DUR:
+			_pull_t = -1.0
+		else:
+			var k := sin(_pull_t / PULL_DUR * PI)          # l'auteur lance le bras vers le haut, le buste en avant
+			_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -2.9, k)
+			_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.25, k)
+			_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.4, k)
+			_torso.rotation.x += 0.2 * k
+	if _wedgie_t < 0.0:
+		return
+	_wedgie_t += delta
+	var up := wedgie_curve(_wedgie_t)
+	if _wedgie_t > 0.12 and not _wedgie_peaked:
+		_wedgie_peaked = true
+		wedgie_peak.emit()
+	_briefs.visible = up > 0.02
+	_briefs.position.y = lerpf(0.02, 0.66, up)                  # le slip monte le long du torse, étiré
+	_briefs.scale = Vector3(1.0 + 0.12 * up, 1.0 + 1.9 * up, 0.8 + 0.1 * up)
+	_hips.position.y += 0.11 * up                                # sur la pointe des pieds
+	_leg_l.rotation.z -= 0.18 * up
+	_leg_r.rotation.z += 0.18 * up
+	_knee_l.rotation.x += 0.35 * up
+	_knee_r.rotation.x += 0.35 * up
+	_torso.rotation.x -= 0.32 * up                               # cambré
+	_head.rotation.x -= 0.4 * up
+	var flail := sin(_wedgie_t * 24.0) * 0.45
+	_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -2.5 + flail, up)
+	_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -2.5 - flail, up)
+	_arm_l.rotation.z = lerpf(_arm_l.rotation.z, -0.5, up)
+	_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.5, up)
+	_elbow_l.rotation.x = lerpf(_elbow_l.rotation.x, 0.5, up)
+	_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.5, up)
+	if _wedgie_t >= WEDGIE_DUR:
+		_wedgie_t = -1.0
+		_briefs.visible = false
 
 
 ## Longueur d'un cycle de marche complet (deux pas) en mètres, selon la vitesse : pas minuscules à 2 km/h, foulée ample en course.
@@ -625,6 +704,7 @@ func animate(delta: float, speed: float) -> void:
 	_head.rotation.z = -_torso.rotation.z * 0.6
 	_apply_gaze(delta)
 	_apply_talk(delta)
+	_apply_wedgie(delta)
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:

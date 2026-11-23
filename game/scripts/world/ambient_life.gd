@@ -357,6 +357,12 @@ func _obstacles(except: Dictionary) -> Array:
 	var van = world.get("van")
 	if van != null and is_instance_valid(van):
 		out.append(Vector3(van.global_position.x, 1.0, van.global_position.z))
+	var seen := {}
+	for grp in ["vehicles", "blocks_traffic"]:           # autres véhicules (Dylan…), tracteur, vaches, barrière fermée : les voitures ambiantes s'arrêtent derrière
+		for n in get_tree().get_nodes_in_group(grp):
+			if n is Node3D and not seen.has(n) and n != van and (n as Node3D).global_position.y > -400.0:
+				seen[n] = true
+				out.append(Vector3((n as Node3D).global_position.x, 1.0, (n as Node3D).global_position.z))
 	for o in cars:
 		if o != except:
 			var q: Vector2 = _car_pos(o)[0]

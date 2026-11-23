@@ -251,6 +251,45 @@ static func fanfare() -> PackedFloat32Array:
 	return normalized(out, 0.75)
 
 
+## Jingle de mission réussie (3,4 s) : arpège do-mi-sol-do en cuivres, puis accord plein tenu et petite cadence finale.
+static func jingle_win() -> PackedFloat32Array:
+	var out := _buf(3.4)
+	var seq := [[0.0, 261.63, 0.22], [0.2, 329.63, 0.22], [0.4, 392.0, 0.22], [0.6, 523.25, 0.4], [1.05, 392.0, 0.2], [1.25, 523.25, 0.2], [1.45, 659.25, 0.55]]
+	var chord := [261.63, 329.63, 392.0, 523.25, 659.25]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			if ls > 0.0 and ls < float(n[2]) + 0.1:
+				v += _lookup(_saw(), float(n[1]) * ls) * _env(ls, float(n[2]) + 0.1, 0.012, 0.08) * 0.5
+		var cs: float = s - 2.05
+		if cs > 0.0 and cs < 1.3:
+			for f in chord:
+				v += _lookup(_saw(), float(f) * cs) * _env(cs, 1.3, 0.02, 0.5) * 0.22
+				v += _lookup(_sine(), float(f) * 0.5 * cs) * _env(cs, 1.3, 0.02, 0.5) * 0.08
+		out[i] = v
+	return normalized(out, 0.75)
+
+
+## Jingle de mission ratée (2,6 s) : quatre notes qui descendent en glissando de trombone « wah wah », la dernière traînante.
+static func jingle_fail() -> PackedFloat32Array:
+	var out := _buf(2.6)
+	var seq := [[0.0, 311.13, 0.45], [0.5, 293.66, 0.45], [1.0, 277.18, 0.45], [1.5, 233.08, 1.0]]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			var dur: float = float(n[2])
+			if ls > 0.0 and ls < dur:
+				var slide := 1.0 - 0.06 * ls / dur * (3.0 if float(n[0]) > 1.4 else 1.0)
+				var vib := 1.0 + 0.012 * sin(ls * 38.0) * (1.0 if float(n[0]) > 1.4 else 0.0)
+				v += _lookup(_square(), float(n[1]) * slide * vib * ls) * _env(ls, dur, 0.03, 0.15) * 0.45
+		out[i] = v
+	return normalized(out, 0.7)
+
+
 ## Pas sur le bitume : un souffle très court.
 static func step() -> PackedFloat32Array:
 	_rng.seed = 3

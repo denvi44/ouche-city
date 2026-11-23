@@ -960,24 +960,11 @@ func _build_trees(points: Array, roads := []) -> Node3D:
 	for sp in 4:
 		if groups[sp].is_empty():
 			continue
-		# La distance de visibilité se mesure à l'origine du nœud : on le place au centre du groupe et on recale les transformations.
-		var centre := Vector3.ZERO
-		for xf: Transform3D in groups[sp]:
-			centre += xf.origin
-		centre /= float(groups[sp].size())
-		var rebased := []
-		for xf: Transform3D in groups[sp]:
-			rebased.append(Transform3D(xf.basis, xf.origin - centre))
+		# Cellules de 70 m, chacune avec sa distance de visibilité (260 m) : seuls les arbres proches sont dessinés (ombres comprises).
 		var holder := Node3D.new()
 		holder.name = "Arbres_%d" % sp
-		holder.position = centre
 		root.add_child(holder)
-		StreetFurniture._multimesh(holder, "Arbre_%d" % sp, StreetFurniture.kit(kits[sp]), rebased)
-		for c in holder.get_children():
-			if c is GeometryInstance3D:
-				(c as GeometryInstance3D).visibility_range_end = 420.0
-				(c as GeometryInstance3D).visibility_range_end_margin = 40.0
-				(c as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		StreetFurniture._multimesh_cells(holder, "Arbre_%d" % sp, StreetFurniture.kit(kits[sp]), groups[sp], 70.0, 260.0)
 	return root
 
 
@@ -1112,6 +1099,33 @@ func _add_carriere(root: Node3D) -> void:
 	root.add_child(label)
 
 
+## Point du mur (contour `ring`) le plus proche de `at`, décalé de 7 cm vers l'extérieur, et cap de l'enseigne (+Z vers la rue) ; {} s'il n'y a pas de contour
+## ou si le mur est à plus de `max_dist` m. Fonction pure (testée).
+static func snap_to_wall(at: Vector2, ring: PackedVector2Array, max_dist: float) -> Dictionary:
+	if ring.size() < 3:
+		return {}
+	var best := INF
+	var bc := at
+	var bn := Vector2.ZERO
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		if a.distance_to(b) < 0.5:
+			continue
+		var c := Geometry2D.get_closest_point_to_segment(at, a, b)
+		var d := c.distance_to(at)
+		if d < best:
+			best = d
+			bc = c
+			var t := (b - a).normalized()
+			bn = Vector2(-t.y, t.x)
+			if Geometry2D.is_point_in_polygon(c + bn * 0.3, ring):
+				bn = -bn
+	if best > max_dist:
+		return {}
+	return {"pos": bc + bn * 0.07, "yaw": atan2(bn.x, bn.y), "dist": best}
+
+
 ## Enseignes des lieux fictifs (POI v2 portant `building` et `facing`) : panneau crème bordé
 ## de bois, posé sur la façade côté rue, à 3 m du sol.
 func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
@@ -1135,10 +1149,17 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 		var label_text: String = p.label
 		var x := float(p.position[0])
 		var z := float(p.position[1])
+		var yaw := float(p.facing)
+		# L'enseigne se colle au mur du bâtiment le plus proche : le point du POI n'est pas toujours sur la façade, le panneau flottait alors dans le vide.
+		var snap := snap_to_wall(Vector2(x, z), rings_by_id.get(str(p.building), PackedVector2Array()), 30.0)
+		if not snap.is_empty():
+			x = (snap.pos as Vector2).x
+			z = (snap.pos as Vector2).y
+			yaw = float(snap.yaw)
 		var sign := Node3D.new()
 		sign.name = "Enseigne_" + str(p.id)
 		sign.position = Vector3(x, height_at(x, z) + 3.0, z)
-		sign.rotation.y = float(p.facing)
+		sign.rotation.y = yaw
 		var width := clampf(label_text.length() * 0.16 + 0.4, 1.4, 5.5)
 		var frame := BoxMesh.new()
 		frame.size = Vector3(width + 0.12, 0.62, 0.06)

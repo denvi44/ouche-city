@@ -9,6 +9,7 @@ signal finished(id: String)
 
 ## Vrai pendant qu'une cinématique est jouée : le joueur local ne bouge plus.
 static var active := false
+static var shot_index := -1          # plan en cours de la scène active (-1 : aucune) ; la mission 1 s'en sert pour lever la barrière au dernier plan
 
 const DIR := "res://assets/cinematics/"
 const BAR := 0.12                 # hauteur des bandes (part de l'écran)
@@ -26,6 +27,7 @@ var _fade: ColorRect
 var _who: Label
 var _text: Label
 var _title: Label
+var _logo: TextureRect           # logo de mission (intro) ou carton « mission terminée / ratée » : remplace le titre en lettres, en fondu
 var _sub: Label
 var _hint: Label
 var _shot := -1
@@ -213,6 +215,20 @@ func _build_ui() -> void:
 	_sub.text = str(def.get("subtitle", ""))
 	_title.modulate.a = 0.0
 	_sub.modulate.a = 0.0
+	var logo_tex := _logo_texture()
+	if logo_tex != null:
+		_logo = TextureRect.new()
+		_logo.texture = logo_tex
+		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lw := 760.0
+		_logo.custom_minimum_size = Vector2(lw, lw * logo_tex.get_height() / logo_tex.get_width())
+		_logo.pivot_offset = _logo.custom_minimum_size * 0.5
+		_logo.modulate.a = 0.0
+		tbox.add_child(_logo)
+		_title.visible = false
+		_sub.visible = false
 	_hint = Label.new()
 	var Bindings = preload("res://scripts/core/input_bindings.gd")
 	_hint.text = "[%s] Passer" % Bindings.key_text(Bindings.key_of("dialogue_skip"))
@@ -246,6 +262,7 @@ func _label(parent: Node, size: int, color: Color) -> Label:
 
 func _next_shot() -> void:
 	_shot += 1
+	shot_index = _shot
 	_shot_t = 0.0
 	var shots: Array = def.get("shots", [])
 	if _shot >= shots.size():
@@ -344,10 +361,31 @@ func _process(delta: float) -> void:
 		var a := clampf((_shot_t - 0.5) / 0.8, 0.0, 1.0) * clampf((3.6 - _shot_t) / 0.8, 0.0, 1.0)
 		_title.modulate.a = a
 		_sub.modulate.a = a
+		if _logo:
+			_logo.modulate.a = a                                                             # fondu progressif
+			_logo.scale = Vector2.ONE * lerpf(0.92, 1.0, smooth(clampf(_shot_t / 2.4, 0.0, 1.0)))     # et léger zoom d'arrivée
 	else:
 		_title.modulate.a = 0.0
 		_sub.modulate.a = 0.0
+		if _logo:
+			_logo.modulate.a = 0.0
 	_text.modulate.a = clampf(_shot_t / 0.4, 0.0, 1.0)
+
+
+## Logo affiché en ouverture de la scène : le titre de la mission (intro), ou le carton « mission terminée » / « mission ratée » (done / failed).
+func _logo_texture() -> Texture2D:
+	var when := str(def.get("when", ""))
+	var path := ""
+	match when:
+		"intro":
+			path = "res://assets/ui/missions/%s_titre.png" % str(def.get("mission", ""))
+		"done":
+			path = "res://assets/ui/missions/mission_terminee.png"
+		"failed":
+			path = "res://assets/ui/missions/mission_ratee.png"
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
 
 
 func _input(event: InputEvent) -> void:
@@ -367,6 +405,7 @@ func _end() -> void:
 		return
 	_done = true
 	active = false
+	shot_index = -1
 	if _we_paused:
 		get_tree().paused = false
 	_clear_actors()

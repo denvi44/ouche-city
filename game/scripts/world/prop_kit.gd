@@ -811,7 +811,7 @@ static func flowerpot() -> PropKit:
 # --- Mission 08 : l'oie, la voie ferrée et le train ---------------------------------------------------------------------------------------
 
 ## Oie (+Z = devant) : corps ovale, cou, tête, bec orange, queue, ailes repliées et pattes. `variant` 0 : blanche, 1 : grise, 2 : meneuse (collier rouge).
-static func goose(variant := 0) -> PropKit:
+static func goose(variant := 0, sign := false) -> PropKit:
 	var k := PropKit.new()
 	var body := Color(0.97, 0.96, 0.92) if variant != 1 else Color(0.66, 0.64, 0.6)
 	var wing := Color(0.9, 0.89, 0.84) if variant != 1 else Color(0.5, 0.48, 0.45)
@@ -830,6 +830,15 @@ static func goose(variant := 0) -> PropKit:
 		k.add_box(Vector3(0.1, 0.02, 0.15), Vector3(sx * 0.09, 0.02, 0.05), orange)                    # pieds palmés
 	if variant == 2:
 		k.add_cyl(0.085, 0.09, 0.07, Vector3(0, 0.78, 0.33), Color(0.85, 0.2, 0.2), Vector3(0.3, 0, 0), 8)   # collier rouge
+	# Gilet jaune des grévistes : une bande fluo autour du corps et deux bandes réfléchissantes.
+	var fluo := Color(0.98, 0.9, 0.05)
+	k.add_sphere(0.285, Vector3(0, 0.5, 0.02), fluo, Vector3(0.97, 0.78, 0.8), 10)
+	k.add_sphere(0.292, Vector3(0, 0.47, -0.02), Color(0.88, 0.9, 0.92), Vector3(0.97, 0.14, 0.72), 10)
+	k.add_sphere(0.29, Vector3(0, 0.56, 0.06), Color(0.88, 0.9, 0.92), Vector3(0.97, 0.11, 0.7), 10)
+	if sign:           # pancarte : un piquet, une planche crème cernée de rouge (le slogan est un Label3D ajouté par la mission)
+		k.add_cyl(0.018, 0.02, 1.25, Vector3(0.36, 0.62, 0.18), Color(0.5, 0.36, 0.22), Vector3.ZERO, 5)
+		k.add_box(Vector3(0.62, 0.42, 0.03), Vector3(0.36, 1.32, 0.18), Color(0.85, 0.15, 0.12))
+		k.add_box(Vector3(0.56, 0.36, 0.034), Vector3(0.36, 1.32, 0.18), Color(0.97, 0.94, 0.82))
 	return k
 
 

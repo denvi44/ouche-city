@@ -89,6 +89,12 @@ func _run() -> void:
 	var credit: String = Hud.map_credit(manifest)
 	check("IGN" in credit or "OpenStreetMap" in credit, "mention des sources")
 
+	# --- Enseignes : collées au mur le plus proche ---
+	var carre := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
+	var sn: Dictionary = CityBuilder.snap_to_wall(Vector2(5, -4), carre, 30.0)
+	check(not sn.is_empty() and (sn.pos as Vector2).distance_to(Vector2(5, -0.07)) < 0.01 and absf(float(sn.yaw) - PI) < 0.01, "enseigne flottante : ramenée sur le mur sud, tournée vers l'extérieur")
+	check(CityBuilder.snap_to_wall(Vector2(5, 5), carre, 30.0).has("pos"), "enseigne dans le bâtiment : ramenée sur le mur le plus proche")
+	check(CityBuilder.snap_to_wall(Vector2(100, 100), carre, 30.0).is_empty() and CityBuilder.snap_to_wall(Vector2(1, 1), PackedVector2Array(), 30.0).is_empty(), "enseigne trop loin ou sans contour : inchangée")
 	# --- Personnage articulé ---
 	var CM = load("res://scripts/player/character_model.gd")
 	var cm = CM.make(Color(0.8, 0.2, 0.2))
@@ -104,6 +110,21 @@ func _run() -> void:
 		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete" and c.name != "Porte":
 			limbs += 1       # 2 bras
 	check(limbs == 4, "deux bras et deux jambes (%d membres)" % limbs)
+	# Tir de slip : la courbe monte, se maintient puis retombe ; le slip n'est visible que pendant l'animation
+	check(CM.wedgie_curve(0.0) == 0.0 and CM.wedgie_curve(0.8) == 1.0 and CM.wedgie_curve(CM.WEDGIE_DUR) < 0.000001 and CM.wedgie_curve(0.3) > 0.2 and CM.wedgie_curve(0.3) < 1.0, "tir de slip : courbe 0 → 1 → 0")
+	var slip: MeshInstance3D = cm.get_node("Bassin/Slip")
+	check(not slip.visible, "tir de slip : slip caché au repos")
+	var peaks := [0]
+	cm.wedgie_peak.connect(func(): peaks[0] += 1)
+	cm.play_wedgie()
+	var seen_up := false
+	for i in 48:
+		cm.animate(1.0 / 60.0, 0.0)
+	seen_up = slip.visible and slip.position.y > 0.3
+	check(seen_up and peaks[0] == 1 and cm.is_wedgie_playing(), "tir de slip : le slip monte le long du torse, le pic est signalé une fois (y = %.2f)" % slip.position.y)
+	for i in 90:
+		cm.animate(1.0 / 60.0, 0.0)
+	check(not slip.visible and not cm.is_wedgie_playing(), "tir de slip : retombée, slip de nouveau caché")
 	for i in 30:
 		cm.animate(1.0 / 60.0, 0.0)
 	check(absf(cm.leg_angle_l) < 0.06 and cm.knee_angle_l < 0.12, "au repos : jambes presque droites")
@@ -164,7 +185,7 @@ func _run() -> void:
 	pr2.free()
 
 	# --- Audio : synthèse ---
-	var synth_names := ["klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
+	var synth_names := ["jingle_win", "jingle_fail", "klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
 	for n in synth_names:
 		var smp: PackedFloat32Array = Callable(Synth, n).call()
 		var peak := 0.0

@@ -9,6 +9,7 @@ extends MissionBase
 ## effraie les oies que le meneur n'a pas rassurées d'un « HONK ! » récent. Simulation à autorité serveur ; les clients reçoivent
 ## les positions (`_sync`) et prolongent le mouvement entre deux envois.
 
+const SLOGANS := ["GRÈVE !", "HONK !", "DU PAIN\nSINON…", "OIES EN\nCOLÈRE", "PAS DE\nTRAIN", "35 HEURES\nDE MARE"]       # pancartes des oies grévistes
 const MISSION_FILE := "res://assets/missions/m08_oies_en_greve.json"
 const SYNC_PERIOD := 0.2
 const START_HOUR := 17.0
@@ -163,8 +164,21 @@ func _spawn_flock() -> void:
 func _build_visuals() -> void:
 	var w := get_parent()
 	for i in goose_count:
-		var n := PropKit.goose(i % 2).build()
+		var has_sign := i % 3 != 2          # deux oies sur trois portent une pancarte
+		var n := PropKit.goose(i % 2, has_sign).build()
 		n.name = "Oie_%d" % i
+		if has_sign:
+			var lb := Label3D.new()
+			lb.text = SLOGANS[i % SLOGANS.size()]
+			lb.font_size = 40
+			lb.pixel_size = 0.0036
+			lb.modulate = Color(0.55, 0.1, 0.08)
+			lb.outline_size = 0
+			lb.double_sided = true
+			lb.width = 150.0
+			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lb.position = Vector3(0.36, 1.32, 0.2)
+			n.add_child(lb)
 		w.add_child(n)
 		_nodes[i] = n
 	_train_node = PropKit.train().build()
@@ -804,9 +818,9 @@ func _audio_events() -> void:
 		Sfx.play("train_horn")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 
