@@ -345,6 +345,18 @@ STRIP_SEARCH_LENGTH = 440.0
 STRIP_WIDTH = 16.0
 
 
+# Stade municipal (mission 17 « Le Picogny FC ») : site dégagé choisi par balayage de la carte (rectangle de 170 × 120 m sans bâtiment, route, eau ni point d'intérêt,
+# dénivelé de 2,7 m, à 700 m du centre). Les arbres du site sont retirés par `CityBuilder` ; le terrain est nivelé par un socle.
+STADE_SITE = (1604.0, 2162.0)
+LABEL_STADE = "Stade municipal de Frouch"
+
+
+def lieu_stade(taille: float) -> list:
+    x, z = STADE_SITE
+    return [{"id": "stade_communal", "kind": "landmark", "label": LABEL_STADE, "position": [x, z],
+             "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 85.0, "source": "design", "missions": [], "facing": 0.0, "prop": "stade"}]
+
+
 def _poi2(pid, kind, label, x, z, facing, taille, step, prop=None, building=None, radius=5.0):
     p = {"id": pid, "kind": kind, "label": label, "position": [_r(x), _r(z)],
          "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": radius, "source": "design",

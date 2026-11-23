@@ -264,6 +264,320 @@ jauge de puissance du breuvage, cinématique par issue (comme le barrage de la m
 
 ---
 
+## Mission 18 — « Miss Patelin 2027 » *(néon : « douze mois, douze mémés »)*
+
+**Pitch.** Pour financer la réfection du toit de l'église, le comité des fêtes sort le **calendrier de charité** : douze dames du village, une par mois, dans des poses de plage
+rétro (maillots une pièce à pois, bonnets de bain à fleurs, serviettes, transats), dans le plus grand respect de leur dignité et de leur fierté. Le joueur est le **photographe** du village :
+il retrouve les douze « Miss », les convainc, les maquille, choisit le décor et prend la photo du mois. Ton affectueux : ce sont elles qui mènent la danse, et c'est l'équipe qui est dépassée.
+Aucune nudité, tenues rétro de piscine municipale, cadrages pudiques (accessoires, serviettes, parasols).
+
+**Les douze Miss (une par mois, noms fictifs).** Janvier : Mémé Odette (la doyenne, bonnet de bain à fleurs) · Février : Josette (reine du comptoir) · Mars : Madame Lecochon (bouchère) ·
+Avril : Tante Huguette (apicultrice) · Mai : Mademoiselle Hautefeuille (inspectrice, sourcils sévères) · Juin : Paulette (postière) · Juillet : Marie-Claude (maîtresse de chorale) ·
+Août : Odile (vendeuse de pommes) · Septembre : Geneviève (la pharmacienne) · Octobre : Berthe (la fermière aux oies) · Novembre : Yvette (fleuriste) · Décembre : Ginette (la chineuse).
+Chacune a une **personnalité**, un **lieu favori** (décor de la photo), un **accessoire fétiche** et une **condition** pour accepter (service rendu, plat apporté, histoire à écouter).
+
+**Déroulé.**
+1. *Tournée de recrutement* — on les retrouve dans le village (marqueurs un par un comme la tournée de la mission 1) ; chaque dame lance un **mini-dialogue de persuasion** (choix de répliques, argot de bon ton), le ton juste débloque son accord.
+2. *Préparation* — avec Ginette (maquilleuse), on choisit le **maillot**, le bonnet, l'accessoire et le **décor** (lavoir, pré aux vaches, devant la boulangerie, pont, mare aux oies, sous le tilleul).
+3. *Shooting* — l'appareil en main : **cadrage** (rectangle de vue), **lumière** (heure du jour, reflets), **pose** (3 poses proposées), **instant** (la dame cligne des yeux, un chien passe, la vache s'invite). Une photo réussie rapporte des points ; les ratés deviennent des clichés « bonus » comiques.
+4. *Mises en page* — on compose les douze pages (sélection de la meilleure photo), puis on file chez l'imprimeur avant la fête de l'église.
+5. *Remise du calendrier* — cinématique : défilé de pages, réactions du village, première vente.
+
+**Coopération (1 à 4 joueurs).** Photographe, maquilleuse (Ginette), régisseur (Gégé : décors, accessoires), diplomate (Kévin Radio : persuasion). Les rôles vides sont tenus par des compagnons IA.
+
+**Médailles.** Or : douze Miss recrutées, 9 photos « parfaites » ou plus, calendrier livré avant la fête, aucune dame vexée. Argent : dix Miss. Bronze : huit Miss. Échec : moins de huit ou délai dépassé.
+
+**Argot (banque, à doser pour rester lisible).**
+| Registre | Exemples |
+| --- | --- |
+| Compliments | « t'es canon, ma poule », « ça dépote », « trop beau », « la grande classe », « chouette », « bath » |
+| Étonnement | « ça alors, mon vieux », « c'est pas de la gnognotte », « ben dis donc », « fichtre », « mazette », « mince alors » |
+| Bagout | « faut pas pousser mémé dans les orties », « t'as pas l'air d'un lapin de six semaines », « c'est du tout cuit », « on se la coule douce » |
+| Persuasion | « allez, fais pas ta mijaurée », « donne-moi un coup de main », « fais-moi confiance, je suis photographe » |
+| Fierté des dames | « à mon âge, je fais ce que je veux », « j'ai des restes, mon p'tit », « regarde et apprends », « mes hanches, elles, elles ont connu la guerre » |
+
+**Dialogues (exemples).**
+- MÉMÉ ODETTE : « Un calendrier ? En maillot ? Ah ben dis donc. J'ai gardé le mien depuis la piscine de 62. Il est un peu… patiné. »
+- KÉVIN : « Madame, c'est pour la bonne cause : le toit de l'église. — JOSETTE : Si c'est pour le Bon Dieu, je mets même un bonnet à fleurs. »
+- GINETTE : « Doucement sur le rouge à lèvres, ma poule. On fait Miss Patelin, pas Miss Tuyauterie. »
+- LA PHARMACIENNE : « À mon âge, on n'est plus des jeunes premières. Mais on est des rôles de composition. »
+- KÉVIN RADIO : « Alerte pose : la bouchère tient son jambon comme un bouquet. Je répète : un bouquet. »
+- MLLE HAUTEFEUILLE : « Je veux bien poser. Mais le règlement dit : pas de rire pendant la prise. — LA PHOTOGRAPHE : On va y arriver. »
+- **Fin réussie** : « 600 exemplaires vendus avant midi. Le toit de l'église est sauvé, et Mémé Odette demande déjà l'édition 2028. »
+- **Fin ratée** : « Le calendrier n'a que sept mois. Les cinq autres sont une photo de vache. On vendra « La Vachette de l'année » à la place. »
+
+**Réalisation.** Mini-jeu photo (rectangle de cadrage, lumière du `DayNight`, poses prédéfinies, instant aléatoire déterministe), écrans de composition (douze cadres), cinématique de remise, personnages « Miss » avec maillots rétro dans `CharacterModel` (motifs à pois, bonnets).
+
+---
+
+## Mission 19 — « Top à la vachette » *(néon : « sauve qui peut »)*
+
+**Pitch.** Une vache folle (la célèbre **Titine**, énervée par un orage) a échappé au troupeau et traverse le village en détruisant tout sur son passage : tables de terrasse, étals, haies, clôtures,
+petites voitures. Le maire a une idée : on la fait revenir au pré avec un **drapeau rouge** (la tradition locale : « top à la vachette »). Mais il faut aller chercher le drapeau au café de la place, au fond du village, **puis courir pour sauver sa peau**.
+
+**Principe (course-poursuite + destruction).**
+1. *La vache* — un grand animal (hitbox massive) qui charge ; elle suit un comportement : *errance* → *repère le joueur le plus proche* → *charge en ligne droite* → *derapage / recharge*. Elle **détruit** les objets légers sur son passage (tables, chaises, bacs, haies, panneaux) qui volent en éclats avec des onomatopées ; les bâtiments et gros arbres l'arrêtent un instant (elle secoue la tête, étourdie).
+2. *Aller chercher le drapeau* — sans se faire charger : on se faufile par les ruelles, derrière les stands, par-dessus des caisses (saut), on utilise des abris (porte, tonneau). Le drapeau est au café (marqueur sur la carte).
+3. *Courir pour sauver sa peau* — dès que le drapeau est pris, Titine fonce **sur le porteur** : parcours de fuite (course de 400 m à travers le village) avec obstacles (étals à franchir, passages étroits où elle se coince, pente qui la ralentit), puis arrivée au **pré de repli** où il faut planter le drapeau devant elle pour la calmer.
+4. *Cinématique de fin* — la vache s'arrête net, renifle le drapeau, s'assoit, et le village applaudit. Gag : le chien du boulanger la regarde, les larmes aux yeux.
+
+**Coopération (1 à 4 joueurs).** Le coureur (porteur du drapeau), le leurre (fait diversion avec un chiffon rouge ou un klaxon), le guetteur (annonce où est la vache), le chauffeur d'une charrette qui peut ouvrir un passage. Rôles vides tenus par des compagnons IA.
+
+**Médailles.** Or : drapeau planté en moins de 5 min, moins de 3 « coups de corne » reçus, moins de 40 objets détruits. Argent : drapeau planté. Bronze : drapeau planté après deux chutes. Échec : assommé trois fois ou temps écoulé (7 min).
+
+**Dialogues (exemples).**
+- LE MAIRE : « Mes amis, la vache est folle. Je dis bien : la vache. — KÉVIN : Vous êtes sûr que c'est pas vous ? — LE MAIRE : Silence, ou je vous colle une amende. »
+- KÉVIN RADIO : « Titine à trois heures. Je répète : Titine à trois heures. Elle a l'air contrariée. »
+- GÉGÉ : « Mon p'tit, faut pas lui montrer le rouge avant d'être prêt. — KÉVIN : Pourquoi ? — GÉGÉ : Parce que c'est un drapeau, pas une assurance. »
+- LA SERVEUSE DU CAFÉ : « Le drapeau est derrière le comptoir. Mais il a un peu servi de nappe, ne le jugez pas. »
+- TITINE : « MEUUUH ! » *(sous-titre : [Titine n'est pas d'accord])*
+- GINETTE : « Zigzaguez ! Elle ne sait pas tourner ! — LA VACHE (tourne) — KÉVIN : Elle sait tourner. »
+- **Fin réussie** : « Titine retrouve son pré. On lui offre une botte de foin et le droit de rester au centre du village pendant la fête. »
+- **Fin ratée** : « La vache a traversé la mairie. Heureusement, elle en est ressortie avec le plan cadastral sur la tête. »
+
+**Sons et effets.** Mugissement grave et fort, bruits de tables brisées, poussière (particules), onomatopées limitées (« BOUM ! », « CRAAAC ! »), vibration de caméra à chaque charge.
+**Réalisation.** Réutilise les vaches de la mission 5 (modèle, animations), la physique d'objets légers (jetables, cassables), l'IA de poursuite (`companion_brain`), le portage de la mission 1, les checkpoints de la mission 1 pour le parcours de fuite, la panique des passants.
+
+---
+
+## Mission 20 — « C'est pas mon soutif ! » *(néon : « Les Experts de Frouch »)*
+
+**Pitch.** Un **soutien-gorge rose** flotte au vent sur le fil à linge du lavoir. Personne ne le réclame. La Cindy, qui a quitté Kévin pour Dylan et se méfie des gens qui « prêtent des trucs », décide de faire
+ce que ferait n'importe quelle héroïne de série : **mener l'enquête**, lunettes de soleil sur le nez. Parodie assumée des séries policières : musique de générique, zoom sur les indices, lunettes qu'on enlève
+au ralenti, « la vérité est ailleurs » prononcé devant une botte de paille. Le joueur **dirige la Cindy** ; elle pose les questions, tout le village joue la comédie, et **personne n'est touché ni humilié** : on parle, on observe, on déduit.
+
+**Principe (enquête à choix, vingt suspectes, tout en ridicule affectueux).**
+1. *Le générique* — cinématique d'ouverture : la Cindy remonte la rue au ralenti, lunettes de soleil, cheveux au vent, une poule traverse devant elle. Titre : « LES EXPERTS DE FROUCH ».
+2. *La scène de crime* — le lavoir : on **relève les indices** à la loupe (zoom comique) : dentelle ancienne, monogramme « G. D. » à moitié effacé, odeur de lavande, un bouton de nacre, la pince à linge « Maison Duchesne » (une mercerie fermée en 1987). Chaque indice déclenche un **« plan du labo »** : Kévin Radio en blouse de boucher, absurde et très sûr de lui.
+3. *Les vingt suspectes* — vingt dames du village, chacune avec un **gag de fonction**, un **alibi absurde** et un lieu de vie. La Cindy les **convoque à tour de rôle** pour un « tapis de reconnaissance » improvisé (elles se tiennent en ligne devant la boulangerie, avec numéros en carton).
+4. *Les interrogatoires* — trois styles au choix : **aimable** (« Madame, auriez-vous perdu quelque chose de… rose ? »), **teigneux** (« Où étiez-vous mardi à seize heures ? »), **admiratif** (« Quelle élégance ! »). Chaque style marche sur certaines dames et en vexe d'autres. Une jauge de **confiance** (trop insistant, on vous met dehors avec un torchon) et une jauge de **fou rire** (si la Cindy rit, l'enquête perd en sérieux et un indice s'envole).
+5. *Les fausses pistes* — Kévin, jaloux, lance de **faux indices** (« J'ai vu un truc rose près du pressoir. — C'était un cochon. »), Dylan croise la Cindy et plaide l'alibi (« J'étais chez ma tante. — LA CINDY : Laquelle ? — DYLAN : La… plus âgée. »). Mini-jeu de **filature** : on suit un suspect de loin sans se faire repérer (cônes de vision de la mission 14).
+6. *La reconstitution* — étape finale : sur la place, le village rejoue la scène (cinématique à choix) ; la Cindy déduit **qui a pu venir au lavoir mardi**, qui sent la lavande, qui porte le monogramme « G. D. ». On accuse.
+7. *La révélation* — c'est **Mamie Germaine** (84 ans, « G. D. » = Germaine Duchesne, ancienne patronne de la **mercerie Maison Duchesne**, la même que sur la pince à linge), qui l'avait **prêté** à Dylan « pour la chance » : Dylan adore les dames d'expérience et lui rend visite le mardi. Gros plan sur Dylan qui rougit. Mamie Germaine reprend son bien d'un geste d'une dignité absolue, accroche le soutien-gorge à la perche du drapeau du village : « À mon âge, je fais ce que je veux. »
+
+**Les vingt suspectes (une phrase chacune, toutes fictives, toutes affectueuses).**
+| N° | Dame | Gag |
+| --- | --- | --- |
+| 1 | La postière | « Je livre tout, sauf mes secrets. » (elle les livre tous) |
+| 2 | La bouchère | Menace avec un jambon, mais en tout bien tout honneur. |
+| 3 | L'institutrice | Corrige les fautes de la Cindy en plein interrogatoire. |
+| 4 | La fleuriste | Répond avec des fleurs, jamais avec des mots. |
+| 5 | La pharmacienne | Prescrit un sirop à chaque question. |
+| 6 | La boulangère | Alibi : « J'étais dans le four. » (heures de pétrissage) |
+| 7 | La fermière aux oies | N'écoute qu'avec une oie à l'oreille. |
+| 8 | La chef de chorale | Répond en chantant (faux). |
+| 9 | La vendeuse de pommes | Fait goûter une pomme à chaque suspecte. |
+| 10 | La lavandière | Connaît tous les fils du village (en vrai). |
+| 11 | La retraitée du comptoir | « Moi, je sais tout. Je n'ai rien vu. » |
+| 12 | La couturière | Reconnaît la dentelle, refuse de balancer. |
+| 13 | La mairesse adjointe | Ne dit rien, signe tout. |
+| 14 | La libraire | Répond par une citation. |
+| 15 | La coiffeuse | Veut changer la coupe de la Cindy pendant l'interrogatoire. |
+| 16 | La cantinière | Distribue des gamelles. |
+| 17 | L'apicultrice | Ne parle qu'avec un voile et un enfumoir. |
+| 18 | La brodeuse | Brode la réponse (et la rend dans trois jours). |
+| 19 | La voyante | Prédit la solution, se trompe, recommence. |
+| 20 | **Mamie Germaine** (ancienne mercière) | Joue la sourde, siffle, regarde ailleurs ; c'est la bonne. |
+
+**Coopération (1 à 4 joueurs).** La Cindy (mène l'enquête), Ginette (experte dentelle, parfums et merceries), Kévin Radio (labo et rumeurs), Gégé (accès, portes, tonneaux de cachette). Les rôles vides sont tenus par des compagnons IA.
+
+**Médailles.** Or : bonne suspecte au premier essai, avant 12 minutes, aucun fou rire de la Cindy. Argent : une fausse accusation. Bronze : deux. Échec : trois mauvaises accusations ou temps écoulé.
+
+**Dialogues (exemples, argot et gags).**
+- LE NARRATEUR (voix grave de série policière) : « Frouch. 15 heures 42. Un soutien-gorge rose. Une seule question : à qui ? »
+- LA CINDY (enlevant ses lunettes au ralenti) : « Ici, on ne rigole pas. — KÉVIN : Tu as les lunettes à l'envers. — LA CINDY : Je sais. C'est un style. »
+- KÉVIN RADIO (en blouse) : « Analyse du labo : dentelle de Chantilly cousue main. Je répète : cousue main. Je n'en sais pas plus, mais je le dis avec conviction. »
+- LA POSTIÈRE : « Le rose ? Moi, je suis plutôt beige. Plutôt café, même. Et je n'ai jamais perdu un colis. »
+- LA BOUCHÈRE (brandissant un jambon) : « Je réponds quand on me regarde dans les yeux, pas dans le jambon. »
+- L'INSTITUTRICE : « Vous avez dit « qui l'a perdu ? ». On dit « qui l'a égaré ». Recommencez. »
+- LA VOYANTE : « Je vois… un soutien-gorge. Qui est rose. Dans un lieu… humide. — LA CINDY : Le lavoir ? — LA VOYANTE : Je n'ai pas dit ça, c'est vous. »
+- LA CINDY (au suspect numéro 12) : « Madame, la dentelle ne ment pas. — LA COUTURIÈRE : La dentelle ne parle pas non plus. »
+- DYLAN : « Les jeunes, c'est bien. Mais les dames d'expérience, ça a de la conversation. »
+- MAMIE GERMAINE (révélation) : « C'est à moi, ma p'tite. Je l'avais prêté au petit Dylan pour la chance. Il ne m'a jamais rien rendu, sauf des ennuis. »
+- LA CINDY : « Dylan… t'es vraiment le roi des cornichons. — DYLAN : Et fier de l'être. »
+- **Fin réussie** : « Affaire résolue. Mamie Germaine retrouve son bien, Dylan est condamné à porter ses courses pendant un mois, et la Cindy dit : « La prochaine fois, je prends des lunettes à ma vue. » »
+- **Fin ratée** : « Personne n'a retrouvé la propriétaire. Le soutien-gorge rose finit au musée de la mairie, étiquette : « Pièce à conviction n° 1 : ne pas y toucher. » »
+
+**Gags récurrents.** Une poule qui traverse à chaque plan de dramatique ; Kévin Radio qui conclut chaque analyse par « je le dis avec conviction » ; la Cindy qui enlève ses lunettes au ralenti à chaque révélation ; Dylan qui rougit en quatre étapes
+(rose, rouge, bordeaux, aubergine) ; le fil à linge qui change de couleur selon l'avancement (de plus en plus rose).
+
+**Réalisation.** Dialogues à choix en trois styles (comme le barrage de la mission 1 en multi-tours), carnet d'enquête dans le HUD (indices × suspectes, rempli au fil de l'eau), filature avec cônes de vision (`StealthSenses`),
+vingt PNJ avec profils et gags (vie ambiante), cinématiques d'ouverture (générique ralenti), de reconstitution et de révélation, jauges de confiance et de fou rire. **Aucune interaction physique avec les personnages.**
+
+---
+
+## Mission 21 — « Kenavo again ! » *(néon : « le chouchen contre-attaque »)*
+
+**Pitch.** Les Bretons sont de retour, remontés à bloc et remontés avec… le **Mont-Saint-Michel** (une maquette gonflable géante de 12 m, plantée à l'entrée du stade, qui provoque une discussion
+sans fin sur « qui est à qui »). Leur plan : profiter de la **Coupe des régions**, où l'AS Frouch affronte le **FC Bigouden** (rouge et blanc), pour remplacer le calva des buvettes par du **chouchen**.
+Deux buvettes se font face dans le stade (celle de Gégé : calva ; celle des Bretons : chouchen). **Celui qui sert le plus de supporters a gagné** : le public décidera de la boisson officielle de la saison.
+
+**Principe (course au service, deux camps, mission à lectures multiples).**
+1. *Mise en place* — chaque camp prépare sa buvette en 90 s : approvisionnement (fûts, gobelets, snacks), enseigne, affiche ; les Bretons ont la maquette du Mont-Saint-Michel et un bagad (biniou) pour attirer la foule.
+2. *Mi-temps et fin de match* — des vagues de supporters (rouge et blanc du Bigouden, bleu et blanc de Frouch, neutres) arrivent aux deux buvettes ; chaque supporter a une **préférence** (calva, chouchen, indécis) et un **niveau de patience**.
+3. *Servir le plus* — on sert avec un geste simple (E sur la marque de file) ; la qualité du service (bon gobelet, bonne dose, bonne vitesse) compte pour le score de réputation. Les files des deux camps sont visibles à l'écran (comptage en direct sur le tableau d'affichage).
+4. *Coups bas (comiques, jamais méchants)* — chaque camp peut lancer un **coup bas** par temps mort : fumée de crêpes qui rend la buvette d'en face irrésistible, biniou qui couvre la voix du serveur, panneau « Fermé pour inventaire » déplacé, tonneau qui roule. Un coup bas raté se retourne contre son auteur.
+5. *Fin* — au coup de sifflet, le tableau compare le nombre de gobelets servis. Le camp qui en a servi le plus gagne la **boisson officielle** (cinématique de fin selon l'issue).
+
+**Modes.** Solo contre l'IA des Bretons ; **coopératif** (1 à 4 joueurs côté Frouch, IA ou joueurs côté Bretons) ; **versus** (2 équipes de joueurs). Les rôles vides sont tenus par des compagnons IA.
+
+**Médailles.** Or : plus de 55 % des gobelets servis, aucun coup bas retourné. Argent : plus de 50 %. Bronze : égalité. Échec : le chouchen l'emporte.
+
+**Dialogues (exemples).**
+- UN BRETON : « Kenavo, les Normands ! On a ramené le Mont. — GÉGÉ : Il est à nous. — LE BRETON : Alors pourquoi il est gonflable ? »
+- GÉGÉ : « Mon calva a dix-huit ans d'âge. — LE BRETON : Notre chouchen, il a mille ans d'histoire. — GÉGÉ : Et il a le goût du miel qui a fait un tour de manège. »
+- KÉVIN RADIO : « Alerte buvette : le FC Bigouden en rouge et blanc vient d'entrer, ils ont soif et le bagad joue du biniou. Je répète : du biniou. »
+- GINETTE : « À gauche ! Un supporter hésite entre les deux. Faites-lui sentir le calva. — GÉGÉ : Je ne fais pas sentir, je fais goûter. »
+- UN SUPPORTER BIGOUDEN : « Je veux du chouchen. — GÉGÉ : Il y a de la queue, là-bas. — LE SUPPORTER : Alors je prends les deux. »
+- LE SPEAKER DU STADE : « Information : la buvette de gauche sert du calva, la buvette de droite sert du chouchen. Les deux servent des regrets. »
+- **Fin réussie** : « Le calva reste la boisson officielle. Les Bretons repartent en chantant. Le Mont, lui, reste au stade : on le garde pour le prochain tournoi. »
+- **Fin ratée** : « Le chouchen est la boisson officielle de la saison. Gégé jure qu'il y a de l'eau dedans. Les Bretons disent : « Kenavo. » Et reviennent la semaine suivante. »
+
+### Améliorations proposées (au-delà de votre idée)
+1. **Continuité de la campagne** — la mission fait suite à la mission 9 (« Kenavo ! ») : mêmes Bretons, même ton, un gag de rappel (le camembert de la catapulte, devenu mascotte du Mont).
+2. **Réutilisation de la mission 17** — même stade, mêmes buvettes, même file de service avec un joueur à servir par marque ; ici, **deux** buvettes, une par camp, et un tableau de comptage au-dessus.
+3. **Supporters à préférences** — chaque supporter a un goût (calva, chouchen, indécis) et une humeur (patient, pressé, râleur) : il faut regarder avant de servir ; on gagne un bonus en convertissant un indécis.
+4. **Réputation de buvette** — jauge de « réputation » (qualité, rapidité, propreté) qui attire la foule ; elle monte avec un bon service et baisse avec un gobelet renversé ou une file trop longue.
+5. **Événements de match** — un but met toute la foule en mouvement (rush à la buvette), une pluie soudaine vide les gradins, la mi-temps est le pic de service ; l'événement change selon le score.
+6. **Mini-jeu de dégustation neutre** — un **jury** (l'Inspectrice Hautefeuille) vient noter les deux buvettes ; une bonne note change le score de manière significative.
+7. **Accessibilité** — mode « service simple » (un seul bouton, file automatique) pour jouer à son rythme ; sous-titres de tous les sons ; contraste fort entre calva (ambre) et chouchen (doré).
+8. **Équilibrage** — trois niveaux d'IA bretonne (« Visite », « Normal », « Pro ») ; limite de 30 s sans service avant un gag de ralentissement pour éviter le blocage ; score visible en permanence.
+9. **Rejouabilité** — journal des parties (gobelets, réputation, coups bas), défis (« zéro coup bas », « 100 % de supporters indécis convertis »), classement local.
+10. **Intégration technique** — `mission_m21.gd` s'appuie sur le stade de la mission 17 (`build_stadium`) en ajoutant la maquette du Mont (prop `mont_gonflable`) et la seconde buvette ; supporters en MultiMesh pour limiter le coût (foule en vagues) ; cinématiques par issue ; tests de flux (`m21_flow.gd`).
+
+---
+
+## Mission 22 — « Pastèque en piqué » *(néon : « la Cindy contre-attaque »)*
+
+**Pitch.** Après l'enquête du soutien-gorge rose, la Cindy a une idée de génie (et de vengeance) : le soutien-gorge, dont l'élastique est d'excellente facture, devient le **cuir** d'une **fronde géante** accrochée entre deux
+tilleuls de la route de la Pommeraie. Munition : des **pastèques** (livraison du marché). Cible : la voiture de Dylan, qui fait des **allers-retours** sur la route pour frimer devant la Cindy. Il ne sait pas qu'il est dans la
+ligne de mire. Comédie de balistique à la main, **sans blessé** : seule la fierté de Dylan et son pare-brise prennent un coup de jus.
+
+**Principe (tir à la fronde sur cible mobile).**
+1. *Montage* — avec les compagnons, on fixe la fronde : deux troncs d'arbre, deux élastiques de bretelle (le soutien-gorge au milieu fait la poche), et on règle la **tension** (rouge si trop tendue : l'élastique casse et claque).
+2. *Viser* — la souris ou le stick oriente le tir (azimut et élévation) ; une **jauge de tension** monte quand on garde le bouton enfoncé ; une trajectoire pointillée s'affiche (réduite si le **vent** souffle ; le vent change toutes les 20 s).
+3. *Relâcher* — une seule touche : relâcher lance la pastèque. **Un seul bouton** suffit : maintenir pour tendre, lâcher pour tirer.
+4. *Anticiper* — la voiture de Dylan roule à vitesse variable (45 à 80 km/h) ; il faut **tirer devant** (le temps de vol est de 1 à 2 s). Un bon tir donne un **éclaboussement** spectaculaire sur le capot, le toit ou le pare-brise ; un tir qui frôle fait un « SPLOUCH » dans le fossé.
+5. *Munitions* — dix pastèques en stock (caisses du marché) ; un coéquipier recharge pendant que l'autre vise. Une pastèque trop mûre éclate dans la poche (gag), une pastèque verte rebondit.
+6. *Riposte de Dylan* — après trois impacts, Dylan comprend d'où ça vient et fonce vers la fronde ; il faut l'arrêter en barrant la route ou en l'étourdissant d'un dernier tir au visage… de sa vitre (jamais au conducteur : seulement le pare-brise).
+7. *Fin* — Dylan s'arrête, descend, couvert de pastèque, lève les bras : « Cindy ?! » ; la Cindy, de loin, lève un doigt, remet ses lunettes de soleil.
+
+**Zones de dégâts (comiques).** Capot : essuie-glaces en folie ; toit : bruit sourd et dégoulinade ; pare-brise : l'écran devient tout rouge (le conducteur ouvre la fenêtre pour regarder) ; coffre : la pastèque roule. Chaque zone a son **score** et sa **réplique** de Dylan.
+
+**Coopération (1 à 4 joueurs).** Le tireur (vise et relâche), le chargeur (Gégé : roule les pastèques et règle la tension), le guetteur (Kévin Radio : annonce la vitesse et le vent), la Cindy elle-même (instructions et moral). Rôles vides tenus par des compagnons IA.
+
+**Règles de sécurité comiques.** Pas de piéton sur la route de la Pommeraie ; si une pastèque touche un passant ou la voiture de Kévin, **pénalité** et réplique de reproche ; la fronde est « conforme à la réglementation municipale » (un panneau le précise).
+
+**Médailles.** Or : sept impacts sur dix pastèques, trois zones touchées, aucune pénalité. Argent : cinq impacts. Bronze : trois impacts. Échec : moins de trois impacts ou deux pénalités.
+
+**Dialogues (exemples).**
+- LA CINDY (enfilant ses lunettes) : « J'ai trouvé un soutif. Un soutif m'a donné une idée. Dylan a eu une mauvaise idée. »
+- GÉGÉ : « C'est une fronde, ou une assurance de rentabilité ? — LA CINDY : C'est de l'ingénierie, Gégé. »
+- KÉVIN RADIO : « Vent d'ouest, douze nœuds. Dylan à cent mètres, soixante à l'heure. Je répète : il va très vite pour quelqu'un qui n'a pas d'avenir. »
+- GINETTE : « Tire devant, pas dessus ! Tu n'es pas à la fête foraine ! — LA CINDY : Je suis une artiste. »
+- DYLAN (voiture, vitres baissées) : « Salut les gars ! J'ai fait un truc nouveau avec mes jantes ! — SPLOUCH. — DYLAN : …Quelqu'un a mis du jus sur mon capot ? »
+- DYLAN (impact pare-brise) : « Je vois rouge ! Je vois du rouge ! C'est de la pastèque ou c'est ma vie qui défile ? »
+- LA CINDY (levant un doigt) : « Un point. Deux. Trois. Kenavo, mon grand. »
+- **Fin réussie** : « La voiture de Dylan sent la pastèque pour trois semaines. La Cindy déclare : « Une fronde, c'est comme un homme : ça se règle, ou ça casse. » »
+- **Fin ratée** : « La fronde casse à la dixième pastèque. Dylan passe en klaxonnant. La Cindy reprend le soutien-gorge : « Plan B : l'enquête, c'était plus simple. » »
+
+**Améliorations proposées.**
+1. **Ralenti de la réussite** — chaque impact déclenche un plan de caméra en ralenti sur la pastèque et la réaction de Dylan (réutilise les cinématiques « live_world »).
+2. **Modes de défi** — « sans vent », « avec une seule pastèque par minute », « tir à l'aveugle » (lunettes de soleil à l'écran).
+3. **Évolution de la fronde** — améliorations (sangles, contrepoids, viseur « artisanal ») achetées avec les points gagnés.
+4. **Climat dynamique** — vent, pluie, nuit : trajectoire et visibilité varient.
+5. **Rejouabilité** — journal des tirs, meilleure série, trajectoires rejouées dans la mission.
+6. **Intégration technique** — projectiles physiques déterministes (trajectoire balistique pure), `mission_m22.gd` basé sur la catapulte de la mission 9 (`arm_angle`, pivot), cible mobile suivant un itinéraire (comme le tracteur de la mission 1), éclaboussures en particules, tests de balistique (`qa/unit`) et de flux.
+
+---
+
+## Mission 23 — « Les sangliers contre-attaquent » *(néon : « aire de pique-nique, aire de panique »)*
+
+**Pitch.** Trois cars de touristes parisiens (les « Parigots » de la fiction, taquinés avec tendresse : cols roulés, appareils photo, chaussures de ville) déferlent sur l'**aire de repos de l'autoroute** à l'entrée du Pays de Frouch
+pour déjeuner sur l'herbe. Mais le coin est à la **harde de sangliers** de Frouch. Cette fois, c'est elle qui passe à l'offensive : **effrayer les touristes**, abîmer le pique-nique et leur donner l'envie de repartir.
+Une **mission en inversion** (comme la mission 8, où l'on joue l'oie) : le joueur est le **sanglier meneur**. Comédie de chaos : personne n'est blessé, on les fait seulement hurler, courir et perdre leur déjeuner.
+
+**Principe (chaos organisé, panique de foule).**
+1. *Le rôle* — on contrôle un sanglier (vitesse, charge, groin) ; un bouton **GROIN !** appelle les sangliers proches (comme le « HONK ! » de la mission 8), ils suivent le meneur. Harde de 3 à 8 sangliers selon l'avancement.
+2. *Les touristes* — foule de 40 à 60 personnages (MultiMesh pour la foule lointaine, modèles complets en proche) répartis en groupes de 3 à 6 ; chaque groupe a une **jauge de calme** (0 à 100) ; la jauge monte quand ils ont leur pique-nique et descend quand ils s'inquiètent.
+3. *Les actions du sanglier* —
+   - **Charge** (touche principale, avec élan) : renverse un pliant ou une table (éclats de nappe, bouteilles qui roulent) ;
+   - **Fouiner** (touche d'interaction) : ouvre un panier de pique-nique, attrape un sandwich, renverse la salade (bruit « SCHLOUF »), pourrit le déjeuner d'un groupe ;
+   - **Crever un pneu** : mordre ou donner un coup de défense dans le flanc du car (sifflement, le car s'affaisse d'un côté) ; **une fois les 4 pneus d'un car crevés, il ne repart plus** ; gag : le chauffeur sort avec une chambre à air de dépannage ;
+   - **Cri de la harde** (touche spéciale) : fait fuir les groupes proches, avec temps de recharge ;
+   - **Vol de baguette** : un sanglier prend une baguette et file (les touristes la suivent du regard puis courent derrière, ce qui les éloigne des cars).
+4. *Panique en chaîne* — une réaction en chaîne : un cri propage la peur dans un rayon de 8 m ; un groupe paniqué en entraîne d'autres ; **un touriste qui crie** attire l'attention de tous.
+5. *Les dangers pour le sanglier* — le **chasseur** (alarme) : si trop de bruit (jauge « sirène »), un chasseur arrive avec un klaxon à mains, pas d'arme ; il faut se **cacher dans les buissons** ou **faire diversion** ; un **sanglier capturé** est « immobilisé » dix secondes (filet à papillons comique).
+6. *Fin* — la mission est réussie quand **les trois cars sont immobilisés** *et* que la jauge de calme moyenne passe sous 30 %, ou quand tous les touristes ont quitté l'aire à pied (cinématique : colonne qui marche vers l'échangeur, sacs à dos et appareils photo en l'air).
+
+**Coopération (1 à 4 joueurs).** Meneur (charge et cris), fouineur (pique-nique), crevaison (pneus), éclaireur (surveille le chasseur et les groupes). Dans le mode solo, des sangliers IA suivent des ordres simples (suis-moi / attaque ce groupe / cache-toi).
+
+**Médailles.** Or : trois cars immobilisés, tous les déjeuners pourris, aucun sanglier capturé, moins de 6 min. Argent : trois cars. Bronze : deux cars. Échec : alarme maximale ou temps écoulé (8 min).
+
+**Dialogues (exemples).**
+- KÉVIN RADIO (voix de documentaire animalier) : « Voici le sanglier de Frouch, majestueux, patient, et profondément contrarié par un sandwich au saumon. »
+- UN TOURISTE : « Chérie, il y a un cochon ! — SA FEMME : Un sanglier, Philippe. C'est plus rapide. »
+- UN CHAUFFEUR : « Pas mon pneu ! Pas mon pneu ! J'en ai changé trois cette semaine ! »
+- UN GAMIN : « Papa, il m'a volé mon goûter. — PAPA : Tu as un sac plein de goûters. — LE GAMIN : Le sien était à moi. »
+- LE CHASSEUR (klaxon) : « Pouët ! Pouët ! Les gars, on s'calme ! — UN SANGLIER : GROIN. — LE CHASSEUR : Y'en a un qui m'a répondu. »
+- UNE TOURISTE : « Il faut appeler quelqu'un. — UN AUTRE : Qui ? — LA TOURISTE : Je ne sais pas. Quelqu'un. »
+- GINETTE (en voix off) : « Ils sont gentils, les Parisiens. Il faut juste qu'ils comprennent que la campagne, c'est chez nous. »
+- **Fin réussie** : « Les Parisiens repartent à pied vers l'échangeur. Un car reste sur l'aire : il est devenu une cabane à sangliers. »
+- **Fin ratée** : « Le chasseur klaxonne, les sangliers se dispersent, les Parisiens finissent leur sandwich. Le chef de la harde grogne : « On reviendra. » »
+
+**Sons et effets.** Groin, galop, bruit de pneu qui se dégonfle, bouteilles qui roulent, cris comiques de foule, klaxon du chasseur, musique de documentaire animalier en ouverture ; onomatopées limitées (« SCHLOUF ! », « PSSSSSH »).
+
+**Améliorations proposées.**
+1. **Aire d'autoroute crédible** — station-service, tables de pique-nique, bacs à ordures, aire de jeux, toilettes, rampes d'accès ; placement dans un site dégagé (même méthode que le stade).
+2. **Lecture de la foule** — chaque groupe a une couleur (gilets, casquettes) et une humeur ; l'IA des touristes réagit aux actions (se regroupe, protège le pique-nique, cherche un employé).
+3. **Rejouabilité** — scénarios aléatoires (météo, nombre de cars, heure), défi « zéro pneu » (que des pique-niques) ou « zéro pique-nique » (que des pneus).
+4. **Accessibilité** — mode « chaos simplifié » (un seul bouton de charge automatique) et indicateurs visuels des zones de panique.
+5. **Intégration technique** — inverse la logique de la mission 8 (meneur, troupeau, honk) ; foule via la vie ambiante étendue ; modèles de cars dans `prop_kit.gd` ; pneus crevables (état par roue, affaissement animé) ; tests de flux (`m23_flow.gd`) et d'IA.
+
+---
+
+## Mission 24 — « Ta mère la caissière » *(néon : « Judith est à la caisse, Judith voit tout »)*
+
+**Pitch.** Judith, caissière **et** agent de sécurité du supermarché du Pays de Frouch (deux casquettes, un seul gilet), tient la caisse 3 un samedi de rush. Elle doit **scanner, ensacher, encaisser**… et **alerter la police dès qu'elle voit un vol**.
+Le joueur **est Judith** : une mission de **multitâche comique** (façon « caisse sous pression » mêlée à de la surveillance), où les voleurs sont maladroits, très mal cachés, et presque tous des habitués du village (Kévin, Dylan, la Cindy, un touriste, un
+enfant avec un goûter, Mémé Odette avec un bonbon). Personne n'est blessé : on **alerte**, la gendarmerie arrive, un petit mot et un « rangez ça » suffisent.
+
+**Principe (deux activités en simultané).**
+1. *Encaisser* — la file avance : on **scanne** les articles (appui sur E à chaque article), on **ensache**, on **rend la monnaie** (mini-jeu de comptage rapide) ; chaque client a une **patience** (visage, soupir, tapotement de pied) ; un client oublié part en râlant.
+2. *Surveiller* — l'écran de surveillance (en haut à gauche) montre 4 caméras (rayon charcuterie, rayon boissons, allée centrale, sortie) ; le **miroir convexe** du magasin révèle les angles morts ; on repère un voleur **en le gardant dans le champ** quelques secondes.
+3. *Alerter* — **une seule touche** (défaut : Espace, remappable) : « ALERTE ». On pointe d'abord la cible (clic ou viser avec le stick) puis on appuie ; un **timer de 8 s** simule la procédure téléphone → la gendarmerie arrive. Une **fausse alerte** (client innocent) coûte de la **réputation** (clients vexés, gendarme agacé).
+4. *Types de voleurs* — le **petit malin** (baguette dans la manche), le **gamin** (goûter dans la poche), le **duo** (un distrait, l'autre pique), le **« j'avais pas vu l'étiquette »** (échange des prix), le **faux client** (scanne un article, en glisse deux), le **fantôme** (se cache dans l'allée), le **grand-père distrait** (a juste oublié de payer). Les voleurs ont des **tics** repérables (regards fuyants, manches gonflées, démarche de crabe).
+5. *Escalade* — le rush augmente : files plus longues, voleurs plus malins (ils coopèrent, se placent derrière le miroir convexe, utilisent des diversions : renverser un caddie, demander la monnaie).
+6. *La police (gendarme local)* — arrive en 8 s après l'alerte, repère le suspect (marqueur) et fait une remarque comique ; si trop de fausses alertes, le gendarme refuse de venir (jauge « crédibilité »).
+
+**Coopération (1 à 4 joueurs).** Judith (caisse), l'agent à l'écran (surveille les caméras et signale les cibles), le gars des rayons (patrouille et neutralise doucement un voleur : « Monsieur, vous avez oublié quelque chose »), le gendarme (arrive). Rôles vides tenus par des compagnons IA.
+
+**Médailles.** Or : 90 % de clients servis, 8 voleurs sur 10 repérés, 0 fausse alerte. Argent : 80 % de clients, 6 voleurs. Bronze : 70 % de clients, 4 voleurs. Échec : moins de 60 % de clients servis, ou deux fausses alertes graves.
+
+**Dialogues (exemples).**
+- JUDITH : « Bonjour. Votre carte ? Vos sacs ? Votre ticket ? Votre conscience ? »
+- KÉVIN (client suspect, manche gonflée) : « Je n'ai rien dans la manche. — JUDITH : Monsieur, votre manche est enceinte. »
+- DYLAN (au scanner) : « Oups, j'ai oublié de payer le jambon. Mais je l'ai mangé, donc c'est fini. — JUDITH : Je prends la carte. »
+- LA CINDY : « Je cherche mon soutien-gorge. — JUDITH : Ce n'est pas la bonne caisse. »
+- LE GENDARME : « C'est quoi, l'urgence ? — JUDITH : Un homme avec un fromage dans la manche. — LE GENDARME : Un camembert ? — JUDITH : Un reblochon. — LE GENDARME : …ça change tout. »
+- UN ENFANT : « Maman, j'ai pris un bonbon. — LA MÈRE : Rends-le. — L'ENFANT : Mais il est déjà mort. »
+- MÉMÉ ODETTE (un bonbon dans la main) : « Je le prends pour le goûter de ma voisine. — JUDITH : Madame, on va dire que c'est un cadeau de la maison. »
+- KÉVIN RADIO (haut-parleur du magasin) : « Attention clients : en caisse 3, une dame regarde tout le monde comme si elle avait un radar. Elle est sympathique. »
+- LA PETITE MUSIQUE DU MAGASIN : « Ta mère la caissière, elle scanne avec le sourire. »
+- **Fin réussie** : « Médaille de la vigilance. Judith est promue « responsable Caisse, Sécurité et Paix des Ménages ». »
+- **Fin ratée** : « Le magasin a perdu douze baguettes, un reblochon et trois pots de moutarde. Judith dit : « Demain, je prends le gros miroir. » »
+
+**Gags récurrents.** Le miroir convexe qui déforme tout ; la phrase d'ouverture de Judith (« Votre conscience ? ») ; le gendarme qui arrive toujours quand le voleur est déjà parti ; un voleur régulier (un goûter par jour) que tout le monde connaît ; le tic « manche enceinte ».
+
+**Améliorations proposées.**
+1. **Écran de surveillance crédible** — flux caméras réels (SubViewport) avec grain de vidéo ; zoom ; marquage d'un suspect.
+2. **Variété de caisses** — caisse rapide (moins de 10 articles), caisse automatique en panne (gag), caisse « familles » avec poussettes.
+3. **Mode « rush »** — fêtes et soldes avec foule multipliée ; défi « 0 fausse alerte ».
+4. **Accessibilité** — mode « suivi automatique » (le curseur suit le voleur repéré), grossissement de l'écran de surveillance, signaux sonores différents par type de voleur.
+5. **Intégration technique** — réutilise le supermarché de la mission 6 (`prop: supermarket`, clients, files) et les cônes de vision de `StealthSenses` (inversés : c'est Judith qui voit) ; état serveur (clients, voleurs, alertes) ; tests de flux (`m24_flow.gd`) et de logique pure (détection d'un vol en vue, délai d'alerte, crédibilité).
+
+---
+
 ## Banque d'insultes « beauf » (tendres, jamais haineuses)
 
 À distribuer dans les dialogues et les réactions de la foule. Règle d'écriture : on se moque d'un comportement ou d'un travers (fanfaron, radin, gourmand,

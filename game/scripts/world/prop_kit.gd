@@ -913,7 +913,6 @@ static func crossing_signs() -> PropKit:
 static func goose_pond() -> PropKit:
 	var k := PropKit.new()
 	k.add_cyl(7.5, 7.5, 0.1, Vector3(0, 0.03, 0), Color(0.36, 0.6, 0.78), Vector3.ZERO, 18)
-	k.add_cyl(8.2, 8.2, 0.06, Vector3(0, 0.0, 0), Color(0.5, 0.42, 0.28), Vector3.ZERO, 18)
 	for i in 14:
 		var a := float(i) * 0.9
 		var r := 7.0 + 0.8 * sin(float(i) * 2.3)
@@ -1288,4 +1287,169 @@ static func camembert() -> PropKit:
 	k.add_cyl(0.17, 0.17, 0.07, Vector3(0, 0.035, 0), Color(0.93, 0.9, 0.78), Vector3.ZERO, 10)
 	k.add_cyl(0.18, 0.18, 0.02, Vector3(0, 0.01, 0), Color(0.78, 0.62, 0.35), Vector3.ZERO, 10)
 	k.add_cyl(0.11, 0.11, 0.01, Vector3(0, 0.074, 0), Color(0.88, 0.2, 0.18), Vector3.ZERO, 8)
+	return k
+
+
+# --- Mission 17 « Le Picogny FC » : stade communal, buvette, toilettes sèches ---------------------------------------------------------------
+
+const STADE_L := 96.0           # terrain de foot communal (un peu plus petit que le règlementaire)
+const STADE_W := 58.0
+
+
+## Segment de ligne blanche au sol, de `a` à `b` (plan XZ), épaisseur 0,14 m.
+func _line(a: Vector2, b: Vector2, y: float, color: Color, width := 0.14) -> PropKit:
+	var d := b - a
+	var m := (a + b) * 0.5
+	return add_box(Vector3(d.length() + width, 0.03, width), Vector3(m.x, y, m.y), color, Vector3(0, -atan2(d.y, d.x), 0))
+
+
+## Stade communal. Repère : origine au centre du terrain (au sol), +X le long du terrain (buts en x = ±48), tribune du côté +Z, buvette et toilettes à l'extérieur.
+## Un terrain fauché en bandes, ses lignes, deux buts avec filets, drapeaux de coin, deux abris de touche, une tribune en bois à toit, une barrière blanche,
+## quatre mâts d'éclairage et un tableau d'affichage derrière le but ouest (le texte est ajouté par la mission).
+static func stade() -> PropKit:
+	var k := PropKit.new()
+	var L := STADE_L * 0.5
+	var W := STADE_W * 0.5
+	var g1 := Color(0.36, 0.62, 0.26)
+	var g2 := Color(0.31, 0.56, 0.22)
+	var white := Color(0.97, 0.97, 0.95)
+	# Pelouse : une dalle de bordure, puis des bandes fauchées en alternance (jamais deux surfaces au même niveau : bandes à 0,08 et 0,09).
+	k.add_box(Vector3(STADE_L + 10.0, 0.06, STADE_W + 10.0), Vector3(0, 0.03, 0), Color(0.3, 0.5, 0.22))
+	var n_bands := 12
+	for i in n_bands:
+		var w := STADE_L / float(n_bands)
+		k.add_box(Vector3(w, 0.04, STADE_W), Vector3(-L + w * (float(i) + 0.5), 0.08 + 0.01 * float(i % 2), 0), g1 if i % 2 == 0 else g2)
+	# Lignes : pourtour, médiane, rond central, surfaces de réparation et de but, points de pénalty.
+	var y := 0.115
+	k._line(Vector2(-L, -W), Vector2(L, -W), y, white)
+	k._line(Vector2(-L, W), Vector2(L, W), y, white)
+	k._line(Vector2(-L, -W), Vector2(-L, W), y, white)
+	k._line(Vector2(L, -W), Vector2(L, W), y, white)
+	k._line(Vector2(0, -W), Vector2(0, W), y, white)
+	var prev := Vector2(9.15, 0)
+	for i in range(1, 25):
+		var a := TAU * float(i) / 24.0
+		var cur := Vector2(cos(a), sin(a)) * 9.15
+		k._line(prev, cur, y, white)
+		prev = cur
+	for sx in [-1.0, 1.0]:
+		var gx: float = sx * L
+		k._line(Vector2(gx, -20.15), Vector2(gx - sx * 16.5, -20.15), y, white)
+		k._line(Vector2(gx, 20.15), Vector2(gx - sx * 16.5, 20.15), y, white)
+		k._line(Vector2(gx - sx * 16.5, -20.15), Vector2(gx - sx * 16.5, 20.15), y, white)
+		k._line(Vector2(gx, -9.16), Vector2(gx - sx * 5.5, -9.16), y, white)
+		k._line(Vector2(gx, 9.16), Vector2(gx - sx * 5.5, 9.16), y, white)
+		k._line(Vector2(gx - sx * 5.5, -9.16), Vector2(gx - sx * 5.5, 9.16), y, white)
+		k.add_box(Vector3(0.4, 0.03, 0.4), Vector3(gx - sx * 11.0, y, 0), white)
+		# But : deux poteaux, une barre, un filet en trois pans.
+		var net := Color(0.86, 0.88, 0.9)
+		for z in [-3.66, 3.66]:
+			k.add_cyl(0.06, 0.06, 2.44, Vector3(gx, 1.22, z), white, Vector3.ZERO, 8)
+			k.add_box(Vector3(2.2, 0.03, 0.03), Vector3(gx + sx * 1.1, 2.0, z), net)
+		k.add_box(Vector3(0.12, 0.12, 7.44), Vector3(gx, 2.44, 0), white)
+		k.add_box(Vector3(0.03, 2.4, 7.3), Vector3(gx + sx * 2.1, 1.2, 0), net)
+		k.add_box(Vector3(2.2, 0.03, 7.3), Vector3(gx + sx * 1.1, 2.42, 0), net)
+		for z in [-3.66, 3.66]:
+			k.add_box(Vector3(2.2, 2.4, 0.03), Vector3(gx + sx * 1.1, 1.2, z), net)
+		# Drapeaux de coin.
+		for sz in [-1.0, 1.0]:
+			k.add_cyl(0.025, 0.025, 1.5, Vector3(gx, 0.75, sz * W), white, Vector3.ZERO, 5)
+			k.add_box(Vector3(0.3, 0.22, 0.02), Vector3(gx - sx * 0.15, 1.35, sz * W), Color(0.9, 0.2, 0.15))
+	# Barrière blanche (poteaux et deux lisses), ouverte au milieu côté +Z (l'entrée), et mâts d'éclairage aux quatre coins.
+	var FX := L + 6.0
+	var FZ := W + 6.0
+	var rail := Color(0.94, 0.94, 0.92)
+	for side in 4:
+		var pts: Array = []
+		match side:
+			0: pts = [Vector2(-FX, -FZ), Vector2(FX, -FZ)]
+			1: pts = [Vector2(FX, -FZ), Vector2(FX, FZ)]
+			2: pts = [Vector2(FX, FZ), Vector2(-FX, FZ)]
+			3: pts = [Vector2(-FX, FZ), Vector2(-FX, -FZ)]
+		var a: Vector2 = pts[0]
+		var b: Vector2 = pts[1]
+		var len := a.distance_to(b)
+		var steps := int(len / 4.0)
+		for s in steps + 1:
+			var p := a.lerp(b, float(s) / float(steps))
+			if side == 2 and absf(p.x) < 4.0:
+				continue
+			k.add_cyl(0.05, 0.05, 1.1, Vector3(p.x, 0.55, p.y), rail, Vector3.ZERO, 5)
+		for h in [0.5, 0.95]:
+			if side == 2:
+				k.add_box(Vector3(FX - 4.0, 0.06, 0.06), Vector3((FX + 4.0) * 0.5, h, FZ), rail)
+				k.add_box(Vector3(FX - 4.0, 0.06, 0.06), Vector3(-(FX + 4.0) * 0.5, h, FZ), rail)
+			else:
+				var m := (a + b) * 0.5
+				k.add_box(Vector3(len if side % 2 == 0 else 0.06, 0.06, 0.06 if side % 2 == 0 else len), Vector3(m.x, h, m.y), rail)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			k.add_cyl(0.14, 0.2, 14.0, Vector3(sx * (FX + 2.0), 7.0, sz * (FZ + 2.0)), Color(0.45, 0.47, 0.5), Vector3.ZERO, 8)
+			k.add_box(Vector3(2.4, 0.5, 1.4), Vector3(sx * (FX + 2.0), 14.3, sz * (FZ + 2.0)), Color(0.35, 0.36, 0.4))
+			k.add_box(Vector3(2.0, 0.2, 1.1), Vector3(sx * (FX + 1.7), 14.0, sz * (FZ + 1.7)), Color(1.0, 0.95, 0.75), Vector3.ZERO, true)
+	# Abris de touche (deux bancs sous un toit) côté +Z, de part et d'autre de la médiane.
+	for bx in [-14.0, 14.0]:
+		k.add_box(Vector3(7.0, 0.1, 1.5), Vector3(bx, 0.55, W + 2.2), Color(0.5, 0.36, 0.22))
+		k.add_box(Vector3(7.0, 0.7, 0.1), Vector3(bx, 1.0, W + 2.9), Color(0.55, 0.4, 0.25))
+		k.add_box(Vector3(7.4, 0.12, 2.2), Vector3(bx, 2.5, W + 2.3), Color(0.85, 0.85, 0.88), Vector3(0.12, 0, 0))
+		for dx in [-3.4, 3.4]:
+			k.add_cyl(0.05, 0.05, 2.5, Vector3(bx + dx, 1.25, W + 3.0), Color(0.4, 0.42, 0.46), Vector3.ZERO, 5)
+	# Tribune en bois derrière la barrière (côté +Z) : six gradins, toit à poteaux, banderole.
+	var tz := FZ + 3.0
+	var wood := Color(0.62, 0.44, 0.26)
+	var dark := Color(0.4, 0.28, 0.17)
+	for row in 6:
+		k.add_box(Vector3(34.0, 0.45 + 0.45 * float(row), 1.0), Vector3(0, (0.45 + 0.45 * float(row)) * 0.5, tz + 1.0 * float(row)), wood if row % 2 == 0 else dark)
+	for px in [-16.0, -8.0, 0.0, 8.0, 16.0]:
+		k.add_cyl(0.12, 0.12, 6.0, Vector3(px, 3.0, tz + 6.4), dark, Vector3.ZERO, 6)
+	k.add_box(Vector3(36.0, 0.18, 8.0), Vector3(0, 6.1, tz + 3.0), Color(0.78, 0.2, 0.18), Vector3(-0.15, 0, 0))
+	k.add_box(Vector3(36.0, 0.9, 0.1), Vector3(0, 1.6, tz - 0.3), Color(0.15, 0.3, 0.62))              # banderole bleue
+	# Tableau d'affichage derrière le but ouest.
+	k.add_cyl(0.1, 0.1, 5.0, Vector3(-FX - 3.0, 2.5, -4.0), dark, Vector3.ZERO, 6)
+	k.add_cyl(0.1, 0.1, 5.0, Vector3(-FX - 3.0, 2.5, 4.0), dark, Vector3.ZERO, 6)
+	k.add_box(Vector3(0.3, 2.8, 11.0), Vector3(-FX - 3.0, 6.2, 0), Color(0.12, 0.13, 0.17))
+	return k
+
+
+## Buvette : comptoir avec auvent rayé, étagères de gobelets, fûts, tireuse, caisse et marques de file d'attente au sol. +Z = côté clients (la file).
+static func buvette() -> PropKit:
+	var k := PropKit.new()
+	var wood := Color(0.6, 0.42, 0.25)
+	var dark := Color(0.36, 0.25, 0.16)
+	k.add_box(Vector3(9.0, 0.2, 5.0), Vector3(0, 0.1, -0.5), Color(0.55, 0.5, 0.42))                          # plancher
+	k.add_box(Vector3(8.4, 1.1, 0.9), Vector3(0, 0.75, 1.4), wood)                                           # comptoir
+	k.add_box(Vector3(8.6, 0.08, 1.1), Vector3(0, 1.32, 1.4), dark)                                          # plateau
+	k.add_box(Vector3(8.4, 2.4, 0.15), Vector3(0, 1.4, -2.9), dark)                                          # mur du fond
+	for sx in [-4.2, 4.2]:
+		k.add_box(Vector3(0.15, 2.4, 4.6), Vector3(sx, 1.4, -0.5), dark)                                     # côtés
+	for s in 3:
+		k.add_box(Vector3(7.6, 0.06, 0.5), Vector3(0, 1.0 + 0.55 * float(s), -2.6), wood)                    # étagères
+		for q in 8:
+			k.add_cyl(0.09, 0.07, 0.16, Vector3(-3.4 + float(q) * 0.97, 1.1 + 0.55 * float(s), -2.6), Color(0.95, 0.95, 0.9), Vector3.ZERO, 6)   # gobelets
+	for q in 4:
+		k.add_cyl(0.42, 0.42, 0.9, Vector3(-3.0 + float(q) * 2.0, 0.65, -1.4), Color(0.45, 0.3, 0.18), Vector3.ZERO, 10)    # fûts
+		k.add_cyl(0.44, 0.44, 0.06, Vector3(-3.0 + float(q) * 2.0, 0.95, -1.4), Color(0.7, 0.7, 0.72), Vector3.ZERO, 10)
+	k.add_cyl(0.08, 0.08, 0.5, Vector3(0, 1.62, 1.5), Color(0.8, 0.8, 0.82), Vector3.ZERO, 6)                # tireuse
+	k.add_box(Vector3(0.3, 0.25, 0.2), Vector3(2.5, 1.5, 1.5), Color(0.25, 0.25, 0.3))                       # caisse
+	for q in 14:                                                                                             # auvent rayé rouge et crème
+		k.add_box(Vector3(0.66, 0.1, 2.6), Vector3(-4.3 + float(q) * 0.66, 3.0, 1.0), Color(0.82, 0.18, 0.15) if q % 2 == 0 else Color(0.97, 0.93, 0.82), Vector3(0.3, 0, 0))
+	for sx in [-4.2, 4.2]:
+		k.add_cyl(0.07, 0.07, 3.0, Vector3(sx, 1.5, 2.2), dark, Vector3.ZERO, 6)
+	for q in 3:                                                                                              # marques de file d'attente (un joueur à servir par marque)
+		k.add_box(Vector3(1.0, 0.03, 0.8), Vector3(-2.4 + float(q) * 2.4, 0.03, 3.1), Color(0.95, 0.8, 0.15))
+	return k
+
+
+## Toilettes sèches : trois cabines en bois côte à côte, portes à loquet et toit incliné. +Z = côté des portes.
+static func toilettes_seches() -> PropKit:
+	var k := PropKit.new()
+	var wood := Color(0.64, 0.5, 0.32)
+	var dark := Color(0.38, 0.27, 0.17)
+	for i in 3:
+		var x := -1.6 + float(i) * 1.6
+		k.add_box(Vector3(1.4, 2.3, 1.4), Vector3(x, 1.15, 0), wood)
+		k.add_box(Vector3(1.1, 1.9, 0.06), Vector3(x, 1.0, 0.72), dark)                                       # porte
+		k.add_box(Vector3(0.08, 0.2, 0.06), Vector3(x + 0.4, 1.0, 0.78), Color(0.8, 0.8, 0.82))               # loquet
+		k.add_box(Vector3(0.5, 0.18, 0.03), Vector3(x, 1.85, 0.76), Color(0.2, 0.7, 0.3))                     # voyant « libre » (la mission le passe au rouge)
+		k.add_box(Vector3(1.6, 0.1, 1.7), Vector3(x, 2.4, 0), dark, Vector3(0.08, 0, 0))                      # toit
 	return k

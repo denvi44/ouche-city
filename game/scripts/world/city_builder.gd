@@ -44,7 +44,8 @@ var grids := {}
 var bounds := Rect2()   # emprise couverte par les tuiles (repère local x, z)
 ## Routes carrossables (pour la vie ambiante) : [{"pts": PackedVector2Array, "width": float, "kind": String, "len": float}]
 var road_lines: Array = []
-var clear_lanes: Array = []                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
+var clear_lanes: Array = []
+var clear_circles: Array = []           # Vector3(x, z, rayon) : aucun arbre ni sous-bois (stade communal)                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
 ## Contours des bâtiments (PackedVector2Array) : la vie ambiante n'y place personne.
 var building_rings: Array = []
 ## Index spatial des bâtiments (cellules de 12 m -> contours) : sert aux trottoirs « jusqu'au mur ».
@@ -74,6 +75,78 @@ func register_tile(data: Dictionary) -> void:
 	grids["%d_%d" % [int(data.tile.x), int(data.tile.y)]] = {"origin": origin, "size": size, "res": res, "heights": heights}
 	var r := Rect2(origin, Vector2(size, size))
 	bounds = r if bounds.size == Vector2.ZERO else bounds.merge(r)
+
+
+## Plans d'eau : le relief est aplani sous chaque étang ou lac (un niveau d'eau unique, un lit creux, des berges qui remontent en pente douce), sinon l'eau,
+## dessinée à plat sur un versant, ressemblait à un mur bleu ou flottait au-dessus de la pente.
+var water_basins: Array = []              # {"ring": PackedVector2Array, "level": float}
+const WATER_DEPTH := 0.35                 # profondeur du lit sous le niveau de l'eau
+const WATER_BLEND := 12.0                 # m : largeur de la berge qui raccorde le lit au relief d'origine
+
+
+func flatten_basins(rings: Array) -> void:
+	water_basins.clear()
+	for ring: PackedVector2Array in rings:
+		if ring.size() < 3:
+			continue
+		var c := Vector2.ZERO
+		for p in ring:
+			c += p
+		c /= float(ring.size())
+		var shore: Array = []
+		for p in ring:
+			var out := (p - c).normalized() * 8.0
+			shore.append(height_at(p.x + out.x, p.y + out.y))
+		shore.sort()
+		water_basins.append({"ring": ring, "level": float(shore[int(shore.size() * 0.25)]) - 0.3})
+	for b in water_basins:
+		_apply_basin(b)
+
+
+func _apply_basin(b: Dictionary) -> void:
+	var ring: PackedVector2Array = b.ring
+	var level: float = b.level
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in ring:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	lo -= Vector2(WATER_BLEND, WATER_BLEND)
+	hi += Vector2(WATER_BLEND, WATER_BLEND)
+	for key in grids:
+		var g: Dictionary = grids[key]
+		var res: int = g.res
+		var step: float = float(g.size) / float(res - 1)
+		var o: Vector2 = g.origin
+		if o.x > hi.x or o.y > hi.y or o.x + float(g.size) < lo.x or o.y + float(g.size) < lo.y:
+			continue
+		var hs: Array = g.heights
+		var i0 := maxi(int(floor((lo.x - o.x) / step)), 0)
+		var i1 := mini(int(ceil((hi.x - o.x) / step)), res - 1)
+		var j0 := maxi(int(floor((lo.y - o.y) / step)), 0)
+		var j1 := mini(int(ceil((hi.y - o.y) / step)), res - 1)
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var q := Vector2(o.x + float(i) * step, o.y + float(j) * step)
+				var idx := j * res + i
+				if Geometry2D.is_point_in_polygon(q, ring):
+					hs[idx] = level - WATER_DEPTH
+					continue
+				var d := INF
+				for k in ring.size():
+					d = minf(d, Geometry2D.get_closest_point_to_segment(q, ring[k], ring[(k + 1) % ring.size()]).distance_to(q))
+				if d < WATER_BLEND:
+					var t := d / WATER_BLEND
+					t = t * t * (3.0 - 2.0 * t)
+					hs[idx] = lerpf(level - 0.1, float(hs[idx]), t)
+
+
+## Niveau d'eau du plan d'eau dont le contour a ce premier sommet (-INF s'il n'y en a pas).
+func water_level_of(first: Vector2) -> float:
+	for b in water_basins:
+		if (b.ring as PackedVector2Array)[0].distance_to(first) < 0.05:
+			return float(b.level)
+	return -INF
 
 
 ## Hauteur du sol (m, relative à l'altitude de référence) en tout point.
@@ -375,6 +448,46 @@ func _add_polygon(st: SurfaceTool, poly: PackedVector2Array, height: Callable, u
 		_tri(st, a, b, c, n, p0, p1, p2)
 
 
+## Comme `_add_polygon`, mais chaque triangle est subdivisé jusqu'à des arêtes de `maxlen` m : la surface épouse le relief (un grand triangle ne dépend que de la hauteur
+## de ses trois sommets, il traversait donc le terrain, cachait l'eau et faisait des plaques d'herbe sombres qui se chevauchaient).
+func _add_polygon_draped(st: SurfaceTool, poly: PackedVector2Array, height: Callable, maxlen := 6.0) -> void:
+	var idx := Geometry2D.triangulate_polygon(poly)
+	if idx.is_empty():
+		idx = Geometry2D.triangulate_delaunay(poly)
+	for t in range(0, idx.size() - 2, 3):
+		_draped_tri(st, poly[idx[t]], poly[idx[t + 1]], poly[idx[t + 2]], height, maxlen, 0)
+
+
+func _draped_tri(st: SurfaceTool, p0: Vector2, p1: Vector2, p2: Vector2, height: Callable, maxlen: float, depth: int) -> void:
+	var l01 := p0.distance_to(p1)
+	var l12 := p1.distance_to(p2)
+	var l20 := p2.distance_to(p0)
+	var longest := maxf(l01, maxf(l12, l20))
+	if longest > maxlen and depth < 8:
+		if longest == l01:
+			var m := (p0 + p1) * 0.5
+			_draped_tri(st, p0, m, p2, height, maxlen, depth + 1)
+			_draped_tri(st, m, p1, p2, height, maxlen, depth + 1)
+		elif longest == l12:
+			var m := (p1 + p2) * 0.5
+			_draped_tri(st, p0, p1, m, height, maxlen, depth + 1)
+			_draped_tri(st, p0, m, p2, height, maxlen, depth + 1)
+		else:
+			var m := (p2 + p0) * 0.5
+			_draped_tri(st, p0, p1, m, height, maxlen, depth + 1)
+			_draped_tri(st, m, p1, p2, height, maxlen, depth + 1)
+		return
+	var a := Vector3(p0.x, height.call(p0), p0.y)
+	var b := Vector3(p1.x, height.call(p1), p1.y)
+	var c := Vector3(p2.x, height.call(p2), p2.y)
+	var n := (b - a).cross(c - a).normalized()
+	if n.y < 0.0:
+		n = -n
+	if n == Vector3.ZERO:
+		return
+	_tri(st, a, b, c, n, p0, p1, p2)
+
+
 ## Clocher carré surmonté d'une flèche, à l'extrémité ouest du faîtage.
 func _add_church_tower(ring: PackedVector2Array, m: Dictionary, h: float, ground: float) -> void:
 	var axis: Vector2 = m.axis
@@ -605,7 +718,12 @@ func add_road(r: Dictionary) -> void:
 
 func add_vegetation(v: Dictionary) -> void:
 	var poly := to_ring(v.polygon)
-	_add_polygon(_tool(VEG_MAT.get(v.kind, "vert_bocage")), poly, func(p): return height_at(p.x, p.y) + Y_VEGETATION, Vector3.ZERO)
+	if str(v.kind) == "water":
+		var lvl := water_level_of(poly[0])
+		if lvl > -INF:        # eau à plat au niveau du bassin (et non plaquée sur la pente)
+			_add_polygon(_tool(VEG_MAT.get("water", "eau")), poly, func(_p): return lvl + 0.02, Vector3.ZERO)
+			return
+	_add_polygon_draped(_tool(VEG_MAT.get(v.kind, "vert_bocage")), poly, func(p): return height_at(p.x, p.y) + Y_VEGETATION)
 
 
 ## Centres des enseignes : les lampadaires s'en écartent (renseigné par `build_city`).
@@ -873,6 +991,8 @@ func _build_undergrowth(points: Array, roads: Array) -> Node3D:
 	for k in kits:
 		groups[k] = []
 	for p in points:
+		if _in_clear_circle(Vector2(float(p[0]), float(p[1]))):
+			continue
 		for j in 2:                           # jusqu'à deux végétaux au pied de chaque arbre
 			var h := _hash01("%s~%s~%d" % [p[0], p[1], j])
 			if h > 0.85:
@@ -948,7 +1068,7 @@ func _build_trees(points: Array, roads := []) -> Node3D:
 		for ln in clear_lanes:
 			if Geometry2D.get_closest_point_to_segment(Vector2(x, z), ln[0], ln[1]).distance_to(Vector2(x, z)) < 5.0:
 				in_lane = true
-		if in_lane:
+		if in_lane or _in_clear_circle(Vector2(x, z)):
 			continue
 		groups[sp].append(Transform3D(Basis(Vector3.UP, h2 * TAU) * Basis.from_scale(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 0.05, z)))
 		if _on_roadway(Vector2(x, z), roads):
@@ -965,6 +1085,58 @@ func _build_trees(points: Array, roads := []) -> Node3D:
 		holder.name = "Arbres_%d" % sp
 		root.add_child(holder)
 		StreetFurniture._multimesh_cells(holder, "Arbre_%d" % sp, StreetFurniture.kit(kits[sp]), groups[sp], 70.0, 260.0)
+	return root
+
+
+func _in_clear_circle(p: Vector2) -> bool:
+	for c: Vector3 in clear_circles:
+		if p.distance_to(Vector2(c.x, c.y)) < c.z:
+			return true
+	return false
+
+
+## Stade municipal (POI portant `prop: stade`) : terrain de foot, tribune, buvette et toilettes sèches, nivelés sur un socle (le terrain est en pente douce).
+## Toujours présent (c'est un équipement du village) ; la mission 17 y place ses joueurs et son service à la buvette.
+const STADE_BUVETTE := Vector3(40.0, 0.0, 47.0)        # repères locaux du stade (centre du terrain, +X le long du terrain, +Z côté tribune)
+const STADE_TOILETTES := Vector3(58.0, 0.0, 47.0)
+
+
+func build_stadium(pois: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Stades"
+	for p in pois:
+		if str(p.get("prop", "")) != "stade":
+			continue
+		var x := float(p.position[0])
+		var z := float(p.position[1])
+		var n := Node3D.new()
+		n.name = "Stade_" + str(p.id)
+		n.position = Vector3(x, height_at(x, z), z)
+		n.rotation.y = float(p.get("facing", 0.0))
+		n.set_meta("poi", p)
+		n.add_child(PropKit.stade().build())
+		var bu := PropKit.buvette().build()
+		bu.name = "Buvette"
+		bu.position = STADE_BUVETTE
+		n.add_child(bu)
+		var wc := PropKit.toilettes_seches().build()
+		wc.name = "Toilettes"
+		wc.position = STADE_TOILETTES
+		n.add_child(wc)
+		# Collisions : tribune, comptoir de la buvette, cabines (le reste se traverse).
+		var body := StaticBody3D.new()
+		body.name = "Collisions"
+		for spec in [[Vector3(34.0, 3.0, 6.0), Vector3(0, 1.5, 38.0 + 3.0 + 2.5)], [Vector3(8.6, 1.4, 1.1), STADE_BUVETTE + Vector3(0, 0.9, 1.4)],
+				[Vector3(9.0, 3.0, 0.4), STADE_BUVETTE + Vector3(0, 1.5, -2.9)], [Vector3(4.8, 2.3, 1.4), STADE_TOILETTES + Vector3(0, 1.15, 0)]]:
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = spec[0]
+			cs.shape = bs
+			cs.position = spec[1]
+			body.add_child(cs)
+		n.add_child(body)
+		_seat_on_slope(n, 70.0, Color(0.38, 0.58, 0.28))        # socle de la couleur de l'herbe : le stade se fond dans le pré
+		root.add_child(n)
 	return root
 
 
@@ -1387,6 +1559,7 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"pond":
 			var pond := PropKit.goose_pond().build()
 			root.add_child(pond)
+			root.position.y += WATER_DEPTH - 0.05          # le lit de l'étang est creusé de WATER_DEPTH : le disque d'eau affleure au niveau voulu
 		"gare":
 			_add_gare(root)
 		"fumier":
@@ -1560,7 +1733,7 @@ const LIFT_PROPS := {"fete": 5.5, "stage": 4.5, "catapult": 4.0, "pyre": 3.0, "p
 
 
 ## Soulève `n` à la plus haute altitude du terrain sous son emprise (rayon `radius`) et lui donne un socle de terre pour combler le vide en aval.
-func _seat_on_slope(n: Node3D, radius: float) -> void:
+func _seat_on_slope(n: Node3D, radius: float, color := Color(0.55, 0.47, 0.34)) -> void:
 	var hc := height_at(n.position.x, n.position.z)
 	var hmax := hc
 	var hmin := hc
@@ -1575,7 +1748,7 @@ func _seat_on_slope(n: Node3D, radius: float) -> void:
 		return
 	n.position.y += lift
 	n.set_meta("lift", lift)
-	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(Color(0.55, 0.47, 0.34))))
+	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(color)))
 
 
 ## Socle de terre solide en tronc de pyramide (pentes à ~30° : on y monte à pied). Sommet à y = 0.02, il plonge de `depth` m.
@@ -1675,7 +1848,11 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 	sign_spots = []
 	landmark_buildings = {}
 	clear_lanes = []
+	clear_circles = []
 	if poi0 is Dictionary:
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "stade":
+				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), 100.0))
 		var lane := {}
 		for p in poi0.get("pois", []):
 			if p.id in ["drag_depart", "drag_arrivee"]:
@@ -1693,6 +1870,19 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		if data is Dictionary:
 			register_tile(data)
 			tiles.append(data)
+	var basins: Array = []
+	for data in tiles:
+		for v in data.vegetation:
+			if str(v.kind) == "water":
+				basins.append(to_ring(v.polygon))
+	if poi0 is Dictionary:
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "pond":                  # l'étang des oies : un disque de 12 m : la grille de relief fait 5 m, il faut un lit nettement plus large que le disque d eau (7,5 m)
+				var ring := PackedVector2Array()
+				for k in 24:
+					ring.append(Vector2(float(p.position[0]), float(p.position[1])) + Vector2.from_angle(TAU * float(k) / 24.0) * 12.0)
+				basins.append(ring)
+	flatten_basins(basins)
 	_index_rings(tiles)
 	for data in tiles:
 		root.add_child(build_tile(data))
@@ -1725,6 +1915,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				road_lines.append({"pts": pl, "width": float(rd.get("width", 5.0)), "kind": str(rd.kind), "len": ln, "sw": float(rd.get("sidewalk", 0.0))})
 		root.add_child(_build_road_barriers())
 		root.add_child(build_signs(poi.get("pois", []), ring_by_id))
+		root.add_child(build_stadium(poi.get("pois", [])))
 		root.add_child(build_landmarks(poi.get("pois", [])))
 		root.add_child(StreetFurniture.build_shops(poi.get("pois", []), height_at, all_rings, all_roads))
 		root.add_child(build_mission_markers(poi.get("pois", []), mission_id))

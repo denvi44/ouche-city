@@ -11,6 +11,7 @@ extends Node3D
 ## Hauteur totale ≈ 1,85 m (capsule de collision du joueur : 1,8 m).
 
 signal step_taken(side: int)
+signal fart_puffed(strength: float)          ## un nuage vient de partir (la mission compte les pets)
 signal wedgie_peak                  ## le slip est au plus haut : la mission y accroche le « OUILLE ! » et l'onomatopée
 
 const SHOULDER_Y := 1.4
@@ -34,6 +35,9 @@ var _briefs: MeshInstance3D          # le slip qu'on remonte (caché hors animat
 var _wedgie_t := -1.0
 var _pull_t := -1.0
 var _wedgie_peaked := false
+var _fart_t := -1.0
+var _fart_strength := 0.0
+const FART_DUR := 0.9
 const WEDGIE_DUR := 1.7
 const PULL_DUR := 0.7
 var _arm_l: Node3D
@@ -444,6 +448,16 @@ func play_pull() -> void:
 	_pull_t = 0.0
 
 
+## Un pet sur le terrain (mission 17) : sursaut, bassin en arrière, genoux pliés ; le nuage part derrière le joueur à 0,15 s. `strength` de 0 (petit) à 1 (énorme).
+func play_fart(strength := 0.5) -> void:
+	_fart_t = 0.0
+	_fart_strength = clampf(strength, 0.0, 1.0)
+
+
+func is_fart_playing() -> bool:
+	return _fart_t >= 0.0
+
+
 func is_wedgie_playing() -> bool:
 	return _wedgie_t >= 0.0
 
@@ -460,6 +474,26 @@ static func wedgie_curve(t: float) -> float:
 	else:
 		u = 1.0 - clampf((t - 1.1) / 0.6, 0.0, 1.0)
 	return u * u * (3.0 - 2.0 * u)
+
+
+func _apply_fart(delta: float) -> void:
+	if _fart_t < 0.0:
+		return
+	var before := _fart_t
+	_fart_t += delta
+	if before < 0.15 and _fart_t >= 0.15:
+		FartFx.puff(self, global_position + global_transform.basis * Vector3(0, 0.75, 0.28), _fart_strength)       # derrière le personnage (+Z local = dos)
+		fart_puffed.emit(_fart_strength)
+	var u := sin(clampf(_fart_t / FART_DUR, 0.0, 1.0) * PI) * (0.5 + 0.5 * _fart_strength)
+	_hips.position.y -= 0.06 * u
+	_knee_l.rotation.x += 0.4 * u
+	_knee_r.rotation.x += 0.4 * u
+	_torso.rotation.x -= 0.22 * u                 # le buste se redresse, le bassin part en arrière
+	_head.rotation.x -= 0.25 * u
+	_arm_l.rotation.z -= 0.15 * u
+	_arm_r.rotation.z += 0.15 * u
+	if _fart_t >= FART_DUR:
+		_fart_t = -1.0
 
 
 func _apply_wedgie(delta: float) -> void:
@@ -705,6 +739,7 @@ func animate(delta: float, speed: float) -> void:
 	_apply_gaze(delta)
 	_apply_talk(delta)
 	_apply_wedgie(delta)
+	_apply_fart(delta)
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:

@@ -2207,6 +2207,21 @@
     10.43,
     33.32
    ]
+  },
+  {
+   "id": "stade_communal",
+   "kind": "landmark",
+   "label": "Stade municipal de Frouch",
+   "position": [
+    1604.0,
+    2162.0
+   ],
+   "tile": "6_8",
+   "radius": 85.0,
+   "source": "design",
+   "missions": [],
+   "facing": 0.0,
+   "prop": "stade"
   }
  ]
 }

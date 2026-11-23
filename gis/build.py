@@ -515,6 +515,7 @@ def main(argv=None) -> int:
     fictifs += fiction.lieux_mission09(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
     if CARRIERE:
         fictifs.append(fiction.poi_carriere(CARRIERE, emp.taille_tuile_m))
+    fictifs += fiction.lieu_stade(emp.taille_tuile_m)
     fictifs += fiction.lieux_publics(tuiles, emp.taille_tuile_m, (poc_centre.x, poc_centre.y), poi["pois"] + fictifs)
     ids_fictifs = {p["id"] for p in fictifs}
     # Les monuments trouvés dans la zone remplacent leurs homologues lointains.
