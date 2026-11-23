@@ -93,6 +93,8 @@ jobs:
         run: bash qa/integration/m09_online.sh
       - name: HUD des neuf missions (jauges et balises valides)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
+      - name: Enchaînement des missions (solo)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
       - name: Mouvements et collisions (saut, murs, bordures, rampes)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd
       - name: Véhicule sur les pentes (montée, crête, descente) et repères un par un

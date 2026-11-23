@@ -39,6 +39,8 @@ func _run() -> void:
 	# Pures
 	check(AL.panic_dir(Vector2(10, 3), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2(0, 1), "passant devant un véhicule rapide : il s'écarte sur le côté")
 	check(AL.panic_dir(Vector2(10, 3), Vector2.ZERO, Vector2(1, 0), 1.0) == Vector2.ZERO, "véhicule lent : pas de panique")
+	check(AL.panic_dir(Vector2(4, 1), Vector2.ZERO, Vector2(1, 0), 7.0, 6.0, 2.2, 5.0) == Vector2(0, 1), "joueur en sprint devant un passant : il s'écarte")
+	check(AL.panic_dir(Vector2(4, 1), Vector2.ZERO, Vector2(1, 0), 3.0, 6.0, 2.2, 5.0) == Vector2.ZERO, "joueur qui marche : pas de panique")
 	check(AL.panic_dir(Vector2(-10, 3), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2.ZERO, "véhicule qui s'éloigne : pas de panique")
 	check(AL.panic_dir(Vector2(10, 9), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2.ZERO, "passant loin de la trajectoire : pas de panique")
 	check(is_equal_approx(AL.triangle(0.25), 0.5) and is_equal_approx(AL.triangle(0.5), 1.0) and is_equal_approx(AL.triangle(1.0), 0.0) and is_equal_approx(AL.triangle(1.75), 0.5), "va-et-vient : triangle 0 → 1 → 0")

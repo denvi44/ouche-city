@@ -66,6 +66,11 @@ func add_box(size: Vector3, pos: Vector3, color: Color, rot := Vector3.ZERO, glo
 	return _add(m, pos, rot, color, glow)
 
 
+## Boîte à arêtes chanfreinées (carrosserie), voir BodyMesh.
+func add_rbox(size: Vector3, pos: Vector3, color: Color, chamfer: float, rot := Vector3.ZERO, glow := false) -> PropKit:
+	return _add(BodyMesh.rounded_box(size, chamfer), pos, rot, color, glow)
+
+
 func add_cyl(r_top: float, r_bottom: float, height: float, pos: Vector3, color: Color, rot := Vector3.ZERO, segments := 8, glow := false) -> PropKit:
 	var m := CylinderMesh.new()
 	m.top_radius = r_top
@@ -1169,26 +1174,66 @@ static func quarry_fence_cached() -> PropKit:
 ## Voiture de circulation (décor) : trois gabarits fictifs sans marque. Avant = +Z (convention des accessoires). Dimensions ≈ 1,8 × 1,5 × 3,6–4,4 m.
 ## `kind` : 0 citadine, 1 break, 2 fourgonnette.
 static func traffic_car(color: Color, kind := 0) -> PropKit:
+	# kind : 0 citadine (hayon), 1 berline (coffre), 2 camionnette (caisse haute, galerie). Avant en +Z.
 	var k := PropKit.new()
-	var long: float = [3.7, 4.5, 4.2][kind]
-	var cab_len: float = [1.7, 2.6, 2.9][kind]
-	var cab_h: float = [0.62, 0.66, 0.95][kind]
-	var cab_z: float = [-0.1, -0.35, -0.5][kind]
-	var dark := Color(0.14, 0.16, 0.2)
-	k.add_box(Vector3(1.78, 0.62, long), Vector3(0, 0.62, 0), color)
-	k.add_box(Vector3(1.62, cab_h, cab_len), Vector3(0, 0.93 + cab_h * 0.5, cab_z), color.lightened(0.12))
-	k.add_box(Vector3(1.64, cab_h * 0.55, cab_len * 0.8), Vector3(0, 0.98 + cab_h * 0.55, cab_z), dark)         # vitres
-	k.add_box(Vector3(0.32, 0.18, 0.06), Vector3(-0.6, 0.72, long * 0.5), Color(1.0, 0.93, 0.6), Vector3.ZERO, true)         # phares
-	k.add_box(Vector3(0.32, 0.18, 0.06), Vector3(0.6, 0.72, long * 0.5), Color(1.0, 0.93, 0.6), Vector3.ZERO, true)
-	k.add_box(Vector3(0.3, 0.16, 0.06), Vector3(-0.62, 0.74, -long * 0.5), Color(0.8, 0.12, 0.1), Vector3.ZERO, true)        # feux arrière
-	k.add_box(Vector3(0.3, 0.16, 0.06), Vector3(0.62, 0.74, -long * 0.5), Color(0.8, 0.12, 0.1), Vector3.ZERO, true)
-	k.add_box(Vector3(1.84, 0.16, 0.2), Vector3(0, 0.38, long * 0.5), Color(0.82, 0.82, 0.84))
-	k.add_box(Vector3(1.84, 0.16, 0.2), Vector3(0, 0.38, -long * 0.5), Color(0.82, 0.82, 0.84))
+	var long: float = [3.8, 4.5, 4.4][kind]
+	var dark := Color(0.12, 0.15, 0.2)
+	var chrome := Color(0.84, 0.85, 0.88)
+	var noir := Color(0.1, 0.1, 0.12)
+	var haut: Color = color.lightened(0.1)
+	k.add_rbox(Vector3(1.78, 0.6, long), Vector3(0, 0.62, 0), color, 0.16)                              # caisse basse
+	var cab: Dictionary = [
+		{"size": Vector3(1.6, 0.58, 1.95), "z": -0.3, "y": 1.2},
+		{"size": Vector3(1.6, 0.52, 1.8), "z": -0.2, "y": 1.18},
+		{"size": Vector3(1.72, 1.0, 2.9), "z": -0.65, "y": 1.45}][kind]
+	var cs: Vector3 = cab.size
+	k.add_rbox(cs, Vector3(0, cab.y, cab.z), haut, 0.16)                                                 # habitacle
+	var front := float(cab.z) + cs.z * 0.5
+	var back := float(cab.z) - cs.z * 0.5
+	var slope: float = [-30.0, -34.0, -12.0][kind]
+	k.add_rbox(Vector3(cs.x - 0.14, cs.y * 0.82, 0.06), Vector3(0, cab.y + 0.03, front - 0.05), dark, 0.02, Vector3(deg_to_rad(slope), 0, 0))        # pare-brise
+	k.add_rbox(Vector3(cs.x - 0.14, cs.y * 0.78, 0.06), Vector3(0, cab.y + 0.03, back + 0.05), dark, 0.02, Vector3(deg_to_rad(-slope * (0.6 if kind == 1 else 0.5)), 0, 0))   # lunette
 	for sx in [-1.0, 1.0]:
-		k.add_box(Vector3(0.04, 0.1, long * 0.8), Vector3(sx * 0.9, 0.78, 0.0), color.lightened(0.45))                   # filet de carrosserie
+		k.add_box(Vector3(0.05, cs.y * 0.6, cs.z * 0.78), Vector3(sx * (cs.x * 0.5 + 0.005), cab.y + 0.06, cab.z), dark)       # vitres latérales
+		k.add_box(Vector3(0.04, cs.y * 0.7, 0.07), Vector3(sx * (cs.x * 0.5 + 0.01), cab.y + 0.02, cab.z + 0.05), color.darkened(0.25))   # montant central
+		k.add_box(Vector3(0.1, 0.12, 0.2), Vector3(sx * 0.98, cab.y - 0.08, front - 0.1), noir)                                  # rétroviseur
+		k.add_box(Vector3(0.04, 0.5, 0.03), Vector3(sx * 0.895, 0.78, front - 0.8), color.darkened(0.3))                         # joint de portière avant
+		k.add_box(Vector3(0.05, 0.04, 0.16), Vector3(sx * 0.9, 0.86, front - 0.5), chrome)                                       # poignée
+		k.add_box(Vector3(0.04, 0.12, long * 0.78), Vector3(sx * 0.9, 0.82, 0.0), color.lightened(0.4))                          # moulure de flanc
+		k.add_rbox(Vector3(0.16, 0.12, 1.0), Vector3(sx * 0.9, 0.55, 0.0), noir, 0.04)                                           # bas de caisse
+		k.add_cyl(0.16, 0.16, 0.08, Vector3(sx * 0.62, 0.72, long * 0.5 + 0.02), Color(1.0, 0.93, 0.6), Vector3(PI / 2.0, 0, 0), 12, true)     # phare rond
+		k.add_cyl(0.19, 0.19, 0.05, Vector3(sx * 0.62, 0.72, long * 0.5), chrome, Vector3(PI / 2.0, 0, 0), 12)                                # entourage
+		k.add_box(Vector3(0.32, 0.14, 0.06), Vector3(sx * 0.6, 0.76, -long * 0.5), Color(0.85, 0.1, 0.08), Vector3.ZERO, true)                # feu arrière
+		k.add_box(Vector3(0.14, 0.08, 0.05), Vector3(sx * 0.82, 0.62, long * 0.5 + 0.01), Color(1.0, 0.7, 0.2), Vector3.ZERO, true)           # clignotant
 		for sz in [-1.0, 1.0]:
-			k.add_cyl(0.34, 0.34, 0.24, Vector3(sx * 0.88, 0.34, sz * long * 0.32), Color(0.12, 0.11, 0.1), Vector3(0, 0, PI / 2.0), 10)
-			k.add_cyl(0.18, 0.18, 0.06, Vector3(sx * 1.0, 0.34, sz * long * 0.32), Color(0.88, 0.88, 0.9), Vector3(0, 0, PI / 2.0), 8)   # enjoliveur
+			var wz: float = sz * long * 0.32
+			k.add_cyl(0.46, 0.46, 0.1, Vector3(sx * 0.87, 0.4, wz), noir, Vector3(0, 0, PI / 2.0), 14)                           # passage de roue
+			k.add_cyl(0.34, 0.34, 0.24, Vector3(sx * 0.88, 0.34, wz), Color(0.1, 0.09, 0.09), Vector3(0, 0, PI / 2.0), 12)       # pneu
+			k.add_cyl(0.21, 0.21, 0.06, Vector3(sx * 1.0, 0.34, wz), chrome, Vector3(0, 0, PI / 2.0), 10)                         # jante
+			for q in 5:
+				k.add_box(Vector3(0.03, 0.4, 0.05), Vector3(sx * 1.035, 0.34, wz), Color(0.62, 0.63, 0.67), Vector3(float(q) * TAU / 10.0, 0, 0))  # branches
+			k.add_cyl(0.05, 0.05, 0.05, Vector3(sx * 1.05, 0.34, wz), noir, Vector3(0, 0, PI / 2.0), 6)                           # écrou central
+	k.add_box(Vector3(1.0, 0.2, 0.08), Vector3(0, 0.64, long * 0.5 + 0.01), noir)                                                  # calandre
+	for q in 3:
+		k.add_box(Vector3(0.92, 0.025, 0.05), Vector3(0, 0.58 + 0.07 * q, long * 0.5 + 0.04), chrome)
+	k.add_rbox(Vector3(1.86, 0.16, 0.22), Vector3(0, 0.38, long * 0.5), chrome, 0.06)                                               # pare-chocs avant
+	k.add_rbox(Vector3(1.86, 0.16, 0.22), Vector3(0, 0.38, -long * 0.5), chrome, 0.06)                                              # pare-chocs arrière
+	k.add_box(Vector3(0.5, 0.12, 0.03), Vector3(0, 0.55, -long * 0.5 - 0.01), Color(0.96, 0.96, 0.92))                                  # plaque arrière
+	k.add_box(Vector3(0.4, 0.07, 0.035), Vector3(0, 0.55, -long * 0.5 - 0.012), Color(0.15, 0.2, 0.5))
+	k.add_box(Vector3(0.5, 0.12, 0.03), Vector3(0, 0.5, long * 0.5 + 0.01), Color(0.96, 0.96, 0.92))                                   # plaque avant
+	if kind == 0:
+		k.add_box(Vector3(1.3, 0.04, 0.16), Vector3(0, cab.y + cs.y * 0.5 + 0.02, back - 0.04), noir, Vector3(deg_to_rad(10.0), 0, 0))    # becquet de hayon
+		k.add_box(Vector3(0.04, 0.2, 0.04), Vector3(0.5, cab.y + cs.y * 0.5 + 0.1, front - 0.5), noir)                                      # antenne
+	elif kind == 1:
+		k.add_rbox(Vector3(1.5, 0.05, 0.5), Vector3(0, 0.93, -long * 0.5 + 0.55), color.darkened(0.15), 0.02)                                # volet de coffre
+		k.add_box(Vector3(0.7, 0.02, 0.9), Vector3(0, 0.935, long * 0.5 - 0.8), color.darkened(0.18))                                          # nervure de capot
+	else:
+		for z in [-1.4, -0.65, 0.1]:
+			k.add_box(Vector3(1.7, 0.05, 0.06), Vector3(0, cab.y + cs.y * 0.5 + 0.08, z), noir)                                           # galerie de toit
+		for sx in [-1.0, 1.0]:
+			k.add_box(Vector3(0.05, 0.05, 2.6), Vector3(sx * 0.82, cab.y + cs.y * 0.5 + 0.08, -0.65), noir)
+			k.add_box(Vector3(0.03, 0.85, 0.03), Vector3(sx * 0.87, 1.4, -0.9), color.darkened(0.3))                                      # porte coulissante
+		k.add_box(Vector3(0.03, 0.9, 0.03), Vector3(0, 1.45, back - 0.02), color.darkened(0.3))                                                # portes arrière
 	return k
 
 

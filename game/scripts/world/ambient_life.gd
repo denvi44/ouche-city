@@ -44,16 +44,16 @@ static func is_available() -> bool:
 ## Triangle 0 → 1 → 0 de période 1 : va-et-vient sur un tronçon.
 ## Direction de fuite (2D) d'un passant devant un véhicule qui lui fonce dessus, ZERO s'il n'a rien à craindre : véhicule rapide, passant devant lui
 ## à moins de 14 m et à moins de 5 m de sa trajectoire ; on s'écarte sur le côté, loin de la ligne du véhicule (fonction pure, testée).
-static func panic_dir(ped: Vector2, veh: Vector2, fwd: Vector2, speed: float) -> Vector2:
-	if speed < 3.5 or fwd.length() < 0.01:
+static func panic_dir(ped: Vector2, veh: Vector2, fwd: Vector2, speed: float, reach := 14.0, width := 5.0, min_speed := 3.5) -> Vector2:
+	if speed < min_speed or fwd.length() < 0.01:
 		return Vector2.ZERO
 	var f := fwd.normalized()
 	var rel := ped - veh
 	var ahead := rel.dot(f)
-	if ahead < -1.0 or ahead > 14.0:
+	if ahead < -1.0 or ahead > reach:
 		return Vector2.ZERO
 	var lateral := rel - f * ahead
-	if lateral.length() > 5.0:
+	if lateral.length() > width:
 		return Vector2.ZERO
 	return lateral.normalized() if lateral.length() > 0.2 else Vector2(-f.y, f.x)
 
@@ -275,6 +275,12 @@ func _update_peds(delta: float) -> void:
 			if dir != Vector2.ZERO:
 				p.flee = 2.5
 				p.fdir = dir
+		for pl in (world.get("players_root") as Node).get_children() if world.get("players_root") != null else []:     # un joueur à pied qui fonce (sprint) sur un passant : il s'écarte aussi
+			var pv: Vector3 = (pl as CharacterBody3D).velocity if pl is CharacterBody3D else Vector3.ZERO
+			var pd := panic_dir(base + (p.off as Vector2), Vector2(pl.global_position.x, pl.global_position.z), Vector2(pv.x, pv.z), Vector2(pv.x, pv.z).length(), 6.0, 2.2, 5.0)
+			if pd != Vector2.ZERO:
+				p.flee = 1.8
+				p.fdir = pd
 		if float(p.flee) > 0.0:             # il s'écarte en courant, puis revient tranquillement à sa promenade
 			p.flee = float(p.flee) - delta
 			var moved: Vector2 = (p.off as Vector2) + (p.fdir as Vector2) * 5.0 * delta
