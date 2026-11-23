@@ -209,13 +209,11 @@ func _run() -> void:
 		note("ANOMALIE : pas d'itinéraire")
 		quit(1)
 		return
-	# La camionnette démarre dos à l'itinéraire, dans une rue étroite : un humain fait demi-tour, mais le bot n'y arrive pas sans casser de bouteilles
-	# (constat du test). Pour tester la suite (route, checkpoints, barrage, stand), on l'oriente vers le début de la route.
 	var rd: Vector2 = route[min(3, route.size() - 1)] - route[0]
 	var fwd_now := Vector2(van.forward().x, van.forward().z)
 	if fwd_now.dot(rd.normalized()) < 0.0:
-		note("constat : la camionnette démarre à contre-sens de l'itinéraire (cap·route = %.2f) : orientée vers la route pour la suite du test" % fwd_now.dot(rd.normalized()))
-		van.rotation.y = atan2(-rd.x, -rd.y)
+		stuck_events += 1
+		note("ÉCHEC : la camionnette démarre à contre-sens (cap·route = %.2f)" % fwd_now.dot(rd.normalized()))
 	var drive_start: float = mission.elapsed
 	var flips := 0
 	var err_hist: Array = []

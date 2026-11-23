@@ -428,6 +428,12 @@ func _build_hazards() -> void:
 	route_length = RoadNav.length_of(route)
 	if route.size() < 4 or route_length < 80.0:
 		return
+	# La camionnette doit démarrer dans le sens de l'itinéraire (sinon demi-tour en rue étroite, bouteilles cassées).
+	if van.driver == 0:
+		var rd: Vector2 = route[min(3, route.size() - 1)] - route[0]
+		var vf := Vector2(van.forward().x, van.forward().z)
+		if vf.dot(rd.normalized()) < 0.3:
+			van.rotation.y = atan2(-rd.x, -rd.y)
 	var h := {"potholes": [], "tractor": [], "cows": {}, "gates": []}
 	gates.clear()
 	gate_dirs.clear()
