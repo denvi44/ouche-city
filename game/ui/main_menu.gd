@@ -102,7 +102,7 @@ func _build() -> void:
 		tr.texture = logo
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(440, 208) * Settings.text_scale
+		tr.custom_minimum_size = Vector2(380, 208) * Settings.text_scale       # ratio du logo : 663 x 363
 		box.add_child(tr)
 	else:
 		var title := Label.new()
