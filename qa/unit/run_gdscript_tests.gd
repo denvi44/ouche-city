@@ -101,7 +101,7 @@ func _run() -> void:
 		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tronc":
 			limbs += 1       # 2 jambes
 	for c in bassin.get_node("Tronc").get_children():
-		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete":
+		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete" and c.name != "Porte":
 			limbs += 1       # 2 bras
 	check(limbs == 4, "deux bras et deux jambes (%d membres)" % limbs)
 	for i in 30:
@@ -417,7 +417,99 @@ func _run() -> void:
 	sfx2._onoma_t.clear()
 	sfx2.play("klaxon")
 	sfx2.play("klaxon")
-	check(sfx2.onoma_log == ["POUET POUET !"], "onomatopée : « POUET POUET ! » une seule fois (pause de 0,35 s)")
+	# Décors : nuit, brouillard, lucioles.
+	check(DayNight.night_amount(0.85) == 0.0 and DayNight.night_amount(0.0) == 1.0, "nuit : 0 à midi, 1 en pleine nuit")
+	check(DayNight.night_amount(DayNight.sample(23.0).sun_energy) > 0.9 and DayNight.night_amount(DayNight.sample(12.0).sun_energy) == 0.0, "la rampe donne bien la nuit à 23 h et le jour à midi")
+	check(DayNight.fog_density(0.3) > DayNight.fog_density(0.85) and DayNight.fog_density(0.85, 1.0) > DayNight.fog_density(0.85), "brouillard : plus dense au crépuscule et sous la pluie")
+	check(Fireflies.level(0.85) == 0.0 and Fireflies.level(0.0) == 1.0 and Fireflies.level(0.0, 1.0) == 0.0, "lucioles : absentes le jour et sous la pluie, nombreuses la nuit")
+	for kit_name in ["bush", "grass_tuft", "flowers_red", "flowers_yellow", "flowers_white"]:
+		var undergrowth_kit: PropKit = Callable(PropKit, kit_name).call()
+		check(undergrowth_kit.triangle_count() > 20 and undergrowth_kit.triangle_count() < 600, "sous-bois %s : %d triangles" % [kit_name, undergrowth_kit.triangle_count()])
+	# Voix : une réplique devient des syllabes réparties sur sa durée, pauses aux ponctuations, mélodie montante sur les questions.
+	var vp: Array = VoiceScript.plan("Mon petit, vingt-quatre bouteilles de calva !", 4.0, "Gégé")
+	check(vp.size() >= 10 and float(vp[0].t) >= 0.0 and float(vp[vp.size() - 1].t) <= 4.0, "voix : %d syllabes dans les 4 s de la réplique" % vp.size())
+	var vt_ok := true
+	for i in range(1, vp.size()):
+		vt_ok = vt_ok and float(vp[i].t) > float(vp[i - 1].t)
+	check(vt_ok, "voix : les syllabes se suivent dans l'ordre")
+	var vq: Array = VoiceScript.plan("Tu viens ou quoi ?", 2.0, "Ginette")
+	check(float(vq[vq.size() - 1].pitch) > float(vq[0].pitch) * 0.9 and vq.size() >= 4, "voix : la question monte en fin de phrase")
+	check(VoiceScript.base_pitch("Gégé") < VoiceScript.base_pitch("Ginette") and VoiceScript.plan("", 2.0, "Gégé").is_empty(), "voix : Gégé plus grave que Ginette, rien à dire = silence")
+	check(VoiceScript.plan("a ".repeat(400), 10.0, "Gégé").size() <= VoiceScript.MAX_BLIPS + 1, "voix : une très longue réplique reste bornée")
+	# Mouvement : coudes décalés par rapport au bras, regard, inertie.
+	var walker = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(walker)
+	var e_lo := 99.0
+	var e_hi := -99.0
+	for i in 240:
+		walker.animate(1.0 / 60.0, 1.6)
+		e_lo = minf(e_lo, walker.elbow_angle_l)
+		e_hi = maxf(e_hi, walker.elbow_angle_l)
+	check(e_hi - e_lo > 0.1, "marche : le coude se plie et se déplie à chaque pas (%.2f rad)" % (e_hi - e_lo))
+	walker.queue_free()
+	var gazer = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(gazer)
+	gazer.global_position = Vector3.ZERO
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	var head_rest: float = gazer._head.rotation.y
+	gazer.look_target = Vector3(-4, 1.6, -2)            # devant à gauche (l'avant est −Z)
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	var head_left: float = gazer._head.rotation.y
+	gazer.look_target = Vector3(4, 1.6, -2)
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	check(head_left - head_rest > 0.3 and gazer._head.rotation.y < head_left - 0.3, "regard : la tête suit la cible à gauche puis à droite")
+	gazer.look_target = Vector3(0, 1.6, 5)              # derrière : on ne tord pas le cou
+	for i in 120:
+		gazer.animate(1.0 / 60.0, 0.0)
+	check(absf(gazer._head.rotation.y - head_rest) < 0.35, "regard : une cible dans le dos est ignorée")
+	gazer.queue_free()
+	var runner = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(runner)
+	var lean_max := 0.0
+	for i in 40:
+		runner.animate(1.0 / 60.0, 5.0 if i > 5 else 0.0)
+		lean_max = maxf(lean_max, runner._lean)
+	check(lean_max > 0.03, "inertie : le buste se penche au démarrage (%.2f rad)" % lean_max)
+	runner.queue_free()
+	# Charisme : un locuteur gesticule (bras et tête bougent), chaque tempérament a sa gestuelle.
+	var CharModel = load("res://scripts/player/character_model.gd")
+	var amp_of := {}
+	for style in ["exuberant", "precise", "nervous"]:
+		var talker = CharModel.make(Color.RED)
+		root.add_child(talker)
+		talker.talk_style = style
+		talker.talk = 1.0
+		var lo := 99.0
+		var hi := -99.0
+		for i in 240:
+			talker.animate(1.0 / 60.0, 0.0)
+			lo = minf(lo, talker.arm_angle_l)
+			hi = maxf(hi, talker.arm_angle_l)
+		amp_of[style] = hi - lo
+		talker.queue_free()
+	check(amp_of.exuberant > 0.3, "locuteur exubérant : le bras gauche ponctue (%.2f rad)" % amp_of.exuberant)
+	check(amp_of.exuberant > amp_of.nervous, "Gégé gesticule plus largement que Kévin (%.2f contre %.2f rad)" % [amp_of.exuberant, amp_of.nervous])
+	var silent = CharModel.make(Color.RED)
+	root.add_child(silent)
+	var s_lo := 99.0
+	var s_hi := -99.0
+	for i in 240:
+		silent.animate(1.0 / 60.0, 0.0)
+		s_lo = minf(s_lo, silent.arm_angle_l)
+		s_hi = maxf(s_hi, silent.arm_angle_l)
+	check(s_hi - s_lo < 0.2, "personnage silencieux : les bras restent calmes (%.2f rad)" % (s_hi - s_lo))
+	silent.queue_free()
+	var CinePlayer = load("res://scripts/cinematic/cinematic_player.gd")
+	var anc := {"lieu": {"pos": Vector3(10, 0, 10), "facing": 0.0}, "loin": {"pos": Vector3(500, 0, 500), "facing": 0.0}}
+	var shot_ok := {"cam": {"at": "lieu", "off": [0, 2, 8]}, "look": {"at": "lieu", "off": [0, 1.4, 0]}, "caption": {"who": "Gégé", "text": "x"}}
+	check(CinePlayer.actor_spot(shot_ok, anc, Vector3(10, 2, 18)) != null, "plan proche à hauteur de tête : une marionnette est posée")
+	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": {"at": "lieu", "off": [0, 40, 0]}, "caption": {"who": "Gégé", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "plan aérien : pas de marionnette")
+	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": shot_ok.look, "caption": {"who": "Vous", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "« Vous » : pas de marionnette")
+	check(CinePlayer.actor_spot(shot_ok, anc, Vector3(300, 2, 300)) == null, "caméra lointaine : pas de marionnette")
+	check(sfx2.onoma_log == ["POUUUT !"], "onomatopée : « POUUUT ! » une seule fois (pause de 0,35 s)")
 	set2.onomatopees = false
 	sfx2._onoma_t.clear()
 	sfx2.play("thud")

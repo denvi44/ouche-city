@@ -16,8 +16,13 @@ var _bubbles := {}                   # locuteur -> Node3D
 var shown := 0                       ## bulles de dialogue posées (tests)
 
 
+var _voice: VoicePlayer
+
+
 func _ready() -> void:
 	name = "Bulles"
+	_voice = VoicePlayer.new()
+	add_child(_voice)
 
 
 func bind(player: DialoguePlayer) -> void:
@@ -55,17 +60,12 @@ func speaker_node(speaker: String) -> Node3D:
 
 func _on_line(speaker: String, text: String, _id: String, seconds: float, tags: Dictionary) -> void:
 	var node := speaker_node(speaker)
-	var sfx0 := get_node_or_null("/root/Sfx")
-	if sfx0 and DisplayServer.get_name() != "headless":
-		sfx0.play("babble", 0.0, 0.8 + float(speaker.hash() % 40) / 100.0)
+	_voice.speak(speaker, text, seconds)            # marmonnement syllabe par syllabe pendant toute la réplique
 	if tags.has("onoma"):
 		var sfx := get_node_or_null("/root/Sfx")
 		if sfx:
 			sfx.say_onoma(str(tags.onoma), node.global_position if node else null, "loud")
-	var st := get_node_or_null("/root/Settings")
-	if DisplayServer.get_name() == "headless" or (st != null and not bool(st.get("speech_bubbles"))) or node == null:
-		return
-	show_bubble(speaker, text, node, seconds)
+	# Le texte de la réplique n'est plus doublé par une bulle au-dessus du locuteur : il est déjà affiché en bas de l'écran (HUD).
 
 
 func show_bubble(speaker: String, text: String, target: Node3D, seconds: float) -> Node3D:

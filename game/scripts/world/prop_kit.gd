@@ -11,6 +11,8 @@ const SHADER := preload("res://shaders/toon.gdshader")
 
 static var _materials := {}
 
+## Feuillage qui se balance au vent (arbres) : le corps et le contour oscillent ensemble.
+var sway := false
 var _parts := {}                    # clé "couleur|lueur" -> Array de [Mesh, Transform3D]
 
 
@@ -33,6 +35,18 @@ static func material_for(color: Color, glow := false) -> Material:
 		m = tm
 	_materials[key] = m
 	return m
+
+
+static func sway_material_for(color: Color) -> Material:
+	var key := "%s|sway" % color.to_html(false)
+	if _materials.has(key):
+		return _materials[key]
+	var tm := ShaderMaterial.new()
+	tm.shader = SHADER
+	tm.set_shader_parameter("couleur", color)
+	tm.set_shader_parameter("vent", 1.0)
+	_materials[key] = tm
+	return tm
 
 
 # --- Primitives -----------------------------------------------------------------------------------------------------------
@@ -101,13 +115,21 @@ func mesh() -> ArrayMesh:
 		for p in _parts[key]:
 			st.append_from(p[0], 0, p[1])
 		var halves: PackedStringArray = str(key).split("|")
-		st.set_material(material_for(Color.html(halves[0]), halves[1] == "true"))
+		var glow_part: bool = halves[1] == "true"
+		st.set_material(sway_material_for(Color.html(halves[0])) if sway and not glow_part else material_for(Color.html(halves[0]), glow_part))
 		st.commit(out)
 	return out
 
 
 ## Contour (coque gonflée à normales lissées) des parties éclairées.
 func outline_mesh() -> ArrayMesh:
+	var out := _outline_mesh()
+	if sway and out.get_surface_count() > 0:
+		out.surface_set_material(0, HullOutline.vent_material())
+	return out
+
+
+func _outline_mesh() -> ArrayMesh:
 	var tris := []
 	for key in _parts:
 		if str(key).ends_with("|true"):
@@ -983,6 +1005,7 @@ static func suitcase(color := Color(0.8, 0.25, 0.25)) -> PropKit:
 ## Chêne : tronc court, houppier de trois masses vertes.
 static func tree_oak() -> PropKit:
 	var k := PropKit.new()
+	k.sway = true
 	k.add_cyl(0.22, 0.34, 3.3, Vector3(0, 1.65, 0), Color(0.4, 0.28, 0.18), Vector3.ZERO, 6)
 	k.add_sphere(2.5, Vector3(0, 4.6, 0), Color(0.3, 0.55, 0.26), Vector3(1.0, 0.85, 1.0), 8)
 	k.add_sphere(1.9, Vector3(1.3, 4.0, 0.5), Color(0.36, 0.6, 0.3), Vector3(1.0, 0.85, 1.0), 7)
@@ -990,9 +1013,52 @@ static func tree_oak() -> PropKit:
 	return k
 
 
+## Sous-bois : buisson (trois boules feuillues), touffe d'herbe et trois bouquets de fleurs sauvages (rouge, jaune, blanc).
+static func bush() -> PropKit:
+	var k := PropKit.new()
+	k.add_sphere(0.55, Vector3(0, 0.42, 0), Color(0.24, 0.46, 0.2), Vector3(1.0, 0.8, 1.0), 7)
+	k.add_sphere(0.42, Vector3(0.45, 0.32, 0.2), Color(0.3, 0.52, 0.24), Vector3(1.0, 0.8, 1.0), 6)
+	k.add_sphere(0.38, Vector3(-0.38, 0.3, -0.25), Color(0.2, 0.42, 0.2), Vector3(1.0, 0.8, 1.0), 6)
+	return k
+
+
+static func grass_tuft() -> PropKit:
+	var k := PropKit.new()
+	for i in 6:
+		var a := float(i) * 1.047
+		k.add_cyl(0.0, 0.05, 0.45 + 0.12 * float(i % 3), Vector3(cos(a) * 0.12, 0.24, sin(a) * 0.12), Color(0.38, 0.6, 0.27).lerp(Color(0.52, 0.68, 0.3), float(i % 2) * 0.6), Vector3(cos(a) * 0.25, 0, sin(a) * 0.25), 4)
+	return k
+
+
+static func _flowers(petal: Color) -> PropKit:
+	var k := PropKit.new()
+	for i in 5:
+		var a := float(i) * 1.26 + 0.4
+		var r := 0.12 + 0.07 * float(i % 3)
+		var x := cos(a) * r
+		var z := sin(a) * r
+		var h := 0.3 + 0.06 * float(i % 2)
+		k.add_cyl(0.012, 0.015, h, Vector3(x, h * 0.5, z), Color(0.3, 0.5, 0.24), Vector3.ZERO, 4)
+		k.add_sphere(0.05, Vector3(x, h + 0.02, z), petal, Vector3(1.0, 0.7, 1.0), 5)
+	return k
+
+
+static func flowers_red() -> PropKit:
+	return _flowers(Color(0.88, 0.2, 0.2))
+
+
+static func flowers_yellow() -> PropKit:
+	return _flowers(Color(0.96, 0.8, 0.18))
+
+
+static func flowers_white() -> PropKit:
+	return _flowers(Color(0.96, 0.95, 0.9))
+
+
 ## Pin : tronc nu et trois étages de branches coniques.
 static func tree_pine() -> PropKit:
 	var k := PropKit.new()
+	k.sway = true
 	k.add_cyl(0.18, 0.3, 4.0, Vector3(0, 2.0, 0), Color(0.38, 0.26, 0.17), Vector3.ZERO, 6)
 	for i in 3:
 		k.add_cyl(0.0, 2.3 - 0.45 * float(i), 3.0, Vector3(0, 3.6 + 2.2 * float(i), 0), Color(0.16 + 0.03 * float(i), 0.38, 0.22), Vector3.ZERO, 7)
@@ -1002,6 +1068,7 @@ static func tree_pine() -> PropKit:
 ## Pommier : tronc tordu court, houppier bas et large, pommes rouges.
 static func tree_apple() -> PropKit:
 	var k := PropKit.new()
+	k.sway = true
 	k.add_cyl(0.16, 0.26, 1.9, Vector3(0, 0.95, 0), Color(0.36, 0.25, 0.16), Vector3(0.05, 0, 0.04), 6)
 	k.add_sphere(1.9, Vector3(0, 2.7, 0), Color(0.38, 0.62, 0.3), Vector3(1.15, 0.8, 1.15), 8)
 	for i in 8:
@@ -1013,6 +1080,7 @@ static func tree_apple() -> PropKit:
 ## Peuplier : fût fin, houppier en fuseau.
 static func tree_poplar() -> PropKit:
 	var k := PropKit.new()
+	k.sway = true
 	k.add_cyl(0.15, 0.24, 2.6, Vector3(0, 1.3, 0), Color(0.45, 0.4, 0.32), Vector3.ZERO, 6)
 	k.add_sphere(1.15, Vector3(0, 6.2, 0), Color(0.42, 0.6, 0.25), Vector3(0.85, 3.6, 0.85), 7)
 	return k

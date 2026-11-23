@@ -77,10 +77,10 @@ static func lamp_spots(data: Dictionary, height_at: Callable, avoid: Array = [])
 	return out
 
 
-static func _multimesh(root: Node3D, name: String, k: PropKit, xfs: Array) -> void:
+static func _multimesh(root: Node3D, name: String, k: PropKit, xfs: Array, outline := true) -> void:
 	if xfs.is_empty():
 		return
-	for pass_name in ["Corps", "Contour"]:
+	for pass_name in (["Corps", "Contour"] if outline else ["Corps"]):
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = k.mesh() if pass_name == "Corps" else k.outline_mesh()

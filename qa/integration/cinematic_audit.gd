@@ -71,7 +71,7 @@ func _run() -> void:
 						break
 					var r := PhysicsRayQueryParameters3D.create(cam, look)
 					var hit := space.intersect_ray(r)
-					if not hit.is_empty() and hit.collider is StaticBody3D and (hit.collider.collision_layer & 1) != 0 and cam.distance_to(hit.position) < 0.8 * cam.distance_to(look):
+					if not hit.is_empty() and hit.collider is StaticBody3D and (hit.collider.collision_layer & 1) != 0 and hit.collider.get_parent().name != "Socle" and cam.distance_to(hit.position) < 0.8 * cam.distance_to(look):
 						ok = false
 						why = "plan %d (u=%.1f) : sujet masqué à %.0f m par %s" % [i + 1, u, cam.distance_to(hit.position), "%s/%s à %s" % [hit.collider.get_parent().name, hit.collider.name, str(hit.position.round())]]
 						break
@@ -88,6 +88,8 @@ func _run() -> void:
 	check(CinematicPlayer.active, "la cinématique est active pendant la lecture")
 	check(root.get_viewport().get_camera_3d().name == "CameraCinematique", "la caméra de la scène est la caméra courante")
 	var seen_text := false
+	var seen_actor := 0
+	var talked := false
 	var t := 0.0
 	var fin := [false]
 	p.finished.connect(func(_id): fin[0] = true)
@@ -96,12 +98,23 @@ func _run() -> void:
 		t += 1.0 / 60.0
 		if is_instance_valid(p) and p._text and p._text.text != "":
 			seen_text = true
+		if is_instance_valid(p):
+			seen_actor = maxi(seen_actor, p._actors.size())
+			for a in p._actors:
+				if is_instance_valid(a) and a.talk > 0.5:
+					talked = true
 	check(fin[0], "la scène se termine d'elle-même (%.1f s pour %.1f s annoncées)" % [t, CinematicPlayer.total_duration(d1)])
 	check(seen_text, "une légende a été affichée")
+	check(seen_actor >= 1 and talked, "un orateur apparaît et prend la parole pendant la scène (%d marionnette(s))" % seen_actor)
 	await process_frame
 	check(not CinematicPlayer.active, "le jeu reprend : le joueur peut bouger")
 	check(cam0 == null or root.get_viewport().get_camera_3d() == cam0, "la caméra du joueur est rétablie")
 	check(not paused, "le jeu n'est plus en pause")
+	var vus := 0
+	for b in world.players_root.get_children():
+		if b is Node3D and (b as Node3D).visible:
+			vus += 1
+	check(vus >= 1, "les vrais personnages réapparaissent après la scène (%d)" % vus)
 	# Passage de la scène
 	var p2 := CinematicPlayer.new()
 	world.add_child(p2)

@@ -87,28 +87,38 @@ func _build_visual() -> void:
 	var tris := []
 	var blanc := Color(0.96, 0.94, 0.9)
 	# Avant de la voiture = -Z.
+	var vitre := Color(0.16, 0.22, 0.28)
+	var noir := Color(0.13, 0.13, 0.15)
 	var parts := [
-		[Vector3(1.8, 0.55, 4.2), Vector3(0, 0.62, 0), body_color, 0.6],            # caisse basse
-		[Vector3(1.55, 0.5, 2.0), Vector3(0, 1.1, 0.35), body_color, 0.5],          # habitacle
-		[Vector3(1.4, 0.4, 0.06), Vector3(0, 1.12, -0.67), Color(0.2, 0.26, 0.32), 0.9],   # pare-brise
-		[Vector3(1.4, 0.38, 0.06), Vector3(0, 1.12, 1.37), Color(0.2, 0.26, 0.32), 0.9],   # lunette arrière
-		[Vector3(0.22, 0.04, 3.4), Vector3(0, 0.91, 0.0), blanc, 0.3],              # bandeau blanc sur le capot et le toit
-		[Vector3(1.9, 0.2, 0.3), Vector3(0, 0.38, -2.15), Color(0.88, 0.86, 0.82), 0.4],   # pare-chocs avant
-		[Vector3(1.9, 0.2, 0.3), Vector3(0, 0.38, 2.15), Color(0.88, 0.86, 0.82), 0.4],    # pare-chocs arrière
-		[Vector3(0.34, 0.16, 0.08), Vector3(-0.62, 0.68, -2.12), Color(1.0, 0.93, 0.55), 0.0],
-		[Vector3(0.34, 0.16, 0.08), Vector3(0.62, 0.68, -2.12), Color(1.0, 0.93, 0.55), 0.0],
-		[Vector3(0.3, 0.14, 0.08), Vector3(-0.66, 0.7, 2.12), Color(0.8, 0.15, 0.12), 0.0],
-		[Vector3(0.3, 0.14, 0.08), Vector3(0.66, 0.7, 2.12), Color(0.8, 0.15, 0.12), 0.0],
+		[Vector3(1.8, 0.55, 4.2), Vector3(0, 0.62, 0), body_color, 0.6, 0.16, 0.0],               # caisse basse
+		[Vector3(1.5, 0.46, 1.5), Vector3(0, 1.12, 0.45), body_color, 0.5, 0.16, 0.0],            # toit / habitacle
+		[Vector3(1.42, 0.58, 0.07), Vector3(0, 1.06, -0.45), vitre, 0.9, 0.02, 38.0],            # pare-brise très incliné
+		[Vector3(1.42, 0.5, 0.07), Vector3(0, 1.08, 1.28), vitre, 0.9, 0.02, -32.0],             # lunette arrière inclinée
+		[Vector3(0.07, 0.34, 1.35), Vector3(-0.77, 1.1, 0.45), vitre, 0.9, 0.02, 0.0],            # vitre latérale gauche
+		[Vector3(0.07, 0.34, 1.35), Vector3(0.77, 1.1, 0.45), vitre, 0.9, 0.02, 0.0],             # vitre latérale droite
+		[Vector3(0.22, 0.04, 3.4), Vector3(0, 0.94, 0.0), blanc, 0.3, 0.0, 0.0],                  # bandeau blanc sur le capot et le toit
+		[Vector3(1.0, 0.2, 0.08), Vector3(0, 0.62, -2.12), noir, 0.3, 0.03, 0.0],                 # calandre
+		[Vector3(1.92, 0.22, 0.3), Vector3(0, 0.38, -2.15), Color(0.88, 0.86, 0.82), 0.4, 0.1, 0.0],
+		[Vector3(1.92, 0.22, 0.3), Vector3(0, 0.38, 2.15), Color(0.88, 0.86, 0.82), 0.4, 0.1, 0.0],
+		[Vector3(0.3, 0.14, 0.08), Vector3(-0.66, 0.7, 2.12), Color(0.8, 0.15, 0.12), 0.0, 0.03, 0.0],
+		[Vector3(0.3, 0.14, 0.08), Vector3(0.66, 0.7, 2.12), Color(0.8, 0.15, 0.12), 0.0, 0.03, 0.0],
 	]
 	for p in parts:
-		var mesh := BoxMesh.new()
-		mesh.size = p[0]
-		mesh.material = _toon(p[2], p[3])
+		var mesh := BodyMesh.rounded_box(p[0], p[4])
+		mesh.surface_set_material(0, _toon(p[2], p[3]))
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.position = p[1]
+		mi.rotation.x = deg_to_rad(p[5])
 		_body_visual.add_child(mi)
-		tris.append_array(HullOutline.tris_of(mesh, Transform3D(Basis(), p[1])))
+		tris.append_array(HullOutline.tris_of(mesh, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(p[5])), p[1])))
+	var detail := PropKit.new()           # phares ronds, poignées, rétros
+	for side in [-1.0, 1.0]:
+		detail.add_cyl(0.15, 0.15, 0.08, Vector3(side * 0.62, 0.7, -2.12), Color(1.0, 0.93, 0.55), Vector3(PI / 2.0, 0, 0), 14)
+		detail.add_box(Vector3(0.1, 0.14, 0.22), Vector3(side * 0.95, 0.98, -0.5), noir)
+		detail.add_box(Vector3(0.04, 0.04, 0.14), Vector3(side * 0.91, 0.78, 0.2), Color(0.85, 0.85, 0.82))
+	_body_visual.add_child(detail.build())
+	_body_visual.add_child(_make_bodykit(body_color).build())
 	var hull := MeshInstance3D.new()
 	hull.name = "Contours"
 	hull.mesh = HullOutline.build(tris)
@@ -117,6 +127,17 @@ func _build_visual() -> void:
 	# Roues (jante d'origine : terne ; « jantes » ajoute les belles).
 	for wx in [-1.0, 1.0]:
 		for wz in [-1.3, 1.3]:
+			var arch := CylinderMesh.new()      # passage de roue
+			arch.top_radius = 0.46
+			arch.bottom_radius = 0.46
+			arch.height = 0.12
+			arch.radial_segments = 16
+			arch.material = _toon(Color(0.07, 0.07, 0.08), 0.0)
+			var ai := MeshInstance3D.new()
+			ai.mesh = arch
+			ai.rotation.z = PI / 2.0
+			ai.position = Vector3(wx * 0.88, 0.4, wz)
+			_body_visual.add_child(ai)
 			var pivot := Node3D.new()
 			pivot.position = Vector3(wx * 0.92, 0.34, wz)
 			_body_visual.add_child(pivot)
@@ -134,6 +155,15 @@ func _build_visual() -> void:
 			wi.mesh = cyl
 			wi.rotation.z = PI / 2.0
 			spin.add_child(wi)
+			for k in 5:                    # jante d'origine à cinq branches : on voit la roue tourner
+				var sp := BoxMesh.new()
+				sp.size = Vector3(0.04, 0.5, 0.07)
+				sp.material = _toon(Color(0.74, 0.75, 0.78), 0.7)
+				var spi := MeshInstance3D.new()
+				spi.mesh = sp
+				spi.position = Vector3(wx * 0.135, 0, 0)
+				spi.rotation.x = float(k) * TAU / 10.0
+				spin.add_child(spi)
 			var hub := BoxMesh.new()
 			hub.size = Vector3(0.28, 0.1, 0.1)
 			hub.material = _toon(Color(0.6, 0.6, 0.58), 0.0)
@@ -157,6 +187,7 @@ func _build_visual() -> void:
 			if wz < 0.0:
 				_front_wheels.append(pivot)
 			_rim_nodes.append(ri)
+	_build_headlights(0.62, 0.7, -2.15)
 	# Pièces visibles.
 	_part_nodes["pot"] = _make_exhaust()
 	_part_nodes["neons"] = _make_neons()
@@ -180,6 +211,40 @@ func _unlit(color: Color) -> StandardMaterial3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = color
 	return m
+
+
+## Kit carrosserie « tuning » toujours posé : bas de caisse, lame avant, diffuseur, ailes larges, prise d'air, bandes de course, becquet de toit, plaque.
+## (les pièces à gagner — pot, jantes, néons, caisson, aileron — viennent s'y ajouter)
+func _make_bodykit(c: Color) -> PropKit:
+	var k := PropKit.new()
+	var noir := Color(0.1, 0.1, 0.12)
+	var acc := c.darkened(0.35)
+	for side in [-1.0, 1.0]:
+		k.add_box(Vector3(0.1, 0.16, 3.0), Vector3(side * 0.93, 0.36, 0.0), noir)                          # bas de caisse
+		k.add_box(Vector3(0.06, 0.06, 3.0), Vector3(side * 0.96, 0.48, 0.0), Color(0.9, 0.9, 0.92))        # liseré chromé
+		for wz in [-1.3, 1.3]:
+			k.add_box(Vector3(0.2, 0.1, 1.0), Vector3(side * 0.94, 0.77, wz), acc, Vector3(0, 0, side * 0.2))   # élargisseur d'aile
+		k.add_box(Vector3(0.05, 0.14, 2.6), Vector3(side * 0.905, 0.82, 0.05), noir)                      # moulure noire de flanc
+		k.add_box(Vector3(0.3, 0.1, 0.1), Vector3(side * 0.62, 0.52, -2.17), Color(1.0, 0.95, 0.7), Vector3.ZERO, true)  # antibrouillard
+		k.add_cyl(0.075, 0.075, 0.2, Vector3(side * 0.5, 0.3, 2.22), Color(0.85, 0.86, 0.9), Vector3(PI / 2.0, 0, 0), 10) # double sortie d'échappement
+		k.add_cyl(0.05, 0.05, 0.2, Vector3(side * 0.5, 0.3, 2.23), noir, Vector3(PI / 2.0, 0, 0), 10)
+	k.add_box(Vector3(1.8, 0.07, 0.35), Vector3(0, 0.26, -2.22), noir)                                      # lame de pare-chocs avant
+	k.add_box(Vector3(1.6, 0.14, 0.35), Vector3(0, 0.3, 2.2), noir)                                         # diffuseur arrière
+	for x in [-0.55, -0.27, 0.0, 0.27, 0.55]:
+		k.add_box(Vector3(0.03, 0.12, 0.3), Vector3(x, 0.3, 2.22), Color(0.2, 0.2, 0.24))                   # ailettes du diffuseur
+	k.add_box(Vector3(0.7, 0.1, 0.8), Vector3(0, 0.93, -1.15), noir, Vector3(0.08, 0, 0))                    # prise d'air de capot
+	for z in [-1.4, -1.2, -1.0]:
+		k.add_box(Vector3(0.6, 0.02, 0.05), Vector3(0, 0.99, z), Color(0.3, 0.3, 0.34))
+	for side in [-1.0, 1.0]:
+		k.add_box(Vector3(0.12, 0.012, 3.4), Vector3(side * 0.22, 0.955, 0.0), Color(0.08, 0.08, 0.1))        # bandes de course jumelles
+		k.add_box(Vector3(0.12, 0.012, 1.3), Vector3(side * 0.22, 1.36, 0.45), Color(0.08, 0.08, 0.1))
+	k.add_box(Vector3(0.55, 0.22, 0.04), Vector3(0, 0.55, 2.23), Color(0.97, 0.97, 0.94))                    # plaque
+	k.add_box(Vector3(0.45, 0.08, 0.045), Vector3(0, 0.55, 2.235), Color(0.15, 0.2, 0.5))
+	k.add_box(Vector3(0.05, 0.12, 0.3), Vector3(0, 1.4, 0.95), noir, Vector3(0.3, 0, 0))                    # aileron de toit (aileron « shark »)
+	k.add_box(Vector3(1.2, 0.04, 0.16), Vector3(0, 1.31, 1.18), noir, Vector3(-0.15, 0, 0))                  # becquet de hayon
+	k.add_box(Vector3(0.1, 0.1, 0.04), Vector3(0, 1.42, 0.5), noir)                                        # antenne requin
+	k.add_box(Vector3(0.7, 0.07, 0.06), Vector3(0, 1.06, -0.82), Color(0.9, 0.5, 0.1))                       # bandeau pare-soleil orange
+	return k
 
 
 func _make_exhaust() -> Node3D:

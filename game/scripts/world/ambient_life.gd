@@ -42,6 +42,22 @@ static func is_available() -> bool:
 ## Fonctions pures (testées) --------------------------------------------------------------------------------------------------------
 
 ## Triangle 0 → 1 → 0 de période 1 : va-et-vient sur un tronçon.
+## Direction de fuite (2D) d'un passant devant un véhicule qui lui fonce dessus, ZERO s'il n'a rien à craindre : véhicule rapide, passant devant lui
+## à moins de 14 m et à moins de 5 m de sa trajectoire ; on s'écarte sur le côté, loin de la ligne du véhicule (fonction pure, testée).
+static func panic_dir(ped: Vector2, veh: Vector2, fwd: Vector2, speed: float) -> Vector2:
+	if speed < 3.5 or fwd.length() < 0.01:
+		return Vector2.ZERO
+	var f := fwd.normalized()
+	var rel := ped - veh
+	var ahead := rel.dot(f)
+	if ahead < -1.0 or ahead > 14.0:
+		return Vector2.ZERO
+	var lateral := rel - f * ahead
+	if lateral.length() > 5.0:
+		return Vector2.ZERO
+	return lateral.normalized() if lateral.length() > 0.2 else Vector2(-f.y, f.x)
+
+
 static func triangle(x: float) -> float:
 	var f := fposmod(x, 1.0)
 	return f * 2.0 if f < 0.5 else 2.0 - f * 2.0
@@ -190,7 +206,7 @@ func _spawn_ped(f: Vector2) -> void:
 	var r: Dictionary = pick[0]
 	var length := minf(_rng.randf_range(40.0, 95.0), float(r.len))
 	var s0 := clampf(float(pick[1]) - length * 0.5, 0.0, float(r.len) - length)
-	var ped := {"road": r, "s0": s0, "len": length, "side": 1.0 if _rng.randf() < 0.5 else -1.0, "speed": _rng.randf_range(1.0, 1.5),
+	var ped := {"off": Vector2.ZERO, "flee": 0.0, "fdir": Vector2.ZERO, "road": r, "s0": s0, "len": length, "side": 1.0 if _rng.randf() < 0.5 else -1.0, "speed": _rng.randf_range(1.0, 1.5),
 		"phase": _rng.randf(), "t": 0.0, "node": null, "id": ped_serial}
 	ped_serial += 1
 	if _ped_pos(ped).distance_to(f) < PED_SPAWN_MIN:
@@ -239,15 +255,34 @@ func _place_ped(p: Dictionary) -> void:
 	var u2 := triangle(float(p.phase) + float(p.t) * float(p.speed) / maxf(float(p.len), 1.0) + 0.002)
 	var sm := sample(p.road.pts, float(p.s0) + u * float(p.len))
 	var dir: Vector2 = sm[1] * (1.0 if u2 >= u else -1.0)
-	var pos := _ped_pos(p)
+	var pos := _ped_pos(p) + (p.off as Vector2)
 	var node: Node3D = p.node
 	node.global_position = Vector3(pos.x, builder.height_at(pos.x, pos.y), pos.y)
+	if float(p.flee) > 0.0:
+		dir = p.fdir
 	node.rotation.y = atan2(-dir.x, -dir.y)
 
 
 func _update_peds(delta: float) -> void:
+	var vehicles := get_tree().get_nodes_in_group("vehicles")
 	for p in peds:
 		p.t += delta
+		var base := _ped_pos(p)
+		for v in vehicles:
+			var spd := maxf(absf(float(v.get("speed"))), float(v.get("measured_speed")))
+			var vf: Vector3 = v.forward()
+			var dir := panic_dir(base + (p.off as Vector2), Vector2(v.global_position.x, v.global_position.z), Vector2(vf.x, vf.z), spd)
+			if dir != Vector2.ZERO:
+				p.flee = 2.5
+				p.fdir = dir
+		if float(p.flee) > 0.0:             # il s'écarte en courant, puis revient tranquillement à sa promenade
+			p.flee = float(p.flee) - delta
+			var moved: Vector2 = (p.off as Vector2) + (p.fdir as Vector2) * 5.0 * delta
+			if moved.length() <= 6.0 and not _blocked(base + moved, 0.3):
+				p.off = moved
+		else:
+			p.off = (p.off as Vector2).move_toward(Vector2.ZERO, 2.5 * delta)
+		(p.node as CharacterModel).pose_override = {"speed": 4.6 if float(p.flee) > 0.0 else float(p.speed)}
 		_place_ped(p)
 
 

@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
 #include "res://shaders/toon_bandes.gdshaderinc"
+#include "res://shaders/vent.gdshaderinc"
 
 // Couleur d'aplat principale.
 uniform vec4 couleur : source_color = vec4(0.94, 0.89, 0.76, 1.0);
@@ -22,6 +23,15 @@ uniform float rim_largeur : hint_range(0.0, 1.0) = 0.3;
 // Reflet peint (0 = aucun) : taille de la tache dure, 0.04 pour un véhicule.
 uniform float reflet_force : hint_range(0.0, 1.0) = 0.0;
 uniform float reflet_taille : hint_range(0.0, 0.2) = 0.05;
+
+// Balancement au vent (0 = aucun : tout le décor sauf les feuillages).
+uniform float vent : hint_range(0.0, 2.0) = 0.0;
+
+void vertex() {
+	if (vent > 0.0) {
+		VERTEX += vent_deplacement(VERTEX, MODEL_MATRIX[3].xyz, vent, TIME);
+	}
+}
 
 void fragment() {
 	ALBEDO = couleur.rgb;

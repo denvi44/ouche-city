@@ -42,7 +42,7 @@ const CATALOG := {
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
-	"klaxon": ["POUET POUET !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
+	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
 	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
@@ -286,6 +286,16 @@ var _track_cache := {}
 var _track_player: AudioStreamPlayer
 
 
+const TRACK_DB_QUIET := -20.0       # décompte et début de manche
+const TRACK_DB_FULL := -4.0         # plein volume pour le rythme
+
+
+## Volume de la musique de manche (dB) : la mission l'ajuste en continu (douce au début, pleine pour le rythme).
+func set_track_db(db: float) -> void:
+	if _track_player:
+		_track_player.volume_db = db
+
+
 func play_track(id: String) -> void:
 	current_track = id
 	var tag := "track_" + id
@@ -298,8 +308,9 @@ func play_track(id: String) -> void:
 	if _track_player == null:
 		_track_player = AudioStreamPlayer.new()
 		_track_player.bus = "Musique"
-		_track_player.volume_db = -4.0
+		_track_player.volume_db = TRACK_DB_QUIET
 		add_child(_track_player)
+	_track_player.volume_db = TRACK_DB_QUIET
 	_apply_mission_pause()
 	# Musique des manches : « m03_rythme » (la même pour toutes les playlists) ou, à défaut, celle de la playlist choisie.
 	var perso: Array = MusicLibrary.tracks("m03_rythme") if Settings.custom_music else []

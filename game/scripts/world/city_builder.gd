@@ -44,6 +44,7 @@ var grids := {}
 var bounds := Rect2()   # emprise couverte par les tuiles (repère local x, z)
 ## Routes carrossables (pour la vie ambiante) : [{"pts": PackedVector2Array, "width": float, "kind": String, "len": float}]
 var road_lines: Array = []
+var clear_lanes: Array = []                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
 ## Contours des bâtiments (PackedVector2Array) : la vie ambiante n'y place personne.
 var building_rings: Array = []
 ## Index spatial des bâtiments (cellules de 12 m -> contours) : sert aux trottoirs « jusqu'au mur ».
@@ -670,7 +671,8 @@ func build_tile(data: Dictionary) -> Node3D:
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gi)
 	if data.get("trees", []).size() > 0:
-		root.add_child(_build_trees(data.trees))
+		root.add_child(_build_trees(data.trees, data.get("roads", [])))
+		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
 	return root
 
@@ -862,12 +864,79 @@ func _commit() -> ArrayMesh:
 	return mesh
 
 
-func _build_trees(points: Array) -> Node3D:
+## Sous-bois : buissons, touffes d'herbe et fleurs sauvages au pied des arbres (jamais sur la chaussée), un MultiMesh par sorte, masqué au-delà de 150 m.
+func _build_undergrowth(points: Array, roads: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "SousBois"
+	var kits := ["bush", "grass_tuft", "flowers_red", "flowers_yellow", "flowers_white"]
+	var groups := {}
+	for k in kits:
+		groups[k] = []
+	for p in points:
+		for j in 2:                           # jusqu'à deux végétaux au pied de chaque arbre
+			var h := _hash01("%s~%s~%d" % [p[0], p[1], j])
+			if h > 0.85:
+				continue                      # tous les arbres n'ont pas leur sous-bois : il reste irrégulier
+			var a := _hash01("%s^%s^%d" % [p[1], p[0], j]) * TAU
+			var r := 1.8 + _hash01("%s*%s*%d" % [p[0], p[1], j]) * 2.2
+			var q := Vector2(float(p[0]) + cos(a) * r, float(p[1]) + sin(a) * r)
+			if _on_roadway(q, roads):
+				continue
+			var kind: String = kits[int(h * 30.0) % kits.size()] if h < 0.55 else "grass_tuft"
+			var sc := (1.5 if kind == "bush" else 2.4) + _hash01("%s#%s#%d" % [p[0], p[1], j]) * 0.9
+			groups[kind].append(Transform3D(Basis(Vector3.UP, a * 3.0) * Basis.from_scale(Vector3.ONE * sc), Vector3(q.x, height_at(q.x, q.y) - 0.03, q.y)))
+	for kind in kits:
+		var xfs: Array = groups[kind]
+		if xfs.is_empty():
+			continue
+		var centre := Vector3.ZERO
+		for xf: Transform3D in xfs:
+			centre += xf.origin
+		centre /= float(xfs.size())
+		var rebased := []
+		for xf: Transform3D in xfs:
+			rebased.append(Transform3D(xf.basis, xf.origin - centre))
+		var holder := Node3D.new()
+		holder.name = "SousBois_" + kind
+		holder.position = centre              # la distance de visibilité se mesure à l'origine du nœud
+		root.add_child(holder)
+		StreetFurniture._multimesh(holder, kind, StreetFurniture.kit(kind), rebased, false)       # sans contour : à cette taille il noircirait tout
+		for c in holder.get_children():
+			if c is GeometryInstance3D:
+				(c as GeometryInstance3D).visibility_range_end = 150.0
+				(c as GeometryInstance3D).visibility_range_end_margin = 20.0
+				(c as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	return root
+
+
+func _on_roadway(p: Vector2, roads: Array) -> bool:
+	for r in roads:
+		if str(r.get("kind", "")) in ["footway", "pedestrian", "steps", "path", "cycleway"]:
+			continue
+		var pts: Array = r.points
+		var lim := float(r.get("width", 4.0)) * 0.5 + float(r.get("sidewalk", 0.0)) + 0.8
+		for i in range(pts.size() - 1):
+			var a := Vector2(pts[i][0], pts[i][1])
+			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < lim:
+				return true
+	return false
+
+
+func _build_trees(points: Array, roads := []) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Arbres"
 	# Quatre espèces (0 chêne, 1 pin, 2 pommier, 3 peuplier), un MultiMesh par espèce et par tuile, masqué au-delà de 420 m.
 	var kits := ["tree_oak", "tree_pine", "tree_apple", "tree_poplar"]
 	var groups := [[], [], [], []]
+	var trunk := CylinderShape3D.new()        # on ne traverse plus un tronc (on les contourne, véhicules compris)
+	trunk.radius = 0.35
+	trunk.height = 3.0
+	var trunks := StaticBody3D.new()
+	trunks.name = "Troncs"
+	trunks.collision_layer = StreetFurniture.LAYER_FURNITURE      # comme le mobilier : les piétons les heurtent, pas les véhicules ni les compagnons
+	trunks.collision_mask = 0
+	root.add_child(trunks)
 	for p in points:
 		var sp := clampi(int(p[2]) if p.size() > 2 else 0, 0, 3)
 		var h1 := _hash01("%s_%s" % [p[0], p[1]])
@@ -875,7 +944,19 @@ func _build_trees(points: Array) -> Node3D:
 		var sc := 0.82 + h1 * 0.5
 		var x := float(p[0])
 		var z := float(p[1])
+		var in_lane := false
+		for ln in clear_lanes:
+			if Geometry2D.get_closest_point_to_segment(Vector2(x, z), ln[0], ln[1]).distance_to(Vector2(x, z)) < 5.0:
+				in_lane = true
+		if in_lane:
+			continue
 		groups[sp].append(Transform3D(Basis(Vector3.UP, h2 * TAU) * Basis.from_scale(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 0.05, z)))
+		if _on_roadway(Vector2(x, z), roads):
+			continue          # arbre planté sur la chaussée (données ouvertes) : décor sans collision, la circulation passe
+		var tc := CollisionShape3D.new()
+		tc.shape = trunk
+		tc.position = Vector3(x, height_at(x, z) + 1.5, z)
+		trunks.add_child(tc)
 	for sp in 4:
 		if groups[sp].is_empty():
 			continue
@@ -1175,6 +1256,17 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			root.add_child(PropKit.pyre().build())
 		"pen":
 			root.add_child(PropKit.pen(6.0).build())
+			var fb := StaticBody3D.new()        # la clôture arrête aussi le joueur (l'entrée de 4,4 m reste libre)
+			fb.name = "Collision"
+			for cs in [[Vector3(12.2, 1.2, 0.3), Vector3(0, 0.6, -6.0)], [Vector3(0.3, 1.2, 12.2), Vector3(-6.0, 0.6, 0)], [Vector3(0.3, 1.2, 12.2), Vector3(6.0, 0.6, 0)],
+					[Vector3(3.8, 1.2, 0.3), Vector3(-4.1, 0.6, 6.0)], [Vector3(3.8, 1.2, 0.3), Vector3(4.1, 0.6, 6.0)]]:
+				var fs := CollisionShape3D.new()
+				var fx := BoxShape3D.new()
+				fx.size = cs[0]
+				fs.shape = fx
+				fs.position = cs[1]
+				fb.add_child(fs)
+			root.add_child(fb)
 		"pressoir":
 			root.add_child(PropKit.cider_press().build())
 			var flags2 := PropKit.bunting(5.0).build()
@@ -1462,17 +1554,42 @@ func _seat_on_slope(n: Node3D, radius: float) -> void:
 		return
 	n.position.y += lift
 	n.set_meta("lift", lift)
-	# Socle : cylindre de terre sous le décor, qui plonge jusqu'au point le plus bas de l'emprise.
-	var depth := (hmax - hmin) + 0.5
-	# (un parallélépipède, pas un cylindre : les faisceaux de lieux sont des cylindres et le système de focus les masque)
-	var box := BoxMesh.new()
-	box.size = Vector3(radius * 1.8, depth, radius * 1.8)
-	box.material = _toon(Color(0.55, 0.47, 0.34))
+	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(Color(0.55, 0.47, 0.34))))
+
+
+## Socle de terre solide en tronc de pyramide (pentes à ~30° : on y monte à pied). Sommet à y = 0.02, il plonge de `depth` m.
+## (ni cylindre ni boîte : les faisceaux de lieux sont des cylindres que le système de focus masque)
+static func make_plinth(half_top: float, depth: float, mat: Material) -> Node3D:
+	var hb := half_top + depth / tan(deg_to_rad(30.0))
+	var top := 0.02
+	var bot := top - depth
+	var c := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var q := func(a: Vector3, b: Vector3, cc: Vector3, d: Vector3):
+		for v in [a, b, cc, a, cc, d]:
+			st.add_vertex(v)
+	var t: Array = c.map(func(v): return Vector3(v.x * half_top, top, v.z * half_top))
+	var u: Array = c.map(func(v): return Vector3(v.x * hb, bot, v.z * hb))
+	q.call(t[0], t[1], t[2], t[3])
+	for i in 4:
+		var j := (i + 1) % 4
+		q.call(t[i], u[i], u[j], t[j])
+	st.generate_normals()
+	st.set_material(mat)
+	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
 	mi.name = "Socle"
-	mi.mesh = box
-	mi.position.y = -depth * 0.5 + 0.02
-	n.add_child(mi)
+	mi.mesh = mesh
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = PackedVector3Array(t + u)
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	return mi
 
 
 func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
@@ -1536,7 +1653,14 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 	var poi0 = read_json(dir.path_join("poi.json"))
 	sign_spots = []
 	landmark_buildings = {}
+	clear_lanes = []
 	if poi0 is Dictionary:
+		var lane := {}
+		for p in poi0.get("pois", []):
+			if p.id in ["drag_depart", "drag_arrivee"]:
+				lane[p.id] = Vector2(float(p.position[0]), float(p.position[1]))
+		if lane.size() == 2:
+			clear_lanes.append([lane.drag_depart, lane.drag_arrivee])
 		for p in poi0.get("pois", []):
 			if p.has("facility") and p.has("building"):
 				landmark_buildings[str(p.building)] = p

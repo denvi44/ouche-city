@@ -476,28 +476,55 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 	hazards_ready = true
 
 
-## Nid-de-poule : disque sombre à rebord clair posé sur la chaussée.
+## Nid-de-poule : cuvette sombre cernée d'un bourrelet d'enrobé en relief et de deux cônes orange, bien visibles de loin.
 func _make_pothole(p: Vector2) -> Node3D:
 	var w := get_parent()
 	var n := Node3D.new()
 	n.name = "NidDePoule_%d" % _pothole_nodes.size()
 	n.position = Vector3(p.x, w.builder.road_surface_y(p, w.builder.height_at(p.x, p.y) + 0.1) + 0.03, p.y)       # sur la surface de la chaussée, pas sous le ruban
-	for spec in [[0.95, Color(0.55, 0.53, 0.5), 0.0], [0.72, Color(0.1, 0.08, 0.08), 0.012]]:
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = spec[0]
-		cyl.bottom_radius = spec[0]
-		cyl.height = 0.02
-		cyl.radial_segments = 14
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/toon.gdshader")
-		m.set_shader_parameter("couleur", spec[1])
-		cyl.material = m
-		var mi := MeshInstance3D.new()
-		mi.mesh = cyl
-		mi.position.y = spec[2]
-		mi.scale = Vector3(1.0, 1.0, 0.8)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(mi)
+	var toon := preload("res://shaders/toon.gdshader")
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.95
+	rim.outer_radius = 1.4
+	rim.rings = 16
+	rim.ring_segments = 6
+	var rm := ShaderMaterial.new()
+	rm.shader = toon
+	rm.set_shader_parameter("couleur", Color(0.62, 0.6, 0.56))
+	rim.material = rm
+	var rmi := MeshInstance3D.new()
+	rmi.mesh = rim
+	rmi.scale = Vector3(1.0, 0.35, 1.0)
+	rmi.position.y = 0.06
+	rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(rmi)
+	var pit := CylinderMesh.new()
+	pit.top_radius = 1.0
+	pit.bottom_radius = 1.0
+	pit.height = 0.04
+	pit.radial_segments = 16
+	var pm := ShaderMaterial.new()
+	pm.shader = toon
+	pm.set_shader_parameter("couleur", Color(0.06, 0.05, 0.05))
+	pit.material = pm
+	var pmi := MeshInstance3D.new()
+	pmi.mesh = pit
+	pmi.position.y = 0.03
+	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(pmi)
+	for sx in [-2.0, 2.0]:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.02
+		cone.bottom_radius = 0.22
+		cone.height = 0.7
+		var cm := ShaderMaterial.new()
+		cm.shader = toon
+		cm.set_shader_parameter("couleur", Color(0.97, 0.45, 0.1))
+		cone.material = cm
+		var cmi := MeshInstance3D.new()
+		cmi.mesh = cone
+		cmi.position = Vector3(sx, 0.35, 0.0)
+		n.add_child(cmi)
 	w.add_child(n)
 	return n
 
@@ -1020,6 +1047,10 @@ func hud_markers() -> Array:
 		"road", "checkpoint":
 			if zones.has("barrage"):
 				out.append(marker(zones.barrage, "Barrage du Bosc-Tenney", C_DANGER))
+			if van:
+				for pp in potholes:       # un nid-de-poule annoncé à moins de 60 m : on freine avant de le percuter
+					if Vector2(van.global_position.x, van.global_position.z).distance_to(pp) < 60.0:
+						out.append(marker(Vector3(pp.x, van.global_position.y, pp.y), "Nid-de-poule", C_DANGER, true))
 		"fair":
 			if zones.has("stand"):
 				out.append(marker(zones.stand, "Stand du Comité", C_GOAL))

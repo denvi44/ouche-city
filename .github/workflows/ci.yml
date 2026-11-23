@@ -53,6 +53,8 @@ jobs:
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m03_companions.gd -- --mission=m03
       - name: Mission 03 en ligne (le serveur impose la mission)
         run: bash qa/integration/m03_online.sh
+      - name: Scène de la mission 3 (on y monte depuis la rue, le côté, l'arrière)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/stage_walk_audit.gd
       - name: Mission 04 de bout en bout (matériel, feu, chiens, service, bûcher, fins ratées)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m04_flow.gd -- --mission=m04 --no-companions
       - name: Mission 04 avec compagnons (Gégé, Ginette, Kévin)

@@ -70,6 +70,7 @@ void fragment() {
 	vec3 mur = mix(base, bois_c, bois);
 	vec4 p = facade_paint(UV, donnees_mur, 0);
 	ALBEDO = mix(mur, p.rgb, p.a * details);
+	EMISSION = fd_lueur(p.rgb, UV, donnees_mur.r) * p.a * details;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

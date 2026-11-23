@@ -22,6 +22,7 @@ var _speed_box: PanelContainer
 var _speed: Label
 var _hint: Label
 var _result: Label
+var _next: Label
 var _captions: Label
 var _dialogue: Label
 var _dialogue_until := 0.0
@@ -176,6 +177,13 @@ func _build_mission(root: Control) -> void:
 	_result.position.y += 140
 	_outlined(_result, 54)
 	root.add_child(_result)
+	_next = Label.new()
+	_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_next.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_next.position.y += 230
+	_outlined(_next, 30)
+	root.add_child(_next)
 
 
 ## Sous-titres sonores : toute information importante transmise par le son a un équivalent écrit.
@@ -296,13 +304,13 @@ func _build_pause(root: Control) -> void:
 		Settings.onomatopees = on
 		Settings.save_settings())
 	box.add_child(ono)
-	var bub := CheckButton.new()
-	bub.text = "Bulles de dialogue au-dessus des personnages"
-	bub.button_pressed = Settings.speech_bubbles
-	bub.toggled.connect(func(on: bool):
-		Settings.speech_bubbles = on
+	var voi := CheckButton.new()
+	voi.text = "Voix des personnages (marmonnements)"
+	voi.button_pressed = Settings.voices
+	voi.toggled.connect(func(on: bool):
+		Settings.voices = on
 		Settings.save_settings())
-	box.add_child(bub)
+	box.add_child(voi)
 	var sub := CheckButton.new()
 	sub.text = "Sous-titres sonores"
 	sub.button_pressed = Settings.subtitles
@@ -375,7 +383,36 @@ func _build_pause(root: Control) -> void:
 	ThemeUtil.align_bars(box)
 
 
+## Fin de mission en solo : mission suivante (victoire) ou nouvel essai (échec), sans repasser par le menu.
+func _next_key(mission: MissionBase) -> String:
+	if Net.mode != Net.Mode.SOLO or CinematicPlayer.active or not (str(mission.step) in ["done", "failed"]):
+		return ""
+	var key := str(get_parent().get("mission_key"))
+	if str(mission.step) == "failed":
+		return key
+	var n := int(key.substr(1)) + 1
+	return "m%02d" % n if n <= 9 else ""
+
+
+func _next_hint(mission: MissionBase) -> String:
+	var k := _next_key(mission)
+	if k == "":
+		return ""
+	return "[Entrée] Rejouer la mission" if k == str(get_parent().get("mission_key")) else "[Entrée] Mission suivante (mission %d)" % int(k.substr(1))
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		var m := get_parent().get("mission") as MissionBase
+		var k := _next_key(m) if m else ""
+		if k != "":
+			Net.leave()
+			get_tree().paused = false
+			Net.mission_id = k
+			if Net.host_solo() == OK:
+				get_tree().change_scene_to_file("res://scenes/temoin_rue_sainte_foy.tscn")
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("map_toggle"):
 		_bigmap.visible = not _bigmap.visible
 		_bigmap.zoom = 1.0
@@ -453,6 +490,7 @@ func _process(_delta: float) -> void:
 				_speed_box.visible = true
 				_speed.text = "%d km/h   ·   [R] Radio %s%s" % [int(me.vehicle.speed_kmh()), "♪" if Sfx.radio_on else "(éteinte)", "   [T] titre suivant" if Sfx.radio_on and Settings.custom_music and not MusicLibrary.tracks("radio").is_empty() else ""]
 		_result.text = mission.result_text()
+		_next.text = _next_hint(mission)
 	_captions.text = caption_text(_caption_lines, Time.get_ticks_msec() / 1000.0) if Settings.subtitles else ""
 	if _dialogue and Time.get_ticks_msec() / 1000.0 > _dialogue_until:
 		_dialogue.text = ""

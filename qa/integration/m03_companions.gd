@@ -51,7 +51,7 @@ func _run() -> void:
 	check("Kévin" in heard or "Ginette" in heard or "Gégé" in heard, "les prises sont annoncées")
 	print("  ", heard)
 
-	# --- Postes : on tient la manche au choix de playlist, le temps qu'ils arrivent ----------------------------------------
+	# --- Postes : on tient la manche en attente, le temps qu'ils arrivent ----------------------------------------
 	var posts := {"groupe": -1, "videur": -2, "clos": -4}
 	for i in 240 * 60:
 		mission.pick_left = 9999.0
@@ -71,7 +71,6 @@ func _run() -> void:
 	var human = world.players_root.get_node("1")
 	human.global_position = mission.zones.camp + Vector3(0.0, 0.8, 2.0)      # le rythme ne démarre que lorsqu'un joueur est sur la scène
 	human.velocity = Vector3.ZERO
-	mission.choose_for(1, "1")
 	await frames(60 * 3 + 20)
 	check(mission.round_state == "play", "manche en cours")
 	mission.sab = {"kind": "unplug", "left": mission.SABOTAGE_TIME}

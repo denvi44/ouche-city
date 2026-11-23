@@ -28,6 +28,7 @@ var pose_override := {}
 var _hips: Node3D
 var _torso: Node3D
 var _head: Node3D
+var _held: Node3D
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _leg_l: Node3D
@@ -48,6 +49,23 @@ var _idle_t := 0.0
 ## Humeur : "normal", "clench" (jambes serrées, penché : mission 07), "hunched" ; tremblement 0..1 (pression, froid, peur).
 var mood := "normal"
 var tremble := 0.0
+## Regard : point du monde que la tête suit (Vector3.INF = aucun) ; la tête pivote de ±63° au plus, le reste du corps ne bouge pas.
+var look_target := Vector3.INF
+var _gaze_yaw := 0.0
+var _gaze_pitch := 0.0
+## Inertie : le buste se penche en avant quand on accélère et se redresse (avec un léger dépassement) quand on freine.
+var _lean := 0.0
+var _lean_v := 0.0
+var _prev_speed := 0.0
+## Prise de parole (cinématiques) : 0 = silencieux, 1 = à pleine voix ; le style donne le tempérament du geste.
+var talk := 0.0
+var talk_style := "precise"
+var _talk_blend := 0.0
+const TALK_STYLES := {
+	"exuberant": {"tempo": 4.2, "arm": 0.85, "nod": 0.14, "lean": 0.12, "both": true, "jitter": 0.0},      # grands gestes des deux bras (Gégé)
+	"precise": {"tempo": 2.8, "arm": 0.5, "nod": 0.08, "lean": 0.04, "both": false, "jitter": 0.0},         # un seul bras, mesuré, tête haute (Ginette)
+	"nervous": {"tempo": 7.0, "arm": 0.3, "nod": 0.1, "lean": 0.03, "both": true, "jitter": 0.02},          # petits gestes rapides, agité (Kévin)
+}
 ## Angles courants (lisibles par les tests) : cuisse, genou, bras, coude.
 var knee_angle_l := 0.0
 var elbow_angle_l := 0.0
@@ -153,7 +171,7 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	hip.position = pivot
 	parent.add_child(hip)
 	var thigh := CapsuleMesh.new()
-	thigh.radius = 0.115
+	thigh.radius = 0.135
 	thigh.height = THIGH
 	thigh.radial_segments = 8
 	thigh.rings = 2
@@ -161,9 +179,9 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var knee := Node3D.new()
 	knee.position = Vector3(0, -THIGH, 0)
 	hip.add_child(knee)
-	_mesh(knee, _ball(0.105), color, Vector3.ZERO)
+	_mesh(knee, _ball(0.13), color, Vector3.ZERO)
 	var shin := CapsuleMesh.new()
-	shin.radius = 0.1
+	shin.radius = 0.125
 	shin.height = SHIN
 	shin.radial_segments = 8
 	shin.rings = 2
@@ -171,14 +189,13 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var ankle := Node3D.new()
 	ankle.position = Vector3(0, -SHIN, 0)
 	knee.add_child(ankle)
-	_d(ankle, "cyl", Vector3(0.112, 0.07, 0.112), cuff, Vector3(0, 0.07, 0), Vector3.ZERO, true)
+	_d(ankle, "cyl", Vector3(0.14, 0.09, 0.17), cuff, Vector3(0, 0.08, 0), Vector3.ZERO, true)
 	var foot := SphereMesh.new()
-	foot.radius = 0.126
-	foot.height = 0.252
+	foot.radius = 0.14
+	foot.height = 0.28
 	foot.radial_segments = 8
 	foot.rings = 4
-	_mesh(ankle, foot, shoe, Vector3(0, -0.01, -0.06), Vector3(1.1, 0.78, 1.75))                 # basket épaisse (style « street »)
-	_d(ankle, "box", Vector3(0.27, 0.06, 0.46), Color(0.96, 0.94, 0.88), Vector3(0, -0.095, -0.075), Vector3.ZERO, true)   # semelle blanche
+	_mesh(ankle, foot, shoe, Vector3(0, -0.01, -0.07), Vector3(1.18, 0.82, 1.95))                 # basket épaisse (style « street »)
 	_d(ankle, "sphere", Vector3(0.1, 0.07, 0.1), shoe.lightened(0.35), Vector3(0, 0.02, -0.19))  # bout renforcé
 	_d(ankle, "box", Vector3(0.235, 0.02, 0.07), shoe.lightened(0.45), Vector3(0, 0.01, -0.01))   # lacets
 	return [hip, knee, ankle]
@@ -207,7 +224,7 @@ func _arm(parent: Node3D, pivot: Vector3, color: Color, skin: Color, cuff: Color
 	fore.rings = 2
 	_mesh(elbow, fore, color, Vector3(0, -FOREARM * 0.5, 0))
 	_d(elbow, "cyl", Vector3(0.085, 0.07, 0.085), cuff, Vector3(0, -FOREARM + 0.06, 0), Vector3.ZERO, true)
-	_mesh(elbow, _ball(0.09), skin, Vector3(0, -FOREARM - 0.03, 0))
+	_mesh(elbow, _ball(0.115), skin, Vector3(0, -FOREARM - 0.04, 0))
 	var side := 1.0 if pivot.x > 0.0 else -1.0
 	_d(elbow, "sphere", Vector3(0.04, 0.04, 0.04), skin, Vector3(side * 0.07, -FOREARM - 0.04, -0.06))
 	return [sh, elbow]
@@ -247,13 +264,19 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	body.height = 0.84
 	body.radial_segments = 10
 	body.rings = 3
-	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(1.0, 1.0, 0.78))
-	var al := _arm(_torso, Vector3(-0.33, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
-	var ar := _arm(_torso, Vector3(0.33, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
+	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(1.14, 1.0, 0.78))
+	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
+	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
 	_arm_l = al[0]
 	_elbow_l = al[1]
 	_arm_r = ar[0]
 	_elbow_r = ar[1]
+	_held = PropKit.camembert().build()      # le camembert tenu à bout de bras (visible seulement en portage)
+	_held.name = "Porte"
+	_held.scale = Vector3.ONE * 1.7
+	_held.position = Vector3(0, 1.42, -0.02)
+	_held.visible = false
+	_torso.add_child(_held)
 	_head = Node3D.new()
 	_head.name = "Tete"
 	_head.position = Vector3(0, 0.9, 0)
@@ -427,11 +450,58 @@ static func knee_flex(phase: float, run: float) -> float:
 	return lerpf(0.95, 1.7, run) * pow(swing, 1.3) + 0.14 * stance * stance
 
 
+## Regard : la tête suit `look_target` (limitée à ±63° de lacet et ±29° de tangage) ; hors champ ou sans cible, elle revient au centre.
+func _apply_gaze(delta: float) -> void:
+	var want_yaw := 0.0
+	var want_pitch := 0.0
+	if look_target != Vector3.INF and is_inside_tree():
+		var v := global_transform.affine_inverse() * look_target - Vector3(0, 1.55, 0)
+		var flat := Vector2(v.x, v.z).length()
+		if flat > 0.3:
+			var yaw := atan2(-v.x, -v.z)                       # l'avant du personnage est −Z
+			if absf(yaw) < 1.9:                                # cible derrière l'épaule : on ne tord pas le cou
+				want_yaw = clampf(yaw, -1.1, 1.1)
+				want_pitch = clampf(atan2(v.y, flat), -0.5, 0.5)
+	var k := clampf(7.0 * delta, 0.0, 1.0)
+	_gaze_yaw = lerpf(_gaze_yaw, want_yaw, k)
+	_gaze_pitch = lerpf(_gaze_pitch, want_pitch, k)
+	_head.rotation.y += _gaze_yaw * 0.85
+	_head.rotation.x += _gaze_pitch * 0.6
+
+
+## Gestes de la parole : le bras (ou les deux) ponctue le rythme, la tête acquiesce, le buste se penche sur les accents.
+func _apply_talk(delta: float) -> void:
+	_talk_blend = move_toward(_talk_blend, talk, delta * 4.0)
+	if _talk_blend <= 0.001:
+		return
+	var st: Dictionary = TALK_STYLES.get(talk_style, TALK_STYLES.precise)
+	var tempo: float = st.tempo
+	var beat := sin(_t * tempo)
+	var accent := pow(maxf(sin(_t * tempo * 0.5), 0.0), 2.0)
+	var amp: float = st.arm
+	_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -0.45 - amp * 0.9 * (0.5 + 0.5 * beat), _talk_blend)
+	_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.9 + 0.35 * beat, _talk_blend)
+	_arm_r.rotation.z += _talk_blend * 0.3 * accent
+	if st.both:
+		var beat2 := sin(_t * tempo + 1.7)
+		_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -0.45 - amp * 0.9 * (0.5 + 0.5 * beat2), _talk_blend)
+		_elbow_l.rotation.x = lerpf(_elbow_l.rotation.x, 0.9 + 0.35 * beat2, _talk_blend)
+		_arm_l.rotation.z -= _talk_blend * 0.3 * accent
+	_head.rotation.x += _talk_blend * float(st.nod) * sin(_t * tempo * 0.5)
+	_head.rotation.z += _talk_blend * 0.05 * sin(_t * tempo * 0.25)
+	_torso.rotation.x -= _talk_blend * float(st.lean) * accent
+	if float(st.jitter) > 0.0:
+		_torso.rotation.z += _talk_blend * float(st.jitter) * sin(_t * 23.0)
+	arm_angle_l = _arm_l.rotation.x
+	elbow_angle_l = _elbow_l.rotation.x
+
+
 ## Fait avancer l'animation (public pour les tests : pas de dépendance au temps réel).
 func animate(delta: float, speed: float) -> void:
 	_t += delta
 	_speed = lerpf(_speed, speed, clampf(14.0 * delta, 0.0, 1.0))
 	_carry_blend = move_toward(_carry_blend, 1.0 if carrying else 0.0, delta * 6.0)
+	_held.visible = _carry_blend > 0.6
 	_air_blend = move_toward(_air_blend, 1.0 if airborne else 0.0, delta * 8.0)
 	if _was_air and not airborne:
 		_land_t = 0.2
@@ -492,8 +562,11 @@ func animate(delta: float, speed: float) -> void:
 	var arms_l := -arm_amp * sl
 	var arms_r := -arm_amp * sr
 	var elbow_base := lerpf(0.18, 1.5, run)
-	var el_l := elbow_base * (0.55 + 0.45 * maxf(-sl, 0.0))
-	var el_r := elbow_base * (0.55 + 0.45 * maxf(-sr, 0.0))
+	# Coudes : l'avant-bras suit le bras avec du retard (il se replie surtout quand le bras a passé la verticale vers l'avant), se déplie à l'élan
+	# arrière ; plus on court, plus il se replie ; le corps qui accélère plie un peu plus les coudes.
+	var lag := 0.7
+	var el_l := elbow_base * (0.4 + 0.6 * clampf(0.5 - 0.5 * sin(_phase - lag), 0.0, 1.0)) + maxf(_lean, 0.0) * 1.2
+	var el_r := elbow_base * (0.4 + 0.6 * clampf(0.5 - 0.5 * sin(_phase + PI - lag), 0.0, 1.0)) + maxf(_lean, 0.0) * 1.2
 	var breath := sin(_t * 1.8) * 0.03 * idle
 	var raised := -PI + 0.18
 	_arm_l.rotation.x = lerpf(arms_l + breath, raised, _carry_blend)
@@ -504,6 +577,13 @@ func animate(delta: float, speed: float) -> void:
 	_arm_r.rotation.z = lerpf(0.06, 0.55, _air_blend * (1.0 - _carry_blend)) - 0.12 * _carry_blend
 	_elbow_l.rotation.x = lerpf(el_l, 0.25, _carry_blend)
 	_elbow_r.rotation.x = lerpf(el_r, 0.25, _carry_blend)
+	if mood == "panic":                       # bras en l'air qui battent, coudes pliés : on fuit en hurlant
+		_arm_l.rotation.x = -2.5 + sin(_t * 15.0) * 0.5
+		_arm_r.rotation.x = -2.5 + sin(_t * 15.0 + PI) * 0.5
+		_arm_l.rotation.z = -0.35
+		_arm_r.rotation.z = 0.35
+		_elbow_l.rotation.x = 0.6
+		_elbow_r.rotation.x = 0.6
 	if clench:
 		_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))
 		_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))
@@ -527,6 +607,14 @@ func animate(delta: float, speed: float) -> void:
 	var lean := clampf(-_turn_rate * clampf(_speed, 0.0, 6.0) * 0.012, -0.18, 0.18)
 	_torso.rotation.z = -0.5 * _hips.rotation.z + lean
 	_torso.scale.y = 1.0 + 0.012 * sin(_t * 1.8) * idle
+	# Inertie du buste : ressort amorti qui suit l'accélération (penché en avant au démarrage, en arrière au freinage, dépassement à l'arrêt).
+	var accel := (_speed - _prev_speed) / maxf(delta, 0.0001)
+	_prev_speed = _speed
+	var lean_target := clampf(accel * 0.02, -0.18, 0.22)
+	_lean_v += ((lean_target - _lean) * 120.0 - _lean_v * 14.0) * delta
+	_lean = clampf(_lean + _lean_v * delta, -0.3, 0.35)
+	_torso.rotation.x -= _lean * (1.0 - _air_blend)
+	_hips.position.y -= absf(_lean) * 0.12 * (1.0 - _air_blend)      # le bassin s'abaisse un peu quand le corps encaisse l'élan
 	if tremble > 0.0:
 		_torso.rotation.z += tremble * 0.035 * sin(_t * 41.0)
 		_torso.rotation.x += tremble * 0.02 * sin(_t * 33.0 + 1.0)
@@ -535,6 +623,8 @@ func animate(delta: float, speed: float) -> void:
 	_head.rotation.x = 0.2 * run + 0.4 * (0.3 if clench else 0.0) - 0.4 * _torso.rotation.x
 	_head.rotation.y = sin(_t * 0.6) * 0.18 * idle + sin(_t * 0.23) * 0.2 * idle - _torso.rotation.y
 	_head.rotation.z = -_torso.rotation.z * 0.6
+	_apply_gaze(delta)
+	_apply_talk(delta)
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:

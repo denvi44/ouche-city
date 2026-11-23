@@ -47,6 +47,7 @@ var vehicle: Vehicle = null
 
 var camera_rig: Node3D
 var model: CharacterModel
+var _gaze_t := 0.0
 ## Apparence : « humain » ou « oie » (mission 08). À fixer avant l'entrée dans l'arbre.
 var avatar := "humain"
 ## Facteur sur les vitesses de marche et de course (l'oie est plus lente qu'un humain).
@@ -288,3 +289,29 @@ func _process(delta: float) -> void:
 		model.airborne = not is_on_floor() and absf(velocity.y) > 1.0
 	super._process(delta)
 	visual.rotation.y = lerp_angle(visual.rotation.y, facing, clampf(12.0 * delta, 0.0, 1.0))
+	if is_ai and model:
+		_gaze_t -= delta
+		if _gaze_t <= 0.0:
+			_gaze_t = 0.2
+			model.look_target = _gaze_target()
+
+
+## Regard d'un compagnon IA : le joueur humain le plus proche (à moins de 9 m), sinon le point d'intérêt de la mission, sinon rien.
+func _gaze_target() -> Vector3:
+	var best := INF
+	var out := Vector3.INF
+	var root := get_parent()
+	if root:
+		for other in root.get_children():
+			if other is Player and not (other as Player).is_ai and other != self:
+				var d := global_position.distance_to((other as Player).global_position)
+				if d < 9.0 and d < best:
+					best = d
+					out = (other as Player).global_position + Vector3(0, 1.6, 0)
+	if out == Vector3.INF and root and root.get_parent():
+		var m = root.get_parent().get("mission")
+		if m != null and m.has_method("look_target"):
+			var t: Vector3 = m.look_target()
+			if t != Vector3.ZERO and t.distance_to(global_position) < 30.0:
+				out = t + Vector3(0, 1.5, 0)
+	return out

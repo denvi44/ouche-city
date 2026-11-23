@@ -46,7 +46,7 @@ func boot() -> bool:
 
 ## Un aller-retour : prendre au premier étal, charger à la catapulte.
 func carry_one() -> void:
-	place(mission.stocks[0])
+	place(mission.stocks[mission.nearest_stock(Vector3.ZERO)])
 	await frames(2)
 	mission.interact(1)
 	await frames(2)

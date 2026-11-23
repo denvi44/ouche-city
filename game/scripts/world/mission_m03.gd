@@ -146,7 +146,7 @@ func setup(pois: Array, ground: Callable, _vehicle: Vehicle, players_root: Node3
 	var info := {}
 	for p in pois:
 		info[p.id] = p
-	for pair in [["camp_pommiers", "camp"], ["camp_clos_fleuri", "rival"]]:
+	for pair in [["camp_pommiers", "camp"], ["camp_clos_fleuri", "rival"], ["place_fete", "fete"]]:
 		if info.has(pair[0]):
 			var x := float(info[pair[0]].position[0])
 			var z := float(info[pair[0]].position[1])
@@ -360,8 +360,8 @@ func _begin_round(r: int) -> void:
 	usb_left = 0.0
 	_sab_queue = []
 	last_hit = {"q": "", "k": -1}
-	_open_menu("playlist")
-	_log("Manche %d/%d : le Clos Fleuri vise le public « %s »." % [r + 1, rounds_total(), RIVAL_AUDIENCE[r]])
+	_choose_playlist("musette_remix")
+	_log("Manche %d/%d." % [r + 1, rounds_total()])
 
 
 func _open_menu(kind: String) -> void:
@@ -369,16 +369,7 @@ func _open_menu(kind: String) -> void:
 	menu_options = []
 	var hs := _first_human()
 	menu_peer = hs
-	if kind == "playlist":
-		for id in PLAYLISTS:
-			var extra := ""
-			if nuis_mult[id] > 1.0:
-				extra = ", +%d %% de bruit" % int(round((nuis_mult[id] - 1.0) * 100.0))
-			elif id == "tube_ete_2003":
-				extra = ", public ×0,7"
-			var pour: String = {"anciens": "plaît aux anciens", "jeunes": "plaît aux jeunes", "tous": "plaît à tout le monde"}[AUDIENCE[id]]
-			menu_options.append("%s : %s%s" % [PLAYLIST_NAMES[id], pour, extra])
-	elif kind == "police":
+	if kind == "police":
 		menu_options = ["Barbecue pour les gendarmes (−35 % de nuisance)", "Accuser le Clos Fleuri (50 % : −50 % de nuisance, sinon +15 %)", "Distribuer des merguez (−25 % de nuisance, la foule applaudit)"]
 
 
@@ -396,9 +387,7 @@ func choose_for(peer: int, option: String) -> void:
 	var idx := int(option) - 1
 	if idx < 0 or idx >= menu_options.size():
 		return
-	if menu == "playlist":
-		_choose_playlist(PLAYLISTS[idx])
-	elif menu == "police":
+	if menu == "police":
 		_choose_police(idx)
 	_mark()
 
@@ -410,7 +399,7 @@ func _choose_playlist(id: String) -> void:
 	menu_peer = 0
 	round_state = "wait"          # le décompte ne part que lorsqu'un joueur est monté sur la scène
 	count_left = COUNT_TIME
-	_log("Playlist : %s. Montez sur la scène (repère « Votre sono ») : le rythme démarre dès que vous y êtes." % PLAYLIST_NAMES[id])
+	_log("Montez sur la scène (repère « Votre sono ») : le rythme démarre dès que vous y êtes.")
 	if round_idx == 1:
 		var n := int(rival_attempts.coop if humans() > 1 else rival_attempts.solo)
 		for i in n:      # de 10 % à 60 % de la manche : la dernière tentative a le temps d'aboutir
@@ -578,11 +567,6 @@ func _sabotage_lands() -> void:
 
 func _tick_round(delta: float) -> void:
 	match round_state:
-		"pick":
-			pick_left -= delta
-			if pick_left <= 0.0 and menu == "playlist":
-				_log("Pas de choix : musette remix par défaut.")
-				_choose_playlist("musette_remix")
 		"wait":
 			if on_stage():
 				round_state = "count"
@@ -878,6 +862,11 @@ func _audio_events() -> void:
 
 func _process(delta: float) -> void:
 	_audio_events()
+	# Son doux pendant le décompte, qui monte en 5 s une fois le rythme lancé.
+	if round_state == "count":
+		Sfx.set_track_db(Sfx.TRACK_DB_QUIET)
+	elif round_state == "play":
+		Sfx.set_track_db(lerpf(Sfx.TRACK_DB_QUIET, Sfx.TRACK_DB_FULL, clampf(play_t / 5.0, 0.0, 1.0)))
 	if not is_server():
 		match round_state:
 			"count":
@@ -921,9 +910,6 @@ func objective() -> String:
 			return "Rassemblez le matériel avant la nuit (%s) : %s." % [MissionBase.format_time(setup_left), ", ".join(missing)]
 		"round":
 			match round_state:
-				"pick":
-					var best: String = {"jeunes": "anciens", "tous": "jeunes", "anciens": "jeunes"}[RIVAL_AUDIENCE[round_idx]]
-					return "Manche %d/%d — choisissez la musique avec les touches 1, 2 ou 3 (%d s). Le Clos Fleuri joue pour les %s : visez plutôt les %s pour un bonus !" % [round_idx + 1, rounds_total(), int(ceil(pick_left)), RIVAL_AUDIENCE[round_idx], best]
 				"wait":
 					return "Manche %d — montez sur la scène (marqueur « Votre sono ») : le rythme démarre dès que vous y êtes. Flèches ← ↓ ↑ → pour jouer." % [round_idx + 1]
 				"count":
@@ -938,7 +924,7 @@ func objective() -> String:
 				"result":
 					return "Manche %d terminée. Prochaine manche dans %d s." % [round_idx + 1, int(ceil(break_left))]
 		"done":
-			return "Battle terminée."
+			return "Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (Retour au menu, puis Continuer)." if result == "win" else "Battle terminée."
 		"failed":
 			return "Battle perdue."
 	return ""
@@ -974,14 +960,13 @@ func nuisance_bar() -> String:
 
 func hud_lines() -> PackedStringArray:
 	var lines: PackedStringArray = [title, objective()]
-	if step == "round" and round_idx == 0 and (round_state in ["pick", "wait", "count"] or (round_state == "play" and play_t < 40.0)):
+	if step == "round" and round_idx == 0 and (round_state in ["wait", "count"] or (round_state == "play" and play_t < 40.0)):
 		lines.append("Comment jouer :")
-		lines.append("  1. Choisissez la musique (touches 1, 2, 3) : chacune plaît à un public. Jouez pour celui que le Clos Fleuri vise le moins.")
-		lines.append("  2. Restez à moins de %d m de la sono (marqueur « Votre sono »)." % int(NEAR.deck))
-		lines.append("  3. Des flèches défilent vers la ligne : appuyez sur la même flèche du clavier (← ↓ ↑ →) quand elle la touche. Plus c'est juste, plus la foule se rallie.")
-		lines.append("  4. Le bruit fait monter la Nuisance : à %d %%, les gendarmes arrivent." % int(police_at * 100.0))
+		lines.append("  1. Restez à moins de %d m de la sono (marqueur « Votre sono »)." % int(NEAR.deck))
+		lines.append("  2. Des flèches défilent vers la ligne : appuyez sur la même flèche du clavier (← ↓ ↑ →) quand elle la touche. Plus c'est juste, plus la foule se rallie.")
+		lines.append("  3. Le bruit fait monter la Nuisance : à %d %%, les gendarmes arrivent." % int(police_at * 100.0))
 	if step == "round":
-		lines.append("Manche %d/%d  ·  Pommiers %d  —  Clos Fleuri %d  ·  Playlist : %s" % [round_idx + 1, rounds_total(), int(score_p), int(score_r), PLAYLIST_NAMES.get(playlist, "")])
+		lines.append("Manche %d/%d  ·  Pommiers %d  —  Clos Fleuri %d" % [round_idx + 1, rounds_total(), int(score_p), int(score_r)])
 		lines.append("Nuisance %s%s" % [nuisance_bar(), "  (gendarmes à %d %%)" % int(police_at * 100.0) if not police_done else ""])
 		if round_state == "play":
 			lines.append("Rythme : %s" % {"perfect": "PARFAIT !", "good": "bien", "miss": "raté"}.get(str(last_hit.q), "suivez les flèches"))
@@ -1053,4 +1038,6 @@ func hud_markers() -> Array:
 			var sp := spot("sab_" + str(sab.kind))
 			if sp != Vector3.ZERO:
 				out.append(marker(sp, SAB_DEFEND[sab.kind], C_DANGER, true))
+	elif step == "done" and result == "win" and zones.has("fete"):
+		out.append(marker(zones.fete, "Méchoui : place des fêtes", C_GOAL))
 	return out

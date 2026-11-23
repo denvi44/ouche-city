@@ -22,6 +22,7 @@ static func make_goose(variant := 0) -> GooseModel:
 	var m := GooseModel.new()
 	m.name = "Modele"
 	m.scale = Vector3.ONE * 1.25
+	m.rotation.y = PI                 # modèle modelé tête vers +Z ; le joueur avance vers −Z
 	m._build_goose(variant)
 	return m
 

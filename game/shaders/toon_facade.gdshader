@@ -70,6 +70,7 @@ void fragment() {
 	}
 	mur = mix(couleur.rgb, mur, details);
 	ALBEDO = mix(mur, p.rgb, p.a * details);
+	EMISSION = fd_lueur(p.rgb, UV, donnees_mur.r) * p.a * details;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

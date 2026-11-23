@@ -72,11 +72,6 @@ func play_round(on_beat := true, hook := Callable()) -> void:
 		await physics_frame
 
 
-func pick(option: String) -> void:
-	mission.choose_for(1, option)
-	await frames(2)
-
-
 func _run() -> void:
 	create_timer(900.0).timeout.connect(func(): printerr("ÉCHEC délai dépassé"); quit(2))
 	M3 = load("res://scripts/world/mission_m03.gd")
@@ -109,16 +104,15 @@ func _run() -> void:
 	await frames(3)
 	check(not world.find_child("Objet_caisson", true, false).visible, "le caisson disparaît du décor")
 	await take_all_items()
-	check(mission.step == "round" and mission.round_idx == 0 and mission.round_state == "pick", "matériel complet : manche 1, choix de la playlist")
-	check(mission.menu == "playlist" and mission.menu_options.size() == 3, "menu de playlist à 3 choix")
+	check(mission.step == "round" and mission.round_idx == 0 and mission.round_state == "wait", "matériel complet : manche 1, direction la scène")
+	check(mission.menu == "", "plus de choix de musique : la manche attend simplement le joueur sur scène")
 	place(at_deck())
 
 	# --- Manche 1 : rythme parfait, un temps raté -------------------------------------------------------------
 	var sono_before: int = sfx.counts.get("track_musette_remix", 0)
 	place(mission.zones.camp + Vector3(30.0, 0.8, 30.0))
-	await pick("1")
 	await frames(90)
-	check(mission.round_state == "wait" and mission.playlist == "musette_remix", "playlist choisie, mais le joueur n'est pas sur scène : on attend")
+	check(mission.round_state == "wait" and mission.playlist == "musette_remix", "musique unique, mais le joueur n'est pas sur scène : on attend")
 	place(at_deck())
 	await frames(4)
 	check(mission.round_state == "count", "sur la scène : le compte à rebours démarre")
@@ -136,11 +130,10 @@ func _run() -> void:
 	check(mission.hits.perfect >= 28, "au moins 28 temps parfaits (%d)" % mission.hits.perfect)
 	check(mission.nuisance > 0.1 and mission.nuisance < 0.5, "la nuisance monte sans exploser (%.2f)" % mission.nuisance)
 	await frames(60 * 5 + 10)
-	check(mission.round_idx == 1 and mission.round_state == "pick", "manche 2 : choix de la playlist")
+	check(mission.round_idx == 1 and mission.round_state in ["wait", "count"], "manche 2 : enchaîne sans choix de musique")
 
 	# --- Manche 2 : sabotages et gendarmes ----------------------------------------------------------------------
 	place(at_deck())
-	await pick("1")
 	await frames(60 * 3 + 5)
 	var state := {"defended": false, "ignored": false, "police": false}
 	var hook := func(_k):
@@ -170,8 +163,6 @@ func _run() -> void:
 	await frames(60 * 5 + 10)
 	check(mission.round_idx == 2, "manche finale")
 	place(at_deck())
-	await pick("2")
-	check(mission.playlist == "techno_foraine", "playlist techno pour la finale")
 	await frames(60 * 3 + 5)
 	await play_round(true)
 	check(mission.results.size() == 3, "manche finale jouée")
@@ -191,7 +182,6 @@ func _run() -> void:
 	check(await boot(), "second monde")
 	await take_all_items()
 	place(at_deck())
-	await pick("2")
 	await frames(60 * 3 + 5)
 	mission.nuisance = 1.0
 	await frames(30)
@@ -210,7 +200,6 @@ func _run() -> void:
 	await take_all_items()
 	place(at_deck())
 	for r in 3:
-		await pick("1")
 		await frames(60 * 3 + 5)
 		await play_round(false)
 		await frames(60 * 5 + 30)

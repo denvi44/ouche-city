@@ -466,11 +466,11 @@ func scenario_m09(companions: bool) -> void:
 	while mission.step == "defend" and guard < 40:
 		guard += 1
 		var i: int = mission.nearest_stock(player.global_position)
-		await go(mission.stocks[i], 1.8, 90.0)
+		await go(mission.stocks[i], 1.8, 90.0, true)
 		await react()
 		mission.interact(1, ["take"])
 		await react()
-		await go(mission.spot("catapult"), 0.9, 90.0)
+		await go(mission.spot("catapult"), 0.9, 90.0, true)
 		await react()
 		mission.interact(1, ["load"])
 	var t: float = mission.elapsed - t_start

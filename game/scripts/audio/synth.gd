@@ -109,16 +109,14 @@ static func to_stream(samples: PackedFloat32Array, loop := false) -> AudioStream
 
 # --- Effets sonores ---------------------------------------------------------------------------------
 
-## Klaxon : deux notes en tierce (sol4 + si4), deux coups brefs « pouet-pouet ».
+## Klaxon de voiture : un seul coup long et tenu, deux notes en tierce (sol4 + si4), attaque et coupure franches (pas de « pouet » qui évoque une oie).
 static func klaxon() -> PackedFloat32Array:
-	var out := _buf(0.62)
+	var out := _buf(0.7)
 	var t := _square()
 	for i in out.size():
 		var s := float(i) / RATE
-		var gate := 1.0 if (s < 0.22 or (s > 0.3 and s < 0.58)) else 0.0
-		var local := s if s < 0.3 else s - 0.3
 		var v := _lookup(t, 392.0 * s) * 0.5 + _lookup(t, 494.0 * s) * 0.5
-		out[i] = v * gate * _env(local, 0.28, 0.008, 0.04)
+		out[i] = v * _env(s, 0.66, 0.004, 0.02)
 	return normalized(out, 0.8)
 
 

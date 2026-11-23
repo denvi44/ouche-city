@@ -96,16 +96,25 @@ func _build() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
 	# Titre : grosses capitales condensées, crème cerclé d'encre avec ombre pomme ; slogan sur une étiquette rouge.
-	var title := Label.new()
-	title.text = "FROUCH CITY"
-	title.add_theme_font_size_override("font_size", int(120 * Settings.text_scale))
-	title.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
-	title.add_theme_color_override("font_outline_color", ThemeUtil.INK)
-	title.add_theme_constant_override("outline_size", 18)
-	title.add_theme_color_override("font_shadow_color", ThemeUtil.APPLE)
-	title.add_theme_constant_override("shadow_offset_x", 6)
-	title.add_theme_constant_override("shadow_offset_y", 7)
-	box.add_child(title)
+	var logo := load("res://assets/ui/logo_frouch_city.png") as Texture2D
+	if logo != null:                        # le logo (fond détouré) remplace le titre en lettres
+		var tr := TextureRect.new()
+		tr.texture = logo
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(440, 208) * Settings.text_scale
+		box.add_child(tr)
+	else:
+		var title := Label.new()
+		title.text = "FROUCH CITY"
+		title.add_theme_font_size_override("font_size", int(120 * Settings.text_scale))
+		title.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+		title.add_theme_color_override("font_outline_color", ThemeUtil.INK)
+		title.add_theme_constant_override("outline_size", 18)
+		title.add_theme_color_override("font_shadow_color", ThemeUtil.APPLE)
+		title.add_theme_constant_override("shadow_offset_x", 6)
+		title.add_theme_constant_override("shadow_offset_y", 7)
+		box.add_child(title)
 	var tag := PanelContainer.new()
 	tag.theme_type_variation = &"Tag"
 	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

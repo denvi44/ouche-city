@@ -261,7 +261,7 @@ func _siege_m09(delta: float) -> Dictionary:
 	if i < 0:
 		status = "attend"
 		return idle()
-	var st: Vector3 = m.stocks[(i + (1 if body.peer_id == ID_KEVIN_BRAIN else 0)) % m.stocks.size()]
+	var st: Vector3 = m.stocks[i]
 	status = "file chercher un camembert à l'étal"
 	if _horizontal(pos, st) < m.NEAR_STOCK - 1.0:
 		_try_interact(["take"])

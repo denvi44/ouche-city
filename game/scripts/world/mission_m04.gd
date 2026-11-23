@@ -211,8 +211,28 @@ func _set_table(i: int, plates: int) -> void:
 		(_table_nodes[i] as Node3D).queue_free()
 	var n := PropKit.table_set(plates).build()
 	n.name = "M4_Table_%d" % i
-	n.position = Vector3(p.x, _ground.call(p.x, p.z) if _ground.is_valid() else p.y, p.z)
-	n.rotation.y = float(facings.get("fete", 0.0))
+	var yaw := float(facings.get("fete", 0.0))
+	var hi := -INF
+	var lo := INF
+	if _ground.is_valid():
+		for c in [Vector2(-1.4, -1.3), Vector2(1.4, -1.3), Vector2(-1.4, 1.3), Vector2(1.4, 1.3), Vector2.ZERO]:
+			var w := Vector3(c.x, 0.0, c.y).rotated(Vector3.UP, yaw)
+			var gy: float = _ground.call(p.x + w.x, p.z + w.z)
+			hi = maxf(hi, gy)
+			lo = minf(lo, gy)
+	else:
+		hi = p.y
+		lo = p.y
+	n.position = Vector3(p.x, hi, p.z)      # posée au point le plus haut du terrain sous la table : jamais à moitié enterrée
+	n.rotation.y = yaw
+	if hi - lo > 0.04:
+		var bm := StandardMaterial3D.new()
+		bm.albedo_color = Color(0.55, 0.47, 0.34)
+		n.add_child(CityBuilder.make_plinth(1.7, (hi - lo) + 0.4, bm))
+	var mast := PropKit.new()               # fanion rouge : on repère les tables de loin
+	mast.add_cyl(0.04, 0.04, 3.4, Vector3(1.5, 1.7, 0.0), PropKit.WOOD_DARK, Vector3.ZERO, 6)
+	mast.add_box(Vector3(0.8, 0.5, 0.04), Vector3(1.9, 3.1, 0.0), PropKit.RED)
+	n.add_child(mast.build())
 	get_parent().add_child(n)
 	_table_nodes[i] = n
 	_table_plates[i] = plates

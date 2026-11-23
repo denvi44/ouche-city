@@ -31,6 +31,7 @@ const BOOST_TIME := 3.0
 const BOOST_MIN_RATIO := 0.55                                # turbo avant 55 % de la vitesse max : moteur cassé
 const RACE_TIMEOUT := 60.0
 const START_HOUR := 15.0
+const DRAG_HOUR := 20.9               # heure du drag (crépuscule avancé, avant l'échéance de 21 h)
 const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
@@ -65,6 +66,8 @@ var cp_index := 0
 var cp_total := 0
 var flashed := false
 var td_time := 0.0
+var _strip_lights: Array = []
+var _strip_t := 0.0
 var jury := {}                          # {look, son, presence, total}
 var race_state := "idle"                # idle | countdown | go | finished
 var race_count := 0.0
@@ -166,6 +169,8 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 		guard.b = c - perp * 9.0 + strip_dir * 4.0
 		guard.position = Vector3(guard.a.x, ground.call(guard.a.x, guard.a.y) + 0.3, guard.a.y)
 	w.add_child.call_deferred(guard)
+	if zones.has("start"):
+		_build_strip_lights(w)
 	_activate_deferred.call_deferred()
 	var humans := 1
 	required_parts = 3
@@ -175,6 +180,86 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 func _activate_deferred() -> void:
 	if guard:
 		guard.set_active(true)
+
+
+## Piste du drag éclairée (la mission se joue à la nuit tombée) : un lampadaire tous les 50 m en quinconce, portiques de départ et d'arrivée.
+## Les lampes brillent toujours ; les projecteurs ne s'allument que la nuit (voir _process).
+func _build_strip_lights(w: Node) -> void:
+	var root := Node3D.new()
+	root.name = "PisteEclairee"
+	var perp := Vector2(-strip_dir.y, strip_dir.x)
+	var s := Vector2(zones.start.x, zones.start.z)
+	var dir := strip_dir
+	if zones.has("finish"):
+		var f := Vector2(zones.finish.x, zones.finish.z) - s
+		if f.length() > 50.0:
+			dir = f.normalized()
+	var lamp := Color(1.0, 0.92, 0.7)
+	for i in range(0, int(drag_length / 50.0) + 1):
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var p := _roadside(s + dir * 50.0 * float(i), side, perp)
+		var out := (p - (s + dir * 50.0 * float(i))).normalized()      # du bord de route vers l'extérieur
+		var k := PropKit.new()
+		k.add_cyl(0.1, 0.12, 7.0, Vector3(0, 3.5, 0), Color(0.25, 0.26, 0.3), Vector3.ZERO, 8)
+		k.add_box(Vector3(0.9, 0.1, 0.16), Vector3(-0.4, 7.0, 0), Color(0.25, 0.26, 0.3))
+		k.add_box(Vector3(0.8, 0.14, 0.45), Vector3(-0.85, 6.92, 0), lamp, Vector3.ZERO, true)
+		var n := k.build()
+		n.position = Vector3(p.x, _ground.call(p.x, p.y), p.y)
+		n.rotation.y = atan2(-out.y, out.x)       # le bras part vers la piste
+		root.add_child(n)
+		var sl := SpotLight3D.new()
+		sl.position = n.position + Vector3(-out.x * 0.85, 6.8, -out.y * 0.85)
+		sl.rotation.x = -PI / 2.0
+		sl.spot_range = 16.0
+		sl.spot_angle = 62.0
+		sl.light_energy = 2.4
+		sl.light_color = lamp
+		sl.shadow_enabled = false
+		sl.visible = false
+		root.add_child(sl)
+		_strip_lights.append(sl)
+	# Portiques : départ et arrivée, bandeau damier lumineux.
+	for e in [0.0, drag_length]:
+		var c: Vector2 = s + strip_dir * float(e)
+		var g := PropKit.new()
+		var half := 6.0
+		for sd in [-1.0, 1.0]:
+			g.add_cyl(0.14, 0.14, 6.0, Vector3(perp.x * half * sd, 3.0, perp.y * half * sd), Color(0.2, 0.2, 0.24), Vector3.ZERO, 8)
+		var gn := g.build()
+		gn.position = Vector3(c.x, _ground.call(c.x, c.y), c.y)
+		gn.rotation.y = atan2(strip_dir.x, strip_dir.y)
+		var beam := PropKit.new()
+		beam.add_box(Vector3(half * 2.0, 0.5, 0.25), Vector3(0, 6.0, 0), Color(0.95, 0.95, 0.95), Vector3.ZERO, true)
+		for q in 12:
+			if q % 2 == 0:
+				beam.add_box(Vector3(half * 2.0 / 12.0, 0.5, 0.27), Vector3(-half + half * 2.0 / 12.0 * (float(q) + 0.5), 6.0, 0), Color(0.08, 0.08, 0.1))
+		gn.add_child(beam.build())
+		root.add_child(gn)
+	w.add_child.call_deferred(root)
+
+
+## Point en bordure de chaussée (côté `side`) à hauteur de `at` : jamais sur la route, quelle que soit sa largeur ni sa courbure.
+func _roadside(at: Vector2, side: float, fallback_perp: Vector2) -> Vector2:
+	var b = _world_builder()
+	var best := 25.0
+	var res := at + fallback_perp * 9.0 * side
+	if b != null:
+		for r in b.road_lines:
+			var pts: PackedVector2Array = r.pts
+			for k in range(pts.size() - 1):
+				var c := Geometry2D.get_closest_point_to_segment(at, pts[k], pts[k + 1])
+				var d := c.distance_to(at)
+				if d < best and pts[k].distance_to(pts[k + 1]) > 0.01:
+					best = d
+					var t := (pts[k + 1] - pts[k]).normalized()
+					var nrm := Vector2(-t.y, t.x) * side
+					res = c + nrm * (float(r.width) * 0.5 + float(r.sw) + 1.6)
+	return res
+
+
+func _world_builder():
+	var w := get_parent()
+	return w.get("builder") if w else null
 
 
 ## Voie de la grille : -1 = joueur, +1 = Dylan (perpendiculaire à la piste, 2,5 m du centre).
@@ -649,6 +734,8 @@ func _do_jury() -> void:
 	var gege_here := actor(ID_GEGE) != null and Vector2(actor(ID_GEGE).global_position.x - zones.meet.x, actor(ID_GEGE).global_position.z - zones.meet.z).length() < 25.0
 	jury = jury_scores(parts, gege_here, flashed, td_time <= td_par, mini_fails, "dylan_recognizes_parts" in flags, penalty_per_fail, jury_max)
 	step = "drag"
+	if day_night and day_night.hour < DRAG_HOUR:
+		day_night.hour = DRAG_HOUR          # le drag se court à la nuit tombée : phares et piste éclairés
 	_log("Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s" % [jury.look, jury.son, jury.presence, jury.total, jury_max,
 		"  (Dylan a reconnu ses néons : −1)" if "dylan_recognizes_parts" in flags else ""])
 	bark("m02_jury", 30.0)
@@ -943,6 +1030,13 @@ func _audio_events() -> void:
 
 
 func _process(delta: float) -> void:
+	_strip_t -= delta
+	if _strip_t <= 0.0 and not _strip_lights.is_empty():
+		_strip_t = 0.5
+		var on := Vehicle.night_level() > 0.05
+		for l in _strip_lights:
+			if is_instance_valid(l):
+				(l as Node3D).visible = on
 	_audio_events()
 	if not is_server():
 		if started and step == "assembly":

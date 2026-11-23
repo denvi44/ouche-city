@@ -58,6 +58,7 @@ var medal := ""
 
 var zones := {}                            # catapult, landing -> Vector3 ; stocks : Array de Vector3
 var stocks: Array = []
+var stock_left: Array = []                  # camemberts restant à chaque étal (même ordre que `stocks`)
 var facing_catapult := 0.0
 var targets: Array = []                    # [{pos: Vector3 (point sur la façade), out: Vector3 (normale), front: Vector3}]
 var day_night: DayNight
@@ -73,6 +74,7 @@ var _arm: Node3D
 var _pile: Node3D
 var _pile_count := 0
 var _breton_nodes: Array = []
+var _flee_extra := 0.0
 var _shot_nodes := {}                      # k -> {proj, splat, played}
 var _slick_nodes := {}                     # i -> Node3D
 var _smoke: SiegeSmoke
@@ -257,6 +259,10 @@ func setup(pois: Array, ground: Callable, _vehicle: Vehicle, players_root: Node3
 	for i in 3:
 		if tmp.has("stock_fromage_%d" % (i + 1)):
 			stocks.append(tmp["stock_fromage_%d" % (i + 1)])
+	var per := int(ceil(float(needed) / float(maxi(stocks.size(), 1))))
+	stock_left = []
+	for _i in stocks.size():
+		stock_left.append(per)
 	_pick_targets(RoadNav.footprints())
 	_build_visuals.call_deferred()
 
@@ -366,6 +372,8 @@ func nearest_stock(pos: Vector3) -> int:
 	var best := -1
 	var bd := INF
 	for i in stocks.size():
+		if i < stock_left.size() and int(stock_left[i]) <= 0:
+			continue
 		var d := _dist(pos, stocks[i])
 		if d < bd:
 			bd = d
@@ -385,7 +393,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 		return {"kind": "none", "label": "Portez le camembert à la catapulte"}
 	var i := nearest_stock(pos)
 	if i >= 0 and _dist(pos, stocks[i]) < NEAR_STOCK:
-		return {"kind": "take", "label": "Prendre un camembert (%d/%d dans la catapulte)" % [loaded, needed]}
+		return {"kind": "take", "label": "Prendre un camembert (%d restants à cet étal, %d/%d dans la catapulte)" % [int(stock_left[i]), loaded, needed]}
 	return {}
 
 
@@ -401,6 +409,7 @@ func interact(peer: int, allowed: Array = []) -> void:
 		return
 	match kind:
 		"take":
+			stock_left[nearest_stock(player.global_position)] -= 1
 			carriers[peer] = true
 			player.carrying = true
 			_log("%s prend un camembert." % player.display_name)
@@ -529,7 +538,7 @@ func _mark() -> void:
 # --- Réplication -----------------------------------------------------------------------------------------------------------------------------
 
 func state() -> Dictionary:
-	return {"step": step, "started": started, "elapsed": elapsed, "loaded": loaded, "carriers": carriers, "tl": time_left, "lt": launch_t,
+	return {"step": step, "started": started, "elapsed": elapsed, "loaded": loaded, "carriers": carriers, "sl": stock_left, "tl": time_left, "lt": launch_t,
 		"st": stop_t, "result": result, "medal": medal, "messages": messages}
 
 
@@ -552,6 +561,7 @@ func _sync(s: Dictionary) -> void:
 	elapsed = s.elapsed
 	loaded = s.loaded
 	carriers = s.carriers
+	stock_left = s.sl
 	time_left = s.tl
 	launch_t = s.lt
 	stop_t = s.st
@@ -622,6 +632,9 @@ func _ground_y(p: Vector3) -> float:
 func _butter_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(1.0, 0.88, 0.32)
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.8, 0.2)
+	m.emission_energy_multiplier = 0.8
 	m.roughness = 0.55
 	return m
 
@@ -704,7 +717,9 @@ func _update_bretons() -> void:
 	away = away.normalized()
 	var flee := 0.0
 	if step in ["launch", "done"]:
-		flee = maxf((_view_launch_t() if step == "launch" else LAUNCH_END) - FLEE_T, 0.0)
+		if step == "done":
+			_flee_extra += get_process_delta_time()      # la fuite continue après la cinématique, jusqu'à ce qu'ils disparaissent
+		flee = maxf((_view_launch_t() if step == "launch" else LAUNCH_END + _flee_extra) - FLEE_T, 0.0)
 	for b in _breton_nodes.size():
 		var n: Node3D = _breton_nodes[b]
 		var p := breton_pos(b, t_ref, time_limit, zones.landing, fronts)
@@ -714,6 +729,7 @@ func _update_bretons() -> void:
 		p.y = _ground_y(p)
 		n.global_position = p
 		n.visible = flee * FLEE_SPEED < 90.0
+		(n as CharacterModel).mood = "panic" if flee > 0.0 else "normal"
 		var dir := p - prev
 		dir.y = 0.0
 		var face := Vector3.ZERO
@@ -745,7 +761,7 @@ func _update_butter() -> void:
 			if not entry.has("proj"):
 				var pm := MeshInstance3D.new()
 				var bm := BoxMesh.new()
-				bm.size = Vector3(0.5, 0.3, 0.35)
+				bm.size = Vector3(1.4, 0.9, 1.0)
 				bm.material = _butter_mat()
 				pm.mesh = bm
 				_world.add_child(pm)
@@ -908,7 +924,13 @@ func hud_markers() -> Array:
 	elif me != null:
 		var i := nearest_stock(me.global_position)
 		if i >= 0:
-			out.append(marker(stocks[i], "Étal de camembert", C_ITEM))
+			out.append(marker(stocks[i], "Étal de camembert (%d)" % int(stock_left[i]), C_ITEM))
 	if zones.has("landing") and zones.landing != Vector3.ZERO:
 		out.append(marker(zones.landing, "Bretons", C_DANGER, true))
+	if not targets.is_empty():
+		var hi := last_shot(elapsed, butter_every)
+		for k in range(maxi(hi - 1, 0), hi + 1):
+			var age := elapsed - shot_time(k, butter_every)
+			if age >= 0.0 and age < FLIGHT + 1.5 and (stop_t < 0.0 or shot_time(k, butter_every) <= stop_t):
+				out.append(marker(shot_target(k, targets), "Beurre !", C_DANGER, true))
 	return out

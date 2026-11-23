@@ -73,7 +73,7 @@
       "cam": {
         "at": "barrage_bosc_tenney",
         "off": [
-          10,
+          -10,
           3.0,
           11
         ]
@@ -90,7 +90,7 @@
       "cam_to": {
         "at": "barrage_bosc_tenney",
         "off": [
-          7,
+          -7,
           2.6,
           8
         ]

@@ -280,6 +280,8 @@ func _build_environment() -> void:
 	var start_hour = Net.arg("hour")
 	day_night.hour = float(start_hour) if start_hour != null else 11.0
 	add_child(day_night)
+	if Fireflies.is_available():
+		add_child(Fireflies.new())
 
 
 ## Point d'apparition : POI « spawn » du cartographe, sinon centre du POC.

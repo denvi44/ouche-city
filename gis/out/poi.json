@@ -1749,8 +1749,8 @@
    "kind": "mission_target",
    "label": "Cuisine du méchoui (Comité des fêtes)",
    "position": [
-    1509.82,
-    1378.57
+    1517.82,
+    1376.57
    ],
    "tile": "6_5",
    "radius": 8.0,
@@ -1759,7 +1759,7 @@
     "m04_mechoui_saint_jean"
    ],
    "step": "fire",
-   "facing": -0.94,
+   "facing": 2.226,
    "prop": "fete",
    "building": "b_19192"
   },

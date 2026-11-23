@@ -604,6 +604,8 @@ def lieux_mission04(tuiles: dict, taille: float, normaliser, spawn, utilises: se
         return out
     cc = centre(cuisine)
     (x, z), f = emplacement_enseigne(cuisine["footprint"], routes)
+    if cuisine["id"] == "b_19192":      # collée au mur, la cuisine et ses tables mordaient sur la rue des Fontaines : emplacement dégagé calculé à la main
+        x, z, f = 1517.82, 1376.57, 2.226
     out.append(_poi4("place_fete", LABELS_M04["place_fete"], x, z, f, taille, "fire", prop="fete", building=cuisine["id"], radius=8.0))
     pris = [cc]
     bucher = next((b for b in batiments if b is not cuisine and 150 < dist(centre(b), cc) < 330), None)

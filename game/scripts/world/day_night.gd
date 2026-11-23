@@ -11,6 +11,8 @@ extends Node
 
 @export var sun: DirectionalLight3D
 @export var environment: Environment
+## Brume ajoutée par la pluie (0..1), fixée par RainFx.
+var brume_pluie := 0.0
 
 ## Clés de la rampe : heure -> [zénith, horizon, soleil, énergie soleil, ambiance]
 const RAMP := [
@@ -58,10 +60,27 @@ static func sun_rotation(h: float) -> Vector3:
 	return Vector3(-maxf(elevation, deg_to_rad(8.0)), azimuth + PI, 0.0)
 
 
+## Nuit (0 = jour, 1 = pleine nuit) à partir de l'énergie du soleil (fonction pure, testée).
+## Obscurité courante (0 jour, 1 nuit), lisible par les phares et lampadaires (la lecture d'un paramètre global au vol n'est pas fiable).
+static var night_now := 0.0
+
+
+static func night_amount(sun_energy: float) -> float:
+	return clampf(1.0 - sun_energy / 0.35, 0.0, 1.0)
+
+
+## Densité du brouillard : légère le jour, plus épaisse à l'aube et au crépuscule (soleil bas), plus la brume de pluie (fonction pure, testée).
+static func fog_density(sun_energy: float, rain := 0.0) -> float:
+	var bas := 1.0 - clampf(absf(sun_energy - 0.3) / 0.3, 0.0, 1.0)       # maximal quand le soleil est bas
+	return 0.0012 + 0.0016 * bas + 0.0035 * rain
+
+
 func apply() -> void:
 	var s := sample(hour)
 	if s.is_empty():
 		return
+	night_now = night_amount(s.sun_energy)
+	RenderingServer.global_shader_parameter_set("nuit_ville", night_now)
 	if sun:
 		sun.rotation = sun_rotation(hour)
 		sun.light_color = s.sun_color
@@ -73,3 +92,9 @@ func apply() -> void:
 			sky_mat.set_shader_parameter("zenith", s.zenith)
 			sky_mat.set_shader_parameter("horizon", s.horizon)
 			sky_mat.set_shader_parameter("couleur_soleil", s.sun_color)
+			sky_mat.set_shader_parameter("nuit", night_amount(s.sun_energy))
+		environment.fog_enabled = true
+		var ciel: Color = (s.horizon as Color).lerp(s.zenith, 0.25)
+		environment.fog_light_color = ciel.lerp(Color(0.55, 0.58, 0.62).darkened(0.6 * night_amount(s.sun_energy)), clampf(brume_pluie, 0.0, 1.0))
+		environment.fog_density = fog_density(s.sun_energy, brume_pluie)
+		environment.fog_sky_affect = 0.12 + 0.7 * clampf(brume_pluie, 0.0, 1.0)      # le ciel peint (étoiles, lune) reste lisible hors pluie

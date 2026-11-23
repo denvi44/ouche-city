@@ -37,6 +37,10 @@ func _run() -> void:
 	var AL = load("res://scripts/world/ambient_life.gd")
 	AL.force = true
 	# Pures
+	check(AL.panic_dir(Vector2(10, 3), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2(0, 1), "passant devant un véhicule rapide : il s'écarte sur le côté")
+	check(AL.panic_dir(Vector2(10, 3), Vector2.ZERO, Vector2(1, 0), 1.0) == Vector2.ZERO, "véhicule lent : pas de panique")
+	check(AL.panic_dir(Vector2(-10, 3), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2.ZERO, "véhicule qui s'éloigne : pas de panique")
+	check(AL.panic_dir(Vector2(10, 9), Vector2.ZERO, Vector2(1, 0), 10.0) == Vector2.ZERO, "passant loin de la trajectoire : pas de panique")
 	check(is_equal_approx(AL.triangle(0.25), 0.5) and is_equal_approx(AL.triangle(0.5), 1.0) and is_equal_approx(AL.triangle(1.0), 0.0) and is_equal_approx(AL.triangle(1.75), 0.5), "va-et-vient : triangle 0 → 1 → 0")
 	var pts := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10)])
 	var sm: Array = AL.sample(pts, 15.0)
@@ -92,6 +96,19 @@ func _run() -> void:
 	for i in group.size():
 		moved += life._ped_pos(group[i]).distance_to(before[i])
 	check(moved / group.size() > 1.0, "les passants avancent (%.1f m en 2 s en moyenne)" % (moved / group.size()))
+	# Un véhicule lancé sur un passant : il s'écarte en courant.
+	var victim: Dictionary = life.peds[0]
+	var vp: Vector2 = life._ped_pos(victim)
+	var rouleur = world.van
+	rouleur.rotation.y = 0.0                                   # cap −Z
+	rouleur.global_position = Vector3(vp.x, rouleur.global_position.y, vp.y + 8.0)
+	rouleur.speed = 10.0
+	await frames(3)
+	check(float(victim.flee) > 0.0, "véhicule lancé sur un passant : il fuit")
+	await frames(30)
+	check((victim.off as Vector2).length() > 0.5, "le passant s'est écarté (%.1f m)" % (victim.off as Vector2).length())
+	rouleur.speed = 0.0
+	rouleur.global_position = Vector3(0, -500, 0)
 	# Une voiture s'arrête devant le joueur.
 	var car = life.cars[0]
 	var player = world.players_root.get_node("1")

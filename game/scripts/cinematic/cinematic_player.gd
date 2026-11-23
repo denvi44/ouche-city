@@ -35,6 +35,18 @@ var _total := 0.0
 var _pace := 1.0
 var _done := false
 var _we_paused := false
+var _actors: Array = []          # marionnettes du plan en cours : l'orateur (et l'interlocuteur du plan précédent)
+var _hidden_bodies: Array = []   # vrais personnages du monde, masqués pendant la scène (les marionnettes jouent à leur place)
+var _voice: VoicePlayer
+var _last_who := ""
+var _last_spot := Vector3.ZERO
+
+## Tempérament de parole de chaque voix (voir CharacterModel.TALK_STYLES) et identifiant de tenue des personnages connus.
+const STYLE_OF := {"Gégé": "exuberant", "Tonton Gégé": "exuberant", "Dylan": "exuberant", "Breton": "exuberant", "Josette": "exuberant",
+	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise",
+	"Kévin Radio": "nervous", "Kévin": "nervous", "Parisien": "nervous", "Parisienne": "nervous"}
+const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5}
+const ACTOR_MAX_DIST := 30.0      # au-delà (plan aérien, vue lointaine), pas de marionnette : on ne verrait qu'un point
 
 
 # --- Données et géométrie (fonctions pures, testées) ----------------------------------------------------------------------------
@@ -63,6 +75,37 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 		return null
 	var off: Array = ref.get("off", [0, 0, 0])
 	return (a.pos as Vector3) + Basis(Vector3.UP, float(a.facing)) * Vector3(float(off[0]), float(off[1]), float(off[2]))
+
+
+## Marionnette d'un locuteur : la tenue du personnage s'il est connu (Gégé, Ginette…), sinon des couleurs tirées de son nom.
+static func make_actor(who: String) -> CharacterModel:
+	var m: CharacterModel
+	if OUTFIT_OF.has(who):
+		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
+		m = CharacterModel.make(o.shirt, o.trousers, o.hat, o.style)
+	else:
+		var h := who.hash()
+		var shirts: Array = [Color(0.75, 0.3, 0.25), Color(0.3, 0.45, 0.65), Color(0.4, 0.6, 0.4), Color(0.6, 0.4, 0.6), Color(0.5, 0.35, 0.25)]
+		m = CharacterModel.make(shirts[absi(h) % shirts.size()], Color(0.22, 0.24, 0.3), Color(0.3, 0.25, 0.2), {"hair": Color(0.3, 0.22, 0.16)})
+	m.talk_style = str(STYLE_OF.get(who, "precise"))
+	m.process_mode = Node.PROCESS_MODE_ALWAYS          # le monde est en pause pendant la scène : les marionnettes jouent quand même
+	return m
+
+
+## Position au sol de la marionnette pour un plan, ou null : la caméra doit regarder un lieu à hauteur de tête (≈ 1,4 m) et rester proche.
+static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> Variant:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+		return null
+	var look = resolve(shot.look, anchors)
+	if look == null:
+		return null
+	var off: Array = shot.look.get("off", [0, 0, 0])
+	if float(off[1]) < 0.8 or float(off[1]) > 2.2:
+		return null
+	var p: Vector3 = look
+	if Vector2(cam.x - p.x, cam.z - p.z).length() > ACTOR_MAX_DIST:
+		return null
+	return Vector3(p.x, p.y - 1.4, p.z)
 
 
 static func smooth(u: float) -> float:
@@ -120,9 +163,17 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 				if (c is Label3D or (c is MeshInstance3D and (c as MeshInstance3D).mesh is CylinderMesh)) and (c as Node3D).visible:
 					(c as Node3D).visible = false
 					_markers.append(c)
-	if get_node("/root/Net").can_pause() and not get_tree().paused:
+	var pr = host.get("players_root")
+	if pr != null:
+		for body in (pr as Node).get_children():
+			if body is Node3D and (body as Node3D).visible:
+				(body as Node3D).visible = false
+				_hidden_bodies.append(body)
+	if get_node("/root/Net").can_pause() and not get_tree().paused and not bool(def.get("live_world", false)):   # « live_world » : le monde continue (le tir de la catapulte)
 		get_tree().paused = true
 		_we_paused = true
+	_voice = VoicePlayer.new()
+	add_child(_voice)
 	_build_ui()
 	_next_shot()
 
@@ -206,7 +257,50 @@ func _next_shot() -> void:
 	_text.text = str(cap.get("text", ""))
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:
 		get_node("/root/Sfx").say_onoma(str(s.onoma), null, "loud")
+	_spawn_actors(s)
+	if cap.has("text") and _voice:
+		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace)      # la voix marmonne pendant tout le plan
 	_apply(0.0)
+
+
+func _clear_actors() -> void:
+	for a in _actors:
+		if is_instance_valid(a):
+			(a as Node).queue_free()
+	_actors.clear()
+
+
+## L'orateur apparaît face à la caméra et gesticule ; celui qui parlait au plan précédent l'écoute à côté, tourné vers lui.
+func _spawn_actors(shot: Dictionary) -> void:
+	_clear_actors()
+	if live_anchors.is_valid():
+		anchors.merge(live_anchors.call(), true)
+	var a = resolve(shot.cam, anchors)
+	if a == null:
+		return
+	var spot = actor_spot(shot, anchors, a)
+	var who := str(shot.get("caption", {}).get("who", ""))
+	if spot == null:
+		_last_who = ""
+		return
+	var host := get_parent()
+	var p: Vector3 = spot
+	var to_cam := Vector2(a.x - p.x, a.z - p.z)
+	var speaker := make_actor(who)
+	speaker.talk = 1.0
+	host.add_child(speaker)
+	speaker.global_position = p
+	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
+	_actors.append(speaker)
+	if _last_who != "" and _last_who != who and _last_spot.distance_to(p) < ACTOR_MAX_DIST:
+		var side := Vector2(-to_cam.y, to_cam.x).normalized() * 1.5
+		var listener := make_actor(_last_who)
+		host.add_child(listener)
+		listener.global_position = Vector3(p.x + side.x, p.y, p.z + side.y)
+		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
+		_actors.append(listener)
+	_last_who = who
+	_last_spot = p
 
 
 func _apply(u: float) -> void:
@@ -222,6 +316,10 @@ func _apply(u: float) -> void:
 		return
 	_cam.fov = st.fov
 	_cam.look_at_from_position(st.cam, st.look, Vector3.UP)
+	if _actors.size() > 0 and is_instance_valid(_actors[0]):
+		(_actors[0] as CharacterModel).look_target = st.cam                                          # l'orateur regarde la caméra
+		if _actors.size() > 1 and is_instance_valid(_actors[1]):
+			(_actors[1] as CharacterModel).look_target = (_actors[0] as Node3D).global_position + Vector3(0, 1.5, 0)      # l'autre le regarde
 
 
 func _read_pace() -> float:
@@ -271,6 +369,12 @@ func _end() -> void:
 	active = false
 	if _we_paused:
 		get_tree().paused = false
+	_clear_actors()
+	if _voice:
+		_voice.stop()
+	for b in _hidden_bodies:
+		if is_instance_valid(b):
+			(b as Node3D).visible = true
 	for m in _markers:
 		if is_instance_valid(m):
 			(m as Node3D).visible = true
