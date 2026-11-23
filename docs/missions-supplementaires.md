@@ -578,6 +578,190 @@ enfant avec un goûter, Mémé Odette avec un bonbon). Personne n'est blessé : 
 
 ---
 
+## Mission 25 — « Savonnette les Bains » *(néon : « plouf garanti »)*
+
+**Pitch.** La **descente de caisses à savon** de la fête du village : chaque équipe construit une caisse (planches, roues de brouette, volant de tracteur), la lance depuis la **rampe du comité** et dévale la rue jusqu'à
+**l'étang des Bains**, où l'arrivée se fait… **dans l'eau**. Le jury (Mémé Odette, Josette et l'Inspectrice Hautefeuille) note la **vitesse**, le **style** et l'**éclaboussure**. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.
+
+**Le parcours (cohérence avec la carte).** L'analyse du relief montre que la plus grande pente d'une rue du village est de **4 %** (rue des Fontaines : 6,7 m de chute sur 150 m, du carrefour (1848, 1578) vers (1994, 1542)).
+Trop douce pour une vraie descente : la mission utilise donc une **rampe de lancement en bois de 6 m de haut** au départ (prop `rampe_savonnette`), une gravité de jeu « arcade » et un **bassin d'arrivée** créé avec la méthode des plans d'eau
+(lit creusé, niveau d'eau unique, berges en pente douce, jamais de chevauchement avec route ou bâtiment : le lieu est vérifié par `qa/unit/test_lieux.py`). Le tracé suit la rue sans la traverser.
+
+**Principe (course de descente, trois étapes).**
+1. *Construire sa caisse* (3 min) — assemblage à la mission 2 : **caisse** (confort / aérodynamisme / style), **roues** (brouette = lente et sûre, roue de vélo = rapide, roue de poussette = instable), **volant** (tracteur = précis, casserole = comique), **frein** (planche, talon, aucun), **déco** (drapeau, canard, perruque). Chaque pièce modifie quatre jauges : **vitesse**, **maniabilité**, **adhérence**, **style**.
+2. *La descente* — départ en rampe ; la caisse n'a **aucun moteur** ; on **dirige** (gauche/droite), on **se penche** pour garder l'équilibre (une touche), on **freine** (une touche). Éléments du parcours :
+   - **savonnettes** sur la chaussée (flaques savonneuses) : on **glisse** (perte d'adhérence) ou on **gagne de la vitesse** (si on les prend droit) ;
+   - **bottes de paille** et **barrières** à contourner ; **tremplin** pour un saut de style ;
+   - **raccourcis** à risque (champ, allée) et **spectateurs** à éviter (ils reculent à temps) ;
+   - **virage en épingle** avant la ligne droite finale.
+3. *Le plouf* — au bout du parcours, la **rampe d'arrivée** projette la caisse **dans l'étang** ; la **vitesse** et la **posture** déterminent la **hauteur** et la **taille de l'éclaboussure**, la pose du pilote dans l'air (bras en croix, grand écart) rapporte des points de style. Le jury lève ses **pancartes** (0 à 10).
+
+**Adversaires (IA et joueurs).** Dylan (caisse rapide, mal freinée), Kévin (caisse minimaliste, bon pilote), la Cindy (caisse « tuning » avec néons), Gégé (caisse en tonneau), Mémé Odette (caisse sage, ne verse jamais). Jusqu'à 4 joueurs en course simultanée.
+
+**Mode équipage (coopératif).** Une **grande caisse** à 4 : le **pilote** (volant), le **penché** (équilibre), le **freineur** (frein et pont), le **décorateur** (jette des objets pour gêner les autres : savon, paille). Les rôles vides sont tenus par des compagnons IA.
+
+**Médailles.** Or : 1ʳᵉ place, au moins 8/10 de moyenne au jury, éclaboussure maximale. Argent : podium. Bronze : arrivée dans l'eau avant la fin du temps. Échec : tombé hors piste trois fois (équipe éliminée) ou temps écoulé.
+
+**Dialogues (exemples).**
+- GÉGÉ : « Ma caisse à savon est en tonneau de chêne. — KÉVIN : Elle roule ? — GÉGÉ : Elle a de la tenue. Elle roule au pas. »
+- LA CINDY : « Mes néons éclairent le chemin. — DYLAN : On est en plein jour. — LA CINDY : C'est pour le style. »
+- KÉVIN RADIO : « Départ imminent : cinq caisses, zéro frein, un étang. Je répète : un étang. »
+- MÉMÉ ODETTE (jury, levant sa pancarte) : « Sept. Parce que j'aime bien le canard. »
+- L'INSPECTRICE : « Le règlement dit : on tombe dans l'eau, mais avec élégance. — DYLAN : Je tombe avec ce que j'ai. »
+- LE COMMENTATEUR (haut-parleur) : « Et le voilà, droit comme un I, avec sa casserole sur la tête : c'est la grande classe, mesdames et messieurs ! »
+- GINETTE (sur la berge, serviettes) : « Tout le monde sort, tout le monde se sèche. Dylan, ne fais pas l'étonné. »
+- **Fin réussie** : « Médaille de la Savonnette d'or. Le canard du jury est promu mascotte officielle. »
+- **Fin ratée** : « Caisse démontée en route, pilote dans le fossé. Le jury donne un 2 : « pour la courtoisie ». »
+
+**Améliorations proposées.**
+1. **Fantôme et chronos** — course contre son meilleur temps (caisse fantôme), classement local.
+2. **Caméra et rediffusion** — plan arrière, plan de côté, ralenti du plouf avec la caméra qui suit l'éclaboussure ; photo-souvenir.
+3. **Météo** — pluie (route glissante), vent latéral, brume du matin ; rues mouillées pour plus de savonnettes.
+4. **Personnalisation** — peintures, autocollants, noms de caisse ; partage d'un code de construction.
+5. **Accessibilité** — assistance au pilotage, grossissement des panneaux de jury, sous-titres de tous les sons (frottements, éclaboussure).
+6. **Intégration technique** — `mission_m25.gd` basé sur `Vehicle` avec gravité arcade et absence de moteur, checkpoints ordonnés (comme le barrage de la mission 1), bassin d'arrivée par `flatten_basins`, éclaboussure en particules (`CPUParticles3D`), tests de flux (`m25_flow.gd`) et de balistique du plouf.
+
+---
+
+## Mission 26 — « Frouch Beach » *(néon : « serviettes en danger »)*
+
+**Pitch.** L'été, des cars de Parisiens envahissent la plage du lac de Frouch pour **bronzer** : serviettes de couleur, parasols, glacières, pique-niques de luxe. Tonton Gégé, qui trouve que « la plage, c'est comme la cave : ça ne se partage pas »,
+a une méthode : **dès qu'un Parigot va se baigner, on lui pique sa serviette et son pique-nique, et on les jette dans la poubelle la plus proche.** Il revient mouillé, il ne retrouve rien, il repart. Gag permanent : tout le monde est
+**poli**, personne n'est blessé, et la plage se vide petit à petit dans une vengeance très… littérale.
+
+**Le site (cohérence avec la carte).** Le relief de l'île n'a pas de plage plate au niveau de la mer ; la plage est donc construite sur la **rive du grand lac** (le plus grand plan d'eau de la carte, 3 300 m², à (1296, 1547)), avec la méthode des plans d'eau
+(lit creusé, niveau d'eau unique, berges douces) et une **bande de sable** de 60 × 20 m côté ouest (l'est longe une route : le lieu est vérifié par `qa/unit/test_lieux.py` pour ne chevaucher ni route ni bâtiment). On y ajoute **cinq poubelles**, une cabine de **maître-nageur**, un **ponton**, des **douches** et un petit **snack**.
+
+**Principe (timing et circulation, en solo ou à plusieurs).**
+1. *La plage* — douze groupes de touristes (1 à 4 personnes) installés sur des serviettes numérotées ; chaque groupe a un **pique-nique** (panier, glacière, bouteille, fruits) et un **objet fétiche** (canard gonflable, planche, appareil photo).
+2. *La baignade* — un touriste décide d'aller à l'eau à intervalles variables (selon son **humeur** : pressé, indolent, frileux) et y reste **20 à 40 secondes**. Sa jauge **« retour »** (visible sur la carte) compte jusqu'à sa sortie de l'eau.
+3. *La razzia* — dès qu'il est dans l'eau : on **prend la serviette** (E), puis le **panier** (E), on **porte** le tout (comme les caisses de la mission 1, on ralentit), on court à la **poubelle la plus proche** (marqueur) et on **jette** (E) avant qu'il ne revienne. Un second objet (glacière, parasol) rapporte plus de points mais ralentit davantage.
+4. *Les regards* — les **autres touristes** ont des cônes de vision (comme `StealthSenses` mais en version plage) : s'ils voient le larcin, ils **crient** (« Au voleur ! ») et alertent le maître-nageur ; le **maître-nageur** siffle et vient vérifier. Trois **avertissements** et Gégé est « banni de la plage » (échec).
+5. *Le retour du Parigot* — il sort de l'eau, cherche sa serviette, **regarde partout**, tourne en rond, éclate de rire nerveux ou s'énerve ; sa **tolérance** baisse ; au bout de trois razzias sur sa zone, **il plie bagage** et part en rangs vers le car.
+6. *L'objectif* — vider la plage : **12 groupes** à faire partir en 8 minutes. Les touristes qui ont **tout retrouvé** restent ; ceux qui perdent **serviette ET pique-nique** partent plus vite.
+
+**Coopération (1 à 4 joueurs).** Gégé (razzia), Kévin (ballon de diversion : attire les regards), Ginette (renseigne : signale qui va à l'eau et dans combien de temps), un coureur-poubelle (récupère le butin déposé pour le jeter plus loin). Rôles vides tenus par des compagnons IA.
+
+**Règles comiques.** Les **poubelles de tri** : la bonne poubelle (ordures ménagères) rapporte des points, la mauvaise (verre, papier) fait remarquer Ginette (« Gégé, c'est le jaune pour les cartons ! ») et donne une petite pénalité. Le **panier de la mairesse** est interdit (si on le prend, Gégé est « sanctionné » avec une réplique). Les **enfants** jouent dans l'eau mais n'ont jamais de panier à piquer.
+
+**Médailles.** Or : 12 groupes partis, aucun avertissement, bonne poubelle à chaque fois. Argent : 10 groupes. Bronze : 8 groupes. Échec : trois avertissements ou temps écoulé.
+
+**Dialogues (exemples, argot de bon ton).**
+- GÉGÉ : « La plage, c'est comme la cave de mon père : c'est pas ouvert à tout le monde. Surtout à ceux qui apportent des quinoas. »
+- KÉVIN RADIO (voix de reportage d'été) : « Température de l'eau : dix-huit degrés. Taux de panique parisienne : en hausse. »
+- UN PARIGOT (sortant de l'eau) : « Chéri, tu n'as pas vu ma serviette ? — SA FEMME : Elle était là. Avec le champagne. — LE PARIGOT : Il y a eu un… vol. De… serviette. »
+- LE MAÎTRE-NAGEUR (sifflet) : « FIIIIT ! Quelqu'un a retourné la plage ! — GÉGÉ (bras chargés) : Moi, je rangeais. »
+- GINETTE : « Gégé, le pique-nique à la poubelle, c'est un geste de salubrité. — GÉGÉ : C'est un geste de survie. »
+- UN ENFANT : « Maman, le monsieur a pris ton panier. — LA MAMAN : Quel monsieur ? — L'ENFANT : Celui qui court avec un air détendu. »
+- UNE TOURISTE : « C'est quoi, ce pays où on vous prend votre déjeuner ? — UN LOCAL : C'est le Pays de Frouch, madame. Ici on appelle ça l'accueil. »
+- **Fin réussie** : « La plage de Frouch est vide. Les mouettes font des cercles au-dessus d'un panier en osier. Gégé s'installe sur une serviette qui n'est pas la sienne. »
+- **Fin ratée** : « Gégé est banni de la plage. Les touristes mettent une pancarte « Interdit aux moustachus ». Il demande qu'on la remplace par « Interdit aux Parisiens ». »
+
+**Améliorations proposées.**
+1. **Météo et marée** — vent qui emporte les serviettes, nuage qui chasse les touristes, canicule qui les fait aller à l'eau plus souvent.
+2. **Variété de groupes** — familles, couples, retraités, jeunes, sportifs ; chaque type a une **humeur** et une **réaction** (famille qui demande de l'aide, sportif qui poursuit).
+3. **Plage vivante** — beach-volley, glaces, musique de transistor ; ambiance sonore variable.
+4. **Accessibilité** — marqueur permanent du retour attendu, grossissement de la jauge, mode « coupe-circuit » (la razzia se fait en un seul appui).
+5. **Intégration technique** — réutilise le portage (mission 1), les cônes de vision et la machine à états d'alerte (`StealthSenses`), les groupes de la vie ambiante, le bassin du lac (`flatten_basins`), l'éclaboussure du plouf (mission 25) ; état serveur (jauge de retour par groupe, avertissements, poubelles) ; tests de flux (`m26_flow.gd`) et de logique pure (fenêtre de baignade, tolérance).
+
+---
+
+## Mission 27 — « DJ Musette » *(néon : « on mixe, on esquive »)*
+
+**Pitch.** C'est la **fête régionale** : trois cents personnes sur la place, une scène, des guirlandes, et **Kévin Radio** aux platines. Il est le DJ officiel **et** l'artificier : à 22 h 30, il doit lancer le **feu d'artifice** au bon moment de la musique.
+Problème : **toutes les mamies du village ont des doléances** et le suivent dans la foule pour les lui présenter : « c'est trop fort », « c'est trop faible », « mets Dalida », « mon petit-fils veut du rap »,
+« où sont mes lunettes ? ». Kévin doit **passer sa musique correctement** tout en les **évitant**. Mission de rythme (comme la battle de sono) avec une couche de **déplacement et de poursuite comique**.
+
+**Principe (rythme + esquive, deux plans en simultané).**
+1. *Les platines* — **piste de mix** : le DJ enchaîne des morceaux (**bal musette**, **valse**, **polka**, **disco-accordéon**) en suivant le rythme (fenêtres de timing, comme la mission 3) ; chaque réussite **remplit la foule de bonne humeur** (la piste de danse se remplit). **Un seul bouton** pour le beat, un autre pour **changer de morceau** au bon moment (transition fluide = bonus).
+2. *La foule et les doléances* — 12 mamies (tricot, canne, lunettes à chaîne, cabas) circulent dans la foule ; chacune a une **doléance** (type, urgence) :
+   - **volume** (trop fort / trop faible : l'aiguille de volume doit rester dans une zone ;
+   - **genre** (veut du Dalida ou de la chanson française) : demande un morceau précis ;
+   - **sonotone** (le larsen siffle : s'écarter du micro) ;
+   - **objet perdu** (cabas, lunettes, tricot) ;
+   - **pause pipi** (demande une pause de 2 min) ;
+   - **photo** (veut une photo avec le DJ) ;
+   - **tisane** (apporte un thermos, exige une dégustation).
+3. *L'approche* — quand une mamie repère Kévin, elle **s'avance en ligne droite vers lui** (vitesse lente mais **obstinée**), et si elle atteint le pupitre, sa **doléance** s'exécute : le son est coupé, la musique chute, une **jauge d'agacement** monte. Elle ne s'éloigne qu'une fois la doléance **traitée** ou **détournée**.
+4. *Esquiver* — Kévin se déplace sur la scène et derrière les baffles (**cachettes** : derrière un baffle, sous la table, dans le camion de la fanfare) ; il peut **détourner** une mamie en lançant un objet (une pelote de laine, un gâteau) ou en lui **dédiant un morceau** (la mamie s'arrête pour écouter : minuteur de 15 s).
+5. *Gérer plusieurs doléances* — il faut **prioriser** : traiter le volume (court mais critique), refuser poliment un genre impossible, dire à une mamie de revenir plus tard (jauge « patience » de la mamie).
+6. *Le feu d'artifice* — à 22 h 30, une séquence **chronométrée** : 8 fusées dans l'ordre sur une partition ; chaque tir au bon temps ajoute un effet (fleur, cascade, cœur) au **bouquet final**. Les mamies tentent de s'y glisser (« vous voulez pas allumer le mien ? »).
+
+**Coopération (1 à 4 joueurs).** Le DJ (Kévin), l'**artificier** (Gégé : mèches et allumage), le **videur** (Ginette : détourne les mamies, mène la danse), le **technicien** (règle le volume, répare le larsen). Les rôles vides sont tenus par des compagnons IA.
+
+**Médailles.** Or : foule au maximum (piste pleine), aucune doléance non traitée, bouquet final parfait. Argent : une doléance non traitée. Bronze : trois. Échec : la jauge d'agacement atteint 100 % (la sono est débranchée) ou le bouquet est raté.
+
+**Dialogues (exemples, argot et mamies).**
+- KÉVIN RADIO (au micro) : « Bonsoir Frouch ! C'est DJ Musette. Mes amis, ce soir, on mixe. Et on esquive. »
+- UNE MAMIE (le tricot à la main) : « Mon petit, c'est trop fort. Je l'entends même quand je ne suis pas là. »
+- UNE AUTRE MAMIE : « Tu mets du Dalida ? — KÉVIN : Pas ce soir. — LA MAMIE : Alors tu mets du Dalida quand ? — KÉVIN : Dans trois morceaux. — LA MAMIE : Je note. »
+- UNE TROISIÈME : « Mon sonotone siffle. — KÉVIN : Madame, c'est le larsen. — LA MAMIE : Non, c'est mon mari. »
+- GINETTE : « Kévin, à trois heures ! La dame au cabas ! — KÉVIN : Quelle dame ? — GINETTE : Toutes. »
+- MÉMÉ ODETTE (haut-parleur) : « Messieurs-dames, la prochaine valse est dédiée à celui qui a perdu son dentier. »
+- GÉGÉ (artificier) : « Kévin, c'est quand que je mets le feu ? — KÉVIN : À la fin du morceau. — GÉGÉ : Lequel ? — KÉVIN : Celui que tu écoutes pas. »
+- LE PUBLIC : « BIS ! BIS ! »
+- **Fin réussie** : « Le bouquet final éclaire la place. Mémé Odette demande un autographe. DJ Musette est élu « pilote de nuit » par la gendarmerie. »
+- **Fin ratée** : « La sono s'éteint au milieu de la polka. Les mamies reprennent la musique en chantant. Ça marche mieux. »
+
+**Améliorations proposées.**
+1. **Doléances dynamiques** — chaque mamie réagit au morceau en cours (elle réclame du calme pendant une polka rapide, de la valse pendant un disco).
+2. **Ambiance de fête** — lumières de scène synchronisées avec la musique, guirlandes qui clignotent, spectateurs qui dansent selon le rythme.
+3. **Sons** — larsen réaliste, voix de la foule, applaudissements, baffles qui saturent ; sous-titres pour tous les sons.
+4. **Accessibilité** — mode « beat automatique », zone d'esquive agrandie, indication visuelle des doléances par icône (volume, cabas, tisane…).
+5. **Intégration technique** — rythme de la mission 3 (`beats_in`, fenêtres de timing), IA de poursuite (les mamies suivent Kévin avec lissage), foule (vie ambiante étendue), feu d'artifice (`CPUParticles3D`, sons `firework`), scène de la fête (`prop: fete`/`stage`), tests de flux (`m27_flow.gd`) et de logique pure (priorité des doléances, jauge d'agacement).
+
+---
+
+## Mission 28 — « Kikinoa Clash » *(néon : « le quinoa, c'est pas la vie »)*
+
+**Pitch.** Un convoi de **food-trucks parisiens** (« Quinoa Power », « Graines & Co », « Bol Éthique ») se pose sur la place du marché pour **« initier » le village au quinoa**. Cuillères à la main, sourire éclatant, slogans (« mangez conscient », « sans gluten, sans goût, sans regret »),
+ils comptent faire **ingérer** la céréale à toute la population de Frouch. Alerte générale. Les **Bretons**, remontés depuis la mission 21, viennent **prêter main-forte** : Bretons et Normands font front commun, sur l'air de « Kenavo, l'oppresseur ! ».
+Comédie de **défense de place** dans l'esprit de la mission 9 (catapulte et étals), avec des **armes culinaires** régionales. Aucune violence : on **gêne, on dévie, on convertit à la galette**.
+
+**Principe (défense de place en vagues, deux camps alliés).**
+1. *Le plan de bataille* — on prépare la place (3 min) : étals (crêpes, camemberts, cidre, andouille), baliser les entrées, poser des **pièges** (tapis de pommes, flaque de cidre, ficelle à crêpes), placer les **tourelles** (catapulte à camemberts, lance-galettes) ; chaque camp (Normands, Bretons) a ses spécialités.
+2. *Les vagues des Parisiens* — cinq vagues de **distributeurs de quinoa** (cuillère, bol, brochure) qui avancent vers les **habitants** (mamies, enfants, gendarme) pour les nourrir de force : jauge **« quinoa-o-mètre »** de la population (0 à 100 %) ; chaque habitant servi la fait monter.
+   - **Les prosélytes** (rapides, bavards) : veulent convaincre à coups de statistiques ;
+   - **Les chefs de rayon** (lents, bols géants) ;
+   - **Les influenceurs** (filment tout et se figent pour un selfie : on peut les contourner) ;
+   - **Le Grand Chef Étoilé du Quinoa** (boss de la vague 5) : un chef en toque qui lance des **boules de quinoa** (projectiles collants).
+3. *Les armes (une touche par arme)* —
+   - **Crêpe-frisbee** (Bretons) : étourdit un distributeur (il reste figé 4 s, la crêpe sur la tête) ;
+   - **Camembert-bombe** (Normands) : crée un **nuage odorant** qui repousse les distributeurs dans un rayon de 6 m ;
+   - **Galette-saucisse** : **convertit** un distributeur (il mange, pleure d'émotion, repart avec son bol… vide) ;
+   - **Cidre** (soin) : réveille un habitant qui a goûté au quinoa ;
+   - **Biniou et accordéon** (morale) : buff de zone ; les deux ensemble : **bal de la victoire**.
+4. *Combos d'alliance* — crêpe + camembert = **« crêpe au camembert »** (étourdit un groupe) ; biniou + accordéon = **bal** (soigne et augmente la vitesse des alliés) ; galette + cidre = **banquet** (convertit une vague entière).
+5. *Les alliés* — l'équipage breton (**Gwenn la crêpière**, **Yannig le marin**, **le bagad**) combat à côté de Gégé, Kévin, Ginette et Mémé Odette. Chaque personnage a un **talent** : Gwenn lance des crêpes très loin, Yannig « blague » les distributeurs jusqu'au malaise, Ginette lit les brochures à voix haute avec un ton qui les décourage.
+6. *Le boss* — le **Grand Chef Étoilé** tente de **forcer** un bol géant dans la bouche de Mémé Odette ; on doit le **neutraliser en équipe** (crêpe + camembert + galette) puis l'amener à **manger sa première galette-saucisse** : il pleure, se confond en excuses, et rend les clés des camions.
+
+**Coopération (1 à 4 joueurs).** Chaque joueur choisit un **rôle** (lanceur, soigneur, piégeur, chef de bal) ; en solo, les compagnons suivent des consignes simples. Rôles vides tenus par des compagnons IA, avec des alliés bretons contrôlés par l'IA.
+
+**Médailles.** Or : quinoa-o-mètre sous 10 %, boss converti, aucun habitant « nourri » deux fois. Argent : sous 30 %. Bronze : sous 60 %. Échec : quinoa-o-mètre à 100 % ou l'épicerie du village « convertie ».
+
+**Dialogues (exemples).**
+- UN DISTRIBUTEUR : « Bonjour, avez-vous déjà goûté la graine d'Andes ? — GÉGÉ : Non. Et je vais le regretter. — LE DISTRIBUTEUR : Pas du tout. »
+- GWENN (la crêpière bretonne) : « Kenavo, mes cocos ! On est là, vous êtes pas tout seuls. — GÉGÉ : Les Bretons ! Je croyais que vous alliez voler mon calva. — GWENN : On a un ennemi commun. Le sans-gluten. »
+- KÉVIN RADIO : « Alerte quinoa : un cargo de bols est signalé place du marché. Je répète : un cargo de bols. Il y a un bol pour chaque habitant. »
+- GINETTE (lisant la brochure) : « « Le quinoa : la graine qui va changer votre vie. » Moi, ma vie, elle me plaît telle qu'elle est. »
+- YANNIG LE MARIN : « Normands, Bretons, même combat ! — GÉGÉ : Sauf pour le beurre. — YANNIG : Salé. — GÉGÉ : Non. — YANNIG : On en reparlera. »
+- UN INFLUENCEUR : « Salut les foodies ! Je suis en direct de la place du marché, et ils me lancent des crêpes. C'est très… authentique. »
+- LE GRAND CHEF ÉTOILÉ : « Vous ne comprenez pas, c'est de la cuisine consciente ! — GÉGÉ : Mon p'tit, la conscience, ça se mange avec du beurre. »
+- LE CHEF (converti, une galette-saucisse en main) : « Je… je n'avais jamais mangé… quelque chose qui avait du goût. »
+- **Fin réussie** : « Les food-trucks repartent vides. Bretons et Normands trinquent à l'alliance de la crêpe et du camembert. Le quinoa, lui, est converti en nourriture pour les oies. »
+- **Fin ratée** : « Le village est quinoa-isé. Les mamies mangent des bols en silence. Un breton dit : « Kenavo. » Un normand dit : « Kikinoa. » »
+
+**Gags récurrents.** Les brochures qui reviennent comme boomerangs ; les influenceurs qui se figent pour un selfie ; Kévin Radio qui annonce un « cargo de bols » ; le « Kenavo » breton répondu par un « Kikinoa » normand ; la conversion qui se solde par une larme.
+
+**Améliorations proposées.**
+1. **Alliance durable** — après la mission, Gwenn et Yannig rejoignent le village (nouveaux PNJ dans les missions suivantes).
+2. **Cuisine régionale étendue** — gaufres du Nord, aligot d'Auvergne, tartiflette de Savoie en cartes bonus venant d'autres régions (mode « Alliance des régions »).
+3. **Ton** — taquinerie culinaire affectueuse : les distributeurs sont ridicules mais jamais méprisés, la conversion est un geste d'amitié ; les Parisiens finissent par rire avec le village.
+4. **Accessibilité** — icônes de chaque arme, mode « assistance au tir » (la crêpe suit la cible), contraste fort des projectiles.
+5. **Intégration technique** — défense de place et catapulte (mission 9), étals et stands (mission 9/10), vagues d'IA avec états (marche, selfie, étourdi, converti), foule d'habitants (vie ambiante), animations de conversion (larme, bol vide), boss avec phases (`mission_m28.gd`), tests de flux (`m28_flow.gd`) et de logique pure (quinoa-o-mètre, combos).
+
+---
+
 ## Banque d'insultes « beauf » (tendres, jamais haineuses)
 
 À distribuer dans les dialogues et les réactions de la foule. Règle d'écriture : on se moque d'un comportement ou d'un travers (fanfaron, radin, gourmand,
