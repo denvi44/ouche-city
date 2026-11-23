@@ -33,12 +33,12 @@ func _initialize() -> void:
 	check(not S.heard(Vector2(0, 0), 1.0, Vector2(10, 0), 14.0, true) and S.heard(Vector2(0, 0), 1.0, Vector2(6, 0), 14.0, true), "ouïe : un mur divise la portée par deux")
 	check(not S.heard(Vector2.ZERO, 0.0, Vector2(1, 0), 14.0, false), "ouïe : silence = rien à entendre")
 	# Détection
-	var near := S.detection_rate(2.0, 12.0, 1.0, 0.6)
-	var far := S.detection_rate(11.0, 12.0, 1.0, 0.6)
+	var near: float = S.detection_rate(2.0, 12.0, 1.0, 0.6)
+	var far: float = S.detection_rate(11.0, 12.0, 1.0, 0.6)
 	check(near > far and far > 0.0, "détection : plus vite de près que de loin (%.2f > %.2f)" % [near, far])
 	check(S.detection_rate(5.0, 12.0, 0.0, 0.6) == 0.0 and S.detection_rate(20.0, 12.0, 1.0, 0.6) == 0.0, "détection : dans le noir ou hors portée : 0")
 	check(S.detection_rate(5.0, 12.0, 1.0, 0.4) > S.detection_rate(5.0, 12.0, 1.0, 1.2), "détection : un gardien rapide à reconnaître détecte plus vite")
-	var v := 0.0
+	var v: float = 0.0
 	for i in 60:
 		v = S.update_detection(v, 0.5, true, 1.0 / 30.0)
 	check(is_equal_approx(v, 1.0), "jauge : pleine après quelques secondes vu")
