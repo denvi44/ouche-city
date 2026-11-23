@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "m17_scene_second_half",
+  "mission": "m17",
+  "when": "scene",
+  "live_world": true,
+  "shots": [
+    {
+      "dur": 8.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          -34,
+          22,
+          74
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          8,
+          3,
+          12
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente."
+      },
+      "cam_to": {
+        "at": "stade_communal",
+        "off": [
+          -24,
+          16,
+          64
+        ]
+      }
+    },
+    {
+      "dur": 8.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          34,
+          9,
+          66
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          10,
+          3,
+          22
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde."
+      }
+    },
+    {
+      "dur": 8.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          48,
+          7,
+          64
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          58,
+          3,
+          49
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées."
+      },
+      "onoma": "PROUT !"
+    }
+  ]
+}

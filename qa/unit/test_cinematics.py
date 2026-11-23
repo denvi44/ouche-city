@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted((ROOT / "narrative/cinematics").glob("*.json"))
 SCHEMA = json.loads((ROOT / "contracts/cinematic.schema.json").read_text(encoding="utf-8"))
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
-MISSIONS = {f"m0{i}" for i in range(1, 10)}
+MISSIONS = {f"m0{i}" for i in range(1, 10)} | {"m17"}          # + missions bonus du registre (MissionRegistry)
 DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
 
 
@@ -43,14 +43,14 @@ def test_cinematique_valide(path):
     jsonschema.validate(d, SCHEMA)
     assert d["id"] == path.stem
     # une scène « opening » (le barrage de la mission 1) porte le nom de son issue : m01_barrage_<issue>
-    assert d["id"] == f"{d['mission']}_{d['when']}" or (d["when"] == "opening" and d["id"].startswith(f"{d['mission']}_barrage_"))
+    assert d["id"] == f"{d['mission']}_{d['when']}" or (d["when"] == "opening" and d["id"].startswith(f"{d['mission']}_barrage_")) or (d["when"] == "scene" and d["id"].startswith(f"{d['mission']}_scene_"))
     assert d["mission"] in MISSIONS
     if d["when"] == "intro":
         assert d.get("title") and d.get("subtitle"), "l'introduction a un carton de titre"
     if d["when"] in ("bridge", "epilogue"):
         assert d.get("title") and d.get("subtitle"), "la scène de liaison a un carton (« À suivre… », chapitre suivant)"
     total = sum(s["dur"] for s in d["shots"])
-    assert total <= {"intro": 24, "epilogue": 24}.get(d["when"], 14), f"trop longue : {total:.1f} s"
+    assert total <= {"intro": 24, "epilogue": 24, "scene": 26}.get(d["when"], 14), f"trop longue : {total:.1f} s"
     assert any("caption" in s for s in d["shots"]), "au moins une légende (accessibilité : rien ne passe que par l'image)"
 
 

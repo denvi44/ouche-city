@@ -3,7 +3,7 @@ extends SceneTree
 ## le sujet, le lecteur joue réellement une scène complète (travelling, légendes, fondus, passage, rétablissement de la caméra
 ## et du jeu). Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
-const IDS := ["intro", "launch", "done", "failed", "bridge", "epilogue", "barrage_bluff_ok", "barrage_bluff_fail", "barrage_detour", "barrage_diversion"]
+const IDS := ["intro", "launch", "done", "failed", "bridge", "epilogue", "barrage_bluff_ok", "barrage_bluff_fail", "barrage_detour", "barrage_diversion", "scene_second_half"]
 var fails := 0
 
 
@@ -26,7 +26,7 @@ func _run() -> void:
 	var anchors := {}
 	var space: PhysicsDirectSpaceState3D
 	var count := 0
-	for m in ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09"]:
+	for m in ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m17"]:
 		# Un monde par mission : les décors de mission (supermarché, scène, enclos…) ne sont construits que pour la mission active.
 		if world:
 			world.queue_free()
@@ -47,7 +47,7 @@ func _run() -> void:
 		for w in IDS:
 			var d := CinematicPlayer.load_def("%s_%s" % [m, w])
 			if d.is_empty():
-				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and m in ["m08", "m09"]) or (w == "epilogue" and not (m in ["m08", "m09"])) or (w.begins_with("barrage_") and m != "m01")
+				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and m in ["m08", "m09", "m17"]) or (w == "epilogue" and not (m in ["m08", "m09"])) or (w.begins_with("barrage_") and m != "m01") or (w.begins_with("scene_") and m != "m17")
 				check(facultative, "%s_%s : absente (facultatives : failed, bridge de la dernière mission, epilogue des autres)" % [m, w])
 				continue
 			count += 1

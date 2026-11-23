@@ -1,0 +1,76 @@
+{
+  "id": "m17_picogny_fc",
+  "title": "Le Picogny FC",
+  "hero": "gege",
+  "requires": [
+    "m09_siege_des_bretons"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "L'AS Frouch est menée 2-0 à la mi-temps. Tonton Gégé a une idée : servir son fameux breuvage aux joueurs du Picogny FC à la buvette du stade. Il faut approvisionner les fûts, puis choisir qui servir (rouge et noir seulement !). Plus le breuvage est fort, plus la seconde mi-temps change.",
+  "roles": [
+    "serveur",
+    "approvisionneur",
+    "guetteur"
+  ],
+  "companions": {
+    "serveur": "gege",
+    "approvisionneur": "kevin",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "prep",
+      "type": "collect",
+      "events": [
+        "ingredient_pris",
+        "ingredient_verse"
+      ]
+    },
+    {
+      "id": "service",
+      "type": "event",
+      "events": [
+        "joueur_servi"
+      ]
+    },
+    {
+      "id": "scene",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "served": 9,
+      "power": 80,
+      "cards": 0,
+      "margin": 3
+    },
+    "silver": {
+      "served": 6
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1,
+      "comite_des_fetes": 1
+    },
+    "unlocks": []
+  }
+}

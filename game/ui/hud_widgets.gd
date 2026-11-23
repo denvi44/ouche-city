@@ -4,6 +4,8 @@ extends RefCounted
 ## Les calculs (couleurs, projections, bords) sont des fonctions statiques pures, testées sans scène.
 
 const INK := Color(0.12, 0.09, 0.08)
+const BAR_FONT_PATH := "res://assets/fonts/BebasNeue-Regular.ttf"      # même police que le menu principal
+const TRACK_COLOR := Color(0.05, 0.045, 0.055, 0.78)                     # même noir translucide que les barres du menu
 const CREAM := Color(0.97, 0.93, 0.82)
 const OK := Color(0.4, 0.75, 0.4)
 const WARN := Color(0.95, 0.75, 0.2)
@@ -85,7 +87,7 @@ class GaugeBar:
 	func _draw() -> void:
 		if spec.is_empty():
 			return
-		var font: Font = load(ThemeUtil.BAR_FONT) if ResourceLoader.exists(ThemeUtil.BAR_FONT) else ThemeDB.fallback_font
+		var font: Font = load(BAR_FONT_PATH) if ResourceLoader.exists(BAR_FONT_PATH) else ThemeDB.fallback_font
 		var fs := int(22 * scale_font)
 		var w := size.x
 		var bar_h := 12.0 * scale_font
@@ -98,7 +100,7 @@ class GaugeBar:
 			draw_string(font, Vector2(w * 0.38, y0 - 6) + jitter, txt, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.62, fs, CREAM)
 		# Piste.
 		var track := Rect2(Vector2(0, y0) + jitter, Vector2(w, bar_h))
-		draw_rect(track, ThemeUtil.BAR_BLACK)                     # piste : même noir translucide que les barres du menu, sans cadre épais
+		draw_rect(track, TRACK_COLOR)                     # piste : même noir translucide que les barres du menu, sans cadre épais
 		# Plage à viser (verte) ou à éviter (rouge si « danger »).
 		if spec.has("zone"):
 			var zs := HudWidgets.zone_span(spec.zone, w)

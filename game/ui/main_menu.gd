@@ -155,6 +155,15 @@ func _build() -> void:
 			Net.mission_id = key
 			_solo())
 		missions.add_child(btn)
+	for ek in MissionRegistry.keys():                     # missions bonus : ouvertes quand la mission demandée est terminée
+		var ok2: bool = Progress.is_done(MissionRegistry.requires(ek))
+		var btn2 := Button.new()
+		btn2.text = ("Solo : %s (mission %d)" % [MissionRegistry.title(ek), int(str(ek).substr(1))]) if ok2 else ("Mission %d : terminez d'abord le siège des Bretons" % int(str(ek).substr(1)))
+		btn2.disabled = not ok2
+		btn2.pressed.connect(func():
+			Net.mission_id = ek
+			_solo())
+		missions.add_child(btn2)
 	_button(box, "Touches et souris", func():
 		var cm = preload("res://ui/controls_menu.gd").new()
 		add_child(cm))

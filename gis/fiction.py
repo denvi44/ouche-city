@@ -354,7 +354,7 @@ LABEL_STADE = "Stade municipal de Frouch"
 def lieu_stade(taille: float) -> list:
     x, z = STADE_SITE
     return [{"id": "stade_communal", "kind": "landmark", "label": LABEL_STADE, "position": [x, z],
-             "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 85.0, "source": "design", "missions": [], "facing": 0.0, "prop": "stade"}]
+             "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 85.0, "source": "design", "missions": ["m17_picogny_fc"], "facing": 0.0, "prop": "stade"}]
 
 
 def _poi2(pid, kind, label, x, z, facing, taille, step, prop=None, building=None, radius=5.0):

@@ -37,7 +37,7 @@ func _ready() -> void:
 	mission_key = str(Net.arg("mission", Net.mission_id))
 	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
 	hero_id = Heroes.hero_of(mission_key)
-	city = builder.build_city(CITY_DIR, MISSION_IDS.get(mission_key, "m01_calva_gege"))
+	city = builder.build_city(CITY_DIR, MISSION_IDS.get(mission_key, MissionRegistry.mission_id(mission_key) if MissionRegistry.has(mission_key) else "m01_calva_gege"))
 	add_child(city)
 	spawn_point = find_spawn(CITY_DIR)
 	spawn_point.y = builder.height_at(spawn_point.x, spawn_point.z) + 1.0
@@ -131,7 +131,7 @@ func _build_van_and_mission() -> void:
 	for p in pois:
 		if p.id == van_id:
 			van_poi = p
-	if not van_poi.is_empty() and not (mission_key in ["m03", "m04", "m05", "m06", "m07", "m08", "m09"]):      # ces missions se jouent à pied
+	if not van_poi.is_empty() and not (mission_key in ["m03", "m04", "m05", "m06", "m07", "m08", "m09"] or MissionRegistry.on_foot(mission_key)):      # ces missions se jouent à pied
 		van = Car.new() if mission_key == "m02" else Vehicle.new()
 		van.name = "Fusee" if mission_key == "m02" else "Van"
 		var x := float(van_poi.position[0])
@@ -157,7 +157,9 @@ func _build_van_and_mission() -> void:
 		"m09":
 			mission = MissionM09.new()
 		_:
-			mission = MissionM01.new()
+			mission = MissionRegistry.create(mission_key)          # missions bonus (m10 et suivantes)
+			if mission == null:
+				mission = MissionM01.new()
 	mission.name = "Mission"
 	add_child(mission)
 	mission.setup(pois, builder.height_at, van, players_root)

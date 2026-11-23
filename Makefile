@@ -61,8 +61,10 @@ test-godot:
 	bash qa/integration/m09_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions
 	$(GODOT) --headless --path game -s ../qa/unit/run_stealth_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_stade_tests.gd
+	$(GODOT) --headless --path game -s ../qa/unit/run_m17_tests.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/vehicle_slope_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/focus_audit.gd

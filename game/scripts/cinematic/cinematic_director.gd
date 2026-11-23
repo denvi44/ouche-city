@@ -49,6 +49,8 @@ func _on_changed() -> void:
 	_last_step = s
 	if s == "opening":
 		play("%s_barrage_%s" % [world.mission_key, str(mission.get("outcome"))])      # mission 1 : le barrage s'ouvre, une scène par issue
+	if s == "scene":
+		play("%s_scene_%s" % [world.mission_key, str(mission.get("scene_id"))])      # missions bonus : scène jouée pendant la mission (mission 17 : seconde mi-temps)
 	if s == "launch":
 		play("%s_launch" % world.mission_key)         # mission 9 : le tir, les dégâts, la fuite des Bretons
 	if s == "done" or s == "failed":
