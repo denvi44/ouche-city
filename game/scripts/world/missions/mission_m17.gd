@@ -5,11 +5,11 @@ extends MissionScripted
 ## pètent de plus en plus fort, puis courent aux toilettes), score final. Que des fonctions pures pour le calcul (testées : qa/unit/run_m17_tests.gd).
 
 const STADE_NODE := "Stade_stade_communal"
-const PREP_TIME := 80.0
-const SERVICE_TIME := 150.0
+const PREP_TIME := 45.0          # réglé d'après le joueur testeur : un joueur à pied met ~21 s, 45 s laissent de la marge sans ennuyer
+const SERVICE_TIME := 110.0
 const SCENE_TIME := 30.0
-const ARRIVE_EVERY := 8.0
-const PATIENCE := 26.0
+const ARRIVE_EVERY := 5.5
+const PATIENCE := 15.0
 const SLOTS := 3
 const ARRIVALS := 15
 const INGREDIENTS := ["prunes", "calva", "sucre"]
