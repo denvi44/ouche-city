@@ -74,6 +74,11 @@ static func _bar_box(bg: Color, margin_v := 8, margin_h := 18, border := Color(0
 	return b
 
 
+## Barre du HUD : même forme que les barres du menu principal (rectangle penché, noir translucide ou crème), publique pour la carte de mission.
+static func hud_bar(bg := BAR_BLACK, margin_v := 6, margin_h := 14, border := Color(0, 0, 0, 0), border_w := 0) -> StyleBoxFlat:
+	return _bar_box(bg, margin_v, margin_h, border, border_w)
+
+
 static func _md_button(t: Theme, variation: String, bg: Color, fg: Color, _shadow: int) -> void:
 	if variation != "Button":
 		t.set_type_variation(variation, "Button")

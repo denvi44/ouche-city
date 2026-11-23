@@ -11,6 +11,8 @@ var _objective: Label
 var _gauge_box: VBoxContainer
 var _gauges := {}                   # id -> HudWidgets.GaugeBar
 var _status: Label
+var _status_chip: Control
+const JOURNAL_LINES := 2          # lignes de journal visibles à l'écran (le reste est dans la pause)
 var _minimap: HudWidgets.Minimap
 var _bigmap: HudWidgets.BigMap
 var _rhythm: HudWidgets.RhythmTrack
@@ -35,7 +37,7 @@ func _ready() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = ThemeUtil.make_theme()
+	root.theme = ThemeUtil.make_material_theme()          # même thème que le menu principal : Bebas Neue, barres penchées, noir translucide et crème
 	add_child(root)
 	_info = Label.new()
 	_info.position = Vector2(24, 18)
@@ -83,34 +85,48 @@ func _panel_style(bg: Color, border := ThemeUtil.INK, radius := 12, width := 3) 
 
 func _build_mission(root: Control) -> void:
 	var ts: float = Settings.text_scale
-	# Carte de mission (haut gauche) : titre, consigne, jauges graphiques, journal.
+	# Carte de mission (haut gauche), dans le style du menu principal : un titre sur étiquette rouge pomme, la consigne sur une barre noire translucide,
+	# des jauges fines, et au plus deux lignes de journal. (Beaucoup moins de texte qu'avant : le détail est dans la pause.)
 	_card = PanelContainer.new()
 	_card.position = Vector2(20, 58)
-	_card.add_theme_stylebox_override("panel", _panel_style(Color(0.2, 0.15, 0.12, 0.82), ThemeUtil.CREAM, 14, 2))
+	_card.theme_type_variation = &"Card"
 	root.add_child(_card)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.custom_minimum_size = Vector2(480 * ts, 0)
+	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size = Vector2(500 * ts, 0)
 	_card.add_child(box)
+	var tag := PanelContainer.new()
+	tag.theme_type_variation = &"Tag"
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(tag)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", int(28 * ts))
-	_title.add_theme_color_override("font_color", Color(0.98, 0.8, 0.3))
-	box.add_child(_title)
+	_title.add_theme_font_size_override("font_size", int(32 * ts))
+	_title.add_theme_color_override("font_color", Color(1, 1, 1))
+	_title.add_theme_constant_override("outline_size", 0)
+	tag.add_child(_title)
+	var obj_bar := PanelContainer.new()
+	obj_bar.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_BLACK, 6, 14))
+	box.add_child(obj_bar)
 	_objective = Label.new()
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.custom_minimum_size = Vector2(470 * ts, 0)
-	_objective.add_theme_font_size_override("font_size", int(19 * ts))
-	_objective.add_theme_color_override("font_color", ThemeUtil.CREAM)
-	box.add_child(_objective)
+	_objective.add_theme_font_size_override("font_size", int(26 * ts))
+	_objective.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+	_objective.add_theme_constant_override("outline_size", 0)
+	obj_bar.add_child(_objective)
 	_gauge_box = VBoxContainer.new()
-	_gauge_box.add_theme_constant_override("separation", 4)
+	_gauge_box.add_theme_constant_override("separation", 2)
 	box.add_child(_gauge_box)
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Chip"
+	box.add_child(chip)
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(470 * ts, 0)
-	_status.add_theme_font_size_override("font_size", int(16 * ts))
-	_status.add_theme_color_override("font_color", Color(0.9, 0.86, 0.76))
-	box.add_child(_status)
+	_status.theme_type_variation = &"ChipLabel"
+	_status.add_theme_font_size_override("font_size", int(20 * ts))
+	chip.add_child(_status)
+	_status_chip = chip
 	_mission_label = _status
 	# Minicarte (haut droite) et balises d'objectif sur l'écran.
 	_minimap = HudWidgets.Minimap.new()
@@ -134,7 +150,7 @@ func _build_mission(root: Control) -> void:
 	root.move_child(_markers, 0)
 	# Bulle d'action (bas centre) : touche + consigne.
 	_prompt = PanelContainer.new()
-	_prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.97, 0.93, 0.82, 0.94), ThemeUtil.INK, 22, 3))
+	_prompt.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_LIGHT, 8, 18))
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -145,21 +161,23 @@ func _build_mission(root: Control) -> void:
 	hb.add_theme_constant_override("separation", 12)
 	_prompt.add_child(hb)
 	var cap := PanelContainer.new()
-	cap.add_theme_stylebox_override("panel", _panel_style(ThemeUtil.INK, ThemeUtil.INK, 8, 2))
+	cap.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.APPLE, 2, 12))
 	hb.add_child(cap)
 	_key = Label.new()
-	_key.add_theme_font_size_override("font_size", int(26 * ts))
-	_key.add_theme_color_override("font_color", ThemeUtil.CREAM)
+	_key.add_theme_font_size_override("font_size", int(30 * ts))
+	_key.add_theme_color_override("font_color", Color(1, 1, 1))
+	_key.add_theme_constant_override("outline_size", 0)
 	cap.add_child(_key)
 	_prompt_text = Label.new()
-	_prompt_text.add_theme_font_size_override("font_size", int(22 * ts))
+	_prompt_text.add_theme_font_size_override("font_size", int(28 * ts))
 	_prompt_text.add_theme_color_override("font_color", ThemeUtil.INK)
+	_prompt_text.add_theme_constant_override("outline_size", 0)
 	_prompt_text.custom_minimum_size = Vector2(0, 0)
 	hb.add_child(_prompt_text)
 	_hint = _prompt_text
 	# Compteur de vitesse (bas droite, au volant).
 	_speed_box = PanelContainer.new()
-	_speed_box.add_theme_stylebox_override("panel", _panel_style(Color(0.2, 0.15, 0.12, 0.85), ThemeUtil.CREAM, 18, 2))
+	_speed_box.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_BLACK, 8, 18))
 	_speed_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_speed_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_speed_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -167,7 +185,7 @@ func _build_mission(root: Control) -> void:
 	_speed_box.visible = false
 	root.add_child(_speed_box)
 	_speed = Label.new()
-	_speed.add_theme_font_size_override("font_size", int(30 * ts))
+	_speed.add_theme_font_size_override("font_size", int(34 * ts))
 	_speed.add_theme_color_override("font_color", ThemeUtil.CREAM)
 	_speed_box.add_child(_speed)
 	_result = Label.new()
@@ -192,7 +210,7 @@ func _build_captions(root: Control) -> void:
 	_captions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_captions.position += Vector2(24, -24)
-	_outlined(_captions, 24)
+	_outlined(_captions, 30)           # Bebas Neue est plus petite à corps égal : on grossit pour garder des sous-titres lisibles
 	root.add_child(_captions)
 
 
@@ -206,7 +224,7 @@ func _build_dialogue(root: Control) -> void:
 	_dialogue.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_dialogue.position.y -= 150
-	_outlined(_dialogue, 28)
+	_outlined(_dialogue, 36)
 	root.add_child(_dialogue)
 
 
@@ -451,8 +469,9 @@ func _process(_delta: float) -> void:
 		_title.text = str(lines[0]) if lines.size() > 0 else ""
 		_objective.text = str(lines[1]) if lines.size() > 1 else ""
 		_update_gauges(gauges)
-		_status.text = "\n".join(status_lines(lines, not gauges.is_empty()))
-		_status.visible = _status.text != ""
+		var journal := status_lines(lines, not gauges.is_empty())
+		_status.text = "\n".join(journal.slice(maxi(journal.size() - JOURNAL_LINES, 0)))      # les deux dernières lignes seulement
+		_status_chip.visible = _status.text != ""
 		_card.visible = true
 		var markers := mission.focus_markers()
 		_markers.markers = markers

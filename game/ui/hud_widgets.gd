@@ -74,7 +74,7 @@ class GaugeBar:
 	func set_spec(s: Dictionary, text_scale: float) -> void:
 		spec = s
 		scale_font = text_scale
-		custom_minimum_size = Vector2(440, 40 * text_scale + 6)
+		custom_minimum_size = Vector2(440, 46 * text_scale + 6)
 		queue_redraw()
 
 	func _process(delta: float) -> void:
@@ -85,10 +85,10 @@ class GaugeBar:
 	func _draw() -> void:
 		if spec.is_empty():
 			return
-		var font := ThemeDB.fallback_font
-		var fs := int(16 * scale_font)
+		var font: Font = load(ThemeUtil.BAR_FONT) if ResourceLoader.exists(ThemeUtil.BAR_FONT) else ThemeDB.fallback_font
+		var fs := int(22 * scale_font)
 		var w := size.x
-		var bar_h := 16.0 * scale_font
+		var bar_h := 12.0 * scale_font
 		var y0 := size.y - bar_h - 2.0
 		var jitter := Vector2(sin(_t * 70.0) * 1.5, 0) if spec.get("shake", false) else Vector2.ZERO
 		# Libellé et valeur.
@@ -98,8 +98,7 @@ class GaugeBar:
 			draw_string(font, Vector2(w * 0.38, y0 - 6) + jitter, txt, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.62, fs, CREAM)
 		# Piste.
 		var track := Rect2(Vector2(0, y0) + jitter, Vector2(w, bar_h))
-		draw_rect(track.grow(2.0), INK)
-		draw_rect(track, Color(0.25, 0.22, 0.2))
+		draw_rect(track, ThemeUtil.BAR_BLACK)                     # piste : même noir translucide que les barres du menu, sans cadre épais
 		# Plage à viser (verte) ou à éviter (rouge si « danger »).
 		if spec.has("zone"):
 			var zs := HudWidgets.zone_span(spec.zone, w)
