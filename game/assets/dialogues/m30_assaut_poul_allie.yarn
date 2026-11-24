@@ -1,0 +1,59 @@
+// Assaut Poul(allié) — dialogues de la mission 30 (générés par tools/gen_bonus_missions.py).
+title: m30_intro
+---
+Mémé Odette: Mes petites ! Une usine de fripes à deux euros sur mon pré : on riposte par les airs. #line:m30_intro_01
+Ginette: Je prends les poules. Elles ont des comptes à régler avec le ruban. #line:m30_intro_02
+===
+title: m30_camembert
+---
+Mémé Odette: Une oie qui n'a pas mangé de camembert ne largue que du blanc de poule. #line:m30_camembert_01
+===
+title: m30_piste
+---
+Mémé Odette: À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent. #line:m30_piste_01
+===
+title: m30_decollage
+---
+Mémé Odette: Décollage ! Honk honk, mes aviatrices ! #line:m30_decollage_01
+===
+title: m30_bombe
+---
+Kévin Radio: Cap sur l'usine. Les fientes sont à volonté, le vent est de face. #line:m30_bombe_01
+===
+title: m30_largage
+---
+Mémé Odette: Larguez ! Qu'il pleuve du solide ! #line:m30_largage_01
+===
+title: m30_fonte
+---
+Le maire: Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours ! #line:m30_fonte_01
+===
+title: m30_oups
+---
+Le maire: Mes vigiles ! À moi ! #line:m30_oups_01
+===
+title: m30_repel
+---
+Mémé Odette: Un honk bien placé, ma fille. #line:m30_repel_01
+===
+title: m30_item
+---
+Mémé Odette: Miam. Un de plus. #line:m30_item_01
+===
+title: m30_catch
+---
+Mémé Odette: Voilà. #line:m30_catch_01
+===
+title: m30_hit
+---
+Mémé Odette: Voilà. #line:m30_hit_01
+===
+title: m30_done
+---
+Le maire: Le ruban a fondu. L'usine aussi. #line:m30_done_01
+Mémé Odette: Un pré, ça ne se bétonne pas. Ça se broute. #line:m30_done_02
+===
+title: m30_failed
+---
+Le maire: Cérémonie réussie ! Merci aux oies pour l'ambiance. #line:m30_failed_01
+===

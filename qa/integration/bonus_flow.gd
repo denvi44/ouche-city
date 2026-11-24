@@ -8,6 +8,7 @@ var world
 var mission
 var player
 var key := ""
+var _tick := 0
 var wall_hits := 0            # PNJ trouvés dans un bâtiment pendant la mission
 var wall_samples := 0
 
@@ -55,7 +56,21 @@ func ents(kind: String) -> Array:
 ## Un geste du joueur idéal ; faux si rien à faire pour l'instant.
 func act() -> void:
 	var st: Dictionary = mission._stage()
+	_tick += 1
 	match str(st.kind):
+		"takeoff":
+			if not bool(mission.data.flying) and (mission.data.goal as Array).size() == 2:
+				place(float(mission.data.goal[0]), float(mission.data.goal[1]))
+				mission.interact(1)
+		"bombing":
+			if bool(mission.data.flying):
+				place(float(mission.data.goal[0]), float(mission.data.goal[1]))       # le chef survole la cible ; la formation se range derrière lui
+				var settled := true                  # on lâche quand la formation a rejoint son chef (comme un joueur qui attend ses ailières)
+				for g in mission.data.flock:
+					if Vector2(float(g.x) - player.global_position.x, float(g.z) - player.global_position.z).length() > 20.0:
+						settled = false
+				if _tick % 60 == 0 and settled:
+					mission.interact(1)
 		"collect", "stealth":
 			var goal := Vector2(INF, INF)
 			if (mission.data.goal as Array).size() == 2:

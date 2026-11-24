@@ -30,7 +30,7 @@ Voir `narrative/histoire.md` : fil rouge du Label, calendrier (samedi → vendre
 Mission 3 : à l'entrée dans la première manche, `hud_lines` affiche « Comment jouer » ; `PICK_FIRST` = 20 s, `PICK_TIME` = 10 s.
 
 
-## Missions bonus 10 à 29
+## Missions bonus 10 à 30
 Mission 17 « Le Picogny FC » : script dédié (`missions/mission_m17.gd`), stade, buvette, seconde mi-temps en cinématique ; tests `run_m17_tests.gd`, `m17_flow.gd`, bot `m17_playtest.gd`.
 Les autres sont **générées** par `tools/gen_bonus_missions.py` et jouées par le moteur `mission_generic.gd` (détail, chaîne de génération et limites : `10-etat-courant.md`).
 Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18 après 17. Menu : liste « Choisir une mission » (défilante).
@@ -56,3 +56,4 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 | 27 | DJ Musette | `mix` (rhythm) → `feu` (rhythm) | kevin_radio | 0 s | 6 |
 | 28 | Kikinoa Clash | `vague1` (defend) → `vague2` (defend) | gege | 240 s | 6 |
 | 29 | La cave de la carrière | `fut` (stealth + livraison à pied, distillerie → carrière) → `inspection` (defend) → `trinquer` (rhythm) ; **décor : cave d'affinage** | gege | 470 s + 130 s + 14 temps | 5 |
+| 30 | Assaut Poul(allié) | `camembert` (collect) → `piste` (takeoff) → `bombe` (bombing, en vol, poules alliées) → `fonte` (goto) ; **décors : usine VITEFRINGUE qui fond, Mémé Odette** ; joueurs = oies | odette | 170 s + 140 s + 170 s + 90 s | 5 |

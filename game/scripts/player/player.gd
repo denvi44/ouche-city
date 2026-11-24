@@ -53,7 +53,15 @@ var avatar := "humain"
 ## Facteur sur les vitesses de marche et de course (l'oie est plus lente qu'un humain).
 var speed_scale := 1.0
 
+## Vol (mission 30, oie) : altitude fixe `fly_y`, cap tenu, virage gauche/droite, avant/arrière = vitesse ; aucune collision. Fixé par la mission (répliqué dans ses données).
+var flying := false
+var fly_y := 0.0
+const FLY_SPEED := 11.0
+const FLY_TURN := 1.25              # rad/s à fond de manette
+const FLY_CLIMB := 5.0              # m/s de montée au décollage
+
 var _shape: CollisionShape3D
+var _was_flying := false
 var _last_yaw := 0.0
 var _bot_t := 0.0
 var _bot_yaw := 0.0
@@ -220,6 +228,9 @@ func on_input_consumed(inp: Dictionary) -> void:
 
 ## Simulation déterministe d'un pas de mouvement, partagée client/serveur.
 func simulate(inp: Dictionary, delta: float) -> void:
+	if flying:
+		_simulate_flight(inp, delta)
+		return
 	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
 	var dir := Vector3(mv.x, 0.0, mv.y).rotated(Vector3.UP, float(inp.yaw))
 	var speed := (SPRINT_SPEED if inp.sprint else WALK_SPEED) * speed_scale
@@ -241,6 +252,17 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	if global_position.y < void_y:
 		global_position = Vector3(global_position.x, void_respawn_y, global_position.z)
 		velocity = Vector3.ZERO
+
+
+## Un pas de vol : le cap (`facing`) tourne avec gauche/droite (même convention que le véhicule : droite = cap qui diminue), la vitesse varie de ±30 % avec avant/arrière, l'altitude monte vers `fly_y`.
+func _simulate_flight(inp: Dictionary, delta: float) -> void:
+	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
+	facing = wrapf(facing - mv.x * FLY_TURN * delta, -PI, PI)
+	var spd := FLY_SPEED * (1.0 - 0.3 * mv.y)
+	var fwd := Vector3(-sin(facing), 0.0, -cos(facing))
+	var ny := move_toward(global_position.y, fly_y, FLY_CLIMB * delta)
+	velocity = Vector3(fwd.x * spd, (ny - global_position.y) / maxf(delta, 0.0001), fwd.z * spd)
+	global_position += velocity * delta
 
 
 ## Montée de marche : si un obstacle vertical bas (≤ STEP_HEIGHT) bloque la marche, on se hisse dessus.
@@ -265,6 +287,14 @@ func _step_up(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if flying != _was_flying:
+		_was_flying = flying
+		_shape.disabled = flying
+		collision_mask = 0 if flying else (1 if is_ai else (1 | 2))
+		if not flying:
+			velocity = Vector3.ZERO
+		if camera_rig:
+			camera_rig.distance = 7.5 if flying else (3.4 if avatar == "oie" else 4.5)
 	var driving := is_driving()
 	if driving != _was_driving:
 		_was_driving = driving
@@ -286,7 +316,12 @@ func _process(delta: float) -> void:
 		return
 	if model:
 		model.carrying = carrying
-		model.airborne = not is_on_floor() and absf(velocity.y) > 1.0
+		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
+		if model is GooseModel:
+			(model as GooseModel).flying = flying
+	if flying and camera_rig:          # en vol, la caméra reste derrière l'oie, un peu au-dessus
+		camera_rig.yaw = lerp_angle(camera_rig.yaw, facing, clampf(3.0 * delta, 0.0, 1.0))
+		camera_rig.pitch = lerpf(camera_rig.pitch, -0.3, clampf(3.0 * delta, 0.0, 1.0))
 	super._process(delta)
 	visual.rotation.y = lerp_angle(visual.rotation.y, facing, clampf(12.0 * delta, 0.0, 1.0))
 	if is_ai and model:

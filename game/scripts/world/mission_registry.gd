@@ -26,6 +26,7 @@ const EXTRA := {
 	"m27": {"id": "m27_dj_musette", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "DJ Musette", "requires": "m26_frouch_beach"},
 	"m28": {"id": "m28_kikinoa_clash", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Kikinoa Clash", "requires": "m27_dj_musette"},
 	"m29": {"id": "m29_cave_de_la_carriere", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "La cave de la carrière", "requires": "m28_kikinoa_clash"},
+	"m30": {"id": "m30_assaut_poul_allie", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "avatar": "oie", "title": "Assaut Poul(allié)", "requires": "m29_cave_de_la_carriere"},
 }
 
 
@@ -45,6 +46,11 @@ static func mission_id(key: String) -> String:
 
 static func on_foot(key: String) -> bool:
 	return EXTRA.has(key) and bool(EXTRA[key].on_foot)
+
+
+## Apparence des joueurs : « oie » (mission 30, comme la 8) ou « humain ».
+static func avatar(key: String) -> String:
+	return str(EXTRA[key].get("avatar", "humain")) if EXTRA.has(key) else "humain"
 
 
 static func title(key: String) -> String:

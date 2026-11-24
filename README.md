@@ -31,7 +31,7 @@ Contrôles : ZQSD/WASD (position physique), souris, Espace (sauter ; frein à ma
 ## Produire la ville
 
 ```sh
-make gis-fetch   # télécharge IGN BD TOPO + RGE ALTI (et OSM si joignable) dans gis/cache/
+make gis-fetch   # télécharge les données ouvertes de départ (relief, bâtiments, routes) dans gis/cache/
 make gis         # tuiles gis/out/ → copie sans retouche dans game/assets/city/
 ```
 
@@ -65,4 +65,4 @@ Scénarios, dialogues et règles détaillées : document « Frouch City — Plan
 
 ## Licences des données
 
-Voir `LICENSES/ATTRIBUTIONS.md` : IGN BD TOPO et RGE ALTI (Licence Ouverte Etalab 2.0, « Source : IGN »), OpenStreetMap (ODbL, « © contributeurs OpenStreetMap »). Personnages, commerces et marques du jeu sont fictifs.
+Voir `LICENSES/ATTRIBUTIONS.md` : sources de données de départ et licences (Licence Ouverte Etalab 2.0, ODbL), packs d'assets (MIT, CC0, licence EmacEArt). Le village, ses personnages, commerces et marques sont fictifs.

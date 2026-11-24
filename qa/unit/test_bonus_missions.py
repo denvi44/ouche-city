@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted(p for p in (ROOT / "missions").glob("m*.json") if int(p.name[1:3]) >= 10 and not p.name.startswith("m17"))
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
 SCHEMA = json.loads((ROOT / "contracts/mission.schema.json").read_text(encoding="utf-8"))
-KINDS = {"collect", "goto", "stealth", "rhythm", "defend", "chase", "shoot"}
+KINDS = {"collect", "goto", "stealth", "rhythm", "defend", "chase", "shoot", "takeoff", "bombing"}
 MARCHE = 4.2      # m/s : marche rapide d'un joueur ordinaire (la course dépasse 6 m/s)
 
 
@@ -56,8 +56,8 @@ def load(p):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def test_il_y_a_dix_neuf_missions_bonus():
-    assert len(FILES) == 19
+def test_il_y_a_vingt_missions_bonus():
+    assert len(FILES) == 20
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -190,3 +190,24 @@ def test_seules_les_etapes_goto_se_conduisent():
     for p in FILES:
         for s in load(p)["gameplay"]["stages"]:
             assert not s.get("drive") or s["kind"] == "goto", f"{p.stem}/{s['id']}"
+
+
+def test_assaut_poul_allie_m30():
+    """Mission 30 : camembert → décollage → largage → atterrissage ; assez de fientes et de poules pour gagner, piste et usine à portée de vol, la piste atteignable à pied depuis le camembert."""
+    d = load(ROOT / "missions/m30_assaut_poul_allie.json")["gameplay"]
+    assert [s["kind"] for s in d["stages"]] == ["collect", "takeoff", "bombing", "goto"]
+    flock = d["flock"]["n"]
+    bomb = next(s for s in d["stages"] if s["kind"] == "bombing")
+    bonus = sum(a["total"] * a["bonus"] for a in bomb.get("allies", []))
+    salvos = bomb["ammo"] * (1 + flock)                       # fientes lâchées en tout
+    assert salvos * 0.4 + bonus >= bomb["need"], f"{salvos} fientes à 40 % + {bonus} de poules pour {bomb['need']} impacts : trop dur"
+    assert bonus < bomb["need"] * 0.6, "les poules ne doivent pas faire gagner à elles seules"
+    take = next(s for s in d["stages"] if s["kind"] == "takeoff")
+    piste, usine = xz(take["at"]), xz(bomb["target"]["at"])
+    assert 60 < math.dist(piste, usine) < 260, "piste trop proche ou trop loin de l'usine (vol de 11 m/s)"
+    camembert = d["stages"][0]
+    dernier = xz(camembert["items"][-1]["at"])
+    assert math.dist(dernier, piste) / MARCHE * 1.15 <= take["time"], "piste trop loin des camemberts pour le temps de l'étape"
+    fab = next(x for x in d["decor"] if x["kind"] == "fabrique")
+    assert fab["at"] == bomb["target"]["at"] and fab["yaw"] == bomb["target"]["yaw"], "la cible de largage est l'usine"
+    assert all(x["shape"] == "camembert" for x in camembert["items"])

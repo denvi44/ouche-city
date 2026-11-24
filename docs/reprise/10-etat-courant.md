@@ -3,7 +3,7 @@
 **Mis à jour le 24 novembre 2026.** Branche `claude/blissful-meitner-cywnil`. Ce fichier est tenu à jour à chaque lot de travail : si tu reprends, mets-le à jour toi aussi avant de t'arrêter.
 
 ## Où j'en suis exactement
-1. **Missions 1 à 29 jouables.** 1 à 9 : scripts dédiés (`mission_m0N.gd`). 17 : script dédié (`missions/mission_m17.gd`, stade, buvette). **10 à 16 et 18 à 29 : moteur générique
+1. **Missions 1 à 30 jouables.** 1 à 9 : scripts dédiés (`mission_m0N.gd`). 17 : script dédié (`missions/mission_m17.gd`, stade, buvette). **10 à 16 et 18 à 30 : moteur générique
    piloté par les données** (`game/scripts/world/missions/mission_generic.gd`), un bloc `gameplay` par mission dans `missions/mNN_*.json` (voir « Missions bonus » ci-dessous).
 2. **Joueurs testeurs (bots)** : mission 1 complète au volant (`qa/playtest/m01_playtest.gd`, argent, 22/24 bouteilles), mission 17 (`qa/playtest/m17_playtest.gd`),
    missions bonus par un joueur « logique » qui se téléporte et appuie sur E au bon moment (`qa/integration/bonus_flow.gd`, `bonus_all.sh` : 18/18 OK).
@@ -31,7 +31,23 @@
    nez orange, caisse bleue, filet jaune, toit gris avec échappements et grilles de radiateur, réservoir de gazole, bogies sur les rails, pomme rouge en logo ; **aucune marque réelle**, pas de « SNCF » ni de « TER »).
    Mêmes dimensions que l'ancien train (nez à +9,2 m : `MissionM08._place_train` en dépend) ; testé dans `run_gdscript_tests.gd`. **Piège PropKit** : ne jamais mélanger `add_box` et `add_rbox` dans la même couleur
    (la pièce chanfreinée disparaît à la fusion) : donner une teinte à part. Pancartes des oies : texte mis à l'échelle de la planche (`MissionM08.sign_text_scale`, testé). Mare de la carrière supprimée.
-9. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
+9. **Mission 30 « Assaut Poul(allié) »** (idée du propriétaire : le nouveau maire inaugure une usine de fast fashion, Mémé Odette envoie ses oies larguer une pluie de fientes qui la fait fondre ; avant, les oies mangent du camembert ;
+   elles marchent d'abord puis décollent en formation de guerre aérienne ; des poules alliées donnent l'assaut au sol). Joueurs = oies (`avatar: "oie"` dans le registre, comme la 8). Nouveautés du moteur générique :
+   - **Vol** : `Player.flying` / `fly_y` (`_simulate_flight`) : altitude fixe, gauche/droite = virage, avant/arrière = vitesse, aucune collision, caméra qui se range derrière ; `GooseModel.flying` (ailes grandes ouvertes). Répliqué par `data.flying` / `fly_y` / `fly_face` (`_apply_flight`) ;
+     les compagnons IA disparaissent pendant le vol (la formation les remplace).
+   - **Formation** : `gameplay.flock` {n, at} → `data.flock` : au sol les oies suivent le chef, en vol elles se rangent en V (`_tick_flock`) ; affichage `_refresh_flock`.
+   - **Étapes** `takeoff` (piste d'envol, E décolle ; `heading_to` donne le cap) et `bombing` (E = salve : une fiente du chef + une par oie de la formation, gravité, impacts dans le rectangle `target` ; `allies` = poules à pied, `bonus` impacts chacune ; `need` impacts) ;
+     entités `drop`, `splat`, `ally` ; objets `shape: "camembert"` ; nuisibles `shape: "poule"` (`PropKit.hen`).
+   - **Décors** `fabrique` (usine VITEFRINGUE : halle, enseigne, cheminées, estrade, ruban, maire et invités ; **fond** quand `data.melt` monte : `Corps` s'affaisse, `Nappe` verte, `Flaque`) et `pnj` (personnage immobile).
+   Tests : `bonus_flow.gd` gère `takeoff`/`bombing` (le bot attend sa formation avant de larguer) ; `test_assaut_poul_allie_m30` ; murs et sens de marche OK. **Non vérifié** : le pilotage au clavier/manette en conditions réelles (le bot ne pilote pas), et la jouabilité en ligne à plusieurs.
+10. **Décision du propriétaire (24 nov. 2026) : on garde les personnages procéduraux cartoon** (`CharacterModel`, `GooseModel`) ; pas de migration vers le mannequin de la Universal Animation Library (essai de rendu fait : squelette de 53 os à 1,83 m, habillage par région d'os avec le shader toon et les contours du jeu
+    fonctionnait, mais le style est trop athlétique). Ne pas relancer ce chantier sans nouvel accord.
+11. **Mentions IGN retirées à l'écran** (demande du propriétaire : la carte du jeu ne correspond plus au résultat) : le crédit du HUD n'affiche plus « Source : IGN » et le README ne cite plus l'IGN. **On garde** `LICENSES/ATTRIBUTIONS.md` et le champ `attribution`
+    des JSON de la ville (métadonnées) : tant que les bâtiments, routes et le relief du jeu viennent des données IGN (Licence Ouverte Etalab 2.0), la licence impose de citer la source. À supprimer seulement si la carte est entièrement remplacée.
+12. **Végétation des packs** (demande du propriétaire) : `tools/plan_vegetation.py` calcule des positions (`gis/out/pack_vegetation.json`, `make veg` puis `make city`) : touffes d'herbe, pierres, champignons sur le sol libre, haies de bocage (buissons) et clôtures de bois le long des routes
+    de campagne (plus de 16 m de tout bâtiment), clôtures de verger, arbres tordus/mousses/roches au bord des plans d'eau et de la mare des oies. `PackVegetation` (`game/scripts/world/pack_vegetation.gd`) les instancie en `MultiMesh` par carreaux de 50 m avec portée de visibilité ;
+    shader `toon_atlas.gdshader` + contour du jeu. **Sans les packs** (`make packs`, dépôt privé) la ville garde sa végétation d'origine. Test : `qa/unit/test_pack_vegetation.py` (rien dans bâtiment/chaussée/eau, budget d'instances, déterminisme).
+13. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
 
 ## Missions bonus 10 à 29 (moteur générique) — comment ça marche
 - **Source de vérité : `tools/gen_bonus_missions.py`** (spécifications Python : lieux, étapes, répliques, cinématiques). Il écrit `missions/mNN_*.json`, `narrative/dialogues/mNN_*.yarn`,

@@ -16,6 +16,8 @@ var _leg_gr: Node3D
 var _honk_t := 0.0
 var _gphase := 0.0
 var _beak_g: Node3D
+## En vol de croisière (mission 30) : ailes grandes ouvertes qui battent lentement, cou tendu, pattes repliées.
+var flying := false
 
 
 static func make_goose(variant := 0) -> GooseModel:
@@ -127,11 +129,12 @@ func animate(delta: float, speed: float) -> void:
 	_body_g.position.y = absf(sin(_gphase)) * 0.05 * run + (0.12 * _air_blend)
 	var honk_k := clampf(_honk_t / 0.7, 0.0, 1.0)
 	var honk_pose := sin(honk_k * PI)                  # 0 → 1 → 0 pendant le cri
-	_neck_g.rotation.x = lerpf(-0.12 * run + sin(_t * 1.3) * 0.04, -1.0, honk_pose)    # cou tendu vers l'avant
+	var cruise := 1.0 if flying else 0.0
+	_neck_g.rotation.x = lerpf(-0.12 * run + sin(_t * 1.3) * 0.04, -1.0, maxf(honk_pose, cruise * 0.85))    # cou tendu vers l'avant
 	_neck_g.rotation.z = -sw * 0.12 * run
 	_beak_g.rotation.x = honk_pose * 0.5                                               # bec ouvert
 	# Ailes : battement en vol, à moitié ouvertes pendant le cri, repliées sinon.
-	var flap := sin(_t * 22.0) * 0.9 * _air_blend
-	var open := 0.15 + 0.9 * honk_pose + 0.55 * _air_blend
+	var flap := sin(_t * (22.0 - 13.0 * cruise)) * (0.9 - 0.35 * cruise) * _air_blend
+	var open := 0.15 + 0.9 * honk_pose + (0.55 + 0.45 * cruise) * _air_blend
 	_wing_gl.rotation.z = open + flap
 	_wing_gr.rotation.z = -(open + flap)

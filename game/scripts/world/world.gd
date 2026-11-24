@@ -314,7 +314,7 @@ func _spawn(id: int, player_name: String, pos: Vector3) -> Player:
 	p.display_name = player_name
 	p.position = pos
 	p.vehicle = van
-	p.avatar = "oie" if mission_key == "m08" else "humain"
+	p.avatar = "oie" if (mission_key == "m08" or MissionRegistry.avatar(mission_key) == "oie") else "humain"
 	if id == 1 and hero_id != 0:           # le premier joueur (hôte ou solo) incarne le héros de la mission
 		p.hero_id = hero_id
 		p.display_name = Heroes.name_of(hero_id)

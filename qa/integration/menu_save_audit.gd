@@ -39,7 +39,7 @@ func _run() -> void:
 	var reg = load("res://scripts/world/mission_registry.gd")
 	for k in reg.keys():
 		prog.complete(reg.mission_id(k), "bronze")
-	check(Menu.next_mission_key() == "m29", "tout terminé : on peut rejouer la dernière (29)")
+	check(Menu.next_mission_key() == "m30", "tout terminé : on peut rejouer la dernière (30)")
 	# Aller-retour disque
 	var money: int = prog.money()
 	prog.load_save()

@@ -348,6 +348,25 @@ def defend(sid, text, target, pests, need, time, max_leaks=4, verb="Repousser", 
     return s
 
 
+def takeoff(sid, text, at_place, heading_to, alt=22.0, time=140, radius=5.0, verb="Décoller en formation !", log=None):
+    """Étape de décollage (oies) : on rejoint la piste d'envol (`at_place`), E fait décoller tous les joueurs en formation vers `heading_to`."""
+    s = {"id": sid, "kind": "takeoff", "text": text, "at": at_place, "heading_to": heading_to, "alt": alt, "time": time, "radius": radius, "verb": verb, "label": "Piste d'envol"}
+    if log:
+        s["intro_log"] = log
+    return s
+
+
+def bombing(sid, text, target, ammo, need, time, allies=None, cooldown=1.0, verb="Larguer !", log=None):
+    """Étape de largage (en vol) : E lâche une salve de fientes (une par oie de la formation) ; `need` impacts dans le rectangle `target` ({at, w, d, yaw, label}) ;
+    les poules alliées (`allies`) arrivent à pied et ajoutent chacune `bonus` impact(s)."""
+    s = {"id": sid, "kind": "bombing", "text": text, "target": target, "ammo": ammo, "need": need, "time": time, "cooldown": cooldown, "verb": verb}
+    if allies:
+        s["allies"] = allies
+    if log:
+        s["intro_log"] = log
+    return s
+
+
 def chase(sid, text, runners, need, time, speed=3.0, area=None, verb="Attraper", catch_text=None, log=None):
     s = {"id": sid, "kind": "chase", "text": text, "runners": runners, "need": need, "time": time, "speed": speed, "verb": verb}
     if area:
@@ -839,6 +858,52 @@ add(key="m29", slug="cave_de_la_carriere", title="La cave de la carrière", sub=
            "done": [("L'Inspectrice", "Rien à signaler. Strictement rien. Vraiment rien.")], "failed": [("L'Inspectrice", "Un fût sans déclaration. Je note.")]})
 
 
+# Mission 30 « Assaut Poul(allié) » : le nouveau maire inaugure une usine de fast fashion (fictive : VITEFRINGUE) sur le pré de Mémé Odette ; ses oies mangent du camembert, décollent en formation
+# de guerre aérienne et larguent une pluie de fientes qui fait fondre l'usine, pendant que des poules alliées donnent l'assaut au sol (elles picorent le ruban).
+FAB = zone("debarquement_bretons", 28, 0, 15.0)
+DECOLLAGE = at("pre_vaches", -32, 0, "Piste d'envol")
+FAB_YAW = cap(FAB, DECOLLAGE)                                  # l'entrée (côté ruban) regarde la piste d'envol
+RUBAN = at("debarquement_bretons", *loc(FAB, FAB_YAW, 0.0, -10.6))
+ADMIRER = at("debarquement_bretons", *loc(FAB, FAB_YAW, 0.0, -17.0), "Admirer l'usine fondre")
+CAP_USINE = at("debarquement_bretons", *loc(FAB, FAB_YAW, 0.0, -4.0))            # le cap du décollage : droit sur l'entrée de l'usine
+ODETTE_PNJ = {"kind": "pnj", "at": at("enclos_odette", -2, 11), "yaw": 180.0, "label": "Mémé Odette", "col": "#8e44ad"}
+FABRIQUE = {"kind": "fabrique", "at": FAB, "yaw": FAB_YAW, "w": 26.0, "d": 16.0, "titre": "VITEFRINGUE", "sous_titre": "La mode jetable à 2 €", "maire": "Le nouveau maire"}
+
+add(key="m30", slug="assaut_poul_allie", title="Assaut Poul(allié)", sub="le siège des oies", hero="odette", avatar=True,
+    summary="Le nouveau maire inaugure VITEFRINGUE, une usine de fast fashion, sur le pré de Mémé Odette. Les oies avalent du camembert, décollent en formation de guerre aérienne et larguent une pluie de fientes qui fait fondre l'usine, pendant que des poules alliées donnent l'assaut au sol.",
+    roles=["cheffe d'escadrille", "ailière"], spawn=at("enclos_odette", -8, 8), decor=[ODETTE_PNJ, FABRIQUE], flock={"n": 8, "at": at("enclos_odette", -5, 6)}, max_mistakes=5,
+    stages=[
+        collect("camembert", "Mangez du camembert : les fientes en seront plus corrosives", [dict(it, shape="camembert") for it in ring("stock_fromage_2", 8, 10, "Camembert n°{}", col="#f1e3a1")], 170, verb="Picorer", need=8,
+                pests=[pest("Vigile de VITEFRINGUE", at("debarquement_bretons", 12, 8), speed=2.2, every=25, mx=1, col="#566573", touch=1.5, first=20,
+                            hit_text="Un vigile vous chasse du pré à coups de sac plastique !", repel_text="HONK ! Le vigile s'enfuit, son badge de travers.")],
+                log="Les camemberts sont autour du stand. Un vigile rôde : un HONK (E) le fait reculer."),
+        takeoff("piste", "Rejoignez la piste d'envol et décollez en formation de guerre aérienne", DECOLLAGE, CAP_USINE, time=140,
+                log="Toute l'escadrille derrière vous : à la piste, puis E pour décoller. Ensuite, gauche et droite pour virer, avant et arrière pour la vitesse."),
+        bombing("bombe", "Survolez l'usine et larguez les fientes (E) : une pluie de fientes la fera fondre",
+                {"at": FAB, "w": 26.0, "d": 16.0, "yaw": FAB_YAW, "label": "Usine VITEFRINGUE"}, 6, 20, 170, cooldown=1.0, verb="Larguer !",
+                allies=[{"label": "Poule alliée", "from": at("enclos_odette", 6, -10), "to": RUBAN, "speed": 3.8, "every": 9, "total": 4, "first": 4, "bonus": 2, "col": "#f4f0e6",
+                         "arrive_text": "Une poule alliée picore le ruban : +2 !"}],
+                log="Six salves de fientes. Quatre poules alliées montent à l'assaut du ruban : chacune compte pour deux impacts."),
+        goto("fonte", "Posez-vous devant le maire et admirez l'usine qui fond", [ADMIRER], 90, radius=7.0),
+    ],
+    intro=[("enclos_odette", (-14, 8, 16), (0, 1.5, 0), "Mémé Odette", "Mes petites ! Le nouveau maire inaugure demain une usine de fripes à deux euros, sur mon pré. C'est la guerre."),
+           ("debarquement_bretons", (-10, 6, 16), (28, 3, 0), "Le maire", "Chers administrés ! Une usine, c'est des emplois, des vêtements qui durent une semaine et un parking !"),
+           ("stock_fromage_2", (-10, 5, 12), (0, 1, 0), "Ginette", "D'abord, le camembert. Ça donne du caractère. Et du volume.")],
+    done=[("debarquement_bretons", (-14, 8, 18), (28, 2, 0), "Le maire", "Le ruban a fondu. L'usine aussi. Je ne sais plus s'il faut démissionner ou goûter."), ("enclos_odette", (14, 5, 14), (0, 1.5, 0), "Mémé Odette", "Un pré, ça ne se bétonne pas. Ça se broute.")],
+    failed=[("debarquement_bretons", (-14, 8, 18), (28, 2, 0), "Le maire", "Cérémonie réussie ! Merci à nos amies les oies pour l'ambiance."), ("enclos_odette", (14, 5, 14), (0, 1.5, 0), "Mémé Odette", "On recommence demain. Avec plus de camembert.")],
+    lines={"intro": [("Mémé Odette", "Mes petites ! Une usine de fripes à deux euros sur mon pré : on riposte par les airs."), ("Ginette", "Je prends les poules. Elles ont des comptes à régler avec le ruban.")],
+           "camembert": [("Mémé Odette", "Une oie qui n'a pas mangé de camembert ne largue que du blanc de poule.")],
+           "piste": [("Mémé Odette", "À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent.")],
+           "decollage": [("Mémé Odette", "Décollage ! Honk honk, mes aviatrices !")],
+           "bombe": [("Kévin Radio", "Cap sur l'usine. Les fientes sont à volonté, le vent est de face.")],
+           "largage": [("Mémé Odette", "Larguez ! Qu'il pleuve du solide !")],
+           "fonte": [("Le maire", "Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours !")],
+           "oups": [("Le maire", "Mes vigiles ! À moi !")], "repel": [("Mémé Odette", "Un honk bien placé, ma fille.")],
+           "item": [("Mémé Odette", "Miam. Un de plus.")], "catch": [("Mémé Odette", "Voilà.")], "hit": [("Mémé Odette", "Voilà.")],
+           "done": [("Le maire", "Le ruban a fondu. L'usine aussi."), ("Mémé Odette", "Un pré, ça ne se bétonne pas. Ça se broute.")],
+           "failed": [("Le maire", "Cérémonie réussie ! Merci aux oies pour l'ambiance.")]})
+
+
 # --- Sorties ------------------------------------------------------------------------------------------------------------------------------------
 
 SPEAKER_FIX = {"Le soigneur": "Le soigneur", "Gendarme": "Gendarme", "Judith": "Judith"}
@@ -860,7 +925,7 @@ def requires(m):
 
 
 def step_type(kind):
-    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event"}[kind]
+    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "takeoff": "event", "bombing": "event"}[kind]
 
 
 def write_mission(m):
@@ -873,7 +938,7 @@ def write_mission(m):
     d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
-         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}),
+         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}),
                       "done_text": "Mission accomplie : %s." % m["title"], "failed_text": "Mission ratée : %s." % m["title"]}}
     (ROOT / "missions" / f"{mid(m)}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -947,7 +1012,7 @@ def write_registry():
     s = p.read_text(encoding="utf-8")
     ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m09_siege_des_bretons"},']
     for m in M:
-        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m["title"].replace('"', '\\"'), requires(m)))
+        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
     s = re.sub(r"const EXTRA := \{.*?\n\}\n", "const EXTRA := {\n" + "\n".join(ents) + "\n}\n", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
 

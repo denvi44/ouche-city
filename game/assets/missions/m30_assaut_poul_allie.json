@@ -1,0 +1,369 @@
+{
+  "id": "m30_assaut_poul_allie",
+  "title": "Assaut Poul(allié)",
+  "hero": "odette",
+  "requires": [
+    "m29_cave_de_la_carriere"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Le nouveau maire inaugure VITEFRINGUE, une usine de fast fashion, sur le pré de Mémé Odette. Les oies avalent du camembert, décollent en formation de guerre aérienne et larguent une pluie de fientes qui fait fondre l'usine, pendant que des poules alliées donnent l'assaut au sol.",
+  "roles": [
+    "cheffe_descadrille",
+    "ailiere"
+  ],
+  "companions": {
+    "cheffe_descadrille": "gege",
+    "ailiere": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "camembert",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "piste",
+      "type": "event",
+      "events": [
+        "takeoff_fait"
+      ]
+    },
+    {
+      "id": "bombe",
+      "type": "event",
+      "events": [
+        "bombing_fait"
+      ]
+    },
+    {
+      "id": "fonte",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "enclos_odette",
+      "off": [
+        -8.0,
+        8.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "camembert",
+        "kind": "collect",
+        "text": "Mangez du camembert : les fientes en seront plus corrosives",
+        "items": [
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                10.0,
+                0.0
+              ]
+            },
+            "label": "Camembert n°1",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                7.1,
+                7.1
+              ]
+            },
+            "label": "Camembert n°2",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                0.0,
+                10.0
+              ]
+            },
+            "label": "Camembert n°3",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                -7.1,
+                7.1
+              ]
+            },
+            "label": "Camembert n°4",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                -10.0,
+                0.0
+              ]
+            },
+            "label": "Camembert n°5",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                -7.1,
+                -7.1
+              ]
+            },
+            "label": "Camembert n°6",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                2.8,
+                -7.2
+              ]
+            },
+            "label": "Camembert n°7",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                7.1,
+                -7.1
+              ]
+            },
+            "label": "Camembert n°8",
+            "k": "item",
+            "col": "#f1e3a1",
+            "shape": "camembert"
+          }
+        ],
+        "time": 170,
+        "verb": "Picorer",
+        "need": 8,
+        "pests": [
+          {
+            "label": "Vigile de VITEFRINGUE",
+            "from": {
+              "poi": "debarquement_bretons",
+              "off": [
+                12.0,
+                8.0
+              ]
+            },
+            "to": "player",
+            "speed": 2.2,
+            "every": 25,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#566573",
+            "total": 999,
+            "repel": true,
+            "touch": 1.5,
+            "first": 20,
+            "hit_text": "Un vigile vous chasse du pré à coups de sac plastique !",
+            "repel_text": "HONK ! Le vigile s'enfuit, son badge de travers."
+          }
+        ],
+        "intro_log": "Les camemberts sont autour du stand. Un vigile rôde : un HONK (E) le fait reculer."
+      },
+      {
+        "id": "piste",
+        "kind": "takeoff",
+        "text": "Rejoignez la piste d'envol et décollez en formation de guerre aérienne",
+        "at": {
+          "poi": "pre_vaches",
+          "off": [
+            -32.0,
+            0.0
+          ],
+          "label": "Piste d'envol"
+        },
+        "heading_to": {
+          "poi": "debarquement_bretons",
+          "off": [
+            24.0,
+            15.6
+          ]
+        },
+        "alt": 22.0,
+        "time": 140,
+        "radius": 5.0,
+        "verb": "Décoller en formation !",
+        "label": "Piste d'envol",
+        "intro_log": "Toute l'escadrille derrière vous : à la piste, puis E pour décoller. Ensuite, gauche et droite pour virer, avant et arrière pour la vitesse."
+      },
+      {
+        "id": "bombe",
+        "kind": "bombing",
+        "text": "Survolez l'usine et larguez les fientes (E) : une pluie de fientes la fera fondre",
+        "target": {
+          "at": {
+            "poi": "debarquement_bretons",
+            "off": [
+              28.0,
+              16.0
+            ]
+          },
+          "w": 26.0,
+          "d": 16.0,
+          "yaw": 84.0,
+          "label": "Usine VITEFRINGUE"
+        },
+        "ammo": 6,
+        "need": 20,
+        "time": 170,
+        "cooldown": 1.0,
+        "verb": "Larguer !",
+        "allies": [
+          {
+            "label": "Poule alliée",
+            "from": {
+              "poi": "enclos_odette",
+              "off": [
+                6.0,
+                -10.0
+              ]
+            },
+            "to": {
+              "poi": "debarquement_bretons",
+              "off": [
+                17.5,
+                14.9
+              ]
+            },
+            "speed": 3.8,
+            "every": 9,
+            "total": 4,
+            "first": 4,
+            "bonus": 2,
+            "col": "#f4f0e6",
+            "arrive_text": "Une poule alliée picore le ruban : +2 !"
+          }
+        ],
+        "intro_log": "Six salves de fientes. Quatre poules alliées montent à l'assaut du ruban : chacune compte pour deux impacts."
+      },
+      {
+        "id": "fonte",
+        "kind": "goto",
+        "text": "Posez-vous devant le maire et admirez l'usine qui fond",
+        "points": [
+          {
+            "at": {
+              "poi": "debarquement_bretons",
+              "off": [
+                11.1,
+                14.2
+              ],
+              "label": "Admirer l'usine fondre"
+            },
+            "label": "Admirer l'usine fondre"
+          }
+        ],
+        "time": 90,
+        "radius": 7.0
+      }
+    ],
+    "max_mistakes": 5,
+    "decor": [
+      {
+        "kind": "pnj",
+        "at": {
+          "poi": "enclos_odette",
+          "off": [
+            -2.0,
+            11.0
+          ]
+        },
+        "yaw": 180.0,
+        "label": "Mémé Odette",
+        "col": "#8e44ad"
+      },
+      {
+        "kind": "fabrique",
+        "at": {
+          "poi": "debarquement_bretons",
+          "off": [
+            28.0,
+            16.0
+          ]
+        },
+        "yaw": 84.0,
+        "w": 26.0,
+        "d": 16.0,
+        "titre": "VITEFRINGUE",
+        "sous_titre": "La mode jetable à 2 €",
+        "maire": "Le nouveau maire"
+      }
+    ],
+    "flock": {
+      "n": 8,
+      "at": {
+        "poi": "enclos_odette",
+        "off": [
+          -5.0,
+          6.0
+        ]
+      }
+    },
+    "done_text": "Mission accomplie : Assaut Poul(allié).",
+    "failed_text": "Mission ratée : Assaut Poul(allié)."
+  }
+}

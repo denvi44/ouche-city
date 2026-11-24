@@ -842,6 +842,22 @@ static func goose(variant := 0, sign := false) -> PropKit:
 	return k
 
 
+## Poule (+Z = devant) : corps rond, tête, bec, crête et barbillon rouges, queue relevée, pattes. ~0,6 m de haut ; `col` = plumage.
+static func hen(col: Color = Color(0.96, 0.94, 0.88)) -> PropKit:
+	var k := PropKit.new()
+	k.add_sphere(0.26, Vector3(0, 0.36, 0), col, Vector3(0.85, 0.85, 1.15), 9)
+	k.add_sphere(0.1, Vector3(0, 0.62, 0.22), col, Vector3(0.9, 1.0, 1.0), 8)
+	k.add_box(Vector3(0.05, 0.04, 0.1), Vector3(0, 0.6, 0.34), Color(0.96, 0.58, 0.12))
+	k.add_box(Vector3(0.03, 0.09, 0.12), Vector3(0, 0.74, 0.22), Color(0.82, 0.15, 0.12))
+	k.add_sphere(0.03, Vector3(0, 0.54, 0.3), Color(0.82, 0.15, 0.12), Vector3(0.7, 1.4, 0.7), 5)
+	k.add_sphere(0.012, Vector3(0.05, 0.64, 0.29), Color(0.05, 0.04, 0.04), Vector3.ONE, 4)
+	k.add_sphere(0.012, Vector3(-0.05, 0.64, 0.29), Color(0.05, 0.04, 0.04), Vector3.ONE, 4)
+	k.add_box(Vector3(0.18, 0.2, 0.05), Vector3(0, 0.5, -0.3), col.darkened(0.08), Vector3(-0.5, 0, 0))
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.012, 0.016, 0.18, Vector3(sx * 0.07, 0.09, 0.0), Color(0.96, 0.58, 0.12), Vector3.ZERO, 4)
+	return k
+
+
 ## Un mètre de voie : traverse en bois, deux rails d'acier et un peu de ballast (placé tous les mètres par `RailLine`).
 static func rail_tie() -> PropKit:
 	var k := PropKit.new()

@@ -2,7 +2,7 @@
 GODOT ?= godot
 PY ?= python3
 
-.PHONY: packs gis gis-fetch city test test-py test-godot screenshots server capture-titre
+.PHONY: packs veg gis gis-fetch city test test-py test-godot screenshots server capture-titre
 
 ## Télécharge les données ouvertes (réseau requis) : IGN puis OSM si joignable.
 gis-fetch:
@@ -18,9 +18,14 @@ gis:
 city:
 	rm -rf game/assets/city && mkdir -p game/assets/city
 	cp -r gis/out/tiles gis/out/poi.json gis/out/road_graph.json gis/out/manifest.json game/assets/city/
+	cp gis/out/pack_vegetation.json game/assets/city/
 	rm -rf game/assets/missions && mkdir -p game/assets/missions && cp missions/*.json game/assets/missions/
 	rm -rf game/assets/dialogues && mkdir -p game/assets/dialogues && cp narrative/dialogues/*.yarn game/assets/dialogues/
 	rm -rf game/assets/cinematics && mkdir -p game/assets/cinematics && cp narrative/cinematics/*.json game/assets/cinematics/
+
+## Plan de la végétation des packs (positions seulement, aucun asset) : à relancer si la carte change ; puis `make city`.
+veg:
+	$(PY) tools/plan_vegetation.py
 
 ## Packs privés (licence EmacEArt : pas de redistribution) : copiés depuis le dépôt Gitea privé `ouche-city-packs` cloné à côté de ce dépôt ; absents = le jeu se construit sans eux.
 packs:

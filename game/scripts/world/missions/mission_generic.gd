@@ -26,6 +26,9 @@ var _decor_root: Node3D
 var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse (serveur)
 var _nav                          # RoadNav des piétons (contourne les bâtiments)
 var _probe_shape: SphereShape3D
+var _flock_nodes := {}            # oies de la formation (mission 30), par identifiant
+var _decor_by_kind := {}          # décors animés (usine qui fond), par genre
+const GRAVITY := 9.8
 
 
 ## Appelé par le registre avant l'ajout à l'arbre : charge le bloc gameplay.
@@ -179,7 +182,8 @@ func _ent_xz(e: Dictionary) -> Vector2:
 
 func _build_world(_p: Array) -> void:
 	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
-		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0}
+		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0,
+		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0}
 	_ents_root = Node3D.new()
 	_ents_root.name = "BonusEnts"
 	get_parent().add_child(_ents_root)
@@ -193,6 +197,7 @@ func _build_world(_p: Array) -> void:
 			n.rotation.y = deg_to_rad(float(d.get("yaw", 0.0)))
 			_decor_root.add_child(n)
 	_build_vehicle()
+	_make_flock()
 
 
 ## Le véhicule de la mission (tracteur de la course) : même nom « Van » sur tous les pairs, le monde l'adopte comme véhicule du joueur.
@@ -215,6 +220,7 @@ func _on_step(s: String) -> void:
 		return
 	if s in ["done", "failed"]:
 		_eject_driver()
+		_end_flight()
 		return
 	var idx := steps_order.find(s)
 	if idx >= 0:
@@ -225,6 +231,8 @@ func _enter_stage(i: int) -> void:
 	var st: Dictionary = _stages[i]
 	if not bool(st.get("drive", false)):
 		_eject_driver()
+	if bool(data.flying) and not (str(st.kind) in ["takeoff", "bombing"]):
+		_end_flight()
 	data.si = i
 	data.ents = []
 	data.carry = {}
@@ -282,6 +290,19 @@ func _enter_stage(i: int) -> void:
 				var xz2 := _xz(place_pos(r.at))
 				_add_ent("runner", xz2, str(r.get("label", "")), str(r.get("col", "#d94f7a")))
 			data.need = int(st.get("need", rs.size()))
+		"takeoff":
+			var tp := place_pos(st.at)
+			data.goal = [tp.x, tp.z]
+			data.need = 1
+			_add_ent("goal", Vector2(tp.x, tp.z), str(st.get("label", "Piste d'envol")), "#f7c734")
+		"bombing":
+			var bt := place_pos(st.target.at)
+			data.goal = [bt.x, bt.z]
+			data.salvos = int(st.get("ammo", 6))
+			data.need = int(st.get("need", 12))
+			data.hits = 0
+			_rt["cool"] = 0.0
+			_add_ent("goal", Vector2(bt.x, bt.z), str(st.target.get("label", "Cible")), "#e84393")
 		"shoot":
 			var a := _xz(place_pos(st.path[0]))
 			var b := _xz(place_pos(st.path[1]))
@@ -342,6 +363,7 @@ func _server_tick(delta: float) -> void:
 		_tick_pests(st, delta)
 	if step in ["done", "failed"]:
 		return
+	_tick_flock(delta)
 	match str(st.kind):
 		"collect":
 			_tick_collect(st)
@@ -358,6 +380,10 @@ func _server_tick(delta: float) -> void:
 			_tick_chase(st, delta)
 		"shoot":
 			_tick_shoot(st, delta)
+		"takeoff":
+			_tick_takeoff(st)
+		"bombing":
+			_tick_bombing(st, delta)
 	_dirty = true
 
 
@@ -562,7 +588,7 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 		if float(_spawn_t[j]) <= 0.0 and alive < int(sp.get("max", 2)) and _pest_spawned(j) < int(sp.get("total", 999)):
 			_spawn_t[j] = float(sp.get("every", 10.0))
 			var at: Vector2 = _xz(place_pos(sp.from, false))
-			var e := _add_ent("pest", at, str(sp.get("label", "")), str(sp.get("col", "#e8c820")), {"spec": j})
+			var e := _add_ent("pest", at, str(sp.get("label", "")), str(sp.get("col", "#e8c820")), {"spec": j, "shp": str(sp.get("shape", ""))})
 			_rt[int(e.id)] = {"spawn": at, "spec": j}
 			_rt["spawned_%d" % j] = _pest_spawned(j) + 1
 	var gone := []
@@ -590,6 +616,211 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 			continue
 		_walk(e, goal, float(sp2.get("speed", 2.0)), delta)
 	for id in gone:
+		_remove_ent(id)
+
+
+# --- Vol, formation, largage et poules alliées (mission 30) ----------------------------------------------------------------------------------
+
+## Les oies de la formation : au sol elles suivent le chef (premier joueur humain), en vol elles se rangent en V derrière lui. Positions calculées par le serveur et répliquées (`data.flock`).
+func _make_flock() -> void:
+	var fl: Dictionary = gp.get("flock", {})
+	if fl.is_empty():
+		return
+	var c := _xz(place_pos(fl.at, false))
+	for i in int(fl.get("n", 9)):
+		var a := float(i) * 2.399963
+		var r := 2.0 + 1.1 * sqrt(float(i))
+		var px := c.x + cos(a) * r
+		var pz := c.y + sin(a) * r
+		(data.flock as Array).append({"id": 1000 + i, "x": px, "z": pz, "y": ground_y(Vector3(px, 0.0, pz)), "f": 0.0, "v": i % 3})
+
+
+func _leader() -> Player:
+	var best: Player = null
+	for pl in _players():
+		if not (pl as Player).is_ai and (best == null or (pl as Player).peer_id < best.peer_id):
+			best = pl
+	return best
+
+
+func _tick_flock(delta: float) -> void:
+	var flock: Array = data.flock
+	var leader := _leader()
+	if flock.is_empty() or leader == null:
+		return
+	_ensure_nav()
+	var lp := Vector2(leader.global_position.x, leader.global_position.z)
+	var fwd := Vector2(-sin(leader.facing), -cos(leader.facing))
+	var right := Vector2(-fwd.y, fwd.x)
+	var flying := bool(data.flying)
+	for i in flock.size():
+		var g: Dictionary = flock[i]
+		var p := Vector2(float(g.x), float(g.z))
+		var target: Vector2
+		var ty: float
+		if flying:
+			var row := floorf(float(i) * 0.5) + 1.0
+			var side := -1.0 if i % 2 == 0 else 1.0
+			target = lp - fwd * row * 3.2 + right * side * row * 2.6                      # formation en V, le chef à la pointe
+			ty = float(data.fly_y) + 0.35 * sin(float(data.used) * 1.7 + float(i))
+		else:
+			target = lp - fwd * (2.6 + 1.3 * floorf(float(i) / 3.0)) + right * (float(i % 3) - 1.0) * 1.7
+			ty = ground_y(Vector3(target.x, 0.0, target.y))
+		var d := target - p
+		var step_len := minf(d.length(), (15.0 if flying else 3.8) * delta)
+		var np := p
+		if d.length() > 0.05:
+			np = p + d.normalized() * step_len if flying else _walls.step(p, d, step_len)
+		g.x = np.x
+		g.z = np.y
+		g.y = move_toward(float(g.y), ty, (7.0 if flying else 9.0) * delta)
+		if flying:
+			g.f = atan2(fwd.x, fwd.y)
+		elif d.length() > 0.08:
+			g.f = atan2(d.x, d.y)              # au sol, l'oie regarde toujours où elle va (jamais de pas de côté)
+
+
+## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
+func _begin_flight(st: Dictionary) -> void:
+	var from := _goal_xz()
+	data.fly_y = ground_y(Vector3(from.x, 0.0, from.y)) + float(st.get("alt", 22.0))
+	var h := _xz(place_pos(st.heading_to, false)) - from
+	data.fly_face = atan2(-h.x, -h.y)
+	data.flying = true
+	for pl in _players():
+		if not (pl as Player).is_ai:
+			(pl as Player).facing = float(data.fly_face)
+	_apply_flight()
+	_log("Décollage en formation de guerre aérienne !")
+	bark("%s_decollage" % dialogue_prefix(), 0.0)
+	_mark()
+
+
+func _end_flight() -> void:
+	if not bool(data.get("flying", false)):
+		return
+	data.flying = false
+	var leader := _leader()
+	for pl in _players():
+		if (pl as Player).is_ai and leader != null:
+			pl.global_position = leader.global_position + Vector3(2.0, 0.0, 2.0)
+	_apply_flight()
+	_mark()
+
+
+## Sur tous les pairs : les joueurs humains volent quand `data.flying` ; les compagnons IA disparaissent pendant le vol (la formation les remplace).
+func _apply_flight() -> void:
+	if data.is_empty() or _players_root == null:
+		return
+	var flying := bool(data.get("flying", false))
+	for pl in _players():
+		var p := pl as Player
+		if p.is_ai:
+			p.visible = not flying
+		else:
+			if flying and not p.flying:
+				p.facing = float(data.get("fly_face", p.facing))
+			p.flying = flying
+			p.fly_y = float(data.get("fly_y", 0.0))
+
+
+func _tick_takeoff(_st: Dictionary) -> void:
+	if not bool(data.flying):
+		return
+	for pl in _players():
+		if not (pl as Player).is_ai and pl.global_position.y < float(data.fly_y) - 1.5:
+			return
+	_stage_done()
+
+
+## Une salve : une fiente du chef et une de chaque oie de la formation, qui tombent (gravité) sur ce qu'elles survolent.
+func _interact_bombing(st: Dictionary, peer: int) -> void:
+	var a := actor(peer)
+	if a == null or not bool(data.flying) or int(data.salvos) <= 0 or float(_rt.get("cool", 0.0)) > 0.0:
+		return
+	data.salvos = int(data.salvos) - 1
+	_rt["cool"] = float(st.get("cooldown", 0.9))
+	_spawn_drop(Vector2(a.global_position.x, a.global_position.z), a.global_position.y)
+	for g in data.flock:
+		_spawn_drop(Vector2(float(g.x), float(g.z)), float(g.y))
+	bark("%s_largage" % dialogue_prefix(), 6.0)
+	_mark()
+
+
+func _spawn_drop(xz: Vector2, y: float) -> void:
+	_add_ent("drop", xz, "", "#a6d608", {"y": y, "vy": 0.0})
+
+
+func _tick_bombing(st: Dictionary, delta: float) -> void:
+	_rt["cool"] = maxf(float(_rt.get("cool", 0.0)) - delta, 0.0)
+	if st.has("allies"):
+		_tick_allies(st, delta)
+	var c := _goal_xz()
+	var tg: Dictionary = st.target
+	var half := Vector2(float(tg.get("w", 24.0)) * 0.5, float(tg.get("d", 16.0)) * 0.5)
+	var yaw := deg_to_rad(float(tg.get("yaw", 0.0)))
+	var gone := []
+	var airborne := 0
+	for e in data.ents:
+		match str(e.k):
+			"drop":
+				e.vy = float(e.vy) - GRAVITY * delta
+				e.y = float(e.y) + float(e.vy) * delta
+				if float(e.y) <= ground_y(Vector3(float(e.x), 0.0, float(e.z))):
+					gone.append(int(e.id))
+					var local := (_ent_xz(e) - c).rotated(yaw)
+					if absf(local.x) <= half.x and absf(local.y) <= half.y:
+						data.hits = int(data.hits) + 1
+					else:
+						var sp := _add_ent("splat", _ent_xz(e), "", "#a6d608")
+						_rt["splat_%d" % int(sp.id)] = 5.0
+				else:
+					airborne += 1
+			"splat":
+				var key := "splat_%d" % int(e.id)
+				_rt[key] = float(_rt.get(key, 5.0)) - delta
+				if float(_rt[key]) <= 0.0:
+					gone.append(int(e.id))
+	for id in gone:
+		_remove_ent(id)
+	var was := float(data.melt)
+	data.melt = clampf(float(data.hits) / float(maxi(int(data.need), 1)), 0.0, 1.0)
+	if floorf(float(data.melt) * 4.0) > floorf(was * 4.0):
+		_log("L'usine se met à couler… %d %%" % int(float(data.melt) * 100.0))
+	if int(data.hits) >= int(data.need):
+		_stage_done()
+	elif int(data.salvos) <= 0 and airborne == 0:
+		_log("Plus de fientes : l'usine tient encore debout.")
+		finish(false)
+
+
+## Poules alliées : elles partent de leur poulailler, contournent les murs et vont picorer le ruban de l'inauguration ; chacune qui arrive ajoute `bonus` impact(s) à l'assaut.
+func _tick_allies(st: Dictionary, delta: float) -> void:
+	var specs: Array = st.allies
+	for j in specs.size():
+		var sp: Dictionary = specs[j]
+		var tk := "ally_t_%d" % j
+		_rt[tk] = float(_rt.get(tk, float(sp.get("first", 3.0)))) - delta
+		var nk := "ally_n_%d" % j
+		if float(_rt[tk]) <= 0.0 and int(_rt.get(nk, 0)) < int(sp.get("total", 4)):
+			_rt[tk] = float(sp.get("every", 8.0))
+			_rt[nk] = int(_rt.get(nk, 0)) + 1
+			var at := _xz(place_pos(sp.from, false))
+			var e := _add_ent("ally", at, str(sp.get("label", "Poule alliée")), str(sp.get("col", "#f4f0e6")), {"spec": j, "shp": "poule"})
+			_rt[int(e.id)] = {"spec": j}
+	var arrived := []
+	for e in data.ents:
+		if str(e.k) != "ally":
+			continue
+		var sp2: Dictionary = specs[int(e.spec)]
+		var goal := _place_xz(sp2.to)
+		_ensure_nav()
+		_walk(e, goal, float(sp2.get("speed", 3.6)), delta)
+		if _ent_xz(e).distance_to(goal) < 2.5:
+			arrived.append(int(e.id))
+			data.hits = int(data.hits) + int(sp2.get("bonus", 1))
+			_log(str(sp2.get("arrive_text", "Une poule alliée picore le ruban : +%d !" % int(sp2.get("bonus", 1)))))
+	for id in arrived:
 		_remove_ent(id)
 
 
@@ -778,6 +1009,11 @@ func _on_interact(peer: int) -> void:
 				_mark()
 		"shoot":
 			_interact_shoot(st)
+		"takeoff":
+			if _any_near(_goal_xz(), float(st.get("radius", 5.0))) and not bool(data.flying):
+				_begin_flight(st)
+		"bombing":
+			_interact_bombing(st, peer)
 
 
 func _near_vehicle(pos: Vector3) -> bool:
@@ -955,6 +1191,12 @@ func _interact_target(peer: int, pos: Vector3) -> Dictionary:
 				return {"kind": "grab", "label": "%s : %s" % [str(st.get("verb", "Attraper")), str(_ent(r).lab)]}
 		"shoot":
 			return {"kind": "fire", "label": "%s (%d)" % [str(st.get("verb", "Tirer")), int(data.ammo)]}
+		"takeoff":
+			if not bool(data.flying) and Vector2(pos.x, pos.z).distance_to(_goal_xz()) <= float(st.get("radius", 5.0)):
+				return {"kind": "takeoff", "label": str(st.get("verb", "Décoller en formation !"))}
+		"bombing":
+			if bool(data.flying):
+				return {"kind": "drop", "label": "%s (%d)" % [str(st.get("verb", "Larguer !")), int(data.salvos)]}
 	return {}
 
 
@@ -977,7 +1219,7 @@ func _objective_text() -> String:
 			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
 		"rhythm":
 			base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
-		"defend", "shoot":
+		"defend", "shoot", "bombing":
 			base += " (%d/%d)" % [int(data.hits), int(data.need)]
 	return base
 
@@ -995,6 +1237,9 @@ func _gauges() -> Array:
 		out.append(gauge("rythme", "Tempo", beat_phase(), C_OK, "TOP !" if beat_phase() > 0.85 else ""))
 	if str(st.kind) == "defend":
 		out.append(gauge("passages", "Passages", float(data.leaks) / float(maxi(int(st.get("max_leaks", 5)), 1)), C_DANGER, "%d / %d" % [int(data.leaks), int(st.get("max_leaks", 5))], {"danger": true}))
+	if str(st.kind) == "bombing":
+		out.append(gauge("fientes", "Fientes", float(data.salvos) / float(maxi(int(st.get("ammo", 6)), 1)), C_ITEM, "%d salves" % int(data.salvos)))
+		out.append(gauge("usine", "Usine fondue", float(data.melt), C_GOAL, "%d %%" % int(float(data.melt) * 100.0)))
 	if int(data.mist) > 0:
 		out.append(gauge("fautes", "Erreurs", float(data.mist) / float(maxi(int(gp.get("max_mistakes", 5)), 1)), C_DANGER, "%d" % int(data.mist), {"danger": true}))
 	return out
@@ -1032,7 +1277,7 @@ func _markers() -> Array:
 							bd = d
 				if bd < INF:
 					out.append(marker(best, str(st.get("verb", "Objectif")), C_ITEM))
-		"goto", "defend", "rhythm", "shoot":
+		"goto", "defend", "rhythm", "shoot", "takeoff", "bombing":
 			if goal_ok:
 				var lbl := ""
 				for e in data.ents:
@@ -1062,6 +1307,7 @@ func result_text() -> String:
 # --- Visuels (tous les pairs) ----------------------------------------------------------------------------------------------------------------
 
 func _after_sync() -> void:
+	_apply_flight()
 	if van != null and not data.is_empty():
 		van.driver = int(data.get("driver", 0))
 		van.controller = van.driver
@@ -1085,7 +1331,7 @@ func _refresh_visuals(delta: float) -> void:
 		var id := int(e.id)
 		seen[id] = true
 		var n: Node3D = _ent_nodes.get(id)
-		var gy := ground_y(Vector3(float(e.x), 0.0, float(e.z)))
+		var gy := float(e.y) if str(e.k) == "drop" else ground_y(Vector3(float(e.x), 0.0, float(e.z)))
 		var target := Vector3(float(e.x), gy, float(e.z))
 		if n == null:
 			n = _make_ent_node(e)
@@ -1093,13 +1339,56 @@ func _refresh_visuals(delta: float) -> void:
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
 		n.visible = str(e.st) == "on"
-		n.position = n.position.lerp(target, 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0)) if n.position.distance_to(target) < 12.0 else target
-		if str(e.k) in ["guard", "pest", "runner", "npc"]:
+		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
+		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
+		if str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():
 		if not seen.has(id):
 			(_ent_nodes[id] as Node3D).queue_free()
 			_ent_nodes.erase(id)
+	_refresh_flock(delta)
+	_refresh_melt(delta)
+
+
+## Formation d'oies : un modèle d'oie par entrée de `data.flock`, ailes ouvertes en vol.
+func _refresh_flock(delta: float) -> void:
+	var flying := bool(data.get("flying", false))
+	for g in data.get("flock", []):
+		var id := int(g.id)
+		var n: Node3D = _flock_nodes.get(id)
+		var target := Vector3(float(g.x), float(g.y), float(g.z))
+		if n == null:
+			n = Node3D.new()
+			var m := GooseModel.make_goose(int(g.v))
+			m.rotation.y = 0.0               # `make_goose` tourne le modèle de π (il avance vers -Z) ; ici le nœud avance vers +Z
+			n.add_child(m)
+			n.set_meta("model", m)
+			n.position = target
+			_ents_root.add_child(n)
+			_flock_nodes[id] = n
+		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
+		n.position = n.position.lerp(target, k) if n.position.distance_to(target) < 25.0 else target
+		n.rotation.y = lerp_angle(n.rotation.y, float(g.f), k)
+		var gm := n.get_meta("model") as GooseModel
+		gm.flying = flying
+		gm.airborne = flying
+
+
+## L'usine qui fond : plus elle est touchée (`data.melt`, 0 à 1), plus elle s'affaisse et s'étale, couverte d'une nappe verte ; une flaque grandit à son pied.
+func _refresh_melt(_delta: float) -> void:
+	var f: Node3D = _decor_by_kind.get("fabrique")
+	if f == null or data.is_empty():
+		return
+	var melt := clampf(float(data.get("melt", 0.0)), 0.0, 1.0)
+	var corps := f.get_node("Corps") as Node3D
+	corps.scale = Vector3(1.0 + 0.12 * melt, lerpf(1.0, 0.18, melt), 1.0 + 0.12 * melt)
+	var nappe := corps.get_node("Nappe") as MeshInstance3D
+	nappe.visible = melt > 0.02
+	(nappe.material_override as StandardMaterial3D).albedo_color = Color(0.45, 0.8, 0.1, 0.1 + 0.5 * melt)
+	var flaque := f.get_node("Flaque") as Node3D
+	flaque.visible = melt > 0.02
+	flaque.scale = Vector3(0.2 + 1.1 * melt, 1.0, 0.2 + 1.1 * melt)
 
 
 func _make_ent_node(e: Dictionary) -> Node3D:
@@ -1127,12 +1416,33 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var k := PropKit.new()
 			if str(e.get("shp", "")) == "fut":
 				_barrel(k, Vector3.ZERO, col, 1.0)
+			elif str(e.get("shp", "")) == "camembert":
+				k.add_cyl(0.42, 0.42, 0.16, Vector3(0, 0.1, 0), Color(0.97, 0.94, 0.8), Vector3.ZERO, 12)
+				k.add_cyl(0.43, 0.43, 0.05, Vector3(0, 0.1, 0), Color(0.86, 0.78, 0.55), Vector3.ZERO, 12)
+				k.add_box(Vector3(0.3, 0.2, 0.02), Vector3(0, 0.12, 0.42), Color(0.3, 0.6, 0.25))
 			else:
 				k.add_box(Vector3(0.8, 0.5, 0.6), Vector3(0, 0.25, 0), Color(0.55, 0.4, 0.25))
 				k.add_box(Vector3(0.62, 0.1, 0.46), Vector3(0, 0.55, 0), col)
 			root.add_child(k.build())
-			_add_label(root, str(e.lab), 1.5 if str(e.get("shp", "")) == "fut" else 1.2, col)
+			_add_label(root, str(e.lab), 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2, col)
+		"drop":
+			var kd := PropKit.new()
+			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
+			kd.add_sphere(0.1, Vector3(0, 0.22, 0), Color(0.97, 0.96, 0.92), Vector3.ONE, 5)
+			root.add_child(kd.build())
+		"splat":
+			var ks := PropKit.new()
+			ks.add_cyl(0.5, 0.5, 0.03, Vector3(0, 0.03, 0), Color(0.66, 0.84, 0.03), Vector3.ZERO, 8)
+			ks.add_cyl(0.25, 0.25, 0.05, Vector3(0.2, 0.04, 0.1), Color(0.97, 0.96, 0.92), Vector3.ZERO, 6)
+			root.add_child(ks.build())
+		"ally":
+			root.add_child(PropKit.hen(col).build())
+			_add_label(root, str(e.lab), 1.0, col.lightened(0.2))
 		_:
+			if str(e.get("shp", "")) == "poule":
+				root.add_child(PropKit.hen(col).build())
+				_add_label(root, str(e.lab), 1.0, col.lightened(0.3))
+				return root
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)
@@ -1151,7 +1461,126 @@ func _make_decor(d: Dictionary) -> Node3D:
 			return _make_jury_stand(d)
 		"cave":
 			return _make_cave(d)
+		"fabrique":
+			return _make_fabrique(d)
+		"pnj":
+			return _make_pnj(d)
 	return null
+
+
+## Un personnage immobile (Mémé Odette, invités) : modèle humain, étiquette, face à -Z local (le décor tourne de `yaw`).
+func _make_pnj(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var col := Color.html(str(d.get("col", "#8e44ad")))
+	var m := CharacterModel.make(col, Color(0.22, 0.22, 0.3), col.darkened(0.3), {"headgear": str(d.get("headgear", "none")), "hair": Color(0.72, 0.72, 0.7), "hair_style": str(d.get("hair_style", "bun"))})
+	root.add_child(m)
+	_add_label(root, str(d.get("label", "")), 2.3, col.lightened(0.5))
+	return root
+
+
+## Usine de fast fashion « VITEFRINGUE » (inauguration) : halle à toit en dents de scie, enseigne rose, cheminées, quai, estrade avec ruban rouge et le maire, invités et ballons.
+## Trois nœuds animés par la mission : `Corps` (s'affaisse), `Nappe` (voile vert) et `Flaque` (grandit). Repère local : l'entrée (côté ruban) est -Z.
+func _make_fabrique(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Fabrique"
+	var w := float(d.get("w", 26.0))
+	var dd := float(d.get("d", 16.0))
+	var h := 9.0
+	var slate := Color(0.4, 0.43, 0.48)
+	var pink := Color(0.93, 0.27, 0.58)
+	var corps := Node3D.new()
+	corps.name = "Corps"
+	root.add_child(corps)
+	var k := PropKit.new()
+	k.add_box(Vector3(w, h, dd), Vector3(0, h / 2.0, 0), slate)
+	k.add_box(Vector3(w + 0.3, 0.6, dd + 0.3), Vector3(0, h + 0.3, 0), slate.darkened(0.25))
+	k.add_box(Vector3(w + 0.1, 1.1, 0.2), Vector3(0, 6.2, -dd / 2.0 - 0.05), pink)                       # bandeau rose
+	for i in int(floorf(w / 5.0)):                                                                      # toit en dents de scie
+		var x := -w / 2.0 + 2.5 + float(i) * 5.0
+		k.add_box(Vector3(4.8, 0.2, dd + 0.4), Vector3(x, h + 1.6, 0), Color(0.55, 0.57, 0.6), Vector3(0, 0, -0.42))
+		k.add_box(Vector3(0.12, 1.8, dd + 0.4), Vector3(x + 2.3, h + 1.2, 0), Color(0.6, 0.8, 0.9))
+	for sx in [-1.0, 1.0]:                                                                              # cheminées
+		k.add_cyl(1.0, 1.4, 13.0, Vector3(sx * (w / 2.0 - 3.0), h + 6.0, dd / 4.0), Color(0.55, 0.3, 0.25), Vector3.ZERO, 10)
+		k.add_cyl(1.2, 1.2, 0.5, Vector3(sx * (w / 2.0 - 3.0), h + 12.4, dd / 4.0), pink, Vector3.ZERO, 10)
+	for i in 4:                                                                                         # portes de quai
+		k.add_box(Vector3(3.0, 3.6, 0.2), Vector3(-w / 2.0 + 4.0 + float(i) * 5.0, 1.8, dd / 2.0 + 0.1), Color(0.3, 0.32, 0.36))
+	k.add_box(Vector3(5.0, 3.8, 0.3), Vector3(0, 1.9, -dd / 2.0 - 0.1), Color(0.2, 0.22, 0.26))         # grande porte d'entrée
+	corps.add_child(k.build())
+	var sign_l := Label3D.new()
+	sign_l.text = str(d.get("titre", "VITEFRINGUE"))
+	sign_l.font_size = 120
+	sign_l.pixel_size = 0.012
+	sign_l.modulate = Color(1.0, 1.0, 1.0)
+	sign_l.outline_size = 14
+	sign_l.outline_modulate = pink
+	sign_l.double_sided = false
+	sign_l.position = Vector3(0, 7.4, -dd / 2.0 - 0.25)
+	sign_l.rotation.y = PI
+	corps.add_child(sign_l)
+	var sub := Label3D.new()
+	sub.text = str(d.get("sous_titre", "La mode jetable à 2 €"))
+	sub.font_size = 56
+	sub.pixel_size = 0.01
+	sub.modulate = Color(1.0, 0.92, 0.4)
+	sub.outline_size = 8
+	sub.double_sided = false
+	sub.position = Vector3(0, 6.1, -dd / 2.0 - 0.27)
+	sub.rotation.y = PI
+	corps.add_child(sub)
+	# Voile vert qui recouvre la halle quand elle fond, et flaque à son pied.
+	var nappe := MeshInstance3D.new()
+	nappe.name = "Nappe"
+	var nb := BoxMesh.new()
+	nb.size = Vector3(w + 0.6, h + 0.8, dd + 0.6)
+	nappe.mesh = nb
+	nappe.position = Vector3(0, h / 2.0 + 0.2, 0)
+	var nm := StandardMaterial3D.new()
+	nm.albedo_color = Color(0.45, 0.8, 0.1, 0.3)
+	nm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	nappe.material_override = nm
+	nappe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nappe.visible = false
+	corps.add_child(nappe)
+	var flaque := Node3D.new()
+	flaque.name = "Flaque"
+	flaque.add_child(PropKit.new().add_cyl(w * 0.75, w * 0.75, 0.08, Vector3(0, 0.05, 0), Color(0.55, 0.78, 0.12), Vector3.ZERO, 20).build())
+	flaque.visible = false
+	root.add_child(flaque)
+	# Inauguration : estrade, tapis rouge, ruban, maire et invités, ballons.
+	var ki := PropKit.new()
+	ki.add_box(Vector3(7.0, 0.5, 3.5), Vector3(0, 0.25, -dd / 2.0 - 4.2), Color(0.55, 0.38, 0.24))
+	ki.add_box(Vector3(2.4, 0.04, 9.0), Vector3(0, 0.04, -dd / 2.0 - 8.5), Color(0.75, 0.1, 0.12))
+	ki.add_box(Vector3(5.2, 0.12, 0.05), Vector3(0, 1.4, -dd / 2.0 - 2.4), Color(0.85, 0.1, 0.1))        # le ruban à couper
+	for sx in [-2.6, 2.6]:
+		ki.add_cyl(0.04, 0.04, 1.5, Vector3(sx, 0.75, -dd / 2.0 - 2.4), Color(0.9, 0.9, 0.88), Vector3.ZERO, 5)
+	ki.add_box(Vector3(0.5, 1.1, 0.4), Vector3(0, 1.05, -dd / 2.0 - 4.2), Color(0.45, 0.32, 0.2))          # pupitre
+	for i in 7:
+		var a := float(i) * 0.9
+		ki.add_sphere(0.34, Vector3(-w / 2.0 + 1.0 + sin(a) * 0.5, 2.6 + float(i % 3) * 0.7, -dd / 2.0 - 3.0 + cos(a) * 0.5), pink if i % 2 == 0 else Color(0.95, 0.95, 0.95), Vector3(0.9, 1.1, 0.9), 6)
+	root.add_child(ki.build())
+	var maire := CharacterModel.make(Color(0.15, 0.2, 0.45), Color(0.15, 0.15, 0.2), Color(0.1, 0.1, 0.12), {"headgear": "none", "hair": Color(0.2, 0.2, 0.22), "scarf": Color(0.15, 0.35, 0.75), "moustache": Color(0.25, 0.22, 0.2)})
+	maire.position = Vector3(0, 0.5, -dd / 2.0 - 4.9)
+	maire.rotation.y = 0.0                      # le visage d'un CharacterModel regarde -Z local, côté invités
+	root.add_child(maire)
+	_add_label(maire, str(d.get("maire", "Le nouveau maire")), 2.3, Color(0.7, 0.85, 1.0))
+	var cols := [Color(0.85, 0.3, 0.3), Color(0.3, 0.6, 0.4), Color(0.9, 0.7, 0.2), Color(0.5, 0.35, 0.65), Color(0.25, 0.5, 0.8)]
+	for i in 5:
+		var gst := CharacterModel.make(cols[i], Color(0.2, 0.22, 0.3), cols[i].darkened(0.3), {"headgear": "none", "hair": Color(0.3 + 0.1 * float(i % 3), 0.22, 0.15)})
+		gst.position = Vector3(-4.0 + 2.0 * float(i), 0.0, -dd / 2.0 - 11.0 - float(i % 2) * 1.2)
+		gst.rotation.y = PI
+		root.add_child(gst)
+	# Collision : la halle ne se traverse pas.
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(w, h, dd)
+	cs.shape = box
+	cs.position = Vector3(0, h / 2.0, 0)
+	sb.add_child(cs)
+	root.add_child(sb)
+	_decor_by_kind["fabrique"] = root
+	return root
 
 
 ## Un fût debout (cuvelage de bois, trois cercles de fer) posé en `pos`, à l'échelle `sc`.

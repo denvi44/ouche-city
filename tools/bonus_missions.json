@@ -112,5 +112,11 @@
   "id": "m29_cave_de_la_carriere",
   "title": "La cave de la carrière",
   "sub": "vieilli en profondeur"
+ },
+ {
+  "key": "m30",
+  "id": "m30_assaut_poul_allie",
+  "title": "Assaut Poul(allié)",
+  "sub": "le siège des oies"
  }
 ]
