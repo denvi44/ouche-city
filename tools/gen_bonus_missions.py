@@ -434,15 +434,13 @@ if any(l is None for l in LEGS):
 (ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l[::3] + [l[-1]]] for l in LEGS], "longueur_m": round(sum(math.dist(p, q) for l in LEGS for p, q in zip(l, l[1:])))}) + "\n", encoding="utf-8")
 
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
-    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut passer le parcours d'adresse puis gagner le tire-à-corde, sans écraser de poule.",
+    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut mener le tracteur à travers le parcours d'adresse, sans écraser de poule.",
     roles=["pilote", "supporter"], spawn=at("spawn_rue_sainte_foy", 0, 0),
     vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, BOTTES[0]), "label": "Tracteur de la foire"},
     stages=[
         goto("slalom", "Parcours d'adresse : au volant du tracteur, passez les balises dans l'ordre", BOTTES, 220, drive=True,
              log="Le tracteur de la foire vous attend près du départ : montez (E) et suivez les balises. Huit à l'heure, mais sans écraser de poule.",
-             pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]),
-        rhythm("corde", "Tire-à-corde : rejoignez la ligne d'arrivée et tirez au rythme (E)", 14, 0.8, at("spawn_rue_sainte_foy", 0, 10), need_frac=0.55, verb="Tirer !",
-               log="Le tracteur est garé : le tire-à-corde se joue juste à côté de la ligne d'arrivée. Le tempo démarre quand vous y êtes."),
+             pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
            ("garage_kevin", (14, 6, 16), (0, 2, 0), "Gégé", "On n'est pas là pour aller vite. On est là pour aller bien."),
@@ -450,7 +448,7 @@ add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 
     done=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), ("mairie", (12, 5, 14), (0, 2, 0), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
     failed=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), ("mairie", (12, 5, 14), (0, 2, 0), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
     lines={"intro": [("Dylan", "Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."), ("Gégé", "Huit à l'heure, on a le temps de voir les poules.")],
-           "slalom": [("Gégé", "Bottes de paille dans l'ordre. Gauche, droite, gauche, devant le café.")], "corde": [("Kévin Radio", "Tire-à-corde ! Au rythme, les amis !")],
+           "slalom": [("Gégé", "Bottes de paille dans l'ordre. Gauche, droite, gauche, devant le café.")],
            "oups": [("L'Inspectrice", "Une poule, monsieur. Une.")], "repel": [("Gégé", "Pousse-toi, la poule, c'est un concours officiel.")],
            "item": [("Gégé", "Balise validée.")], "catch": [("Gégé", "Hop.")], "hit": [("Gégé", "Hop.")],
            "done": [("L'Inspectrice", "Un sans-faute. Je suis presque émue.")], "failed": [("Dylan", "Mon tracteur a gagné. Quelle surprise.")]})

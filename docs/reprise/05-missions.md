@@ -38,7 +38,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 | # | Mission | Étapes (`id` (genre)) | Héros | Temps total des étapes | Fautes max |
 | --- | --- | --- | --- | --- | --- |
 | 10 | La foire aux fromages | `fromages` (collect) → `jury` (goto) ; **décor : stand du jury, trois jurés assis** | gege | 380 s | 4 |
-| 11 | Course de tracteurs | `slalom` (goto, **au volant du `TractorCar`**, 4 balises + arrivée sur rues larges) → `corde` (rhythm, à pied) | gege | 220 s + 14 temps | 4 |
+| 11 | Course de tracteurs | `slalom` (goto, **au volant du `TractorCar`**, 4 balises + arrivée sur rues larges ; c'est toute la mission : le tire-à-corde a été retiré) | gege | 220 s | 4 |
 | 12 | L'Inspectrice débarque | `cacher` (stealth) | ginette | 300 s | 4 |
 | 13 | La nuit des lanternes | `lanternes` (collect) → `colline` (goto) → `feu` (rhythm) | ginette | 540 s | 9 |
 | 14 | Le tir de slip | `tirs` (stealth) | kevin | 300 s | 3 |

@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut passer le parcours d'adresse puis gagner le tire-à-corde, sans écraser de poule.",
+  "summary": "Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut mener le tracteur à travers le parcours d'adresse, sans écraser de poule.",
   "roles": [
     "pilote",
     "supporter"
@@ -29,13 +29,6 @@
       "type": "event",
       "events": [
         "goto_fait"
-      ]
-    },
-    {
-      "id": "corde",
-      "type": "rhythm_battle",
-      "events": [
-        "rhythm_fait"
       ]
     },
     {
@@ -153,30 +146,13 @@
             "col": "#f4f0e6",
             "total": 999,
             "repel": true,
+            "shape": "poule",
             "touch": 1.2,
             "hit_text": "Une poule écrasée ! L'Inspectrice grimace.",
             "repel_text": "La poule s'écarte, outrée."
           }
         ],
         "intro_log": "Le tracteur de la foire vous attend près du départ : montez (E) et suivez les balises. Huit à l'heure, mais sans écraser de poule."
-      },
-      {
-        "id": "corde",
-        "kind": "rhythm",
-        "text": "Tire-à-corde : rejoignez la ligne d'arrivée et tirez au rythme (E)",
-        "beats": 14,
-        "period": 0.8,
-        "window": 0.32,
-        "need_frac": 0.55,
-        "at": {
-          "poi": "spawn_rue_sainte_foy",
-          "off": [
-            0.0,
-            10.0
-          ]
-        },
-        "verb": "Tirer !",
-        "intro_log": "Le tracteur est garé : le tire-à-corde se joue juste à côté de la ligne d'arrivée. Le tempo démarre quand vous y êtes."
       }
     ],
     "max_mistakes": 4,

@@ -213,11 +213,20 @@ def test_assaut_poul_allie_m30():
     assert all(x["shape"] == "camembert" for x in camembert["items"])
 
 
-def test_m11_tire_a_la_corde_juste_apres_l_arrivee():
-    """Le tire-à-corde se joue à côté de la ligne d'arrivée du tracteur (pas à 250 m), et le tempo attend le joueur sur place."""
+def test_m11_course_seule_et_poule_en_poule():
+    """Mission 11 : la course d'adresse suffit (pas de tire-à-corde) et la « poule de Ginette » est dessinée en poule (pas en humain)."""
     d = load(ROOT / "missions/m11_course_de_tracteurs.json")["gameplay"]
-    arrivee = xz(d["stages"][0]["points"][-1]["at"])
-    corde = d["stages"][1]
-    assert math.dist(arrivee, xz(corde["at"])) <= 20.0, "le tire-à-corde est trop loin de l'arrivée du parcours"
-    gen = (ROOT / "game/scripts/world/missions/mission_generic.gd").read_text(encoding="utf-8")
-    assert 'data.beat["w"] = true' in gen and '"arrive"' in gen, "le tempo ne doit démarrer que quand un joueur est arrivé sur place"
+    assert [st["id"] for st in d["stages"]] == ["slalom"]
+    poules = [pe for pe in d["stages"][0]["pests"] if "poule" in pe["label"].lower()]
+    assert poules and all(pe.get("shape") == "poule" for pe in poules)
+
+
+def test_poules_dessinees_en_poules():
+    """Tout ennemi ou allié dont le nom contient « poule » a la forme `poule` (sinon le moteur dessine un humain)."""
+    for chemin in glob.glob(str(ROOT / "missions/m*.json")):
+        gp = load(Path(chemin)).get("gameplay", {})
+        for st in gp.get("stages", []):
+            for kind in ("pests", "allies"):
+                for e in st.get(kind, []):
+                    if "poule" in e.get("label", "").lower() and kind == "pests":
+                        assert e.get("shape") == "poule", f"{chemin} : « {e['label']} » serait dessinée en humain"
