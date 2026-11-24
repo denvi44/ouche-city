@@ -683,8 +683,8 @@ func _tick_flock(delta: float) -> void:
 		g.y = move_toward(float(g.y), ty, (7.0 if flying else 9.0) * delta)
 		if flying:
 			g.f = atan2(fwd.x, fwd.y)
-		elif d.length() > 0.08:
-			g.f = atan2(d.x, d.y)              # au sol, l'oie regarde toujours où elle va (jamais de pas de côté)
+		elif (np - p).length() > 0.5 * delta:
+			g.f = atan2(np.x - p.x, np.y - p.y)      # au sol, l'oie regarde où elle va réellement (jamais de pas de côté) ; à l'arrêt (< 0,5 m/s) elle garde son cap
 
 
 ## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.

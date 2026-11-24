@@ -47,7 +47,8 @@ var _rp := 0                         # indice du prochain point d'un parcours fi
 var _rk := ""                        # clé du parcours en cours
 var _stuck_count := 0
 const UNSTICK_AFTER := 9               # blocages successifs avant de redéposer le compagnon sur son but
-const UNSTICK_RANGE := 16.0            # m : seulement s'il est déjà tout près
+const UNSTICK_RANGE := 16.0            # m : en dessous, on le redépose directement sur son but
+const UNSTICK_HOP := 25.0              # m : sinon sur le prochain point de son chemin s'il est à moins de 25 m
 var _escape := Vector2.ZERO
 var _back_t := 0.0                  # > 0 : on recule d'un pas pour se dégager d'un angle de mur
 var _strict := 0.0                  # > 0 : pas de raccourcis, on suit les points du graphe
@@ -662,9 +663,13 @@ func _walk_to(target: Vector3, delta: float) -> Dictionary:
 		_jitter = -_jitter
 		_replan_t = 0.0
 		_stuck_count += 1
-		if _stuck_count >= UNSTICK_AFTER and here.distance_to(Vector2(target.x, target.z)) < UNSTICK_RANGE:
-			# Coincé de façon répétée tout près de son but (angle de socle, de relief…) : on le dépose sur place plutôt que de le laisser s'acharner.
-			body.global_position = Vector3(target.x, target.y + 0.3, target.z)
+		if _stuck_count >= UNSTICK_AFTER:
+			# Coincé de façon répétée (angle de mur, de socle, de relief) : on le redépose sur son but s'il est tout près, sinon sur le prochain sommet de route
+			# (toujours dégagé) ; il continue ensuite normalement. Sans ça, un compagnon pouvait s'acharner contre le même mur jusqu'à la fin de la mission.
+			var drop := Vector2(target.x, target.z)
+			if here.distance_to(drop) >= UNSTICK_RANGE:
+				drop = _path[_wp] if _wp < _path.size() - 1 and here.distance_to(_path[_wp]) < UNSTICK_HOP else nav.closest_vertex(here)
+			body.global_position = Vector3(drop.x, body.global_position.y + 0.6, drop.y)
 			body.velocity = Vector3.ZERO
 			_stuck_count = 0
 			_path = PackedVector2Array()
