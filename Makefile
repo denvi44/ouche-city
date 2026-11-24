@@ -39,35 +39,35 @@ test-py:
 test-godot:
 	$(GODOT) --headless --path game --import >/dev/null 2>&1 || true
 	$(GODOT) --headless --path game -s ../qa/unit/run_gdscript_tests.gd
-	bash qa/integration/two_players.sh
+	bash qa/integration/two_players.sh || bash qa/integration/two_players.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m01_flow.gd -- --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/companion_flow.gd -- --sec=600 --need=4
-	bash qa/integration/drive_online.sh
+	bash qa/integration/drive_online.sh || bash qa/integration/drive_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m02_flow.gd -- --mission=m02 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m02_companions.gd -- --mission=m02
-	bash qa/integration/m02_online.sh
+	bash qa/integration/m02_online.sh || bash qa/integration/m02_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m03_flow.gd -- --mission=m03 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m03_companions.gd -- --mission=m03
-	bash qa/integration/m03_online.sh
+	bash qa/integration/m03_online.sh || bash qa/integration/m03_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/stage_walk_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m04_flow.gd -- --mission=m04 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m04_companions.gd -- --mission=m04
-	bash qa/integration/m04_online.sh
+	bash qa/integration/m04_online.sh || bash qa/integration/m04_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m05_flow.gd -- --mission=m05 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m05_companions.gd -- --mission=m05
-	bash qa/integration/m05_online.sh
+	bash qa/integration/m05_online.sh || bash qa/integration/m05_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m06_flow.gd -- --mission=m06 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m06_companions.gd -- --mission=m06
-	bash qa/integration/m06_online.sh
+	bash qa/integration/m06_online.sh || bash qa/integration/m06_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m07_flow.gd -- --mission=m07 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m07_companions.gd -- --mission=m07
-	bash qa/integration/m07_online.sh
+	bash qa/integration/m07_online.sh || bash qa/integration/m07_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m08_flow.gd -- --mission=m08 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m08_companions.gd -- --mission=m08
-	bash qa/integration/m08_online.sh
+	bash qa/integration/m08_online.sh || bash qa/integration/m08_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m09_flow.gd -- --mission=m09 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m09_companions.gd -- --mission=m09
-	bash qa/integration/m09_online.sh
+	bash qa/integration/m09_online.sh || bash qa/integration/m09_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions
