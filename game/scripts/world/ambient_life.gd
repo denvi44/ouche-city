@@ -109,7 +109,12 @@ func setup(p_world: Node, p_builder: CityBuilder) -> void:
 			_ped_roads.append(r)
 		if str(r.kind) in KINDS_CAR and float(r.width) >= 4.0 and float(r.len) >= 70.0:
 			_car_roads.append(r)
+	_index_rings()
 	enabled = bool(get_node("/root/Settings").ambient_life)
+	if enabled:
+		for ci in CAR_COLORS.size():          # carrosseries construites ici, derrière l'écran de chargement : en partie, une voiture qui naît ne coûte plus 90 ms
+			for kd in 3:
+				_car_body(ci, kd)
 
 
 func set_enabled(on: bool) -> void:
@@ -140,8 +145,31 @@ func _focus() -> Vector3:
 
 
 ## Le point (2D) est-il dans un bâtiment (ou à moins de `margin` m de ses murs) ?
-func _blocked(p: Vector2, margin := 0.3) -> bool:
+const RING_CELL := 16.0
+var _ring_cells := {}                    # Vector2i (case de 16 m) -> contours de bâtiments dont la boîte (agrandie de 0,5 m) touche la case
+
+
+func _index_rings() -> void:
+	_ring_cells.clear()
 	for ring: PackedVector2Array in builder.building_rings:
+		if ring.is_empty():
+			continue
+		var box := Rect2(ring[0], Vector2.ZERO)
+		for v in ring:
+			box = box.expand(v)
+		box = box.grow(0.5)
+		for cx in range(int(floor(box.position.x / RING_CELL)), int(floor(box.end.x / RING_CELL)) + 1):
+			for cz in range(int(floor(box.position.y / RING_CELL)), int(floor(box.end.y / RING_CELL)) + 1):
+				var key := Vector2i(cx, cz)
+				if not _ring_cells.has(key):
+					_ring_cells[key] = []
+				_ring_cells[key].append(ring)
+
+
+## Le point touche-t-il un bâtiment (ou passe-t-il à moins de `margin` d'un mur) ? Seuls les contours de la case du point sont examinés (jusqu'ici : les 1 360, ce qui coûtait ~6 ms par appel).
+func _blocked(p: Vector2, margin := 0.3) -> bool:
+	var rings: Array = _ring_cells.get(Vector2i(int(floor(p.x / RING_CELL)), int(floor(p.y / RING_CELL))), [])
+	for ring: PackedVector2Array in rings:
 		if Geometry2D.is_point_in_polygon(p, ring):
 			return true
 		if margin > 0.0:
@@ -177,14 +205,21 @@ func _maintain() -> void:
 		if pos2.distance_to(f) > CAR_OUT:
 			cars[i].node.queue_free()
 			cars.remove_at(i)
+	# Au plus 2 passants et 1 voiture par tick : le budget se remplit en quelques secondes au lieu d'un seul coup (chaque naissance coûte ~10 ms, un tick groupé gelait l'image).
 	var tries := 0
-	while peds.size() < PED_MAX and tries < 6:
+	var born := 0
+	while peds.size() < PED_MAX and tries < 6 and born < 2:
 		tries += 1
+		var before := peds.size()
 		_spawn_ped(f)
+		born += peds.size() - before
 	tries = 0
-	while cars.size() < CAR_MAX and tries < 4:
+	born = 0
+	while cars.size() < CAR_MAX and tries < 4 and born < 1:
 		tries += 1
+		var before := cars.size()
 		_spawn_car(f)
+		born += cars.size() - before
 
 
 ## Route tirée au hasard dont un point est à [dmin, dmax] m du joueur ; renvoie [route, abscisse] ou [].
@@ -211,6 +246,10 @@ func _spawn_ped(f: Vector2) -> void:
 	ped_serial += 1
 	if _ped_pos(ped).distance_to(f) < PED_SPAWN_MIN:
 		return
+	# Tout son va-et-vient doit rester dans le rayon de vie : sinon il serait retiré au tick suivant (naissance gâchée, apparition visible).
+	for end_s in [s0, s0 + length]:
+		if (sample(r.pts, end_s)[0] as Vector2).distance_to(f) > PED_OUT - 3.0:
+			return
 	# Tout le parcours doit être libre (aucun mur sur le trottoir) ; sinon on essaie l'autre côté de la rue.
 	if not _path_free(ped):
 		ped.side = -float(ped.side)
@@ -294,6 +333,28 @@ func _update_peds(delta: float) -> void:
 
 ## Voitures ---------------------------------------------------------------------------------------------------------------------------
 
+static var _car_meshes := {}
+
+
+## Carrosserie (couleur, gabarit) : maillages construits une seule fois, partagés par toutes les voitures du même type (même nœuds que `PropKit.build`).
+static func _car_body(color_i: int, kind: int) -> Node3D:
+	var key := Vector2i(color_i, kind)
+	if not _car_meshes.has(key):
+		var k := PropKit.traffic_car(CAR_COLORS[color_i], kind)
+		_car_meshes[key] = [k.mesh(), k.outline_mesh()]
+	var root := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.name = "Corps"
+	body.mesh = _car_meshes[key][0]
+	root.add_child(body)
+	var hull := MeshInstance3D.new()
+	hull.name = "Contour"
+	hull.mesh = _car_meshes[key][1]
+	hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(hull)
+	return root
+
+
 func _spawn_car(f: Vector2) -> void:
 	var pick := _pick_road(_car_roads, f, CAR_SPAWN_MIN, CAR_SPAWN_MAX)
 	if pick.is_empty():
@@ -315,11 +376,11 @@ func _spawn_car(f: Vector2) -> void:
 			if _blocked(qq, 0.0):
 				return
 	var kind := _rng.randi() % 3
-	var k := PropKit.traffic_car(CAR_COLORS[_rng.randi() % CAR_COLORS.size()], kind)
+	var color_i := _rng.randi() % CAR_COLORS.size()
 	var holder := Node3D.new()
 	holder.name = "Voiture%d" % ped_serial
 	ped_serial += 1
-	var body := k.build()
+	var body := _car_body(color_i, kind)
 	body.rotation.y = PI                      # le gabarit a l'avant en +Z ; ici l'avant est -Z comme les véhicules du jeu
 	holder.add_child(body)
 	ExhaustFx.attach(holder, Vector3(0.55, 0.3, 2.1), Vector3(0, 0.25, 1))

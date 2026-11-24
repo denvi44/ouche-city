@@ -32,7 +32,7 @@ const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
 const TABLE_LOCAL := [Vector3(-6.0, 0, 9.0), Vector3(6.0, 0, 9.0), Vector3(-6.0, 0, 15.0), Vector3(6.0, 0, 15.0)]
-const KEVIN_RANGE := 6.0                           # m
+const KEVIN_RANGE := 8.0                           # m : le poste de garde est à 4-5 m du foyer et Kévin s’arrête parfois 2 m avant : 6 m laissait passer des chiens
 const DOG_ANGLES := [0.9, -0.9, 2.1, -2.1, 0.0]
 
 # --- Paramètres lus dans le JSON ---

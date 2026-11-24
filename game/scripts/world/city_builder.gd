@@ -66,13 +66,20 @@ static func load_manifest(dir: String = CITY_DIR) -> Dictionary:
 
 
 ## Enregistre la grille de relief d'une tuile (à faire pour toutes les tuiles avant de construire).
+var _grid_size := 0.0
+var _grid_cells := {}
+
+
 func register_tile(data: Dictionary) -> void:
 	var size := float(data.size)
 	var origin := Vector2(float(data.origin[0]), float(data.origin[1]))
 	var g: Dictionary = data.get("ground", {})
 	var res := int(g.get("resolution", 2))
 	var heights: Array = g.get("heights", [0.0, 0.0, 0.0, 0.0])
-	grids["%d_%d" % [int(data.tile.x), int(data.tile.y)]] = {"origin": origin, "size": size, "res": res, "heights": heights}
+	var grid := {"origin": origin, "size": size, "res": res, "heights": heights}
+	grids["%d_%d" % [int(data.tile.x), int(data.tile.y)]] = grid
+	_grid_size = size
+	_grid_cells[Vector2i(int(data.tile.x), int(data.tile.y))] = grid          # accès par entiers : `height_at` est appelée des millions de fois au chargement
 	var r := Rect2(origin, Vector2(size, size))
 	bounds = r if bounds.size == Vector2.ZERO else bounds.merge(r)
 
@@ -152,15 +159,15 @@ func water_level_of(first: Vector2) -> float:
 ## Hauteur du sol (m, relative à l'altitude de référence) en tout point.
 ## Hors des tuiles, le relief du bord le plus proche est prolongé.
 func height_at(x: float, z: float) -> float:
-	if grids.is_empty():
+	if _grid_cells.is_empty():
 		return 0.0
-	var p := Vector2(clampf(x, bounds.position.x, bounds.end.x - 0.001), clampf(z, bounds.position.y, bounds.end.y - 0.001))
-	var any_g: Dictionary = grids.values()[0]
-	var size: float = any_g.size
-	var key := "%d_%d" % [int(floor(p.x / size)), int(floor(p.y / size))]
-	if not grids.has(key):
+	var px := clampf(x, bounds.position.x, bounds.end.x - 0.001)
+	var pz := clampf(z, bounds.position.y, bounds.end.y - 0.001)
+	var size := _grid_size
+	var g: Variant = _grid_cells.get(Vector2i(int(floor(px / size)), int(floor(pz / size))))
+	if g == null:
 		return 0.0
-	var g: Dictionary = grids[key]
+	var p := Vector2(px, pz)
 	var res: int = g.res
 	var step: float = size / (res - 1)
 	var gx := clampf((p.x - g.origin.x) / step, 0.0, res - 1.001)
@@ -1016,6 +1023,7 @@ func _commit() -> ArrayMesh:
 
 ## Sous-bois : buissons, touffes d'herbe et fleurs sauvages au pied des arbres (jamais sur la chaussée), un MultiMesh par sorte, masqué au-delà de 150 m.
 func _build_undergrowth(points: Array, roads: Array) -> Node3D:
+	var roadway := _roadway_index(roads)
 	var root := Node3D.new()
 	root.name = "SousBois"
 	var kits := ["bush", "grass_tuft", "flowers_red", "flowers_yellow", "flowers_white"]
@@ -1032,7 +1040,7 @@ func _build_undergrowth(points: Array, roads: Array) -> Node3D:
 			var a := _hash01("%s^%s^%d" % [p[1], p[0], j]) * TAU
 			var r := 1.8 + _hash01("%s*%s*%d" % [p[0], p[1], j]) * 2.2
 			var q := Vector2(float(p[0]) + cos(a) * r, float(p[1]) + sin(a) * r)
-			if _on_roadway(q, roads):
+			if _on_roadway(q, roadway):
 				continue
 			var kind: String = kits[int(h * 30.0) % kits.size()] if h < 0.55 else "grass_tuft"
 			var sc := (1.5 if kind == "bush" else 2.4) + _hash01("%s#%s#%d" % [p[0], p[1], j]) * 0.9
@@ -1061,7 +1069,13 @@ func _build_undergrowth(points: Array, roads: Array) -> Node3D:
 	return root
 
 
-func _on_roadway(p: Vector2, roads: Array) -> bool:
+const ROADWAY_CELL := 16.0
+
+
+## Index spatial des chaussées d'une tuile : chaque tronçon est rangé dans toutes les cases de 16 m que sa bande (demi-largeur + trottoir + 0,8 m) touche,
+## si bien qu'`_on_roadway` n'examine que les tronçons voisins du point (avant : tous les tronçons de la tuile, pour chacun des milliers d'arbres).
+func _roadway_index(roads: Array) -> Dictionary:
+	var cells := {}
 	for r in roads:
 		if str(r.get("kind", "")) in ["footway", "pedestrian", "steps", "path", "cycleway"]:
 			continue
@@ -1070,12 +1084,30 @@ func _on_roadway(p: Vector2, roads: Array) -> bool:
 		for i in range(pts.size() - 1):
 			var a := Vector2(pts[i][0], pts[i][1])
 			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
-			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < lim:
-				return true
+			var lo := Vector2(minf(a.x, b.x) - lim, minf(a.y, b.y) - lim)
+			var hi := Vector2(maxf(a.x, b.x) + lim, maxf(a.y, b.y) + lim)
+			var seg := [a, b, lim]
+			for cx in range(int(floor(lo.x / ROADWAY_CELL)), int(floor(hi.x / ROADWAY_CELL)) + 1):
+				for cz in range(int(floor(lo.y / ROADWAY_CELL)), int(floor(hi.y / ROADWAY_CELL)) + 1):
+					var key := Vector2i(cx, cz)
+					if not cells.has(key):
+						cells[key] = []
+					cells[key].append(seg)
+	return cells
+
+
+func _on_roadway(p: Vector2, index: Dictionary) -> bool:
+	var key := Vector2i(int(floor(p.x / ROADWAY_CELL)), int(floor(p.y / ROADWAY_CELL)))
+	if not index.has(key):
+		return false
+	for seg in index[key]:
+		if Geometry2D.get_closest_point_to_segment(p, seg[0], seg[1]).distance_to(p) < float(seg[2]):
+			return true
 	return false
 
 
 func _build_trees(points: Array, roads := []) -> Node3D:
+	var roadway := _roadway_index(roads)
 	var root := Node3D.new()
 	root.name = "Arbres"
 	# Quatre espèces (0 chêne, 1 pin, 2 pommier, 3 peuplier), un MultiMesh par espèce et par tuile, masqué au-delà de 420 m.
@@ -1102,9 +1134,9 @@ func _build_trees(points: Array, roads := []) -> Node3D:
 				in_lane = true
 		if in_lane or _in_clear_circle(Vector2(x, z)):
 			continue
+		if _on_roadway(Vector2(x, z), roadway):
+			continue          # arbre planté sur la chaussée ou le trottoir (données ouvertes) : retiré, sinon les voitures le traversaient
 		groups[sp].append(Transform3D(Basis(Vector3.UP, h2 * TAU) * Basis.from_scale(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 0.05, z)))
-		if _on_roadway(Vector2(x, z), roads):
-			continue          # arbre planté sur la chaussée (données ouvertes) : décor sans collision, la circulation passe
 		var tc := CollisionShape3D.new()
 		tc.shape = trunk
 		tc.position = Vector3(x, height_at(x, z) + 1.5, z)
@@ -1871,7 +1903,21 @@ func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 
 
 ## Construit toute la ville listée dans le manifeste. Renvoie le nœud racine.
+## Profilage du chargement : `FROUCH_PROFIL=1` imprime la durée de chaque phase (aucun effet sinon).
+static var _prof_t := 0
+
+
+static func prof(label: String) -> void:
+	if not OS.has_environment("FROUCH_PROFIL"):
+		return
+	var now := Time.get_ticks_msec()
+	if _prof_t != 0:
+		print("[profil] %6d ms  %s" % [now - _prof_t, label])
+	_prof_t = now
+
+
 func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
+	prof("(départ)")
 	var root := Node3D.new()
 	root.name = "Ville"
 	var manifest := load_manifest(dir)
@@ -1913,12 +1959,17 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				for k in 24:
 					ring.append(Vector2(float(p.position[0]), float(p.position[1])) + Vector2.from_angle(TAU * float(k) / 24.0) * 12.0)
 				basins.append(ring)
+	prof("lecture des tuiles")
 	flatten_basins(basins)
+	prof("aplanissement des plans d'eau")
 	_index_rings(tiles)
+	prof("index des contours")
 	for data in tiles:
 		root.add_child(build_tile(data))
+		prof("tuile %s" % str(data.tile.x) + "_" + str(data.tile.y))
 	if not tiles.is_empty():
 		root.add_child(build_apron())
+	prof("tablier (fond lointain)")
 	var poi = read_json(dir.path_join("poi.json"))
 	if poi is Dictionary:
 		# Contours de bâtiments et chaussées : le mobilier de commerce ne se pose ni dans un mur ni sur la route.
@@ -1945,9 +1996,15 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 					ln += pl[k].distance_to(pl[k + 1])
 				road_lines.append({"pts": pl, "width": float(rd.get("width", 5.0)), "kind": str(rd.kind), "len": ln, "sw": float(rd.get("sidewalk", 0.0))})
 		root.add_child(_build_road_barriers())
+		prof("barrières de route")
 		root.add_child(build_signs(poi.get("pois", []), ring_by_id))
+		prof("enseignes")
 		root.add_child(build_stadium(poi.get("pois", [])))
+		prof("stade")
 		root.add_child(build_landmarks(poi.get("pois", [])))
+		prof("monuments")
 		root.add_child(StreetFurniture.build_shops(poi.get("pois", []), height_at, all_rings, all_roads))
+		prof("mobilier des commerces")
 		root.add_child(build_mission_markers(poi.get("pois", []), mission_id))
+		prof("marqueurs de mission")
 	return root

@@ -46,6 +46,8 @@ var _blacklist := {}                # id de caisse -> date (horloge du cerveau) 
 var _rp := 0                         # indice du prochain point d'un parcours fixe (missions 04-06)
 var _rk := ""                        # clé du parcours en cours
 var _stuck_count := 0
+const UNSTICK_AFTER := 9               # blocages successifs avant de redéposer le compagnon sur son but
+const UNSTICK_RANGE := 16.0            # m : seulement s'il est déjà tout près
 var _escape := Vector2.ZERO
 var _back_t := 0.0                  # > 0 : on recule d'un pas pour se dégager d'un angle de mur
 var _strict := 0.0                  # > 0 : pas de raccourcis, on suit les points du graphe
@@ -660,6 +662,13 @@ func _walk_to(target: Vector3, delta: float) -> Dictionary:
 		_jitter = -_jitter
 		_replan_t = 0.0
 		_stuck_count += 1
+		if _stuck_count >= UNSTICK_AFTER and here.distance_to(Vector2(target.x, target.z)) < UNSTICK_RANGE:
+			# Coincé de façon répétée tout près de son but (angle de socle, de relief…) : on le dépose sur place plutôt que de le laisser s'acharner.
+			body.global_position = Vector3(target.x, target.y + 0.3, target.z)
+			body.velocity = Vector3.ZERO
+			_stuck_count = 0
+			_path = PackedVector2Array()
+			return idle()
 		if _stuck_count % 3 == 0:
 			_back_t = 1.2           # plusieurs blocages de suite : on rejoint le sommet de route le plus proche, tout droit
 			_escape = nav.closest_vertex(here)

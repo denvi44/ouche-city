@@ -118,3 +118,11 @@ pytest 508 ; tests GDScript des missions bonus 12 ; `bonus_all.sh` 19/19 ; `npc_
 3. Gardes : ligne de vue par rayon physique (clôtures, décors) et accroupissement ; animation de marche des PNJ.
 4. Bots « à pied » (comme `m01_playtest`) pour 2 ou 3 missions bonus représentatives (une infiltration, une défense, un rythme) pour mesurer la difficulté réelle.
 5. Reste du backlog : `08-backlog.md`.
+
+
+## Performances (chargement et saccades)
+
+- `FROUCH_PROFIL=1` imprime la durée de chaque phase du chargement du monde (`CityBuilder.prof`). Sur un Apple M3 : monde construit en ≈ 5,5 s (7 s avec les carrosseries ambiantes), contre 14 s avant.
+- Les gains venaient de : un index spatial des chaussées pour les arbres (`_roadway_index`), des maillages de MultiMesh construits une fois et partagés (`StreetFurniture._shared_mesh`), des commerces rangés par boîte englobante (`shop_spots`), `height_at` par clé entière, et, côté vie ambiante, un index des bâtiments (`_blocked`), des carrosseries préconstruites et au plus 2 passants + 1 voiture par tick.
+- Mesure des saccades : un script qui téléporte la camionnette le long de la route et relève les temps d'image (aucune image au-dessus de 50 ms après ces changements). Le préchauffage des shaders a été essayé : aucun effet mesurable sur Metal, retiré.
+- `qa/integration/camera_clip_audit.gd` (avec fenêtre, pas en headless) : la caméra ne doit pas finir dans un mur (51 % des vues avant la caméra à sphère, ≈ 3 % après).

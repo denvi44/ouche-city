@@ -38,7 +38,9 @@ func _ready() -> void:
 	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
 	hero_id = Heroes.hero_of(mission_key)
 	city = builder.build_city(CITY_DIR, MISSION_IDS.get(mission_key, MissionRegistry.mission_id(mission_key) if MissionRegistry.has(mission_key) else "m01_calva_gege"))
+	CityBuilder.prof("build_city terminé")
 	add_child(city)
+	CityBuilder.prof("add_child(ville) : arbre + physique")
 	spawn_point = find_spawn(CITY_DIR)
 	spawn_point.y = builder.height_at(spawn_point.x, spawn_point.z) + 1.0
 	# Seuil de chute sous la carte : bien en dessous du point le plus bas du relief (les vallées descendent à −48 m).
@@ -60,7 +62,9 @@ func _ready() -> void:
 	add_child(bubbles)
 	bubbles.bind(dialogues)
 	add_child(OnomaLayer.new())
+	CityBuilder.prof("joueurs, dialogues")
 	_build_van_and_mission()
+	CityBuilder.prof("camionnette + mission")
 	var amb := Ambiance.new()
 	amb.name = "Ambiance"
 	amb.day_night = day_night
@@ -77,9 +81,11 @@ func _ready() -> void:
 		var life := AmbientLife.new()
 		add_child(life)
 		life.setup(self, builder)
+	CityBuilder.prof("HUD, vie ambiante")
 	var director := CinematicDirector.new()
 	director.name = "Cinematiques"
 	add_child(director)
+	CityBuilder.prof("cinématiques")
 
 	if Net.mode == Net.Mode.NONE:
 		# Scène lancée directement (éditeur, tests, captures) : solo local.
