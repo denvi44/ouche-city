@@ -1,23 +1,20 @@
 class_name MusicLibrary
 extends RefCounted
-## Musiques personnalisées : le joueur dépose ses mp3 (ou ogg, wav) dans un dossier, sans reconstruire le jeu.
-## Dossier : `user://musique/<catégorie>/` (sur Mac : ~/Library/Application Support/Godot/app_userdata/<jeu>/musique/ ;
-## sous Windows : %APPDATA%\Godot\app_userdata\<jeu>\musique\), ou `res://assets/musique_perso/<catégorie>/` pour des fichiers livrés avec le jeu.
-## Catégories : radio (radio du véhicule), titre (écran titre), m01 … m08 (musique d'ambiance de la mission),
+## Musiques livrées avec le jeu : `res://assets/musique_perso/<catégorie>/` (mp3, ogg, wav). Plus de dossier du joueur ni de radio de véhicule (retirés à la demande du propriétaire).
+## Catégories : titre (écran titre), m01 … m08 (musique d'ambiance de la mission),
 ## m03_rythme (musique de TOUTES les manches de rythme de la battle de sono, calée sur 128 BPM) ;
 ## m03_musette_remix / m03_techno_foraine / m03_tube_ete_2003 (une musique par playlist, si m03_rythme est vide).
 
 const EXTENSIONS := ["mp3", "ogg", "wav"]
-const USER_DIR := "user://musique"
 const BUNDLED_DIR := "res://assets/musique_perso"
-const CATEGORIES := ["radio", "titre", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08",
+const CATEGORIES := ["titre", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08",
 	"m03_rythme", "m03_musette_remix", "m03_techno_foraine", "m03_tube_ete_2003"]
 
 ## Dossiers racines (modifiable par les tests).
-static var roots: Array = [USER_DIR, BUNDLED_DIR]
+static var roots: Array = [BUNDLED_DIR]
 
 
-## Chemins des fichiers audio d'une catégorie, triés par nom (les dossiers utilisateur d'abord).
+## Chemins des fichiers audio d'une catégorie, triés par nom.
 static func tracks(category: String) -> Array:
 	var out: Array = []
 	for root in roots:
@@ -100,25 +97,3 @@ static func _wav_from_bytes(bytes: PackedByteArray) -> AudioStreamWAV:
 	w.stereo = channels == 2
 	w.data = bytes.slice(44)
 	return w
-
-
-## Crée le dossier utilisateur et un sous-dossier par catégorie (avec un mode d'emploi), et renvoie son chemin réel.
-static func ensure_dirs() -> String:
-	DirAccess.make_dir_recursive_absolute(USER_DIR)
-	for c in CATEGORIES:
-		DirAccess.make_dir_recursive_absolute("%s/%s" % [USER_DIR, c])
-	var f := FileAccess.open(USER_DIR + "/LISEZMOI.txt", FileAccess.WRITE)
-	if f:
-		f.store_string(readme())
-	return ProjectSettings.globalize_path(USER_DIR)
-
-
-static func readme() -> String:
-	return "Frouch City — musiques personnalisées\n\n" \
-		+ "Déposez vos fichiers mp3 (ou ogg, wav) dans les sous-dossiers :\n" \
-		+ "  radio/   la radio du véhicule (touche R ; T pour passer au titre suivant)\n" \
-		+ "  titre/   l'écran titre\n" \
-		+ "  m01/ … m08/   la musique d'ambiance de chaque mission\n" \
-		+ "  m03_rythme/   la musique des manches de rythme de la battle de sono (elle doit être à 128 BPM, premier temps au début)\n  m03_musette_remix/, m03_techno_foraine/, m03_tube_ete_2003/   une musique par playlist (si m03_rythme est vide)\n\n" \
-		+ "Les titres s'enchaînent dans l'ordre alphabétique (préfixez par 01_, 02_…). Redémarrez la mission pour les prendre en compte.\n" \
-		+ "N'utilisez que de la musique dont vous avez les droits : elle reste sur votre ordinateur et n'est jamais envoyée en ligne.\n"

@@ -47,6 +47,7 @@ func _ready() -> void:
 	root.add_child(_info)
 	var osm := Label.new()
 	osm.text = map_credit(CityBuilder.load_manifest())
+	osm.visible = osm.text != ""
 	osm.add_theme_font_size_override("font_size", int(18 * Settings.text_scale))
 	osm.add_theme_color_override("font_color", ThemeUtil.CREAM)
 	osm.add_theme_color_override("font_outline_color", ThemeUtil.INK)
@@ -262,15 +263,13 @@ static func mission_text(m: MissionBase) -> String:
 	return "\n".join(m.hud_lines())
 
 
-## Mention obligatoire des sources de la carte, d'après le manifeste du cartographe.
+## Crédit de la carte affiché en jeu : seulement OpenStreetMap quand le manifeste le déclare (ODbL). La carte du jeu est celle d'un village de fiction : plus de mention IGN à l'écran
+## (la source de départ reste consignée dans `LICENSES/ATTRIBUTIONS.md`). Chaîne vide = pas de crédit.
 static func map_credit(manifest: Dictionary) -> String:
-	var parts: PackedStringArray = []
 	for a in manifest.get("attribution", []):
 		if "OpenStreetMap" in a:
-			parts.append("© contributeurs OpenStreetMap")
-		elif "IGN" in a:
-			parts.append("Source : IGN")
-	return "Carte : " + (" · ".join(parts) if not parts.is_empty() else "© contributeurs OpenStreetMap")
+			return "Carte : © contributeurs OpenStreetMap"
+	return ""
 
 
 func _build_pause(root: Control) -> void:
@@ -297,7 +296,7 @@ func _build_pause(root: Control) -> void:
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
 	# Réglages audio : volumes par bus et sous-titres sonores.
-	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique (radio)", "volume_music"], ["Ambiance", "volume_ambience"]]:
+	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique", "volume_music"], ["Ambiance", "volume_ambience"]]:
 		var row := HBoxContainer.new()
 		var lab := Label.new()
 		lab.text = spec[0]
@@ -369,17 +368,6 @@ func _build_pause(root: Control) -> void:
 		if al:
 			al.set_enabled(on))
 	box.add_child(amb)
-	var cm := CheckButton.new()
-	cm.text = "Musiques personnalisées (radio, missions)"
-	cm.button_pressed = Settings.custom_music
-	cm.toggled.connect(func(on: bool):
-		Settings.custom_music = on
-		Settings.save_settings())
-	box.add_child(cm)
-	var mdir := Button.new()
-	mdir.text = "Mes musiques : ouvrir le dossier"
-	mdir.pressed.connect(func(): OS.shell_open(MusicLibrary.ensure_dirs()))
-	box.add_child(mdir)
 	var keys := Button.new()
 	keys.text = "Touches et souris"
 	keys.pressed.connect(func(): root.add_child(preload("res://ui/controls_menu.gd").new()))
@@ -503,7 +491,7 @@ func _process(_delta: float) -> void:
 				_prompt_text.text = str(r.label)
 			if me.is_driving() and me.vehicle:
 				_speed_box.visible = true
-				_speed.text = "%d km/h   ·   [R] Radio %s%s" % [int(me.vehicle.speed_kmh()), "♪" if Sfx.radio_on else "(éteinte)", "   [T] titre suivant" if Sfx.radio_on and Settings.custom_music and not MusicLibrary.tracks("radio").is_empty() else ""]
+				_speed.text = "%d km/h" % int(me.vehicle.speed_kmh())
 		_result.text = mission.result_text()
 		_next.text = _next_hint(mission)
 	_captions.text = caption_text(_caption_lines, Time.get_ticks_msec() / 1000.0) if Settings.subtitles else ""

@@ -87,7 +87,8 @@ func _run() -> void:
 	var manifest: Dictionary = Builder.load_manifest()
 	check(manifest.get("tiles", []).size() > 0, "manifeste de la ville présent")
 	var credit: String = Hud.map_credit(manifest)
-	check("IGN" in credit or "OpenStreetMap" in credit, "mention des sources")
+	check(not ("IGN" in credit), "plus de mention IGN à l'écran (la carte est celle d'un village de fiction)")
+	check(Hud.map_credit({"attribution": ["© contributeurs OpenStreetMap"]}).contains("OpenStreetMap"), "le crédit OpenStreetMap s'affiche quand le manifeste le déclare")
 
 	# --- Enseignes : collées au mur le plus proche ---
 	var carre := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
@@ -202,17 +203,6 @@ func _run() -> void:
 	check(absf(eng[0] - eng[eng.size() - 1]) < 0.1, "moteur : boucle sans clic (écart %.3f)" % absf(eng[0] - eng[eng.size() - 1]))
 	var wd: PackedFloat32Array = Synth.wind_loop()
 	check(absf(wd[0] - wd[wd.size() - 1]) < 0.1, "vent : boucle sans couture (écart %.3f)" % absf(wd[0] - wd[wd.size() - 1]))
-	var mu: PackedFloat32Array = Synth.music_pommier()
-	check(absf(mu.size() / 22050.0 - Synth.music_length()) < 0.05, "musique : %.1f s (8 mesures à 3 temps)" % (mu.size() / 22050.0))
-	var bar_len := int(mu.size() / Synth.BARS)
-	var quiet_bars := 0
-	for bar in Synth.BARS:
-		var e := 0.0
-		for i in range(bar * bar_len, (bar + 1) * bar_len):
-			e += mu[i] * mu[i]
-		if sqrt(e / bar_len) < 0.05:
-			quiet_bars += 1
-	check(quiet_bars == 0, "musique : aucune mesure silencieuse")
 	# Playlists de la battle de sono : 8 s, grosse caisse sur chaque temps, trois boucles différentes.
 	var tracks := {}
 	for id in Synth.TRACK_IDS:
@@ -230,30 +220,30 @@ func _run() -> void:
 	var M3 = load("res://scripts/world/mission_m03.gd")
 	check(is_equal_approx(M3.BEAT, 60.0 / Synth.TRACK_BPM), "rythme de la mission 3 = rythme des playlists (%.2f s)" % M3.BEAT)
 	check(LabelDeclutter.near_scale(2.0) == LabelDeclutter.MIN_SCALE and LabelDeclutter.near_scale(100.0) == 1.0 and LabelDeclutter.near_scale(4.5) == 0.5, "étiquettes : réduites de près, taille normale de loin")
-	# Musiques personnalisées : dossier de catégories, tri, titres, enchaînement, chargement (mp3 réel, wav, fichier abîmé).
+	# Bibliothèque des musiques livrées : catégories, tri, titres, enchaînement, chargement (mp3 réel, wav, fichier abîmé).
 	var mus_mroot := "user://test_musique_%d" % Time.get_ticks_usec()
-	DirAccess.make_dir_recursive_absolute(mus_mroot + "/radio")
+	DirAccess.make_dir_recursive_absolute(mus_mroot + "/titre")
 	DirAccess.make_dir_recursive_absolute(mus_mroot + "/m01")
 	var mus_old_roots: Array = MusicLibrary.roots
 	MusicLibrary.roots = [mus_mroot]
 	var mus_mp3 := FileAccess.get_file_as_bytes("res://../qa/unit/data/test.mp3")
 	for n in ["02_valse_du_pommier.mp3", "01_premier.mp3"]:
-		var mus_fm := FileAccess.open("%s/radio/%s" % [mus_mroot, n], FileAccess.WRITE)
+		var mus_fm := FileAccess.open("%s/titre/%s" % [mus_mroot, n], FileAccess.WRITE)
 		mus_fm.store_buffer(mus_mp3)
 		mus_fm.close()
-	var mus_fbad := FileAccess.open(mus_mroot + "/radio/03_abime.mp3", FileAccess.WRITE)
+	var mus_fbad := FileAccess.open(mus_mroot + "/titre/03_abime.mp3", FileAccess.WRITE)
 	mus_fbad.store_string("ceci n'est pas un mp3")
 	mus_fbad.close()
-	var mus_fnote := FileAccess.open(mus_mroot + "/radio/notes.txt", FileAccess.WRITE)
+	var mus_fnote := FileAccess.open(mus_mroot + "/titre/notes.txt", FileAccess.WRITE)
 	mus_fnote.store_string("x")
 	mus_fnote.close()
-	var mus_rl: Array = MusicLibrary.tracks("radio")
-	check(mus_rl.size() == 3 and str(mus_rl[0]).ends_with("01_premier.mp3") and MusicLibrary.tracks("m01").is_empty() and MusicLibrary.tracks("inconnue").is_empty(), "musiques perso : fichiers audio triés, le reste ignoré")
-	check(MusicLibrary.title_of(mus_rl[1]) == "valse du pommier" and MusicLibrary.title_of("/a/b/ma-chanson.ogg") == "ma-chanson", "musiques perso : titre lisible (numéro de tri retiré)")
-	check(MusicLibrary.next_after(mus_rl, mus_rl[0]) == mus_rl[1] and MusicLibrary.next_after(mus_rl, mus_rl[2]) == mus_rl[0] and MusicLibrary.next_after([], "x") == "", "musiques perso : enchaînement en boucle")
+	var mus_rl: Array = MusicLibrary.tracks("titre")
+	check(mus_rl.size() == 3 and str(mus_rl[0]).ends_with("01_premier.mp3") and MusicLibrary.tracks("m01").is_empty() and MusicLibrary.tracks("inconnue").is_empty(), "musiques livrées : fichiers audio triés, le reste ignoré")
+	check(MusicLibrary.title_of(mus_rl[1]) == "valse du pommier" and MusicLibrary.title_of("/a/b/ma-chanson.ogg") == "ma-chanson", "musiques livrées : titre lisible (numéro de tri retiré)")
+	check(MusicLibrary.next_after(mus_rl, mus_rl[0]) == mus_rl[1] and MusicLibrary.next_after(mus_rl, mus_rl[2]) == mus_rl[0] and MusicLibrary.next_after([], "x") == "", "musiques livrées : enchaînement en boucle")
 	var mp3_stream := MusicLibrary.load_stream(mus_rl[0], true)
-	check(mp3_stream is AudioStreamMP3 and mp3_stream.get_length() > 0.5 and mp3_stream.loop, "musiques perso : un vrai mp3 se charge (%.1f s, en boucle)" % (mp3_stream.get_length() if mp3_stream else 0.0))
-	check(MusicLibrary.load_stream(mus_rl[2]) == null and MusicLibrary.load_stream(mus_mroot + "/absent.mp3") == null, "musiques perso : fichier abîmé ou absent -> null, sans plantage")
+	check(mp3_stream is AudioStreamMP3 and mp3_stream.get_length() > 0.5 and mp3_stream.loop, "musiques livrées : un vrai mp3 se charge (%.1f s, en boucle)" % (mp3_stream.get_length() if mp3_stream else 0.0))
+	check(MusicLibrary.load_stream(mus_rl[2]) == null and MusicLibrary.load_stream(mus_mroot + "/absent.mp3") == null, "musiques livrées : fichier abîmé ou absent -> null, sans plantage")
 	var mus_wav := PackedByteArray()
 	mus_wav.append_array("RIFF".to_ascii_buffer())
 	mus_wav.resize(44)
@@ -270,27 +260,15 @@ func _run() -> void:
 	var mus_fw := FileAccess.open(mus_mroot + "/m01/ambiance.wav", FileAccess.WRITE)
 	mus_fw.store_buffer(mus_wav)
 	mus_fw.close()
-	check(MusicLibrary.load_stream(mus_mroot + "/m01/ambiance.wav") is AudioStreamWAV, "musiques perso : un wav 16 bits se charge")
+	check(MusicLibrary.load_stream(mus_mroot + "/m01/ambiance.wav") is AudioStreamWAV, "musiques livrées : un wav 16 bits se charge")
 	var sfx3 = root.get_node("Sfx")
-	var set3 = root.get_node("Settings")
-	set3.custom_music = true
 	sfx3.play_mission_music("m01")
-	check(sfx3.mission_category == "m01" and sfx3.counts.get("musique_m01", 0) == 1, "musiques perso : la musique de la mission se lance")
+	check(sfx3.mission_category == "m01" and sfx3.counts.get("musique_m01", 0) == 1, "musiques livrées : la musique de la mission se lance")
 	sfx3.play_mission_music("m02")
-	check(sfx3.mission_category == "" and sfx3.counts.get("musique_m02", 0) == 0, "musiques perso : pas de fichier, pas de musique (la mission garde ses sons)")
-	sfx3.set_radio(true)
-	check(sfx3.counts.get("radio_perso", 0) == 1, "musiques perso : la radio joue vos fichiers")
-	sfx3.radio_next()
-	check(sfx3.counts.get("radio_suivant", 0) == 1, "musiques perso : titre suivant")
-	sfx3.set_radio(false)
-	set3.custom_music = false
-	sfx3.set_radio(true)
-	check(sfx3.counts.get("radio_perso", 0) == 1, "musiques perso : désactivées dans les réglages, la valse d'origine reste")
-	sfx3.set_radio(false)
-	set3.custom_music = true
+	check(sfx3.mission_category == "" and sfx3.counts.get("musique_m02", 0) == 0, "musiques livrées : pas de fichier, pas de musique (la mission garde ses sons)")
 	sfx3.stop_mission_music()
 	MusicLibrary.roots = mus_old_roots
-	for sub in ["radio", "m01"]:
+	for sub in ["titre", "m01"]:
 		for f in DirAccess.get_files_at("%s/%s" % [mus_mroot, sub]):
 			DirAccess.remove_absolute("%s/%s/%s" % [mus_mroot, sub, f])
 		DirAccess.remove_absolute("%s/%s" % [mus_mroot, sub])
@@ -786,6 +764,10 @@ func _run() -> void:
 	check(tbox.end.z > 9.0 and tbox.end.z < 10.0 and tbox.position.z < -43.0 and tbox.position.z > -46.0, "m08 : l'autorail va de z = %.1f (queue) à %.1f (nez)" % [tbox.position.z, tbox.end.z])
 	check(tbox.size.x < 3.4 and tbox.size.y < 4.4 and tbox.end.y > 3.5, "m08 : gabarit de l'autorail %.1f × %.1f m (pas de pantographe)" % [tbox.size.x, tbox.size.y])
 	check(pk.train().part_count() > 300, "m08 : autorail détaillé (%d pièces)" % pk.train().part_count())
+	# Musique de mission : basse pendant une cinématique et au lancement, normale en jeu, descente plus rapide que la montée.
+	var sfx_script = load("res://scripts/audio/sfx.gd")
+	check(sfx_script.music_target_db(true, 0.0) == sfx_script.MUSIC_DB_LOW and sfx_script.music_target_db(false, 1.0) == sfx_script.MUSIC_DB_LOW, "musique : basse pendant la cinématique et juste après le lancement")
+	check(sfx_script.music_target_db(false, 0.0) == sfx_script.MUSIC_DB_GAME and sfx_script.MUSIC_DB_GAME > sfx_script.MUSIC_DB_LOW and sfx_script.MUSIC_DOWN > sfx_script.MUSIC_UP, "musique : niveau de jeu, montée progressive, descente plus vive")
 	# Pancartes des oies : chaque slogan tient dans la planche (0,56 × 0,36 m) une fois mis à l'échelle.
 	var m8sign = load("res://scripts/world/mission_m08.gd")
 	for slogan in m8sign.SLOGANS:

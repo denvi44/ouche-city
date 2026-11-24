@@ -366,38 +366,12 @@ static func bird() -> PackedFloat32Array:
 	return normalized(out, 0.4)
 
 
-# --- Musique : « Valse du Pommier » (Radio Pommiers) ------------------------------------------------
-# Composition originale en la mineur, valse musette à 132 pulsations par minute : basse sur le
-# premier temps, accords plaqués sur les deux autres, mélodie à l'anche double (deux anches
-# désaccordées pour l'effet « musette »).
-
-const BPM := 132.0
-const BEAT := 60.0 / BPM
-const BARS := 8
-
-# midi : 69 = la4. -1 = silence. Chaque entrée : [note, durée en temps]
-const MELODY := [
-	[69, 1.5], [72, 0.5], [76, 1.0],        # mesure 1 : la do mi
-	[74, 1.5], [77, 0.5], [81, 1.0],        # mesure 2 : ré fa la
-	[80, 1.5], [76, 0.5], [74, 1.0],        # mesure 3 : sol# mi ré
-	[72, 2.0], [-1, 1.0],                   # mesure 4 : do (repos)
-	[76, 1.5], [77, 0.5], [76, 1.0],        # mesure 5
-	[74, 1.5], [72, 0.5], [74, 1.0],        # mesure 6
-	[71, 1.5], [68, 0.5], [71, 1.0],        # mesure 7 : si sol# si
-	[69, 3.0],                              # mesure 8 : la
-]
-# Basse et accord par mesure : [fondamentale midi, [notes de l'accord]]
-const CHORDS := [
-	[45, [60, 64, 69]], [50, [62, 65, 69]], [52, [59, 64, 68]], [45, [60, 64, 69]],
-	[45, [60, 64, 69]], [50, [62, 65, 69]], [52, [59, 64, 68]], [45, [60, 64, 69]],
-]
-
+# --- Notes (utilisées par les playlists de la battle de sono) ---------------------------------------------------
 
 static func _hz(midi: int) -> float:
 	return 440.0 * pow(2.0, (midi - 69) / 12.0)
 
 
-## Ajoute une note d'anche à `out` à partir de `start` (s) pendant `dur` (s).
 static func _note(out: PackedFloat32Array, midi: int, start: float, dur: float, gain: float, detune := 0.006) -> void:
 	var t := _reed()
 	var f1 := _hz(midi)
@@ -414,30 +388,6 @@ static func _note(out: PackedFloat32Array, midi: int, start: float, dur: float, 
 		p2 += f2 / RATE
 		var s := float(k) / RATE
 		out[idx] += (_lookup(t, p1) + _lookup(t, p2)) * 0.5 * gain * _env(s, dur, 0.02, 0.07)
-
-
-static func music_length() -> float:
-	return BARS * 3.0 * BEAT
-
-
-static func music_pommier() -> PackedFloat32Array:
-	var out := _buf(music_length())
-	# Mélodie
-	var beat_pos := 0.0
-	for m in MELODY:
-		var dur: float = float(m[1]) * BEAT
-		if int(m[0]) >= 0:
-			_note(out, int(m[0]), beat_pos * BEAT, dur * 0.95, 0.5)
-		beat_pos += float(m[1])
-	# Accompagnement : basse (temps 1), accord (temps 2 et 3).
-	for bar in BARS:
-		var c: Array = CHORDS[bar]
-		var t0 := bar * 3.0 * BEAT
-		_note(out, int(c[0]), t0, BEAT * 0.8, 0.45, 0.002)
-		for beat in [1, 2]:
-			for nn in c[1]:
-				_note(out, int(nn) - 12, t0 + beat * BEAT, BEAT * 0.6, 0.12, 0.004)
-	return normalized(out, 0.8)
 
 
 # --- Playlists de la battle de sono (mission 03) ------------------------------------------------------

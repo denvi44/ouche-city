@@ -47,7 +47,9 @@
 12. **Végétation des packs** (demande du propriétaire) : `tools/plan_vegetation.py` calcule des positions (`gis/out/pack_vegetation.json`, `make veg` puis `make city`) : touffes d'herbe, pierres, champignons sur le sol libre, haies de bocage (buissons) et clôtures de bois le long des routes
     de campagne (plus de 16 m de tout bâtiment), clôtures de verger, arbres tordus/mousses/roches au bord des plans d'eau et de la mare des oies. `PackVegetation` (`game/scripts/world/pack_vegetation.gd`) les instancie en `MultiMesh` par carreaux de 50 m avec portée de visibilité ;
     shader `toon_atlas.gdshader` + contour du jeu. **Sans les packs** (`make packs`, dépôt privé) la ville garde sa végétation d'origine. Test : `qa/unit/test_pack_vegetation.py` (rien dans bâtiment/chaussée/eau, budget d'instances, déterminisme).
-13. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
+13. **Musique et radio** (demandes du propriétaire) : la musique de mission démarre à bas niveau pendant la cinématique d'introduction et monte quand le jeu reprend la main (`Sfx._process`, `music_target_db`, testé) ; **retirés** : « mettre sa propre musique »
+    (dossier utilisateur, bouton et réglage), **la radio des véhicules** (touches R/T, tableau de bord, valse synthétisée) ; restent les musiques livrées (`game/assets/musique_perso/`, voir `docs/musiques-perso.md`). Les actions `radio_toggle` et `radio_next` n'existent plus.
+14. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
 
 ## Missions bonus 10 à 29 (moteur générique) — comment ça marche
 - **Source de vérité : `tools/gen_bonus_missions.py`** (spécifications Python : lieux, étapes, répliques, cinématiques). Il écrit `missions/mNN_*.json`, `narrative/dialogues/mNN_*.yarn`,

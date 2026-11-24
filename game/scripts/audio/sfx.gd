@@ -66,7 +66,6 @@ const POOL_3D := 12
 var enabled := true             ## faux en mode headless : on journalise sans jouer
 var played: Array[String] = []  ## derniers sons demandés (tests, sous-titres)
 var counts := {}                ## nombre de fois où chaque son a été demandé (tests)
-var radio_on := false
 var onoma_log: Array[String] = []     ## dernières onomatopées émises (tests)
 var _onoma_t := {}
 var _onoma_last := -100.0
@@ -74,13 +73,14 @@ var _onoma_last := -100.0
 var _cache := {}
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _pool_3d: Array[AudioStreamPlayer3D] = []
-var _music_player: AudioStreamPlayer
-var _music_stream: AudioStreamWAV
-var _music_thread: Thread
-var _music_pending := false
-var _radio_player: AudioStreamPlayer
-var _radio_track := ""                 ## fichier en cours sur la radio personnalisée
 var _mission_player: AudioStreamPlayer
+## Fondu de la musique de mission : basse pendant les cinématiques (elle démarre dès l'introduction), elle monte quand le jeu reprend la main (et redescend à la cinématique de fin).
+const MUSIC_DB_LOW := -26.0
+const MUSIC_DB_GAME := -9.0
+const MUSIC_UP := 3.5                 ## dB/s à la montée (≈ 5 s de -26 à -9 dB)
+const MUSIC_DOWN := 14.0              ## dB/s à la descente
+var _music_wait := 0.0                ## délai laissé à la cinématique d'introduction pour démarrer avant de monter
+var _music_start_low := false
 var mission_category := ""            ## catégorie de musique d'ambiance en cours (tests)
 var _mission_track := ""
 
@@ -105,9 +105,6 @@ func _ready() -> void:
 		p.max_distance = 140.0
 		add_child(p)
 		_pool_3d.append(p)
-	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = "Musique"
-	add_child(_music_player)
 	apply_volumes()
 
 
@@ -236,54 +233,6 @@ func make_loop(kind: String, volume_db := -8.0) -> AudioStreamPlayer3D:
 	return p
 
 
-# --- Radio Pommiers ---------------------------------------------------------------------------------
-
-## Allume ou éteint la radio de la camionnette (« Valse du Pommier », ou vos mp3 du dossier « radio »).
-func set_radio(on: bool) -> void:
-	radio_on = on
-	var tag := "radio_on" if on else "radio_off"
-	counts[tag] = counts.get(tag, 0) + 1
-	played.append(tag)
-	var custom := _custom_radio_list()
-	if on and Settings.subtitles and custom.is_empty():
-		caption.emit("[Radio Pommiers : valse musette]", 3.0)
-	_apply_mission_pause()
-	if on and not custom.is_empty():
-		counts["radio_perso"] = counts.get("radio_perso", 0) + 1
-		_radio_track = _radio_track if _radio_track in custom else custom[0]
-		_play_radio_track()
-		return
-	if not enabled:
-		return
-	if _radio_player:
-		_radio_player.stop()
-	if on:
-		if _music_stream == null:
-			if not _music_pending:
-				_music_pending = true
-				_music_thread = Thread.new()
-				_music_thread.start(_generate_music)
-		else:
-			_music_player.play()
-	else:
-		_music_player.stop()
-
-
-func _generate_music() -> void:
-	var samples := Synth.music_pommier()
-	_music_ready.call_deferred(samples)
-
-
-func _music_ready(samples: PackedFloat32Array) -> void:
-	_music_thread.wait_to_finish()
-	_music_stream = Synth.to_stream(samples, true)
-	_music_pending = false
-	_music_player.stream = _music_stream
-	_music_player.volume_db = -6.0
-	if radio_on:
-		_music_player.play()
-
-
 ## Playlist de la battle de sono (mission 03) : boucle de 8 s, générée une fois puis gardée.
 const TRACK_CAPTIONS := {"musette_remix": "[Sono : musette remixée]", "techno_foraine": "[Sono : techno foraine]", "tube_ete_2003": "[Sono : tube de l'été 2003]"}
 ## Décalage (s) du 1er temps de « Under A Thousand Suns » : on démarre la lecture un peu plus loin pour que les temps tombent sur la grille du jeu.
@@ -320,9 +269,9 @@ func play_track(id: String) -> void:
 	_track_player.volume_db = TRACK_DB_QUIET
 	_apply_mission_pause()
 	# Musique des manches : « m03_rythme » (la même pour toutes les playlists) ou, à défaut, celle de la playlist choisie.
-	var perso: Array = MusicLibrary.tracks("m03_rythme") if Settings.custom_music else []
+	var perso: Array = MusicLibrary.tracks("m03_rythme")
 	var shared := not perso.is_empty()
-	if not shared and Settings.custom_music:
+	if not shared:
 		perso = MusicLibrary.tracks("m03_" + id)
 	if not perso.is_empty():
 		counts["track_perso"] = counts.get("track_perso", 0) + 1
@@ -344,54 +293,17 @@ func stop_track() -> void:
 		_track_player.stop()
 
 
-func toggle_radio() -> void:
-	set_radio(not radio_on)
-
-
-# --- Musiques personnalisées (dossier « musique » du joueur) ------------------------------------------------------------------
-
-func _custom_radio_list() -> Array:
-	return MusicLibrary.tracks("radio") if Settings.custom_music else []
-
-
-## Titre suivant de la radio personnalisée (sans effet si la radio est éteinte ou n'a pas de fichiers).
-func radio_next() -> void:
-	var list := _custom_radio_list()
-	if not radio_on or list.is_empty():
-		return
-	_radio_track = MusicLibrary.next_after(list, _radio_track)
-	counts["radio_suivant"] = counts.get("radio_suivant", 0) + 1
-	_play_radio_track()
-
-
-func _play_radio_track() -> void:
-	if Settings.subtitles and _radio_track != "":
-		caption.emit("[Radio : %s]" % MusicLibrary.title_of(_radio_track), 3.0)
-	if not enabled:
-		return
-	var st := MusicLibrary.load_stream(_radio_track)
-	if st == null:
-		# Fichier illisible : on l'écarte et on passe au suivant, sinon on retombe sur la valse d'origine.
-		counts["radio_illisible"] = counts.get("radio_illisible", 0) + 1
-		return
-	if _radio_player == null:
-		_radio_player = AudioStreamPlayer.new()
-		_radio_player.bus = "Musique"
-		_radio_player.volume_db = -4.0
-		_radio_player.finished.connect(func(): if radio_on: radio_next())
-		add_child(_radio_player)
-	_music_player.stop()
-	_radio_player.stream = st
-	_radio_player.play()
-
+# --- Musique d'ambiance des missions (fichiers livrés avec le jeu) ---------------------------------------------------------------
 
 ## Musique d'ambiance d'une mission (ou « titre ») : les fichiers du dossier de la catégorie, en boucle sur la liste.
 func play_mission_music(category: String) -> void:
 	stop_mission_music()
-	var list: Array = MusicLibrary.tracks(category) if Settings.custom_music else []
+	var list: Array = MusicLibrary.tracks(category)
 	if list.is_empty():
 		return
 	mission_category = category
+	_music_wait = 2.5
+	_music_start_low = true
 	_mission_track = list[0]
 	counts["musique_" + category] = counts.get("musique_" + category, 0) + 1
 	played.append("musique_" + category)
@@ -419,8 +331,25 @@ func _play_mission_track() -> void:
 		add_child(_mission_player)
 	_mission_player.stream = st
 	_mission_player.stream_paused = false
+	if _music_start_low:                  # la musique démarre à bas niveau (cinématique d'introduction) et monte ensuite
+		_mission_player.volume_db = MUSIC_DB_LOW
+		_music_start_low = false
 	_mission_player.play()
 	_apply_mission_pause()
+
+
+## Niveau visé (dB) de la musique de mission : bas pendant une cinématique ou juste après le lancement, normal en jeu.
+static func music_target_db(cinematic: bool, wait: float) -> float:
+	return MUSIC_DB_LOW if (cinematic or wait > 0.0) else MUSIC_DB_GAME
+
+
+func _process(delta: float) -> void:
+	if _mission_player == null or not _mission_player.playing:
+		return
+	_music_wait = maxf(_music_wait - delta, 0.0)
+	var target := music_target_db(CinematicPlayer.active, _music_wait)
+	var cur := _mission_player.volume_db
+	_mission_player.volume_db = move_toward(cur, target, (MUSIC_UP if target > cur else MUSIC_DOWN) * delta)
 
 
 func stop_mission_music() -> void:
@@ -430,7 +359,7 @@ func stop_mission_music() -> void:
 		_mission_player.stop()
 
 
-## La musique d'ambiance se tait pendant la radio du véhicule ou la battle de sono.
+## La musique d'ambiance se tait pendant la battle de sono.
 func _apply_mission_pause() -> void:
 	if _mission_player:
-		_mission_player.stream_paused = radio_on or current_track != ""
+		_mission_player.stream_paused = current_track != ""

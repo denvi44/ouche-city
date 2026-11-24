@@ -26,7 +26,7 @@ godot --path game -- --join=192.168.1.20    # rejoindre
 godot --headless --path game -- --server    # serveur dédié (ou : make server)
 ```
 
-Contrôles : ZQSD/WASD (position physique), souris, Espace (sauter ; frein à main en voiture), Maj (sprinter ; turbo en voiture), E (interagir), H (klaxon), R (radio), 1 à 5 (choix), Échap (pause : volumes, sous-titres, ouvrir aux amis).
+Contrôles : ZQSD/WASD (position physique), souris, Espace (sauter ; frein à main en voiture), Maj (sprinter ; turbo en voiture), E (interagir), H (klaxon), 1 à 5 (choix), Échap (pause : volumes, sous-titres, ouvrir aux amis).
 
 ## Produire la ville
 

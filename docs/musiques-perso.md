@@ -1,30 +1,22 @@
-# Musiques personnalisées
+# Musiques de mission
 
-Le jeu lit vos fichiers **mp3, ogg ou wav** sans reconstruction : on les dépose dans un dossier, un sous-dossier par usage.
-
-## Où les mettre
-
-Dans le menu principal ou le menu pause : **« Mes musiques (ouvrir le dossier) »** crée le dossier (avec un mode d'emploi) et l'ouvre.
-Chemin réel : `~/Library/Application Support/Godot/app_userdata/<nom du jeu>/musique/` sur Mac, `%APPDATA%\Godot\app_userdata\<nom du jeu>\musique\` sous Windows.
+**Retiré (24 nov. 2026, demande du propriétaire)** : la fonction « mettre sa propre musique » (dossier du joueur, bouton « Mes musiques », réglage « Musiques personnalisées ») et la **radio des véhicules** (touches R et T, indicateur dans le tableau de bord, valse synthétisée « Radio Pommiers »).
+Il ne reste que les musiques **livrées avec le jeu** : on dépose des fichiers **mp3, ogg ou wav** dans `game/assets/musique_perso/<sous-dossier>/` ; Godot les importe et ils sont inclus dans les builds. Ne les versionnez **que** si vous avez les droits de diffusion (voir `LICENSES/ATTRIBUTIONS.md`).
 
 | Sous-dossier | Usage |
 | --- | --- |
-| `radio/` | radio du véhicule : **R** marche/arrêt, **T** (RB sur manette) titre suivant ; les titres s'enchaînent |
 | `titre/` | écran titre |
-| `m01/` … `m08/` | musique d'ambiance de la mission (se tait pendant la radio et la battle de sono) |
-| `m03_rythme/` | musique des manches de rythme de la battle de sono, **la même pour toute la mission 3** (elle doit être à 128 BPM, grosse caisse sur le premier temps) |
+| `m01/` … `m08/` | musique d'ambiance de la mission (se tait pendant la battle de sono) |
+| `m03_rythme/` | musique des manches de rythme de la battle de sono, **la même pour toute la mission 3** (128 BPM, grosse caisse sur le premier temps) |
 | `m03_musette_remix/`, `m03_techno_foraine/`, `m03_tube_ete_2003/` | une musique par playlist, utilisée seulement si `m03_rythme/` est vide |
 
-Les titres passent dans l'ordre alphabétique (préfixez `01_`, `02_`…). Un fichier illisible est ignoré. Pas de fichier = musique d'origine du jeu.
-Réglage : « Musiques personnalisées » dans le menu pause (désactive tout d'un coup).
+Les titres passent dans l'ordre alphabétique (préfixez `01_`, `02_`…). Un fichier illisible est ignoré. Pas de fichier = pas de musique d'ambiance (la mission garde ses sons).
 
-## Fichiers livrés avec le jeu
-
-On peut aussi placer des fichiers dans `game/assets/musique_perso/<sous-dossier>/` (même structure) : ils sont importés par Godot et inclus dans les builds. Ne les versionnez **que** si vous avez les droits de diffusion (voir `LICENSES/ATTRIBUTIONS.md`) ; sinon gardez-les dans le dossier utilisateur.
+**Niveau sonore** : la musique de mission démarre **à bas niveau pendant la cinématique d'introduction**, puis **monte progressivement quand le jeu reprend la main** ; elle rebaisse vite quand une cinématique (de fin) démarre (`Sfx.music_target_db`, `Sfx._process`).
 
 ## Technique
 
-`game/scripts/audio/music_library.gd` (recherche, titres, chargement) ; `Sfx.play_mission_music`, `Sfx.set_radio`, `Sfx.radio_next` (`sfx.gd`). Tests : `qa/unit/run_gdscript_tests.gd` (mp3 réel dans `qa/unit/data/test.mp3`).
+`game/scripts/audio/music_library.gd` (recherche, titres, chargement) ; `Sfx.play_mission_music` (`sfx.gd`). Tests : `qa/unit/run_gdscript_tests.gd` (mp3 réel dans `qa/unit/data/test.mp3`).
 
 ## Musiques livrées avec le jeu (état actuel)
 
