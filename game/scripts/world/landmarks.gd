@@ -173,7 +173,7 @@ static func _mairie(w_in: float, d_in: float, label: String) -> Dictionary:
 					k.add_box(Vector3(1.35, 1.95, 0.08), Vector3(x, y + 0.9, face * (d / 2.0 + 0.01)), WHITE)
 	# Toit mansardé en ardoise, lucarnes, souches de cheminée.
 	for s in [-1.0, 1.0]:
-		k.add_box(Vector3(w + 1.0, 0.3, d / 2.0 / cos(0.62) + 0.8), Vector3(0, 11.2 + tan(0.62) * d / 4.0, s * d / 4.0), SLATE, Vector3(-s * 0.62, 0, 0))
+		k.add_box(Vector3(w + 1.0, 0.3, d / 2.0 / cos(0.62) + 0.8), Vector3(0, 11.2 + tan(0.62) * d / 4.0, s * d / 4.0), SLATE, Vector3(s * 0.62, 0, 0))
 	k.add_box(Vector3(w + 0.6, 0.3, 0.4), Vector3(0, 11.2 + tan(0.62) * d / 2.0 + 0.2, 0), IRON)
 	for i in 5:
 		var x := -w / 2.0 + 2.6 + float(i) * (w - 5.2) / 4.0
@@ -211,7 +211,7 @@ static func _ecole(w_in: float, d_in: float, label: String) -> Dictionary:
 	var ang := 0.42
 	if long_x:
 		for s in [-1.0, 1.0]:
-			k.add_box(Vector3(w + 1.0, 0.22, (d / 2.0 + 0.6) / cos(ang)), Vector3(0, h + 0.3 + tan(ang) * d / 4.0, s * d / 4.0), TILE_RED, Vector3(-s * ang, 0, 0))
+			k.add_box(Vector3(w + 1.0, 0.22, (d / 2.0 + 0.6) / cos(ang)), Vector3(0, h + 0.3 + tan(ang) * d / 4.0, s * d / 4.0), TILE_RED, Vector3(s * ang, 0, 0))
 	else:
 		for s in [-1.0, 1.0]:
 			k.add_box(Vector3((w / 2.0 + 0.6) / cos(ang), 0.22, d + 1.0), Vector3(s * w / 4.0, h + 0.3 + tan(ang) * w / 4.0, 0), TILE_RED, Vector3(0, 0, -s * ang))
