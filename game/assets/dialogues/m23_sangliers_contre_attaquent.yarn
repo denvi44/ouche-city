@@ -1,0 +1,38 @@
+// Les sangliers contre-attaquent — dialogues de la mission 23 (générés par tools/gen_bonus_missions.py).
+title: m23_intro
+---
+Gégé: Les sangliers contre-attaquent. Vous êtes le meneur de harde. #line:m23_intro_01
+Un Parisien: Oh, la jolie nature. Prenez une photo. #line:m23_intro_02
+===
+title: m23_pique_nique
+---
+Kévin Radio: Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls. #line:m23_pique_nique_01
+===
+title: m23_oups
+---
+Gégé: Raté. #line:m23_oups_01
+===
+title: m23_repel
+---
+Gégé: Hop. #line:m23_repel_01
+===
+title: m23_item
+---
+Gégé: Hop. #line:m23_item_01
+===
+title: m23_catch
+---
+Un Parisien: Au secours ! Mon sandwich ! #line:m23_catch_01
+===
+title: m23_hit
+---
+Gégé: Hop. #line:m23_hit_01
+===
+title: m23_done
+---
+Un Parisien: Les cars repartent. On a oublié les chaises. #line:m23_done_01
+===
+title: m23_failed
+---
+Une Parisienne: On reste déjeuner. L'ambiance est conviviale. #line:m23_failed_01
+===

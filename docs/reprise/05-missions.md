@@ -28,3 +28,30 @@ Toutes : pas de voix, pas d'animations de scène ; cinématiques = caméra + lé
 ## Histoire et enchaînement
 Voir `narrative/histoire.md` : fil rouge du Label, calendrier (samedi → vendredi), scènes `bridge` entre missions et `m08_epilogue`.
 Mission 3 : à l'entrée dans la première manche, `hud_lines` affiche « Comment jouer » ; `PICK_FIRST` = 20 s, `PICK_TIME` = 10 s.
+
+
+## Missions bonus 10 à 28
+Mission 17 « Le Picogny FC » : script dédié (`missions/mission_m17.gd`), stade, buvette, seconde mi-temps en cinématique ; tests `run_m17_tests.gd`, `m17_flow.gd`, bot `m17_playtest.gd`.
+Les autres sont **générées** par `tools/gen_bonus_missions.py` et jouées par le moteur `mission_generic.gd` (détail, chaîne de génération et limites : `10-etat-courant.md`).
+Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18 après 17. Menu : liste « Choisir une mission » (défilante).
+
+| # | Mission | Étapes (`id` (genre)) | Héros | Temps total des étapes | Fautes max |
+| --- | --- | --- | --- | --- | --- |
+| 10 | La foire aux fromages | `fromages` (collect) → `jury` (goto) | gege | 380 s | 4 |
+| 11 | Course de tracteurs | `slalom` (goto) → `corde` (rhythm) | gege | 200 s | 4 |
+| 12 | L'Inspectrice débarque | `cacher` (stealth) | ginette | 300 s | 4 |
+| 13 | La nuit des lanternes | `lanternes` (collect) → `colline` (goto) → `feu` (rhythm) | ginette | 540 s | 9 |
+| 14 | Le tir de slip | `tirs` (stealth) | kevin | 300 s | 3 |
+| 15 | Splinter Tuning | `casse` (stealth) | kevin | 470 s | 2 |
+| 16 | Dylan veut ses pièces | `voleurs` (defend) → `salve` (rhythm) | kevin | 120 s | 5 |
+| 18 | Miss Patelin 2027 | `calendrier` (collect) | gege | 600 s | 6 |
+| 19 | Top à la vachette | `drapeau` (goto) → `course` (goto) | gege | 240 s | 6 |
+| 20 | C'est pas mon soutif ! | `indices` (collect) → `lavoir` (goto) → `revelation` (rhythm) | ginette | 450 s | 5 |
+| 21 | Kenavo again ! | `buvette` (defend) | gege | 150 s | 5 |
+| 22 | Pastèque en piqué | `pasteques` (collect) → `tir` (shoot) | kevin_radio | 320 s | 5 |
+| 23 | Les sangliers contre-attaquent | `pique_nique` (chase) | gege | 150 s | 5 |
+| 24 | Ta mère la caissière | `caisse` (rhythm) → `vol` (defend) | ginette | 110 s | 5 |
+| 25 | Savonnette les Bains | `poussee` (rhythm) → `descente` (goto) | kevin | 90 s | 5 |
+| 26 | Frouch Beach | `serviettes` (stealth) | gege | 300 s | 4 |
+| 27 | DJ Musette | `mix` (rhythm) → `feu` (rhythm) | kevin_radio | 0 s | 6 |
+| 28 | Kikinoa Clash | `vague1` (defend) → `vague2` (defend) | gege | 240 s | 6 |

@@ -1,0 +1,212 @@
+{
+  "id": "m14_tir_de_slip",
+  "title": "Le tir de slip",
+  "hero": "kevin",
+  "requires": [
+    "m13_nuit_des_lanternes"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "La kermesse bat son plein. Kévin a parié avec Dylan qu'il pouvait « remonter » le slip de cinq personnes sans se faire repérer. Slapstick pur : un « OUILLE ! », un petit bond, et tout le monde finit par en rire au repas du soir.",
+  "roles": [
+    "farceur",
+    "guetteur"
+  ],
+  "companions": {
+    "farceur": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "tirs",
+      "type": "stealth",
+      "events": [
+        "stealth_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "place_fete",
+      "off": [
+        -16.0,
+        14.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "tirs",
+        "kind": "stealth",
+        "text": "Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)",
+        "items": [
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                -5.2,
+                -3.2
+              ]
+            },
+            "label": "Père Bernard",
+            "k": "npc",
+            "col": "#7a6f55",
+            "act": "Père Bernard : « OUILLE ! » (il en rira ce soir)."
+          },
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                10.0,
+                -10.0
+              ]
+            },
+            "label": "Josette",
+            "k": "npc",
+            "col": "#a05a8c",
+            "act": "Josette : « OUILLE ! » Petit bond, grand sourire."
+          },
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                14.0,
+                6.0
+              ]
+            },
+            "label": "Le gendarme",
+            "k": "npc",
+            "col": "#2c4a7a",
+            "act": "Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti."
+          },
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                -14.0,
+                10.0
+              ]
+            },
+            "label": "Mme Hubert",
+            "k": "npc",
+            "col": "#6b9a5a",
+            "act": "Mme Hubert : « OUILLE ! » Elle a reconnu Kévin, elle rira plus tard."
+          },
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                2.0,
+                14.0
+              ]
+            },
+            "label": "Tonton Gégé",
+            "k": "npc",
+            "col": "#8b5a2b",
+            "act": "Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"
+          }
+        ],
+        "guards": [
+          {
+            "label": "Témoin n°1",
+            "path": [
+              {
+                "poi": "place_fete",
+                "off": [
+                  -14.0,
+                  0.0
+                ]
+              },
+              {
+                "poi": "place_fete",
+                "off": [
+                  6.0,
+                  -4.0
+                ]
+              },
+              {
+                "poi": "place_fete",
+                "off": [
+                  12.0,
+                  12.0
+                ]
+              }
+            ],
+            "speed": 1.3,
+            "range": 9,
+            "cone": 64,
+            "col": "#c0392b",
+            "phase": 0.0
+          },
+          {
+            "label": "Témoin n°2",
+            "path": [
+              {
+                "poi": "place_fete",
+                "off": [
+                  14.0,
+                  0.0
+                ]
+              },
+              {
+                "poi": "place_fete",
+                "off": [
+                  -6.0,
+                  12.0
+                ]
+              },
+              {
+                "poi": "place_fete",
+                "off": [
+                  -13.4,
+                  -9.4
+                ]
+              }
+            ],
+            "speed": 1.1,
+            "range": 9,
+            "cone": 64,
+            "col": "#c0392b",
+            "phase": 9
+          }
+        ],
+        "time": 300,
+        "verb": "Remonter le slip de",
+        "alert_rate": 50,
+        "intro_log": "Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos."
+      }
+    ],
+    "max_mistakes": 3,
+    "done_text": "Mission accomplie : Le tir de slip.",
+    "failed_text": "Mission ratée : Le tir de slip."
+  }
+}

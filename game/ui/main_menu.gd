@@ -136,7 +136,8 @@ func _build() -> void:
 	# Missions : repliées par défaut (la partie « Continuer » suffit à la plupart des joueurs).
 	var missions := VBoxContainer.new()
 	missions.add_theme_constant_override("separation", 8)
-	missions.visible = false
+	missions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	missions.visible = false                      # 28 missions : le menu entier défile déjà
 	var toggle := Button.new()
 	toggle.text = "Choisir une mission  ▾"
 	toggle.pressed.connect(func():
@@ -158,7 +159,7 @@ func _build() -> void:
 	for ek in MissionRegistry.keys():                     # missions bonus : ouvertes quand la mission demandée est terminée
 		var ok2: bool = Progress.is_done(MissionRegistry.requires(ek))
 		var btn2 := Button.new()
-		btn2.text = ("Solo : %s (mission %d)" % [MissionRegistry.title(ek), int(str(ek).substr(1))]) if ok2 else ("Mission %d : terminez d'abord le siège des Bretons" % int(str(ek).substr(1)))
+		btn2.text = ("Solo : %s (mission %d)" % [MissionRegistry.title(ek), int(str(ek).substr(1))]) if ok2 else ("Mission %d : terminez d'abord la mission précédente" % int(str(ek).substr(1)))
 		btn2.disabled = not ok2
 		btn2.pressed.connect(func():
 			Net.mission_id = ek

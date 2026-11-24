@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m19_done",
+  "mission": "m19",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          -12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "Titine est rentrée au pré. Elle a mangé le drapeau. Ce n'est pas grave."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je n'avais jamais couru aussi vite. Ni aussi mal."
+      }
+    }
+  ]
+}

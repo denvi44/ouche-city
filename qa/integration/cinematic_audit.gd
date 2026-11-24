@@ -21,12 +21,16 @@ func check(cond: bool, label: String) -> bool:
 
 
 func _run() -> void:
-	create_timer(300.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
+	create_timer(1200.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
 	var world = null
 	var anchors := {}
 	var space: PhysicsDirectSpaceState3D
 	var count := 0
-	for m in ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m17"]:
+	var all_m := ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m17"]
+	for n in range(10, 29):
+		if n != 17:
+			all_m.append("m%d" % n)
+	for m in all_m:
 		# Un monde par mission : les décors de mission (supermarché, scène, enclos…) ne sont construits que pour la mission active.
 		if world:
 			world.queue_free()
@@ -47,7 +51,7 @@ func _run() -> void:
 		for w in IDS:
 			var d := CinematicPlayer.load_def("%s_%s" % [m, w])
 			if d.is_empty():
-				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and m in ["m08", "m09", "m17"]) or (w == "epilogue" and not (m in ["m08", "m09"])) or (w.begins_with("barrage_") and m != "m01") or (w.begins_with("scene_") and m != "m17")
+				var facultative: bool = w == "failed" or w == "launch" and m != "m09" or (w == "bridge" and (m in ["m08", "m09", "m17"] or int(m.substr(1)) >= 10)) or (w == "epilogue" and not (m in ["m08", "m09"])) or (w.begins_with("barrage_") and m != "m01") or (w.begins_with("scene_") and m != "m17")
 				check(facultative, "%s_%s : absente (facultatives : failed, bridge de la dernière mission, epilogue des autres)" % [m, w])
 				continue
 			count += 1

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m16_failed",
+  "mission": "m16",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mes pièces ! Et merci pour le parfum de la vache."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Marguerite, la prochaine fois, vise."
+      }
+    }
+  ]
+}

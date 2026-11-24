@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m26_intro",
+  "mission": "m26",
+  "when": "intro",
+  "title": "Frouch Beach",
+  "subtitle": "serviettes en danger",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "etang_oies",
+        "off": [
+          -13.8,
+          9.0,
+          19.7
+        ]
+      },
+      "look": {
+        "at": "etang_oies",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "La plage, c'est comme la cave : ça ne se partage pas."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "etang_oies",
+        "off": [
+          14.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "etang_oies",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Un Parisien",
+        "text": "Chérie, mets de la crème, le soleil est fort."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "etang_oies",
+        "off": [
+          -8.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "etang_oies",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Quand ils vont à l'eau, on vide la plage."
+      }
+    }
+  ]
+}

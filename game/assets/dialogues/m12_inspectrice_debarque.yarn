@@ -1,0 +1,38 @@
+// L'Inspectrice débarque — dialogues de la mission 12 (générés par tools/gen_bonus_missions.py).
+title: m12_intro
+---
+Ginette: L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé. #line:m12_intro_01
+Gégé: Je suis très caché. C'est juste moi qui dépasse. #line:m12_intro_02
+===
+title: m12_cacher
+---
+Kévin Radio: Inspectrice en approche : cône de vision large. Restez derrière les murs ! #line:m12_cacher_01
+===
+title: m12_oups
+---
+L'Inspectrice: Pardon ? Qu'est-ce que c'est que ce bruit de cloche ? #line:m12_oups_01
+===
+title: m12_repel
+---
+Ginette: Rien à voir, madame. #line:m12_repel_01
+===
+title: m12_item
+---
+Ginette: Planqué. Ni vu ni connu. #line:m12_item_01
+===
+title: m12_catch
+---
+Ginette: Voilà. #line:m12_catch_01
+===
+title: m12_hit
+---
+Ginette: Voilà. #line:m12_hit_01
+===
+title: m12_done
+---
+L'Inspectrice: Tout est en ordre. C'est suspect, mais en ordre. #line:m12_done_01
+===
+title: m12_failed
+---
+L'Inspectrice: Une oie avec un tablier. Je note. #line:m12_failed_01
+===

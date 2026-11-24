@@ -93,7 +93,7 @@ func _run() -> void:
 	var yaw0: float = van.rotation.y
 	van.forced_input = {"move": Vector2(1, -1), "jump": false}
 	await frames(60)
-	check(van.rotation.y < yaw0 - 0.05, "braquage à droite : le lacet diminue")
+	check(angle_difference(yaw0, van.rotation.y) < -0.05, "braquage à droite : le lacet diminue (%.2f -> %.2f, vitesse %.1f)" % [yaw0, van.rotation.y, van.speed])
 	van.forced_input = {"move": Vector2(0, 0), "jump": true}
 	await frames(120)
 	check(absf(van.speed) < 0.5, "frein à main : arrêt")

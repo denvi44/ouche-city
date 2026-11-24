@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m14_intro",
+  "mission": "m14",
+  "when": "intro",
+  "title": "Le tir de slip",
+  "subtitle": "discrètement",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -21.1,
+          9.0,
+          8.6
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Cinq slips, cinq personnes, zéro témoin. Pari tenu."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Je prends les paris. Mais je ne regarde pas : c'est une affaire entre adultes consentants."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -10.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Et au repas du soir, tout le monde en rira. Ça, c'est la règle de Frouch."
+      }
+    }
+  ]
+}

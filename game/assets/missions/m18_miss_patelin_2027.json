@@ -1,0 +1,260 @@
+{
+  "id": "m18_miss_patelin_2027",
+  "title": "Miss Patelin 2027",
+  "hero": "gege",
+  "requires": [
+    "m17_picogny_fc"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Pour financer le toit de l'église, le comité des fêtes sort son calendrier de charité : douze dames du village, une par mois, dans des poses de plage rétro. Le joueur est le photographe : il retrouve les douze Miss et prend la photo du mois. Elles mènent la danse, et l'équipe est dépassée.",
+  "roles": [
+    "photographe",
+    "assistant"
+  ],
+  "companions": {
+    "photographe": "gege",
+    "assistant": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "calendrier",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 1,
+      "time": 0.75
+    },
+    "silver": {
+      "mistakes": 3
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "comite_fetes",
+      "off": [
+        12.0,
+        4.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "calendrier",
+        "kind": "collect",
+        "text": "Retrouvez les douze Miss du village et prenez la photo du mois",
+        "items": [
+          {
+            "at": {
+              "poi": "comite_fetes",
+              "off": [
+                -6.0,
+                -8.0
+              ]
+            },
+            "label": "Miss Janvier",
+            "k": "npc",
+            "col": "#c0392b",
+            "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"
+          },
+          {
+            "at": {
+              "poi": "mairie",
+              "off": [
+                14.0,
+                10.0
+              ]
+            },
+            "label": "Miss Février",
+            "k": "npc",
+            "col": "#d35400",
+            "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
+          },
+          {
+            "at": {
+              "poi": "eglise",
+              "off": [
+                -7.0,
+                13.2
+              ]
+            },
+            "label": "Miss Mars",
+            "k": "npc",
+            "col": "#16a085",
+            "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"
+          },
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                8.0,
+                -8.0
+              ]
+            },
+            "label": "Miss Avril",
+            "k": "npc",
+            "col": "#8e44ad",
+            "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »"
+          },
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                12.0,
+                -4.0
+              ]
+            },
+            "label": "Miss Mai",
+            "k": "npc",
+            "col": "#2980b9",
+            "act": "Miss Mai a apporté son propre transat. Flash !"
+          },
+          {
+            "at": {
+              "poi": "cave_gege",
+              "off": [
+                8.0,
+                6.0
+              ]
+            },
+            "label": "Miss Juin",
+            "k": "npc",
+            "col": "#27ae60",
+            "act": "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait."
+          },
+          {
+            "at": {
+              "poi": "fete_pomme",
+              "off": [
+                -9.4,
+                8.6
+              ]
+            },
+            "label": "Miss Juillet",
+            "k": "npc",
+            "col": "#f39c12",
+            "act": "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
+          },
+          {
+            "at": {
+              "poi": "poulailler_ginette",
+              "off": [
+                3.2,
+                -5.2
+              ]
+            },
+            "label": "Miss Août",
+            "k": "npc",
+            "col": "#e84393",
+            "act": "Miss Août pose avec une poule. La poule a l'air consentante."
+          },
+          {
+            "at": {
+              "poi": "wc_publics",
+              "off": [
+                -6.0,
+                -6.0
+              ]
+            },
+            "label": "Miss Septembre",
+            "k": "npc",
+            "col": "#00b894",
+            "act": "Miss Septembre pose à côté des WC : « Pas de commentaire. »"
+          },
+          {
+            "at": {
+              "poi": "college_bocage",
+              "off": [
+                10.0,
+                8.0
+              ]
+            },
+            "label": "Miss Octobre",
+            "k": "npc",
+            "col": "#e17055",
+            "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux."
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                -2.0,
+                -8.0
+              ]
+            },
+            "label": "Miss Novembre",
+            "k": "npc",
+            "col": "#0984e3",
+            "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"
+          },
+          {
+            "at": {
+              "poi": "garage_kevin",
+              "off": [
+                -8.0,
+                -8.0
+              ]
+            },
+            "label": "Miss Décembre",
+            "k": "npc",
+            "col": "#6c5ce7",
+            "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !"
+          }
+        ],
+        "time": 600,
+        "verb": "Photographier",
+        "pests": [
+          {
+            "label": "Photobomb de Dylan",
+            "from": {
+              "poi": "cour_dylan",
+              "off": [
+                1.4,
+                1.4
+              ]
+            },
+            "to": "player",
+            "speed": 2.2,
+            "every": 40,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#8e44ad",
+            "total": 999,
+            "repel": true,
+            "hit_text": "Dylan s'est mis dans le cadre en faisant les cornes !",
+            "repel_text": "Dylan est sorti du cadre."
+          }
+        ],
+        "intro_log": "Douze dames, douze mois, un seul photographe. Chacune a ses exigences."
+      }
+    ],
+    "max_mistakes": 6,
+    "done_text": "Mission accomplie : Miss Patelin 2027.",
+    "failed_text": "Mission ratée : Miss Patelin 2027."
+  }
+}

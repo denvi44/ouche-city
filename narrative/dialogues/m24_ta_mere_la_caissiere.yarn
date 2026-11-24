@@ -1,0 +1,42 @@
+// Ta mère la caissière — dialogues de la mission 24 (générés par tools/gen_bonus_missions.py).
+title: m24_intro
+---
+Judith: Un samedi de rush. J'aime ça comme on aime un orage. #line:m24_intro_01
+Kévin Radio: Judith, vous avez trois files et quatre voleurs. #line:m24_intro_02
+===
+title: m24_caisse
+---
+Judith: Scanner, ensacher, encaisser. Tout est dans le rythme. #line:m24_caisse_01
+===
+title: m24_vol
+---
+Judith: Un voleur ! Un autre ! Ils sont tous mal cachés ! #line:m24_vol_01
+===
+title: m24_oups
+---
+Judith: Raté. #line:m24_oups_01
+===
+title: m24_repel
+---
+Gendarme: Rangez ça, jeune homme. #line:m24_repel_01
+===
+title: m24_item
+---
+Judith: Voilà. #line:m24_item_01
+===
+title: m24_catch
+---
+Judith: Voilà. #line:m24_catch_01
+===
+title: m24_hit
+---
+Judith: Voilà. #line:m24_hit_01
+===
+title: m24_done
+---
+Judith: Rien volé. Tout le monde a ri. #line:m24_done_01
+===
+title: m24_failed
+---
+Judith: Trop de voleurs, pas assez de mains. #line:m24_failed_01
+===

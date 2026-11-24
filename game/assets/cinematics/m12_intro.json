@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m12_intro",
+  "mission": "m12",
+  "when": "intro",
+  "title": "L'Inspectrice débarque",
+  "subtitle": "chut",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "L'Inspectrice",
+        "text": "Je viens contrôler les conditions de conservation du calva. Entièrement par hasard."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "cave_gege",
+        "off": [
+          7.5,
+          9.0,
+          15.0
+        ]
+      },
+      "look": {
+        "at": "cave_gege",
+        "off": [
+          2.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?"
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "fete_pomme",
+        "off": [
+          -18.1,
+          9.0,
+          3.4
+        ]
+      },
+      "look": {
+        "at": "fete_pomme",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Et il y a des oies dans la cuisine du café. Chut."
+      }
+    }
+  ]
+}

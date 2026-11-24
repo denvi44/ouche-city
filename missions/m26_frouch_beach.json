@@ -1,0 +1,235 @@
+{
+  "id": "m26_frouch_beach",
+  "title": "Frouch Beach",
+  "hero": "gege",
+  "requires": [
+    "m25_savonnette_les_bains"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "L'été, des cars de Parisiens envahissent la plage du lac. Tonton Gégé estime que la plage, c'est comme la cave : ça ne se partage pas. Dès qu'un Parigot va se baigner, on pique sa serviette et on la jette à la poubelle. Tout le monde est poli, personne n'est blessé, et la plage se vide.",
+  "roles": [
+    "chapardeur",
+    "guetteur"
+  ],
+  "companions": {
+    "chapardeur": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "serviettes",
+      "type": "stealth",
+      "events": [
+        "stealth_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "etang_oies",
+      "off": [
+        18.0,
+        -14.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "serviettes",
+        "kind": "stealth",
+        "text": "Jetez cinq serviettes à la poubelle sans vous faire voir des baigneurs",
+        "items": [
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                -14.0,
+                -10.0
+              ]
+            },
+            "label": "Serviette rayée",
+            "k": "item",
+            "col": "#e74c3c"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                -4.0,
+                12.0
+              ]
+            },
+            "label": "Serviette à rayures",
+            "k": "item",
+            "col": "#f1c40f"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                10.0,
+                14.0
+              ]
+            },
+            "label": "Serviette à fleurs",
+            "k": "item",
+            "col": "#e84393"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                14.0,
+                -8.0
+              ]
+            },
+            "label": "Serviette bleue",
+            "k": "item",
+            "col": "#3498db"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                2.0,
+                -16.0
+              ]
+            },
+            "label": "Serviette en peluche",
+            "k": "item",
+            "col": "#9b59b6"
+          }
+        ],
+        "guards": [
+          {
+            "label": "Baigneur qui revient",
+            "path": [
+              {
+                "poi": "etang_oies",
+                "off": [
+                  -16.0,
+                  6.0
+                ]
+              },
+              {
+                "poi": "etang_oies",
+                "off": [
+                  -2.0,
+                  18.0
+                ]
+              },
+              {
+                "poi": "etang_oies",
+                "off": [
+                  16.0,
+                  4.0
+                ]
+              }
+            ],
+            "speed": 1.2,
+            "range": 9,
+            "cone": 80,
+            "col": "#2980b9",
+            "phase": 0.0
+          },
+          {
+            "label": "Maître-nageur",
+            "path": [
+              {
+                "poi": "etang_oies",
+                "off": [
+                  18.0,
+                  -14.0
+                ]
+              },
+              {
+                "poi": "etang_oies",
+                "off": [
+                  -8.0,
+                  -18.0
+                ]
+              }
+            ],
+            "speed": 1.0,
+            "range": 11,
+            "cone": 70,
+            "col": "#e67e22",
+            "phase": 5
+          },
+          {
+            "label": "Parisienne à lunettes",
+            "path": [
+              {
+                "poi": "etang_oies",
+                "off": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "poi": "etang_oies",
+                "off": [
+                  12.0,
+                  12.0
+                ]
+              }
+            ],
+            "speed": 0.9,
+            "range": 8,
+            "cone": 60,
+            "col": "#c0392b",
+            "phase": 3
+          }
+        ],
+        "time": 300,
+        "verb": "Piquer",
+        "alert_rate": 52,
+        "deliver": {
+          "at": {
+            "poi": "etang_oies",
+            "off": [
+              24.0,
+              12.0
+            ]
+          },
+          "label": "La poubelle",
+          "what": "Serviette"
+        },
+        "intro_log": "Dès qu'un baigneur file à l'eau, la serviette est à vous. Évitez ceux qui reviennent."
+      }
+    ],
+    "max_mistakes": 4,
+    "done_text": "Mission accomplie : Frouch Beach.",
+    "failed_text": "Mission ratée : Frouch Beach."
+  }
+}

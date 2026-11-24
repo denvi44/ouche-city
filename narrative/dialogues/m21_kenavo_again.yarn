@@ -1,0 +1,38 @@
+// Kenavo again ! — dialogues de la mission 21 (générés par tools/gen_bonus_missions.py).
+title: m21_intro
+---
+Gégé: Le Mont-Saint-Michel gonflable à l'entrée du stade. Ils ne doutent de rien. #line:m21_intro_01
+Un Breton: Il est à nous. Il est à vous. On verra. #line:m21_intro_02
+===
+title: m21_buvette
+---
+Kévin Radio: Les supporters arrivent par la gauche. Servez-les avant qu'ils n'aillent chez les Bretons. #line:m21_buvette_01
+===
+title: m21_oups
+---
+Gégé: Raté. #line:m21_oups_01
+===
+title: m21_repel
+---
+Gégé: Un calva pour le monsieur ! #line:m21_repel_01
+===
+title: m21_item
+---
+Gégé: Voilà. #line:m21_item_01
+===
+title: m21_catch
+---
+Gégé: Voilà. #line:m21_catch_01
+===
+title: m21_hit
+---
+Gégé: Voilà. #line:m21_hit_01
+===
+title: m21_done
+---
+Le speaker du stade: Le public a voté : le calva reste officiel. #line:m21_done_01
+===
+title: m21_failed
+---
+Le speaker du stade: Le public a voté : chouchen. #line:m21_failed_01
+===

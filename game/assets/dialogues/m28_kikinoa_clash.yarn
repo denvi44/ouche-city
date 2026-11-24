@@ -1,0 +1,42 @@
+// Kikinoa Clash — dialogues de la mission 28 (générés par tools/gen_bonus_missions.py).
+title: m28_intro
+---
+Gégé: Un convoi de food-trucks. Du quinoa. Place du marché. #line:m28_intro_01
+Un Breton: Kenavo, l'oppresseur ! #line:m28_intro_02
+===
+title: m28_vague1
+---
+Kévin Radio: Trois food-trucks en approche. Galettes prêtes ! #line:m28_vague1_01
+===
+title: m28_vague2
+---
+Kévin Radio: Seconde vague, plus rapide. Tenez bon. #line:m28_vague2_01
+===
+title: m28_oups
+---
+Gégé: Raté. #line:m28_oups_01
+===
+title: m28_repel
+---
+Gégé: Galette ! #line:m28_repel_01
+===
+title: m28_item
+---
+Gégé: Voilà. #line:m28_item_01
+===
+title: m28_catch
+---
+Gégé: Voilà. #line:m28_catch_01
+===
+title: m28_hit
+---
+Gégé: Voilà. #line:m28_hit_01
+===
+title: m28_done
+---
+Un Breton: Kenavo, Frouch. Merci pour le calva. #line:m28_done_01
+===
+title: m28_failed
+---
+Un vendeur de quinoa: Dégustation pour tout le monde ! #line:m28_failed_01
+===

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m15_intro",
+  "mission": "m15",
+  "when": "intro",
+  "title": "Splinter Tuning",
+  "subtitle": "discrétion garantie",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "cour_dylan",
+        "off": [
+          -2.1,
+          9.0,
+          24.7
+        ]
+      },
+      "look": {
+        "at": "cour_dylan",
+        "off": [
+          1.7,
+          2.0,
+          1.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "La Cindy sortira avec celui qui aura la plus belle bagnole. Dylan a déjà monté son kit."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "cour_dylan",
+        "off": [
+          15.7,
+          9.0,
+          17.0
+        ]
+      },
+      "look": {
+        "at": "cour_dylan",
+        "off": [
+          1.7,
+          1.5,
+          1.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je suis en pyjama et j'ai un seau. Je suis prêt."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Quatre pièces. Un chien. Zéro bruit. On y va."
+      }
+    }
+  ]
+}

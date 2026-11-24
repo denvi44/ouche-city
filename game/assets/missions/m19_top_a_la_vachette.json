@@ -1,0 +1,165 @@
+{
+  "id": "m19_top_a_la_vachette",
+  "title": "Top à la vachette",
+  "hero": "gege",
+  "requires": [
+    "m18_miss_patelin_2027"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Titine, énervée par l'orage, traverse le village en détruisant tout. Le maire a une idée : la ramener au pré avec le drapeau rouge de la tradition locale. Il faut aller le chercher au café de la place, puis courir pour sauver sa peau jusqu'à l'enclos d'Odette.",
+  "roles": [
+    "porteur_du_drapeau",
+    "guetteur"
+  ],
+  "companions": {
+    "porteur_du_drapeau": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "drapeau",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "course",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "mairie",
+      "off": [
+        -8.0,
+        -4.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "drapeau",
+        "kind": "goto",
+        "text": "Récupérez le drapeau rouge au café de la place",
+        "points": [
+          {
+            "at": {
+              "poi": "eglise",
+              "off": [
+                6.0,
+                10.0
+              ],
+              "label": "Café de la place"
+            },
+            "label": "Café de la place"
+          }
+        ],
+        "time": 90,
+        "radius": 3.6,
+        "intro_log": "Titine est lâchée ! Le drapeau rouge est au café."
+      },
+      {
+        "id": "course",
+        "kind": "goto",
+        "text": "Courez jusqu'à l'enclos d'Odette ! Agitez le drapeau (E) quand Titine approche",
+        "points": [
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                0.0,
+                0.0
+              ],
+              "label": "Place"
+            },
+            "label": "Place"
+          },
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                -6.0,
+                8.0
+              ],
+              "label": "Rue du pré"
+            },
+            "label": "Rue du pré"
+          },
+          {
+            "at": {
+              "poi": "enclos_odette",
+              "off": [
+                0.0,
+                8.0
+              ],
+              "label": "Enclos d'Odette"
+            },
+            "label": "Enclos d'Odette"
+          }
+        ],
+        "time": 150,
+        "radius": 3.6,
+        "pests": [
+          {
+            "label": "Titine",
+            "from": {
+              "poi": "mairie",
+              "off": [
+                18.0,
+                25.0
+              ]
+            },
+            "to": "player",
+            "speed": 3.4,
+            "every": 9,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#6d4c41",
+            "total": 999,
+            "repel": true,
+            "touch": 1.8,
+            "hit_text": "Titine vous a bousculé : tables et chaises volent !",
+            "repel_text": "Le drapeau rouge a détourné Titine, qui renâcle."
+          }
+        ]
+      }
+    ],
+    "max_mistakes": 6,
+    "done_text": "Mission accomplie : Top à la vachette.",
+    "failed_text": "Mission ratée : Top à la vachette."
+  }
+}

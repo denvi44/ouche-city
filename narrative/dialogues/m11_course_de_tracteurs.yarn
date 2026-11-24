@@ -1,0 +1,42 @@
+// Course de tracteurs — dialogues de la mission 11 (générés par tools/gen_bonus_missions.py).
+title: m11_intro
+---
+Dylan: Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline. #line:m11_intro_01
+Gégé: Huit à l'heure, on a le temps de voir les poules. #line:m11_intro_02
+===
+title: m11_slalom
+---
+Gégé: Bottes de paille dans l'ordre. Gauche, droite, gauche, devant le café. #line:m11_slalom_01
+===
+title: m11_corde
+---
+Kévin Radio: Tire-à-corde ! Au rythme, les amis ! #line:m11_corde_01
+===
+title: m11_oups
+---
+L'Inspectrice: Une poule, monsieur. Une. #line:m11_oups_01
+===
+title: m11_repel
+---
+Gégé: Pousse-toi, la poule, c'est un concours officiel. #line:m11_repel_01
+===
+title: m11_item
+---
+Gégé: Balise validée. #line:m11_item_01
+===
+title: m11_catch
+---
+Gégé: Hop. #line:m11_catch_01
+===
+title: m11_hit
+---
+Gégé: Hop. #line:m11_hit_01
+===
+title: m11_done
+---
+L'Inspectrice: Un sans-faute. Je suis presque émue. #line:m11_done_01
+===
+title: m11_failed
+---
+Dylan: Mon tracteur a gagné. Quelle surprise. #line:m11_failed_01
+===

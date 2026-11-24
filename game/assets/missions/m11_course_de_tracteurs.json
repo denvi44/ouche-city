@@ -1,0 +1,183 @@
+{
+  "id": "m11_course_de_tracteurs",
+  "title": "Course de tracteurs",
+  "hero": "gege",
+  "requires": [
+    "m10_foire_aux_fromages"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut passer le parcours d'adresse puis gagner le tire-à-corde, sans écraser de poule.",
+  "roles": [
+    "pilote",
+    "supporter"
+  ],
+  "companions": {
+    "pilote": "gege",
+    "supporter": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "slalom",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "corde",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "spawn_rue_sainte_foy",
+      "off": [
+        0.0,
+        0.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "slalom",
+        "kind": "goto",
+        "text": "Parcours d'adresse : passez les balises dans l'ordre",
+        "points": [
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                0.0,
+                -15.0
+              ],
+              "label": "Botte n°1"
+            },
+            "label": "Botte n°1"
+          },
+          {
+            "at": {
+              "poi": "cave_gege",
+              "off": [
+                6.0,
+                10.0
+              ],
+              "label": "Botte n°2"
+            },
+            "label": "Botte n°2"
+          },
+          {
+            "at": {
+              "poi": "garage_kevin",
+              "off": [
+                -9.4,
+                13.4
+              ],
+              "label": "Botte n°3"
+            },
+            "label": "Botte n°3"
+          },
+          {
+            "at": {
+              "poi": "eglise",
+              "off": [
+                8.0,
+                15.0
+              ],
+              "label": "Botte n°4"
+            },
+            "label": "Botte n°4"
+          },
+          {
+            "at": {
+              "poi": "mairie",
+              "off": [
+                -10.0,
+                5.0
+              ],
+              "label": "Arrivée"
+            },
+            "label": "Arrivée"
+          }
+        ],
+        "time": 200,
+        "radius": 3.6,
+        "pests": [
+          {
+            "label": "Poule de Ginette",
+            "from": {
+              "poi": "poulailler_ginette",
+              "off": [
+                0.0,
+                -30.0
+              ]
+            },
+            "to": "player",
+            "speed": 1.7,
+            "every": 16,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#f4f0e6",
+            "total": 999,
+            "repel": true,
+            "touch": 1.2,
+            "hit_text": "Une poule écrasée ! L'Inspectrice grimace.",
+            "repel_text": "La poule s'écarte, outrée."
+          }
+        ]
+      },
+      {
+        "id": "corde",
+        "kind": "rhythm",
+        "text": "Tire-à-corde : tirez au rythme (E)",
+        "beats": 14,
+        "period": 0.8,
+        "window": 0.32,
+        "need_frac": 0.55,
+        "at": {
+          "poi": "stand_comite",
+          "off": [
+            0.0,
+            12.0
+          ]
+        },
+        "verb": "Tirer !"
+      }
+    ],
+    "max_mistakes": 4,
+    "done_text": "Mission accomplie : Course de tracteurs.",
+    "failed_text": "Mission ratée : Course de tracteurs."
+  }
+}

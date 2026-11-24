@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m13_intro",
+  "mission": "m13",
+  "when": "intro",
+  "title": "La nuit des lanternes",
+  "subtitle": "douce et lumineuse",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "eglise",
+        "off": [
+          22.0,
+          9.0,
+          10.4
+        ]
+      },
+      "look": {
+        "at": "eglise",
+        "off": [
+          6.0,
+          3.0,
+          10.4
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Ce soir, on lâche les lanternes. Doucement. Joliment. Sans Gégé."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "bucher",
+        "off": [
+          16.0,
+          9.0,
+          0.0
+        ]
+      },
+      "look": {
+        "at": "bucher",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          -0.8,
+          13.0,
+          21.4
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          -6.9,
+          3.0,
+          4.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement."
+      }
+    }
+  ]
+}

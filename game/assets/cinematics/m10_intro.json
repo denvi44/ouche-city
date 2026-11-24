@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m10_intro",
+  "mission": "m10",
+  "when": "intro",
+  "title": "La foire aux fromages",
+  "subtitle": "coulants, mais pas trop",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stock_fromage_2",
+        "off": [
+          -4.1,
+          9.0,
+          20.9
+        ]
+      },
+      "look": {
+        "at": "stock_fromage_2",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "La foire aux fromages ouvre dans quatre minutes. Le jury a faim."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "debarquement_bretons",
+        "off": [
+          -10.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "debarquement_bretons",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "Regarde, là-bas, un ciré jaune. Les Bretons nous ont envoyé un espion."
+      }
+    }
+  ]
+}

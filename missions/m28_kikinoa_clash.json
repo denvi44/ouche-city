@@ -1,0 +1,172 @@
+{
+  "id": "m28_kikinoa_clash",
+  "title": "Kikinoa Clash",
+  "hero": "gege",
+  "requires": [
+    "m27_dj_musette"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Un convoi de food-trucks parisiens se pose sur la place du marché pour initier le village au quinoa. Alerte générale ! Les Bretons, remontés depuis la mission 21, viennent prêter main-forte : Bretons et Normands font front commun. On gêne, on dévie, on convertit à la galette. Aucune violence.",
+  "roles": [
+    "defenseur",
+    "chef_de_galettes"
+  ],
+  "companions": {
+    "defenseur": "gege",
+    "chef_de_galettes": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "vague1",
+      "type": "sabotage_defend",
+      "events": [
+        "defend_fait"
+      ]
+    },
+    {
+      "id": "vague2",
+      "type": "sabotage_defend",
+      "events": [
+        "defend_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "place_fete",
+      "off": [
+        0.0,
+        8.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "vague1",
+        "kind": "defend",
+        "text": "Première vague : repoussez les food-trucks à la galette avant qu'ils n'atteignent le marché",
+        "target": {
+          "label": "Place du marché",
+          "poi": "place_fete",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "pests": [
+          {
+            "label": "Food-truck Quinoa Power",
+            "from": {
+              "poi": "supermarche",
+              "off": [
+                12.0,
+                -10.0
+              ]
+            },
+            "to": {
+              "poi": "place_fete",
+              "off": [
+                0.0,
+                0.0
+              ]
+            },
+            "speed": 1.6,
+            "every": 6,
+            "max": 3,
+            "effect": "leak",
+            "col": "#27ae60",
+            "total": 10,
+            "repel": true,
+            "leak_text": "Un food-truck est arrivé sur la place !",
+            "repel_text": "Galette ! Le food-truck repart converti au sarrasin."
+          }
+        ],
+        "need": 8,
+        "time": 120,
+        "max_leaks": 3,
+        "repel_label": "Lancer une galette",
+        "repel_reach": 3.6,
+        "intro_log": "Quinoa Power, Graines & Co, Bol Éthique : trois food-trucks. Kenavo, l'oppresseur !"
+      },
+      {
+        "id": "vague2",
+        "kind": "defend",
+        "text": "Seconde vague : Bretons et Normands font front commun",
+        "target": {
+          "label": "Place du marché",
+          "poi": "place_fete",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "pests": [
+          {
+            "label": "Food-truck Bol Éthique",
+            "from": {
+              "poi": "supermarche",
+              "off": [
+                14.0,
+                10.0
+              ]
+            },
+            "to": {
+              "poi": "place_fete",
+              "off": [
+                0.0,
+                0.0
+              ]
+            },
+            "speed": 2.1,
+            "every": 5,
+            "max": 4,
+            "effect": "leak",
+            "col": "#16a085",
+            "total": 12,
+            "repel": true,
+            "leak_text": "Un bol de quinoa a atteint la place !",
+            "repel_text": "Galette ! Un bol éthique devient une crêpe."
+          }
+        ],
+        "need": 10,
+        "time": 120,
+        "max_leaks": 3,
+        "repel_label": "Lancer une galette",
+        "repel_reach": 3.6
+      }
+    ],
+    "max_mistakes": 6,
+    "done_text": "Mission accomplie : Kikinoa Clash.",
+    "failed_text": "Mission ratée : Kikinoa Clash."
+  }
+}

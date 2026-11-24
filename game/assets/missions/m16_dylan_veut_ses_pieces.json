@@ -1,0 +1,143 @@
+{
+  "id": "m16_dylan_veut_ses_pieces",
+  "title": "Dylan veut ses pièces",
+  "hero": "kevin",
+  "requires": [
+    "m15_splinter_tuning"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Dylan a compris qui a vidé sa cour. Avec deux copains, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme.",
+  "roles": [
+    "tireur",
+    "guetteur"
+  ],
+  "companions": {
+    "tireur": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "voleurs",
+      "type": "sabotage_defend",
+      "events": [
+        "defend_fait"
+      ]
+    },
+    {
+      "id": "salve",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "garage_kevin",
+      "off": [
+        10.0,
+        10.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "voleurs",
+        "kind": "defend",
+        "text": "Repoussez les voleurs de Dylan avant qu'ils n'atteignent le garage",
+        "target": {
+          "label": "Garage de Kévin",
+          "poi": "garage_kevin",
+          "off": [
+            -5.2,
+            3.0
+          ]
+        },
+        "pests": [
+          {
+            "label": "Voleur de Dylan",
+            "from": {
+              "poi": "cour_dylan",
+              "off": [
+                -10.0,
+                8.0
+              ]
+            },
+            "to": {
+              "poi": "garage_kevin",
+              "off": [
+                -5.2,
+                3.0
+              ]
+            },
+            "speed": 2.5,
+            "every": 7,
+            "max": 3,
+            "effect": "leak",
+            "col": "#8e44ad",
+            "total": 9,
+            "repel": true,
+            "leak_text": "Un voleur repart avec une pièce !",
+            "repel_text": "Marguerite a parlé : le voleur fuit en se bouchant le nez !"
+          }
+        ],
+        "need": 7,
+        "time": 120,
+        "max_leaks": 2,
+        "repel_label": "Lever la queue de Marguerite",
+        "repel_reach": 14.0,
+        "intro_log": "Marguerite est en position sur le tracteur-remorque. Une seule touche pour lever la queue : E."
+      },
+      {
+        "id": "salve",
+        "kind": "rhythm",
+        "text": "Salve finale de Marguerite : levez la queue au tempo (E)",
+        "beats": 12,
+        "period": 0.7,
+        "window": 0.32,
+        "need_frac": 0.55,
+        "at": {
+          "poi": "garage_kevin",
+          "off": [
+            -5.2,
+            3.0
+          ]
+        },
+        "verb": "Queue !"
+      }
+    ],
+    "max_mistakes": 5,
+    "done_text": "Mission accomplie : Dylan veut ses pièces.",
+    "failed_text": "Mission ratée : Dylan veut ses pièces."
+  }
+}

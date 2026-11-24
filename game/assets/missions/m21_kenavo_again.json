@@ -1,0 +1,119 @@
+{
+  "id": "m21_kenavo_again",
+  "title": "Kenavo again !",
+  "hero": "gege",
+  "requires": [
+    "m20_cest_pas_mon_soutif"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Les Bretons reviennent avec une maquette gonflable du Mont-Saint-Michel. Pendant la Coupe des régions, ils veulent remplacer le calva des buvettes par du chouchen. Celui qui sert le plus de supporters gagne : gardez la buvette de Gégé et convertissez les passants.",
+  "roles": [
+    "serveur",
+    "guetteur"
+  ],
+  "companions": {
+    "serveur": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "buvette",
+      "type": "sabotage_defend",
+      "events": [
+        "defend_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "stade_communal",
+      "off": [
+        10.0,
+        52.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "buvette",
+        "kind": "defend",
+        "text": "Servez les supporters avant qu'ils n'aillent chez les Bretons",
+        "target": {
+          "label": "Buvette de Gégé",
+          "poi": "stade_communal",
+          "off": [
+            10.0,
+            58.0
+          ]
+        },
+        "pests": [
+          {
+            "label": "Supporter",
+            "from": {
+              "poi": "stade_communal",
+              "off": [
+                -34.0,
+                56.0
+              ]
+            },
+            "to": {
+              "poi": "stade_communal",
+              "off": [
+                10.0,
+                58.0
+              ]
+            },
+            "speed": 2.0,
+            "every": 4.5,
+            "max": 4,
+            "effect": "leak",
+            "col": "#2e86c1",
+            "total": 24,
+            "repel": true,
+            "leak_text": "Un supporter file chez les Bretons !",
+            "repel_text": "Un supporter converti au calva !"
+          }
+        ],
+        "need": 16,
+        "time": 150,
+        "max_leaks": 8,
+        "repel_label": "Servir du calva",
+        "repel_reach": 3.4,
+        "intro_log": "Le chouchen est en face, le calva est chez vous. Servez les supporters un par un."
+      }
+    ],
+    "max_mistakes": 5,
+    "done_text": "Mission accomplie : Kenavo again !.",
+    "failed_text": "Mission ratée : Kenavo again !."
+  }
+}

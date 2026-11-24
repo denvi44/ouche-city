@@ -117,6 +117,10 @@ jobs:
         run: godot --headless --path game -s ../qa/integration/landmarks_audit.gd
       - name: Cinématiques (plans valides, caméra hors des murs, lecture complète)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
+      - name: Missions bonus 10 à 28 (moteur générique, joueur testeur logique)
+        run: |
+          godot --headless --path game -s ../qa/unit/run_generic_tests.gd
+          GODOT=godot sh qa/integration/bonus_all.sh
       - name: Faisabilité des missions (bots et calculs, avec compagnons)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/feasibility/audit.gd -- --companions
       - name: Captures (Compatibility, sans GPU)

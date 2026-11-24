@@ -1,0 +1,159 @@
+extends SceneTree
+## Joueur testeur « logique » des missions bonus pilotées par les données (m10 à m28 sauf m17) : boot du monde, puis un joueur idéal enchaîne les étapes en se plaçant
+## sur les objets / PNJ / balises et en pressant E (au bon tempo pour le rythme). Vérifie : démarrage près du lieu prévu, HUD sans erreur, fin victorieuse avec médaille,
+## puis le piège « ne rien faire » (le temps écoulé = échec). Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/bonus_flow.gd -- --mission=m10 --no-companions
+const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
+var fails := 0
+var world
+var mission
+var player
+var key := ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(cond: bool, label: String) -> bool:
+	if cond:
+		print("  ok  ", label)
+	else:
+		fails += 1
+		printerr("ÉCHEC ", label)
+	return cond
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func place(x: float, z: float) -> void:
+	player.global_position = Vector3(x, mission.ground_y(Vector3(x, 0, z)) + 0.6, z)
+	player.velocity = Vector3.ZERO
+
+
+func boot() -> bool:
+	world = load(WORLD).instantiate()
+	root.add_child(world)
+	await frames(90)
+	mission = world.mission
+	player = world.players_root.get_node_or_null("1")
+	return mission != null and str(mission.get_script().resource_path).ends_with("mission_generic.gd") and player != null
+
+
+func ents(kind: String) -> Array:
+	var out := []
+	for e in mission.data.ents:
+		if str(e.k) == kind:
+			out.append(e)
+	return out
+
+
+## Un geste du joueur idéal ; faux si rien à faire pour l'instant.
+func act() -> void:
+	var st: Dictionary = mission._stage()
+	match str(st.kind):
+		"collect", "stealth":
+			var goal := Vector2(INF, INF)
+			if (mission.data.goal as Array).size() == 2:
+				goal = Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))
+			if (mission.data.carry as Dictionary).has(1):
+				place(goal.x, goal.y)
+				mission.interact(1)
+				return
+			if int(mission.data.count) >= int(mission.data.need):
+				place(goal.x, goal.y)
+				return
+			var best := {}
+			var bd := INF
+			for e in mission.data.ents:
+				if (str(e.k) == "item" or str(e.k) == "npc") and str(e.st) == "on":
+					var d := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(float(e.x), float(e.z)))
+					if d < bd:
+						bd = d
+						best = e
+			if not best.is_empty():
+				place(float(best.x), float(best.z))
+				mission.interact(1)
+		"goto":
+			if (mission.data.goal as Array).size() == 2:
+				place(float(mission.data.goal[0]), float(mission.data.goal[1]))
+		"rhythm":
+			if (mission.data.goal as Array).size() == 2:
+				place(float(mission.data.goal[0]), float(mission.data.goal[1]) + 6.0)
+			var b: Dictionary = mission.data.beat
+			var period := float(st.get("period", 0.9))
+			if int(b.n) < int(b.k) and absf(float(b.t) - float(int(b.n)) * period) < 0.04:
+				mission.interact(1)
+		"defend":
+			var pests := ents("pest")
+			if not pests.is_empty():
+				var p: Dictionary = pests[0]
+				place(float(p.x) + 0.8, float(p.z))
+				mission.interact(1)
+			elif (mission.data.goal as Array).size() == 2:
+				place(float(mission.data.goal[0]) + 3.0, float(mission.data.goal[1]))
+		"chase":
+			var rs := ents("runner")
+			if not rs.is_empty():
+				place(float(rs[0].x) + 1.2, float(rs[0].z))
+				mission.interact(1)
+		"shoot":
+			var rn := ents("runner")
+			if not rn.is_empty() and Vector2(float(rn[0].x), float(rn[0].z)).distance_to(Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))) < float(st.get("radius", 3.2)) * 0.6:
+				mission.interact(1)
+
+
+func smoke() -> void:
+	mission.hud_lines()
+	mission.hud_gauges()
+	mission.hud_markers()
+	mission.resolve(1, player.global_position)
+	mission.objective()
+
+
+func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mission="):
+			key = a.substr(10)
+	create_timer(900.0).timeout.connect(func(): printerr("ÉCHEC délai dépassé"); quit(2))
+	print("== mission bonus ", key, " ==")
+	if not check(await boot(), "monde de la mission %s : mission pilotée par les données et joueur présents" % key):
+		quit(1)
+		return
+	check(mission.mission_id.begins_with(key + "_") and _count_stages() >= 1, "%d étape(s) chargée(s) depuis le JSON" % _count_stages())
+	check(mission.started and mission.step == mission.steps_order[0], "mission démarrée à l'étape « %s »" % mission.steps_order[0])
+	var sp: Vector3 = mission.spawn_hint()
+	check(Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(sp.x, sp.z)) < 40.0, "le joueur démarre près du lieu prévu (%.1f m)" % Vector2(player.global_position.x - sp.x, player.global_position.z - sp.z).length())
+	var seen_steps := []
+	var guard := 0
+	while mission.step != "done" and mission.step != "failed" and guard < 40000:
+		guard += 1
+		if not seen_steps.has(mission.step):
+			seen_steps.append(mission.step)
+			print("  étape : ", mission.step, " — ", mission.objective())
+		if mission.step != "scene":
+			act()
+		if guard % 30 == 0:
+			smoke()
+		await frames(1)
+	check(mission.step == "done" and mission.result == "win", "mission réussie (étape %s, %d erreur(s), temps %.0f s)" % [mission.step, int(mission.data.mist), mission.data.used])
+	check(seen_steps.size() == mission.steps_order.size(), "toutes les étapes ont été jouées : %s" % str(seen_steps))
+	check(mission.medal in ["gold", "silver", "bronze"], "médaille : %s" % mission.medal)
+	check(root.get_node("Progress").mission_state(mission.mission_id) == "done", "progression : mission terminée")
+	check(mission.result_text().contains("accomplie"), "texte de fin affiché")
+	world.queue_free()
+	await frames(5)
+	# --- Piège : ne rien faire jusqu'à la fin du temps = échec -----------------------------------------------------------------------
+	check(await boot(), "second monde")
+	await frames(30)
+	mission.data.t_left = 0.05
+	await frames(30)
+	check(mission.step == "failed" and mission.result == "lose", "temps écoulé sans rien faire : mission ratée")
+	print("--- bonus %s : %s" % [key, "OK" if fails == 0 else "%d ÉCHEC(S)" % fails])
+	quit(0 if fails == 0 else 1)
+
+
+func _count_stages() -> int:
+	return mission.steps_order.size()

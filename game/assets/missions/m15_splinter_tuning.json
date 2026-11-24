@@ -1,0 +1,225 @@
+{
+  "id": "m15_splinter_tuning",
+  "title": "Splinter Tuning",
+  "hero": "kevin",
+  "requires": [
+    "m14_tir_de_slip"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "La Cindy sortira avec celui qui aura la plus belle voiture. Dylan vient de monter un kit complet : l'équipe prépare un casse de nuit, quatre pièces à récupérer dans sa cour surveillée, puis à planquer au garage de Kévin.",
+  "roles": [
+    "infiltre",
+    "guetteur",
+    "chauffeur"
+  ],
+  "companions": {
+    "infiltre": "gege",
+    "guetteur": "ginette",
+    "chauffeur": "radio"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "casse",
+      "type": "stealth",
+      "events": [
+        "stealth_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.7
+    },
+    "silver": {
+      "mistakes": 1
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "garage_kevin",
+      "off": [
+        20.0,
+        -12.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "casse",
+        "kind": "stealth",
+        "text": "Récupérez les quatre pièces dans la cour de Dylan et planquez-les au garage de Kévin",
+        "items": [
+          {
+            "at": {
+              "poi": "cour_dylan",
+              "off": [
+                -6.0,
+                -4.0
+              ]
+            },
+            "label": "Jantes chromées",
+            "k": "item",
+            "col": "#c0c7d0"
+          },
+          {
+            "at": {
+              "poi": "cour_dylan",
+              "off": [
+                9.0,
+                -3.0
+              ]
+            },
+            "label": "Aileron",
+            "k": "item",
+            "col": "#e04040"
+          },
+          {
+            "at": {
+              "poi": "cour_dylan",
+              "off": [
+                -4.0,
+                8.0
+              ]
+            },
+            "label": "Pot d'échappement",
+            "k": "item",
+            "col": "#8a8f98"
+          },
+          {
+            "at": {
+              "poi": "cour_dylan",
+              "off": [
+                8.0,
+                7.0
+              ]
+            },
+            "label": "Néons de caisse",
+            "k": "item",
+            "col": "#40e0ff"
+          }
+        ],
+        "guards": [
+          {
+            "label": "Dylan (en robe de chambre)",
+            "path": [
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  -10.0,
+                  0.0
+                ]
+              },
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  10.0,
+                  0.0
+                ]
+              }
+            ],
+            "speed": 1.2,
+            "range": 10,
+            "cone": 70,
+            "col": "#8e44ad",
+            "phase": 0.0
+          },
+          {
+            "label": "Le chien (a des opinions)",
+            "path": [
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  -5.2,
+                  -12.0
+                ]
+              },
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  0.0,
+                  11.0
+                ]
+              },
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  12.0,
+                  6.0
+                ]
+              }
+            ],
+            "speed": 2.6,
+            "range": 7,
+            "cone": 110,
+            "col": "#7f5a3a",
+            "phase": 5
+          },
+          {
+            "label": "Voisin insomniaque",
+            "path": [
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  -10.0,
+                  12.0
+                ]
+              },
+              {
+                "poi": "cour_dylan",
+                "off": [
+                  14.0,
+                  14.0
+                ]
+              }
+            ],
+            "speed": 0.9,
+            "range": 9,
+            "cone": 50,
+            "col": "#16a085",
+            "phase": 3
+          }
+        ],
+        "time": 470,
+        "verb": "Voler",
+        "alert_rate": 62,
+        "deliver": {
+          "at": {
+            "poi": "garage_kevin",
+            "off": [
+              0.0,
+              14.0
+            ]
+          },
+          "label": "Garage de Kévin",
+          "what": "Pièce"
+        },
+        "intro_log": "Quatre pièces dans la cour de Dylan. Le chien a des opinions, le voisin ne dort pas."
+      }
+    ],
+    "max_mistakes": 2,
+    "done_text": "Mission accomplie : Splinter Tuning.",
+    "failed_text": "Mission ratée : Splinter Tuning."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m28_intro",
+  "mission": "m28",
+  "when": "intro",
+  "title": "Kikinoa Clash",
+  "subtitle": "le quinoa, c'est pas la vie",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -21.1,
+          9.0,
+          8.6
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Un vendeur de quinoa",
+        "text": "Mangez conscient ! Sans gluten, sans calva, sans âme !"
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Un Breton",
+        "text": "Kenavo, l'oppresseur ! Bretons et Normands, même combat !"
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -8.9,
+          9.0,
+          13.3
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "On les convertit à la galette. Avec le sourire."
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+// Le tir de slip — dialogues de la mission 14 (générés par tools/gen_bonus_missions.py).
+title: m14_intro
+---
+Kévin: Cinq slips à remonter. Sans me faire repérer. Facile. #line:m14_intro_01
+Ginette: Facile, il dit. #line:m14_intro_02
+===
+title: m14_tirs
+---
+Kévin Radio: Attention, deux témoins sur la place. Cône de vision rouge au sol. #line:m14_tirs_01
+===
+title: m14_oups
+---
+Gendarme: Jeune homme, qu'est-ce que vous faites derrière ce monsieur ? #line:m14_oups_01
+===
+title: m14_repel
+---
+Kévin: Rien du tout. #line:m14_repel_01
+===
+title: m14_item
+---
+Kévin: Un de plus. OUILLE, c'était beau. #line:m14_item_01
+===
+title: m14_catch
+---
+Kévin: Voilà. #line:m14_catch_01
+===
+title: m14_hit
+---
+Kévin: Voilà. #line:m14_hit_01
+===
+title: m14_done
+---
+Dylan: Cinq sur cinq. Je suis presque fier de toi. #line:m14_done_01
+===
+title: m14_failed
+---
+Gendarme: Même pour un pari, on ne fait pas ça. #line:m14_failed_01
+===

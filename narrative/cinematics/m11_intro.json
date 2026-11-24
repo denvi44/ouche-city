@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m11_intro",
+  "mission": "m11",
+  "when": "intro",
+  "title": "Course de tracteurs",
+  "subtitle": "à 8 à l'heure",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "eglise",
+        "off": [
+          26.1,
+          26.0,
+          17.2
+        ]
+      },
+      "look": {
+        "at": "eglise",
+        "off": [
+          6.0,
+          2.0,
+          10.4
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "On n'est pas là pour aller vite. On est là pour aller bien."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          -2.7,
+          9.0,
+          15.8
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "L'Inspectrice",
+        "text": "Propreté, sourire, et zéro poule écrasée. Je note tout."
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m15_failed",
+  "mission": "m15",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "cour_dylan",
+        "off": [
+          -2.1,
+          9.0,
+          24.7
+        ]
+      },
+      "look": {
+        "at": "cour_dylan",
+        "off": [
+          1.7,
+          2,
+          1.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Dylan",
+        "text": "Le chien vous a vus. Moi aussi. Tout le monde m'a vu vous voir."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "cour_dylan",
+        "off": [
+          15.7,
+          9.0,
+          17.0
+        ]
+      },
+      "look": {
+        "at": "cour_dylan",
+        "off": [
+          1.7,
+          1.5,
+          1.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Kévin",
+        "text": "On a des opinions, nous aussi."
+      }
+    }
+  ]
+}

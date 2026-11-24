@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m16_intro",
+  "mission": "m16",
+  "when": "intro",
+  "title": "Dylan veut ses pièces",
+  "subtitle": "la vache de Kévin",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Je viens récupérer mes pièces. Avec deux copains et un sac."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          -9.0,
+          9.0,
+          -13.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Marguerite",
+        "text": "Meuh."
+      }
+    }
+  ]
+}

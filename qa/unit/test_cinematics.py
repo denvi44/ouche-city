@@ -11,7 +11,15 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted((ROOT / "narrative/cinematics").glob("*.json"))
 SCHEMA = json.loads((ROOT / "contracts/cinematic.schema.json").read_text(encoding="utf-8"))
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
-MISSIONS = {f"m0{i}" for i in range(1, 10)} | {"m17"}          # + missions bonus du registre (MissionRegistry)
+MISSIONS = {f"m0{i}" for i in range(1, 10)} | {f"m{i}" for i in range(10, 29)}          # + missions bonus du registre (MissionRegistry)
+
+
+def _lieux_de_jeu(mission):
+    """Missions bonus (pilotées par les données) : les lieux de la mission sont ceux de son bloc gameplay."""
+    f = next(iter((ROOT / "missions").glob(f"{mission}_*.json")), None)
+    if f is None:
+        return set()
+    return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
 DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
 
 
@@ -64,7 +72,7 @@ def test_lieux_existent_et_appartiennent_a_la_mission(path):
             ok_missions = [d["mission"]] + (["m0%d" % (int(d["mission"][1:]) + 1)] if d["when"] == "bridge" else [])   # la liaison peut montrer les lieux de la suite
             if r["at"] in DYNAMIQUES:
                 continue
-            assert any(m.startswith(k) for m in POIS[r["at"]].get("missions", []) for k in ok_missions), f"{r['at']} n'est pas un lieu de {ok_missions}"
+            assert any(m.startswith(k) for m in POIS[r["at"]].get("missions", []) for k in ok_missions) or r["at"] in _lieux_de_jeu(d["mission"]), f"{r['at']} n'est pas un lieu de {ok_missions}"
         if "cam_to" in s:
             assert s["cam_to"]["at"] == s["cam"]["at"], "le travelling reste autour d'un même lieu"
         # La caméra ne se pose jamais dans le sol et ne regarde pas son propre point.

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m11_failed",
+  "mission": "m11",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "On s'est fait battre par un turbo à purin. Ça, c'est dur."
+      }
+    }
+  ]
+}
