@@ -198,9 +198,8 @@ func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, s
 				_tri(st, tri[0], tri[1], tri[2], n, Vector2(tri[0].x, tri[0].z), Vector2(tri[1].x, tri[1].z), Vector2(tri[2].x, tri[2].z))
 
 
-## Disque d'eau (mare, étang de la carrière) au shader d'eau : 6 anneaux × 36 secteurs pour que les vaguelettes aient des sommets à déplacer. Posé à y = 0 (l'appelant le met au niveau voulu).
-## `flat` = posé à même le sol (mare de carrière, pas de lit creusé) : sans mousse de rive, sinon tout le disque serait blanc (profondeur nulle partout).
-func water_disc(radius: float, flat := false) -> MeshInstance3D:
+## Disque d'eau (mare des oies) au shader d'eau : 6 anneaux × 36 secteurs pour que les vaguelettes aient des sommets à déplacer. Posé à y = 0 (l'appelant le met au niveau voulu).
+func water_disc(radius: float) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_material(material("eau"))
@@ -223,11 +222,6 @@ func water_disc(radius: float, flat := false) -> MeshInstance3D:
 	mi.name = "Eau"
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if flat:
-		var m := (material("eau") as ShaderMaterial).duplicate() as ShaderMaterial
-		m.set_shader_parameter("shore_foam_width", 0.01)
-		m.set_shader_parameter("shore_ripple_count", 0.0)
-		mi.material_override = m
 	return mi
 
 
@@ -1222,7 +1216,7 @@ func build_landmarks(pois: Array) -> Node3D:
 
 
 ## Carrière de pierres (prop `carriere`) : clôture orange sur le bord (sauf à la rampe), panneaux « DANGER », et au fond une pelleteuse,
-## un camion-benne, un concasseur à tapis, des tas de gravier, des blocs, une cabane de chantier et une mare. Repère : +Z = vers la rampe.
+## un camion-benne, un concasseur à tapis, des tas de gravier, des blocs et une cabane de chantier. Repère : +Z = vers la rampe.
 func _add_carriere(root: Node3D) -> void:
 	var poi: Dictionary = root.get_meta("poi", {})
 	var R := float(poi.get("radius", 62.0))
@@ -1289,10 +1283,6 @@ func _add_carriere(root: Node3D) -> void:
 	rock.mesh = st.commit()
 	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rock)
-	var lake := water_disc(6.5, true)
-	var lw := root.position + basis * Vector3(-18, 0, 12)
-	lake.position = Vector3(-18, height_at(lw.x, lw.z) - root.position.y + 0.02, 12)
-	root.add_child(lake)
 	var label := Label3D.new()
 	label.text = "CARRIÈRE — ENTRÉE INTERDITE"
 	label.font_size = 56

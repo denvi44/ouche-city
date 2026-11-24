@@ -26,9 +26,12 @@
    cave contre les contrôleurs et trinquer au tempo avec l'Inspectrice. Les objets peuvent avoir une forme (`"shape": "fut"` = tonneau). Bot de marche réel : `qa/playtest/m29_playtest.gd` (178 s sur 470 s).
    La carrière n'est reliée à aucune route (rampe côté ouest, cuvette de 14° de pente) : pas de véhicule pour cette mission.
 7. **Eau « toon »** (pack Renka, MIT) : `game/shaders/eau_toon.gdshader` (mousse cellulaire, mousse de rive par le tampon de profondeur, bandes de couleur), paramètres de notre palette dans `game/assets/materials/eau.tres`
-   (utilisé par tous les plans d'eau des tuiles). `CityBuilder.water_disc(rayon, flat)` dessine la mare des oies (lit creusé, mousse de rive) et la mare de la carrière (`flat` : posée au sol, sans mousse de rive, sinon tout le disque
-   serait blanc). Rendu Forward+ (le tampon de profondeur est lu) ; la texture d'écran du shader d'origine a été retirée (copie coûteuse inutile). Licence : `LICENSES/MIT-RenkaToonWater.txt` + `ATTRIBUTIONS.md`.
-8. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
+   (utilisé par tous les plans d'eau des tuiles). `CityBuilder.water_disc(rayon)` dessine la mare des oies (lit creusé, mousse de rive). La mare de la carrière a été supprimée à la demande du propriétaire (un disque d'eau posé à même le sol serait tout blanc : pas de profondeur). Rendu Forward+ (le tampon de profondeur est lu) ; la texture d'écran du shader d'origine a été retirée (copie coûteuse inutile). Licence : `LICENSES/MIT-RenkaToonWater.txt` + `ATTRIBUTIONS.md`.
+8. **Autorail diesel** (retour du propriétaire : « un train plus réaliste, comme un TER à combustible ») : `PropKit.train()` refait en autorail régional de fiction (trois caisses de 17,6 m, cabine aux deux bouts,
+   nez orange, caisse bleue, filet jaune, toit gris avec échappements et grilles de radiateur, réservoir de gazole, bogies sur les rails, pomme rouge en logo ; **aucune marque réelle**, pas de « SNCF » ni de « TER »).
+   Mêmes dimensions que l'ancien train (nez à +9,2 m : `MissionM08._place_train` en dépend) ; testé dans `run_gdscript_tests.gd`. **Piège PropKit** : ne jamais mélanger `add_box` et `add_rbox` dans la même couleur
+   (la pièce chanfreinée disparaît à la fusion) : donner une teinte à part. Pancartes des oies : texte mis à l'échelle de la planche (`MissionM08.sign_text_scale`, testé). Mare de la carrière supprimée.
+9. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
 
 ## Missions bonus 10 à 29 (moteur générique) — comment ça marche
 - **Source de vérité : `tools/gen_bonus_missions.py`** (spécifications Python : lieux, étapes, répliques, cinématiques). Il écrit `missions/mNN_*.json`, `narrative/dialogues/mNN_*.yarn`,

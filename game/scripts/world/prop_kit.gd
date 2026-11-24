@@ -66,7 +66,7 @@ func add_box(size: Vector3, pos: Vector3, color: Color, rot := Vector3.ZERO, glo
 	return _add(m, pos, rot, color, glow)
 
 
-## Boîte à arêtes chanfreinées (carrosserie), voir BodyMesh.
+## Boîte à arêtes chanfreinées (carrosserie), voir BodyMesh. PIÈGE : ne pas mélanger `add_box` et `add_rbox` dans la même couleur (une surface par couleur, `append_from` : la pièce chanfreinée disparaît) ; donner une teinte à part.
 func add_rbox(size: Vector3, pos: Vector3, color: Color, chamfer: float, rot := Vector3.ZERO, glow := false) -> PropKit:
 	return _add(BodyMesh.rounded_box(size, chamfer), pos, rot, color, glow)
 
@@ -853,35 +853,101 @@ static func rail_tie() -> PropKit:
 	return k
 
 
-## Train des vacances (+Z = devant) : locomotive et trois voitures bleu et crème, vitres, pare-chocs et phare.
+## Autorail diesel régional (+Z = devant) : trois caisses de 17,6 m, cabine de conduite aux deux bouts, nez orange, caisse bleue, bande jaune, toit gris avec échappements et grilles de
+## radiateur (pas de caténaire : il roule au gazole), réservoir sous la caisse, bogies sur les rails (écartement 1,435 m). Nez à z = +9,2 m, queue à z ≈ -44,2 m ; largeur 2,9 m, hauteur 3,8 m.
+## (Nez : le pare-buffles est à z = +9,2 m, comme l'origine attendue par `MissionM08._place_train`.) Livrée de fiction (« Express du Bocage », pomme rouge) : inspirée des autorails régionaux, sans aucune marque réelle.
+const TRAIN_COACH_LEN := 17.6
+const TRAIN_COACH_Z := [-0.5, -18.2, -35.9]           # centres des trois caisses
+
+
 static func train() -> PropKit:
 	var k := PropKit.new()
-	var blue := Color(0.2, 0.42, 0.7)
-	var cream := Color(0.95, 0.92, 0.82)
-	var dark := Color(0.2, 0.22, 0.26)
-	var glass := Color(0.55, 0.78, 0.9)
-	# Locomotive (avant, z > 0) : 0 → +9 m ; voitures derrière.
-	k.add_box(Vector3(2.9, 1.2, 9.0), Vector3(0, 1.0, 4.5), blue)
-	k.add_box(Vector3(2.9, 1.5, 3.2), Vector3(0, 2.35, 2.2), blue)                                     # cabine
-	k.add_box(Vector3(2.6, 0.5, 0.06), Vector3(0, 2.75, 3.82), glass)                                  # pare-brise
-	k.add_box(Vector3(3.0, 0.14, 9.2), Vector3(0, 1.62, 4.5), cream)                                   # bandeau
-	k.add_box(Vector3(2.2, 0.3, 0.3), Vector3(0, 0.55, 9.1), dark)                                      # pare-chocs
-	k.add_box(Vector3(0.5, 0.3, 0.1), Vector3(-0.8, 1.7, 9.02), Color(1.0, 0.95, 0.6), Vector3.ZERO, true)  # phares
-	k.add_box(Vector3(0.5, 0.3, 0.1), Vector3(0.8, 1.7, 9.02), Color(1.0, 0.95, 0.6), Vector3.ZERO, true)
-	k.add_cyl(0.16, 0.2, 0.5, Vector3(0, 1.85, 6.5), dark, Vector3.ZERO, 8)                            # cheminée d'échappement
 	for i in 3:
-		var z0 := -1.0 - i * 15.0
-		k.add_box(Vector3(2.9, 2.5, 14.2), Vector3(0, 1.9, z0 - 6.0), cream)
-		k.add_box(Vector3(2.95, 0.7, 14.2), Vector3(0, 0.7, z0 - 6.0), blue)
-		k.add_box(Vector3(3.0, 0.1, 14.2), Vector3(0, 1.4, z0 - 6.0), blue)
-		for j in 6:
-			for sx in [-1.0, 1.0]:
-				k.add_box(Vector3(0.06, 0.8, 1.6), Vector3(sx * 1.46, 2.2, z0 - 11.8 + j * 2.3), glass)
-		k.add_box(Vector3(2.9, 0.12, 14.4), Vector3(0, 3.2, z0 - 6.0), Color(0.7, 0.72, 0.75))         # toit
-	for bz in [8.0, 5.5, 1.0, -4.0, -9.0, -14.0, -19.0, -24.0, -29.0, -34.0, -39.0, -44.0]:
-		for sx in [-1.0, 1.0]:
-			k.add_cyl(0.46, 0.46, 0.22, Vector3(sx * 1.3, 0.46, bz), dark, Vector3(0, 0, PI / 2.0), 10)
+		_railcar(k, TRAIN_COACH_Z[i], i == 0, i == 2)
+	for i in 2:      # soufflets entre les caisses
+		var zj: float = (TRAIN_COACH_Z[i] + TRAIN_COACH_Z[i + 1]) * 0.5
+		k.add_box(Vector3(2.5, 2.6, 0.55), Vector3(0, 2.05, zj), Color(0.1, 0.1, 0.12))
+		k.add_box(Vector3(0.3, 0.2, 0.6), Vector3(0, 0.75, zj), Color(0.25, 0.26, 0.3))                        # barre d'attelage
 	return k
+
+
+## Une caisse centrée en z = zc ; `cab_front` / `cab_rear` : cabine de conduite à l'avant (+Z) / à l'arrière (-Z).
+static func _railcar(k: PropKit, zc: float, cab_front: bool, cab_rear: bool) -> void:
+	var L := TRAIN_COACH_LEN
+	var blue := Color(0.17, 0.24, 0.56)
+	var orange := Color(0.93, 0.38, 0.14)
+	var grey := Color(0.76, 0.78, 0.8)
+	var dark := Color(0.2, 0.22, 0.26)
+	var glass := Color(0.4, 0.58, 0.72)
+	var white := Color(0.94, 0.94, 0.92)
+	k.add_rbox(Vector3(2.9, 1.0, L), Vector3(0, 1.2, zc), blue, 0.06)                          # bas de caisse
+	k.add_rbox(Vector3(2.9, 1.2, L), Vector3(0, 2.3, zc), blue, 0.06)                          # étage des fenêtres
+	k.add_rbox(Vector3(2.92, 0.5, L), Vector3(0, 3.15, zc), grey, 0.08)                        # bandeau gris sous le toit
+	k.add_box(Vector3(2.94, 0.07, L - 0.2), Vector3(0, 2.92, zc), Color(0.95, 0.8, 0.15))      # filet jaune
+	k.add_rbox(Vector3(2.5, 0.32, L - 0.6), Vector3(0, 3.62, zc), grey.lightened(0.05), 0.14)  # toit arrondi
+	# Toit : climatisation, grilles de radiateur, deux échappements (c'est un diesel).
+	for dz in [-4.6, 4.6]:
+		k.add_rbox(Vector3(1.3, 0.28, 2.1), Vector3(0, 3.92, zc + dz), grey.lightened(0.1), 0.06)
+		k.add_box(Vector3(1.1, 0.04, 1.8), Vector3(0, 4.07, zc + dz), dark)
+	k.add_box(Vector3(1.5, 0.1, 2.6), Vector3(0, 3.82, zc - 0.4), dark)                        # grille du radiateur
+	for sx in [-0.55, 0.55]:
+		k.add_cyl(0.1, 0.12, 0.4, Vector3(sx, 3.95, zc + 2.2), dark, Vector3.ZERO, 8)
+		k.add_cyl(0.12, 0.1, 0.05, Vector3(sx, 4.17, zc + 2.2), Color(0.08, 0.08, 0.09), Vector3.ZERO, 8)
+	# Fenêtres (cadres blancs + vitres) et portes orange à chaque flanc.
+	var wins: Array = [-3.4, -1.7, 0.0, 1.7, 3.4]
+	wins.append(7.5 if not cab_front else 6.9)
+	wins.append(-7.5 if not cab_rear else -6.9)
+	for sx in [-1.0, 1.0]:
+		for wz in wins:
+			var small: bool = absf(wz) > 6.0
+			var wl := 0.85 if small else 1.35
+			k.add_box(Vector3(0.05, 0.98, wl + 0.1), Vector3(sx * 1.452, 2.35, zc + wz), white)
+			k.add_box(Vector3(0.06, 0.85, wl), Vector3(sx * 1.46, 2.35, zc + wz), glass)
+		for dz in [-5.4, 5.4]:
+			k.add_box(Vector3(0.09, 2.0, 1.2), Vector3(sx * 1.46, 1.75, zc + dz), orange)              # porte
+			k.add_box(Vector3(0.1, 0.7, 0.85), Vector3(sx * 1.47, 2.35, zc + dz), glass)              # vitre de porte
+			for hz in [-0.62, 0.62]:
+				k.add_cyl(0.025, 0.025, 1.4, Vector3(sx * 1.52, 1.55, zc + dz + hz), white, Vector3.ZERO, 5)   # main courante
+		k.add_sphere(0.24, Vector3(sx * 1.46, 1.3, zc + 2.9), Color(0.82, 0.14, 0.1), Vector3(0.18, 1.0, 1.0), 8)   # pomme (logo de fiction)
+		k.add_box(Vector3(0.02, 0.07, 0.12), Vector3(sx * 1.5, 1.6, zc + 2.95), Color(0.3, 0.6, 0.25))
+		k.add_box(Vector3(0.02, 0.35, 3.0), Vector3(sx * 1.46, 1.1, zc - 3.2), Color(0.95, 0.8, 0.15))   # nom en lettres jaunes (bloc)
+	# Sous la caisse : jupes, réservoir de gazole, boîtes de batteries.
+	k.add_box(Vector3(2.5, 0.4, L - 5.0), Vector3(0, 0.68, zc), dark)
+	k.add_cyl(0.42, 0.42, 3.4, Vector3(0.45, 0.62, zc + 0.8), Color(0.3, 0.32, 0.36), Vector3(PI / 2.0, 0, 0), 12)
+	k.add_box(Vector3(0.7, 0.3, 1.3), Vector3(-0.8, 0.6, zc - 2.0), Color(0.34, 0.36, 0.4))
+	# Bogies : châssis et essieux sur les rails (±0,72 m), moyeux clairs.
+	for bz in [-5.9, 5.9]:
+		k.add_box(Vector3(2.0, 0.26, 2.6), Vector3(0, 0.55, zc + bz), dark)
+		for az in [-0.95, 0.95]:
+			k.add_cyl(0.05, 0.05, 1.7, Vector3(0, 0.46, zc + bz + az), Color(0.3, 0.3, 0.33), Vector3(0, 0, PI / 2.0), 6)
+			for sx in [-0.72, 0.72]:
+				k.add_cyl(0.46, 0.46, 0.14, Vector3(sx, 0.46, zc + bz + az), Color(0.18, 0.18, 0.2), Vector3(0, 0, PI / 2.0), 12)
+				k.add_cyl(0.18, 0.18, 0.16, Vector3(sx, 0.46, zc + bz + az), Color(0.7, 0.7, 0.72), Vector3(0, 0, PI / 2.0), 8)
+	if cab_front:
+		_cab(k, zc + L * 0.5, 1.0, orange, glass, dark, white)
+	if cab_rear:
+		_cab(k, zc - L * 0.5, -1.0, orange, glass, dark, white)
+
+
+## Cabine de conduite : nez orange chanfreiné, deux pare-brise séparés par un montant avec essuie-glaces, girouette lumineuse, feux, pare-buffles et attelage.
+## `zf` = bout de la caisse, `s` = +1 vers l'avant (feux blancs), -1 vers l'arrière (feux rouges).
+static func _cab(k: PropKit, zf: float, s: float, orange: Color, glass: Color, dark: Color, white: Color) -> void:
+	var lamp := Color(1.0, 0.96, 0.75) if s > 0.0 else Color(0.9, 0.12, 0.1)
+	k.add_rbox(Vector3(2.94, 2.7, 1.5), Vector3(0, 1.9, zf - s * 0.2), orange.lightened(0.02), 0.28)          # nez, teinte à part des portes (voir add_rbox)
+	k.add_rbox(Vector3(2.96, 0.5, 1.2), Vector3(0, 3.1, zf - s * 0.4), Color(0.7, 0.72, 0.74), 0.1)   # raccord avec le toit
+	var zg := zf + s * 0.57
+	for sx in [-0.7, 0.7]:
+		k.add_box(Vector3(1.2, 0.95, 0.06), Vector3(sx, 2.6, zg), glass, Vector3(-0.12 * s, 0, 0))   # pare-brise
+		k.add_box(Vector3(0.04, 0.55, 0.03), Vector3(sx * 0.9, 2.55, zg + s * 0.05), dark, Vector3(0, 0, 0.55 * sx))       # essuie-glace
+	k.add_box(Vector3(1.4, 0.3, 0.05), Vector3(0, 3.25, zg + s * 0.02), Color(1.0, 0.92, 0.55), Vector3.ZERO, true)     # girouette lumineuse
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.13, 0.13, 0.06, Vector3(sx * 1.05, 1.05, zg + s * 0.02), lamp, Vector3(PI / 2.0, 0, 0), 10, true)   # feux principaux
+		k.add_cyl(0.1, 0.1, 0.06, Vector3(sx * 0.7, 1.05, zg + s * 0.02), Color(0.9, 0.12, 0.1), Vector3(PI / 2.0, 0, 0), 10, true)   # feux de position
+		k.add_cyl(0.13, 0.15, 0.4, Vector3(sx * 0.95, 0.75, zf + s * 0.55), Color(0.55, 0.57, 0.6), Vector3(PI / 2.0, 0, 0), 8)   # tampons
+	k.add_box(Vector3(0.7, 0.55, 0.3), Vector3(0, 0.95, zg + s * 0.1), Color(0.62, 0.64, 0.66))                  # capot d'attelage
+	k.add_box(Vector3(2.9, 0.32, 0.5), Vector3(0, 0.62, zf + s * 0.45), dark)                                       # traverse de tête
+	k.add_box(Vector3(2.5, 0.42, 0.6), Vector3(0, 0.42, zf + s * 0.5), Color(0.42, 0.44, 0.48), Vector3(0.35 * s, 0, 0))   # pare-buffles
+	k.add_box(Vector3(0.55, 0.2, 0.04), Vector3(0, 1.4, zg + s * 0.03), white)                                       # plaque de numéro
 
 
 ## Maisonnette du garde-barrière (+Z = vers la voie) : murs crème, toit rouge, porte et petite fenêtre.

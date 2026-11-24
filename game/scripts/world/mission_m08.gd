@@ -9,6 +9,9 @@ extends MissionBase
 ## effraie les oies que le meneur n'a pas rassurées d'un « HONK ! » récent. Simulation à autorité serveur ; les clients reçoivent
 ## les positions (`_sync`) et prolongent le mouvement entre deux envois.
 
+const SIGN_FONT := 48                      # corps du texte des pancartes (px) ; la taille réelle est calculée pour tenir dans la planche
+const SIGN_W := 0.48                       # zone de texte de la planche crème (0,56 × 0,36 m) moins une marge
+const SIGN_H := 0.28
 const SLOGANS := ["GRÈVE !", "HONK !", "DU PAIN\nSINON…", "OIES EN\nCOLÈRE", "PAS DE\nTRAIN", "35 HEURES\nDE MARE"]       # pancartes des oies grévistes
 const MISSION_FILE := "res://assets/missions/m08_oies_en_greve.json"
 const SYNC_PERIOD := 0.2
@@ -161,6 +164,12 @@ func _spawn_flock() -> void:
 		_wander[i] = a
 
 
+## Taille d'un pixel de texte (m) pour que le slogan, lignes comprises, tienne dans la planche de la pancarte (plafonnée pour les slogans courts).
+static func sign_text_scale(text: String) -> float:
+	var sz := ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, SIGN_FONT)
+	return minf(minf(SIGN_W / maxf(sz.x, 1.0), SIGN_H / maxf(sz.y, 1.0)), 0.0042)
+
+
 func _build_visuals() -> void:
 	var w := get_parent()
 	for i in goose_count:
@@ -169,14 +178,14 @@ func _build_visuals() -> void:
 		n.name = "Oie_%d" % i
 		if has_sign:
 			var lb := Label3D.new()
-			lb.text = SLOGANS[i % SLOGANS.size()]
-			lb.font_size = 40
-			lb.pixel_size = 0.0036
+			var slogan: String = SLOGANS[i % SLOGANS.size()]
+			lb.text = slogan
+			lb.font_size = SIGN_FONT
+			lb.pixel_size = sign_text_scale(slogan)
 			lb.modulate = Color(0.55, 0.1, 0.08)
 			lb.outline_size = 0
 			lb.double_sided = true
-			lb.width = 150.0
-			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lb.position = Vector3(0.36, 1.32, 0.2)
 			n.add_child(lb)
 		w.add_child(n)

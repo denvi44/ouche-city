@@ -775,6 +775,23 @@ func _run() -> void:
 	check(goose.detail_parts > 10, "oie : détails du modèle")
 	goose.queue_free()
 	var pk = load("res://scripts/world/prop_kit.gd")
+	# Autorail diesel : mêmes dimensions que l'ancien train (la mission 8 en dépend : nez à +9,2 m, queue vers -44 m, 2,9 m de large), sans caténaire, assez détaillé.
+	var tnode: Node3D = pk.train().build()
+	var tbox := AABB()
+	var tfirst := true
+	for mi in tnode.find_children("*", "MeshInstance3D", true, false):
+		var ab: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		tbox = ab if tfirst else tbox.merge(ab)
+		tfirst = false
+	check(tbox.end.z > 9.0 and tbox.end.z < 10.0 and tbox.position.z < -43.0 and tbox.position.z > -46.0, "m08 : l'autorail va de z = %.1f (queue) à %.1f (nez)" % [tbox.position.z, tbox.end.z])
+	check(tbox.size.x < 3.4 and tbox.size.y < 4.4 and tbox.end.y > 3.5, "m08 : gabarit de l'autorail %.1f × %.1f m (pas de pantographe)" % [tbox.size.x, tbox.size.y])
+	check(pk.train().part_count() > 300, "m08 : autorail détaillé (%d pièces)" % pk.train().part_count())
+	# Pancartes des oies : chaque slogan tient dans la planche (0,56 × 0,36 m) une fois mis à l'échelle.
+	var m8sign = load("res://scripts/world/mission_m08.gd")
+	for slogan in m8sign.SLOGANS:
+		var fsz := ThemeDB.fallback_font.get_multiline_string_size(slogan, HORIZONTAL_ALIGNMENT_CENTER, -1, m8sign.SIGN_FONT)
+		var px: float = m8sign.sign_text_scale(slogan)
+		check(fsz.x * px <= 0.5 and fsz.y * px <= 0.3, "m08 : le slogan « %s » tient dans la pancarte (%.2f × %.2f m)" % [slogan.replace("\n", " "), fsz.x * px, fsz.y * px])
 	check(pk.goose(0).part_count() > 10 and pk.train().part_count() > 40 and pk.rail_tie().part_count() >= 4 and pk.gate_hut().part_count() > 5 and pk.goose_pond().part_count() > 10, "m08 : accessoires (oie, train, voie, maisonnette, mare)")
 	check(pk.station_platform().part_count() >= 4 and pk.station_canopy().part_count() >= 8 and pk.station_building().part_count() > 40 and pk.suitcase().part_count() >= 4 and pk.path_tile().part_count() == 1, "m08 : accessoires de la gare (quai, auvent, bâtiment, valise, dalle)")
 
