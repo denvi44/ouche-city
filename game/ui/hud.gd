@@ -14,6 +14,7 @@ var _status: Label
 var _status_chip: Control
 const JOURNAL_LINES := 2          # lignes de journal visibles à l'écran (le reste est dans la pause)
 var _minimap: HudWidgets.Minimap
+var _map_places = null            # lieux de la mission pour la grande carte (calculés à la première ouverture)
 var _bigmap: HudWidgets.BigMap
 var _rhythm: HudWidgets.RhythmTrack
 var _markers: HudWidgets.MarkerLayer
@@ -490,6 +491,14 @@ func _process(_delta: float) -> void:
 		_rhythm.visible = not rv.is_empty()
 		_rhythm.queue_redraw()
 		_bigmap.markers = markers
+		if _bigmap.visible and _map_places == null:           # calculés à la première ouverture de la carte, une seule fois
+			var places := mission.map_places()
+			if places.is_empty():
+				var wd := get_parent()
+				places = MapData.mission_places(wd.mission_full_id() if wd.has_method("mission_full_id") else "")
+			_map_places = places
+			_bigmap.places = places
+		_bigmap.mission_mode = mission.step != "done"          # mission terminée : la carte rend tous les lieux de la ville, ceux de la mission disparaissent
 		if me:
 			_minimap.player_pos = Vector2(me.global_position.x, me.global_position.z)
 			_minimap.player_yaw = me.facing

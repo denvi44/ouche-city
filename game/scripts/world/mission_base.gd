@@ -222,6 +222,11 @@ func local_peer() -> int:
 ## Ce que le joueur voit : UNE seule balise à la fois, l'objectif en cours, pour que le but reste lisible. Les missions listent
 ## leurs balises par ordre de priorité dans `hud_markers()` ; seules celles marquées `keep` (danger ou action immédiate) s'y ajoutent.
 ## Les faisceaux lumineux du monde, la minicarte et les flèches de bord d'écran suivent cette liste.
+## Lieux de la mission pour la grande carte : [{label, icon, pos: Vector2}] ; vide = la carte lit les POI qui listent la mission.
+func map_places() -> Array:
+	return []
+
+
 func focus_markers() -> Array:
 	var all := hud_markers()
 	if all.is_empty():

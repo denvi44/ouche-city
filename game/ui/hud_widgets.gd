@@ -216,6 +216,8 @@ class BigMap:
 	var island := Rect2()          # emprise terrestre (repère du jeu, x/z)
 	var zoom := 1.0
 	var follow := true             # centrée sur le joueur (zoom > 1) tant qu'on n'a pas glissé la carte
+	var mission_mode := false      # mission en cours : seuls ses lieux sont mis en évidence ; une fois terminée, la carte montre tous les lieux de la ville
+	var places: Array = []         # lieux de la mission : [{label, icon, pos: Vector2}]
 	var view_center := Vector2.ZERO
 	var _k := 1.0                  # px par mètre au dernier dessin
 
@@ -318,21 +320,30 @@ class BigMap:
 		var hover_at := Vector2.ZERO
 		var taken: Array[Rect2] = []
 		var ordered: Array = []
-		for p in MapData.pois:
-			if p.icon in MapData.MAJOR:
-				ordered.append(p)
-		for p in MapData.pois:
-			if not (p.icon in MapData.MAJOR) and zoom >= 3.0:
-				ordered.append(p)
+		if mission_mode:
+			# Mission en cours : uniquement ses lieux, tous nommés, entourés d'un halo (les lieux de la ville réapparaissent une fois la mission terminée).
+			for p in places:
+				ordered.append({"label": p.label, "icon": p.icon if p.icon != "" else "objectif", "pos": p.pos, "hl": true})
+		else:
+			for p in MapData.pois:
+				if p.icon in MapData.MAJOR:
+					ordered.append(p)
+			for p in MapData.pois:
+				if not (p.icon in MapData.MAJOR) and zoom >= 3.0:
+					ordered.append(p)
 		for p in ordered:
-			var major: bool = p.icon in MapData.MAJOR
+			var hl: bool = p.get("hl", false)
+			var major: bool = hl or p.icon in MapData.MAJOR
 			var mp := HudWidgets.to_map(p.pos, centre_world, k, c)
 			if not frame.grow(-8.0).has_point(mp) or not land.has_point(mp):
 				continue
-			var rad := 12.0 if major else 9.0
+			var rad := 14.0 if hl else (12.0 if major else 9.0)
+			if hl:
+				var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 260.0)
+				draw_arc(mp, rad + 7.0 + 3.0 * pulse, 0.0, TAU, 28, Color(1.0, 0.85, 0.2, 0.9), 3.0)
 			MapIcons.draw(self, p.icon, mp, rad)
 			taken.append(Rect2(mp - Vector2(rad, rad), Vector2(rad, rad) * 2.0))
-			if (major and zoom >= 1.8) or zoom >= 6.0:
+			if hl or (major and zoom >= 1.8) or zoom >= 6.0:
 				var name := str(p.label) if p.label != "" else str(MapData.ICON_NAME.get(p.icon, ""))
 				var tw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 				var lr := Rect2(mp + Vector2(rad + 4.0, -9.0), Vector2(tw + 4.0, 18.0))
@@ -369,9 +380,10 @@ class BigMap:
 		draw_rect(Rect2(0, frame.end.y, view.x, view.y - frame.end.y), out_col)
 		draw_rect(Rect2(0, frame.position.y, frame.position.x, frame.size.y), out_col)
 		draw_rect(Rect2(frame.end.x, frame.position.y, view.x - frame.end.x, frame.size.y), out_col)
-		_draw_legend(frame, font)
+		if not mission_mode:
+			_draw_legend(frame, font)
 		draw_rect(frame, HudWidgets.INK, false, 4.0)
-		draw_string(font, frame.position + Vector2(14, 28), "Frouch — l'île", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
+		draw_string(font, frame.position + Vector2(14, 28), "Frouch — lieux de la mission" if mission_mode else "Frouch — la ville", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
 		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "M : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
 
 	## Légende : une ligne par type d'icône présent sur la carte, en bas à droite du cadre.

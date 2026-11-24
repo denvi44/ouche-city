@@ -8,11 +8,13 @@ const ICON_COLOR := {
 	"eglise": Color(0.62, 0.5, 0.78), "donjon": Color(0.62, 0.5, 0.78), "gare": Color(0.55, 0.35, 0.75), "rail": Color(0.55, 0.35, 0.75),
 	"stade": Color(0.2, 0.68, 0.35), "garage": Color(0.55, 0.55, 0.6), "casse": Color(0.55, 0.55, 0.6), "usine": Color(0.7, 0.45, 0.2), "carriere": Color(0.6, 0.5, 0.4),
 	"supermarche": Color(0.95, 0.55, 0.15), "commerce": Color(0.95, 0.55, 0.15), "pain": Color(0.95, 0.55, 0.15), "cafe": Color(0.95, 0.55, 0.15), "banque": Color(0.95, 0.55, 0.15),
+	"objectif": Color(0.98, 0.78, 0.15),
 	"wc": Color(0.2, 0.6, 0.75), "mare": Color(0.2, 0.6, 0.75), "ferme": Color(0.45, 0.7, 0.3), "maison": Color(0.95, 0.75, 0.2), "fete": Color(0.9, 0.35, 0.55),
 }
 const ICON_NAME := {
 	"mairie": "Mairie", "ecole": "École", "hopital": "Hôpital", "pharmacie": "Pharmacie", "eglise": "Église", "donjon": "Donjon", "gare": "Gare", "rail": "Passage à niveau",
 	"stade": "Stade", "garage": "Garage", "casse": "Casse auto", "usine": "Distillerie", "carriere": "Carrière", "supermarche": "Supermarché", "commerce": "Commerce",
+	"objectif": "Objectif",
 	"pain": "Boulangerie", "cafe": "Café, bar, resto", "banque": "Banque, agence", "wc": "Toilettes", "mare": "Mare des oies", "ferme": "Ferme", "maison": "Chez vous", "fete": "Comité des fêtes",
 }
 ## Icônes toujours affichées ; les autres (commerces) apparaissent quand on zoome.
@@ -131,3 +133,19 @@ static func ensure_loaded() -> void:
 		if p.has("building") and centroids.has(str(p.building)) and ic != "gare" and ic != "stade" and ic != "carriere" and ic != "rail":
 			pos = centroids[str(p.building)]          # l'icône se pose sur le bâtiment, pas sur sa façade
 		pois.append({"id": str(p.id), "label": str(p.get("label", "")), "icon": ic, "pos": pos})
+
+
+## Lieux d'une mission des premiers épisodes (m01 à m09, m17) : les POI qui la listent dans `missions`. Chaque lieu garde l'icône de la ville s'il en a une, sinon « objectif ».
+static func mission_places(mission_id: String) -> Array:
+	ensure_loaded()
+	var out: Array = []
+	var data = CityBuilder.read_json("res://assets/city/poi.json")
+	for p in (data.get("pois", []) if data is Dictionary else []):
+		if mission_id in p.get("missions", []):
+			var ic := icon_of(p)
+			var pos := Vector2(float(p.position[0]), float(p.position[1]))
+			for q in pois:
+				if str(q.id) == str(p.id):
+					pos = q.pos
+			out.append({"label": str(p.get("label", "")), "icon": ic if ic != "" else "objectif", "pos": pos})
+	return out

@@ -14,6 +14,8 @@ static func draw(ci: CanvasItem, icon: String, c: Vector2, r: float) -> void:
 	ci.draw_arc(c, r - 1.0, 0.0, TAU, 20, col.lightened(0.35), 1.2)
 	var u := r / 10.0                     # unité : le pictogramme est dessiné sur une grille de 20 × 20
 	match icon:
+		"objectif":
+			_poly(ci, c, u, [[0, -8], [2.2, -2.6], [8, -2.2], [3.5, 1.4], [5, 7], [0, 3.8], [-5, 7], [-3.5, 1.4], [-8, -2.2], [-2.2, -2.6]])
 		"mairie":
 			_poly(ci, c, u, [[-7, -2], [0, -7], [7, -2]])
 			for x in [-5, -1.5, 2, 5.5]:

@@ -122,6 +122,34 @@ func place_pos(pl: Dictionary, snap := true) -> Vector3:
 	return v
 
 
+## Tous les lieux nommés de la mission (balises, objets, livraisons, décors, véhicule) pour la grande carte.
+func map_places() -> Array:
+	var out: Array = []
+	var seen := {}
+	_collect_places(gp, "", out, seen)
+	return out
+
+
+func _collect_places(node: Variant, label: String, out: Array, seen: Dictionary) -> void:
+	if node is Dictionary:
+		var d: Dictionary = node
+		var lab := str(d.get("label", label)) if d.get("label") is String else label
+		if d.has("poi") and d.has("off"):
+			var xz := _xz(place_pos(d, false))
+			var key := Vector2i(roundi(xz.x / 3.0), roundi(xz.y / 3.0))
+			if not seen.has(key):
+				seen[key] = true
+				out.append({"label": lab, "icon": "", "pos": xz})
+			return
+		for k in d:
+			if str(k) in ["pests", "guards", "allies", "lines", "intro", "done", "failed", "race", "medals", "spawn"]:
+				continue
+			_collect_places(d[k], lab, out, seen)
+	elif node is Array:
+		for v in node:
+			_collect_places(v, label, out, seen)
+
+
 func spawn_hint() -> Vector3:
 	if not gp.has("spawn") or _pois.is_empty():
 		return Vector3.ZERO

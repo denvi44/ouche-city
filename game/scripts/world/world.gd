@@ -37,7 +37,7 @@ func _ready() -> void:
 	mission_key = str(Net.arg("mission", Net.mission_id))
 	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
 	hero_id = Heroes.hero_of(mission_key)
-	city = builder.build_city(CITY_DIR, MISSION_IDS.get(mission_key, MissionRegistry.mission_id(mission_key) if MissionRegistry.has(mission_key) else "m01_calva_gege"))
+	city = builder.build_city(CITY_DIR, mission_full_id())
 	CityBuilder.prof("build_city terminé")
 	add_child(city)
 	CityBuilder.prof("add_child(ville) : arbre + physique")
@@ -308,6 +308,11 @@ static func find_spawn(dir: String) -> Vector3:
 	if m.has("pocCentre"):
 		return Vector3(m.pocCentre[0], 1.0, m.pocCentre[1])
 	return Vector3(0, 1, 0)
+
+
+## Identifiant complet de la mission en cours (« m02_tuning_samedi… »), tel que les POI le listent.
+func mission_full_id() -> String:
+	return MISSION_IDS.get(mission_key, MissionRegistry.mission_id(mission_key) if MissionRegistry.has(mission_key) else "m01_calva_gege")
 
 
 func _spawn(id: int, player_name: String, pos: Vector3) -> Player:
