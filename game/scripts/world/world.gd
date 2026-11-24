@@ -243,10 +243,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			mission.request_boost()
 	if event.is_action_pressed("dialogue_skip") and mission and Net.has_local_player():
 		mission.request_skip()
-	if event.is_action_pressed("radio_toggle") and van and van.driver == multiplayer.get_unique_id():
-		Sfx.toggle_radio()
-	if event.is_action_pressed("radio_next") and van and van.driver == multiplayer.get_unique_id():
-		Sfx.radio_next()
 	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
 		mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":

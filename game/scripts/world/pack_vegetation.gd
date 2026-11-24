@@ -1,24 +1,24 @@
 class_name PackVegetation
 extends RefCounted
 ## Végétation détaillée posée avec les packs d'assets privés (herbes, pierres, champignons, haies de bocage, clôtures, arbres et mousses de marais) : un plan de POSITIONS calculé hors du jeu
-## (`tools/plan_vegetation.py` -> `res://assets/city/pack_vegetation.json`, qui évite bâtiments, chaussées et eau) est instancié en `MultiMesh`, par carreaux de 50 m avec une portée de visibilité par catégorie.
+## (`tools/plan_vegetation.py` -> `res://assets/city/pack_vegetation.json`, qui évite bâtiments, chaussées et eau) est instancié en `MultiMesh`, par carreaux de 80 m avec une portée de visibilité par catégorie.
 ## Les packs (licence EmacEArt : pas de redistribution) vivent dans `res://assets/packs_privees/` (copiés par `make packs`, jamais dans le dépôt public) : sans eux, `available()` est faux
 ## et la ville garde sa végétation d'origine. Le rendu garde le style du jeu : shader toon à atlas (`toon_atlas.gdshader`) + contour (sauf herbes et pierres, trop fines).
 
 const MESH_DIR := "res://assets/packs_privees/SwampRemake/Meshes/"
 const ATLAS := "res://assets/packs_privees/SwampRemake/Textures/Colorsheet.png"
 const PLAN := "res://assets/city/pack_vegetation.json"
-const CHUNK := 50.0
+const CHUNK := 80.0
 ## Portée de visibilité (m), contour, ombre portée et balancement au vent, par catégorie.
 const REGLAGES := {
-	"herbe": {"portee": 75.0, "contour": false, "ombre": false, "vent": 0.5},
-	"pierre": {"portee": 95.0, "contour": false, "ombre": false, "vent": 0.0},
-	"champi": {"portee": 60.0, "contour": false, "ombre": false, "vent": 0.0},
-	"mousse": {"portee": 80.0, "contour": false, "ombre": false, "vent": 0.0},
-	"roche": {"portee": 140.0, "contour": true, "ombre": true, "vent": 0.0},
-	"buisson": {"portee": 150.0, "contour": true, "ombre": true, "vent": 0.35},
-	"cloture": {"portee": 130.0, "contour": true, "ombre": true, "vent": 0.0},
-	"arbre": {"portee": 230.0, "contour": true, "ombre": true, "vent": 0.2},
+	"herbe": {"portee": 60.0, "contour": false, "ombre": false, "vent": 0.5},
+	"pierre": {"portee": 75.0, "contour": false, "ombre": false, "vent": 0.0},
+	"champi": {"portee": 45.0, "contour": false, "ombre": false, "vent": 0.0},
+	"mousse": {"portee": 60.0, "contour": false, "ombre": false, "vent": 0.0},
+	"roche": {"portee": 110.0, "contour": true, "ombre": true, "vent": 0.0},
+	"buisson": {"portee": 85.0, "contour": true, "ombre": true, "vent": 0.35},
+	"cloture": {"portee": 95.0, "contour": true, "ombre": true, "vent": 0.0},
+	"arbre": {"portee": 180.0, "contour": true, "ombre": true, "vent": 0.2},
 }
 
 static var _plan: Dictionary = {}
@@ -82,8 +82,8 @@ static func _material(contour: bool, vent: float) -> ShaderMaterial:
 	return m
 
 
-## Instancie la végétation d'une tuile (clé « x_y ») sous `parent` ; `height_at` : Callable (x, z) -> altitude du sol. Renvoie le nombre d'instances posées.
-static func add_to_tile(parent: Node3D, tile_key: String, height_at: Callable) -> int:
+## Instancie la végétation d'une tuile (clé « x_y ») sous `parent` ; `height_at` : Callable (x, z) -> altitude du sol ; `skip` : Callable (x, z) -> vrai pour ne rien poser (zones dégagées). Renvoie le nombre d'instances posées.
+static func add_to_tile(parent: Node3D, tile_key: String, height_at: Callable, skip := Callable()) -> int:
 	var plan := _load_plan()
 	var tiles: Dictionary = plan.get("tiles", {})
 	if not tiles.has(tile_key):
@@ -92,6 +92,8 @@ static func add_to_tile(parent: Node3D, tile_key: String, height_at: Callable) -
 	var groups := {}                  # "cat|variante|cx|cz" -> [[x, z, lacet, échelle], …]
 	for cat in tiles[tile_key]:
 		for e in tiles[tile_key][cat]:
+			if skip.is_valid() and bool(skip.call(float(e[0]), float(e[1]))):
+				continue                  # zone dégagée (stade, piste) : rien n'y pousse
 			var k := "%s|%d|%d|%d" % [cat, int(e[4]), int(floor(float(e[0]) / CHUNK)), int(floor(float(e[1]) / CHUNK))]
 			if not groups.has(k):
 				groups[k] = []

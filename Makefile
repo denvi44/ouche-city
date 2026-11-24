@@ -29,7 +29,7 @@ veg:
 
 ## Packs privés (licence EmacEArt : pas de redistribution) : copiés depuis le dépôt Gitea privé `ouche-city-packs` cloné à côté de ce dépôt ; absents = le jeu se construit sans eux.
 packs:
-	@if [ -d ../ouche-city-packs ]; then mkdir -p game/assets/packs_privees && rsync -a --exclude project.godot --exclude .git --exclude README.md ../ouche-city-packs/ game/assets/packs_privees/ && echo "packs privés copiés dans game/assets/packs_privees"; else echo "../ouche-city-packs absent : build sans les packs privés"; fi
+	@if [ -d ../ouche-city-packs ]; then mkdir -p game/assets/packs_privees && rsync -a --delete --exclude project.godot --exclude .git --exclude README.md --exclude Scenes --exclude Prefabs --exclude Documentation --exclude '*.import' --exclude icon.svg --exclude StylizedProceduralSky ../ouche-city-packs/ game/assets/packs_privees/ && echo "packs privés copiés dans game/assets/packs_privees"; else echo "../ouche-city-packs absent : build sans les packs privés"; fi
 
 test: test-py test-godot
 

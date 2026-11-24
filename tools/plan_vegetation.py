@@ -35,7 +35,7 @@ MESHES = {
 }
 # Routes carrossables bordées de haies (pas les sentiers ni les voies piétonnes).
 ROUTES_HAIES = {"residential", "tertiary", "secondary", "track", "service", "unclassified"}
-PAS_HAIE = 4.6               # m entre deux buissons
+PAS_HAIE = 7.5               # m entre deux buissons (haie aérée : buissons de ~3 m de large + contour = coût de rendu élevé)
 PANNEAU = 2.4                # m entre deux panneaux de clôture
 RURAL = 16.0                 # une haie n'est posée qu'à plus de 16 m de tout bâtiment (les rues du village restent nettes)
 
@@ -128,11 +128,19 @@ def sol_ouvert(monde, sortie, rng):
 
 
 def densifie(pts, pas):
+    """Points régulièrement espacés de `pas` mètres le long de la polyligne (distance cumulée, indépendante de la densité des sommets), avec le cap local."""
     out = []
+    reste = 0.0                       # distance déjà parcourue depuis le dernier point émis
     for a, b in zip(pts, pts[1:]):
         d = math.dist(a, b)
-        n = max(1, int(d // pas))
-        out += [((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), math.atan2(b[0] - a[0], b[1] - a[1])) for k in range(n)]
+        if d < 1e-6:
+            continue
+        cap = math.atan2(b[0] - a[0], b[1] - a[1])
+        t = pas - reste if reste > 0 else 0.0
+        while t < d:
+            out.append(((a[0] + (b[0] - a[0]) * t / d, a[1] + (b[1] - a[1]) * t / d), cap))
+            t += pas
+        reste = d - (t - pas)
     return out
 
 
