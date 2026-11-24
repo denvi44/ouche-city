@@ -1392,15 +1392,19 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 		sign.name = "Enseigne_" + str(p.id)
 		sign.position = Vector3(x, height_at(x, z) + 3.0, z)
 		sign.rotation.y = yaw
-		var width := clampf(label_text.length() * 0.16 + 0.4, 1.4, 5.5)
+		# Enseigne à taille humaine : jamais plus de 3,2 m de large (elle recouvrait des façades entières) ; un nom long passe sur deux lignes au lieu de s'étirer.
+		var one_line := label_text.length() * 0.13 + 0.4
+		var lines := 1 if one_line <= 3.2 else 2
+		var width := clampf(one_line if lines == 1 else minf(label_text.length() * 0.07 + 0.6, 3.2), 1.2, 3.2)
+		var height := 0.42 if lines == 1 else 0.7
 		var frame := BoxMesh.new()
-		frame.size = Vector3(width + 0.12, 0.62, 0.06)
+		frame.size = Vector3(width + 0.1, height + 0.1, 0.05)
 		frame.material = material("tronc")
 		var fi := MeshInstance3D.new()
 		fi.mesh = frame
 		sign.add_child(fi)
 		var board := BoxMesh.new()
-		board.size = Vector3(width, 0.5, 0.08)
+		board.size = Vector3(width, height, 0.07)
 		board.material = board_mat
 		var bi := MeshInstance3D.new()
 		bi.mesh = board
@@ -1409,14 +1413,19 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 		var label := Label3D.new()
 		label.text = label_text
 		label.font_size = 64
-		label.pixel_size = 0.0045
+		label.pixel_size = 0.0034
 		label.modulate = Color(0.27, 0.18, 0.12)
 		label.outline_size = 0
-		label.position.z = 0.06
-		label.width = width / label.pixel_size
-		label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		if label_text.length() * 0.16 + 0.4 > width:
-			label.pixel_size = 0.0045 * width / (label_text.length() * 0.16 + 0.4)
+		label.position.z = 0.055
+		label.width = (width - 0.12) / label.pixel_size
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if lines > 1 else TextServer.AUTOWRAP_OFF
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# Le texte tient dans la planche : on réduit la taille d'un pixel si, même sur deux lignes, il dépasse.
+		var sz := ThemeDB.fallback_font.get_multiline_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, label.width if lines > 1 else -1.0, label.font_size)
+		var fit := minf((width - 0.12) / maxf(sz.x * label.pixel_size, 0.01), (height - 0.08) / maxf(sz.y * label.pixel_size, 0.01))
+		if fit < 1.0:
+			label.pixel_size *= fit
+			label.width = (width - 0.12) / label.pixel_size
 		sign.add_child(label)
 		root.add_child(sign)
 	return root
@@ -1635,6 +1644,14 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			root.add_child(hi)
 
 
+## Tracé de la voie ferrée d'un POI `rail` (points x, z de la queue à la tête), vide s'il n'y en a pas (voie droite d'après `length` et `facing`).
+static func rail_track(poi: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in poi.get("track", []):
+		out.append(Vector2(float(p[0]), float(p[1])))
+	return out
+
+
 ## Voie ferrée de la mission 08 : traverses, rails et ballast tous les mètres sur toute la longueur du POI (cap de la voie = +Z local),
 ## posés sur le relief ; croix de Saint-André au passage à niveau et maisonnette du garde-barrière.
 func _add_rail(root: Node3D) -> void:
@@ -1642,17 +1659,36 @@ func _add_rail(root: Node3D) -> void:
 	var length := float(poi.get("length", 360.0))
 	var basis := Basis(Vector3.UP, root.rotation.y)
 	var xfs := []
-	var z := -length / 2.0
-	while z <= length / 2.0:
-		var w0 := root.position + basis * Vector3(0, 0, z - 1.0)
-		var w1 := root.position + basis * Vector3(0, 0, z + 1.0)
-		var wm := root.position + basis * Vector3(0, 0, z)
-		var y0 := height_at(w0.x, w0.z)
-		var y1 := height_at(w1.x, w1.z)
-		var ym := height_at(wm.x, wm.z)
-		var pitch := -atan2(y1 - y0, 2.0)
-		xfs.append(Transform3D(Basis.from_euler(Vector3(pitch, 0, 0)), Vector3(0, ym - root.position.y + 0.02, z)))
-		z += 1.0
+	var track := rail_track(poi)
+	if track.size() >= 2:
+		# Voie courbe : une traverse par mètre le long du tracé, posée sur le relief et tournée dans le sens de la voie (repère local du POI).
+		var inv := Transform3D(basis, root.position).affine_inverse()
+		var total := 0.0
+		for i in range(track.size() - 1):
+			total += track[i].distance_to(track[i + 1])
+		var s := 0.0
+		while s <= total:
+			var sm := AmbientLife.sample(track, s)
+			var p: Vector2 = sm[0]
+			var dir: Vector2 = sm[1]
+			var y0 := height_at(p.x - dir.x, p.y - dir.y)
+			var y1 := height_at(p.x + dir.x, p.y + dir.y)
+			var ym := height_at(p.x, p.y)
+			var world := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)) * Basis.from_euler(Vector3(-atan2(y1 - y0, 2.0), 0, 0)), Vector3(p.x, ym + 0.02, p.y))
+			xfs.append(inv * world)
+			s += 1.0
+	else:
+		var z := -length / 2.0
+		while z <= length / 2.0:
+			var w0 := root.position + basis * Vector3(0, 0, z - 1.0)
+			var w1 := root.position + basis * Vector3(0, 0, z + 1.0)
+			var wm := root.position + basis * Vector3(0, 0, z)
+			var y0 := height_at(w0.x, w0.z)
+			var y1 := height_at(w1.x, w1.z)
+			var ym := height_at(wm.x, wm.z)
+			var pitch := -atan2(y1 - y0, 2.0)
+			xfs.append(Transform3D(Basis.from_euler(Vector3(pitch, 0, 0)), Vector3(0, ym - root.position.y + 0.02, z)))
+			z += 1.0
 	StreetFurniture._multimesh(root, "Voie", StreetFurniture.kit("rail_tie"), xfs)
 	root.add_child(PropKit.crossing_signs().build())
 	var hut := PropKit.gate_hut().build()
@@ -1936,6 +1972,10 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				lane[p.id] = Vector2(float(p.position[0]), float(p.position[1]))
 		if lane.size() == 2:
 			clear_lanes.append([lane.drag_depart, lane.drag_arrivee])
+		for p in poi0.get("pois", []):                 # voie ferrée : pas d'arbre sur le tracé
+			var trk := rail_track(p)
+			for i in range(trk.size() - 1):
+				clear_lanes.append([trk[i], trk[i + 1]])
 		for p in poi0.get("pois", []):
 			if p.has("facility") and p.has("building"):
 				landmark_buildings[str(p.building)] = p

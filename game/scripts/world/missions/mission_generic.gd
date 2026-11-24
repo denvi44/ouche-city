@@ -1530,6 +1530,14 @@ func _refresh_visuals(delta: float) -> void:
 
 
 ## Formation d'oies : un modèle d'oie par entrée de `data.flock`, ailes ouvertes en vol.
+## Nom de la i-ième oie de la formation : les personnages principaux d'abord (ils sont devenus oies), puis les oies de Mémé Odette.
+static func _flock_name(i: int) -> String:
+	var heroes := [-1, -2, -4, -3, -5]
+	if i >= 0 and i < heroes.size():
+		return Heroes.name_of(int(heroes[i]))
+	return "Oie d'Odette n°%d" % (i - heroes.size() + 1)
+
+
 func _refresh_flock(delta: float) -> void:
 	var flying := bool(data.get("flying", false))
 	for g in data.get("flock", []):
@@ -1543,6 +1551,7 @@ func _refresh_flock(delta: float) -> void:
 			n.add_child(m)
 			n.set_meta("model", m)
 			n.position = target
+			_add_label(n, _flock_name(int(id) - 1000), 2.0, Color(1.0, 0.92, 0.7))        # les oies de la formation portent les noms des personnages principaux
 			_ents_root.add_child(n)
 			_flock_nodes[id] = n
 		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)

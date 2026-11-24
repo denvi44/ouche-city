@@ -65,6 +65,9 @@ var rng := RandomNumberGenerator.new()
 var zones := {}                                     # crossing, pond -> Vector3
 var facing_track := 0.0
 var track_len := 360.0
+var track_path := PackedVector2Array()        # voie courbe (POI `track`, de la queue à la tête) ; vide = voie droite d'après le cap
+var track_cross := 0.0                         # distance de la queue au passage à niveau le long du tracé
+var _track_total := 0.0
 var day_night: DayNight
 var _ground: Callable
 var _grid := {}
@@ -126,6 +129,13 @@ func setup(pois: Array, ground: Callable, _vehicle: Vehicle, players_root: Node3
 			if p.id == "passage_niveau":
 				facing_track = float(p.get("facing", 0.0))
 				track_len = float(p.get("length", 360.0))
+				track_path = CityBuilder.rail_track(p)
+				if track_path.size() >= 2:
+					track_cross = float(p.get("track_cross", track_len / 2.0))
+					track_len = track_cross * 2.0             # le train part de la queue du tracé (train_u / train_start_u)
+					_track_total = 0.0
+					for i in range(track_path.size() - 1):
+						_track_total += track_path[i].distance_to(track_path[i + 1])
 	_index_buildings(RoadNav.footprints())
 	_spawn_flock()
 	var h := track_to_world(Vector2(-3.0, 14.0))        # maisonnette du garde-barrière : à 14 m de la voie, côté « droite »
@@ -190,8 +200,12 @@ func _build_visuals() -> void:
 			n.add_child(lb)
 		w.add_child(n)
 		_nodes[i] = n
-	_train_node = PropKit.train().build()
+	_train_node = Node3D.new()                          # trois caisses placées une à une : sur la courbe, un train d'un seul bloc quitterait les rails
 	_train_node.name = "M8_Train"
+	for i in 3:
+		var coach := PropKit.train_coach(i).build()
+		coach.name = "Caisse%d" % i
+		_train_node.add_child(coach)
 	_train_node.visible = false
 	w.add_child(_train_node)
 	_master_node = _fallback_master()
@@ -232,6 +246,11 @@ func track_to_world(l: Vector2) -> Vector3:
 	if not zones.has("crossing"):
 		return Vector3.ZERO
 	var c: Vector3 = zones.crossing
+	if track_path.size() >= 2:
+		var pd := _track_point(track_cross + l.x)
+		var dd: Vector2 = pd[1]
+		var q: Vector2 = (pd[0] as Vector2) + Vector2(dd.y, -dd.x) * l.y
+		return Vector3(q.x, _ground.call(q.x, q.y) if _ground.is_valid() else c.y, q.y)
 	var d := Vector2(sin(facing_track), cos(facing_track))
 	var r := Vector2(d.y, -d.x)
 	var p := Vector2(c.x, c.z) + d * l.x + r * l.y
@@ -242,10 +261,23 @@ func to_track(p: Vector2) -> Vector2:
 	if not zones.has("crossing"):
 		return Vector2.ZERO
 	var c: Vector3 = zones.crossing
+	if track_path.size() >= 2:
+		var ns := AmbientLife.nearest_s(track_path, p)
+		var pd := _track_point(ns.x)
+		var dd: Vector2 = pd[1]
+		return Vector2(ns.x - track_cross, (p - (pd[0] as Vector2)).dot(Vector2(dd.y, -dd.x)))
 	var d := Vector2(sin(facing_track), cos(facing_track))
 	var r := Vector2(d.y, -d.x)
 	var q := p - Vector2(c.x, c.z)
 	return Vector2(q.dot(d), q.dot(r))
+
+
+## Point (x, z) et cap unitaire du tracé à l'abscisse `s` (depuis la queue) ; au-delà des bouts, la voie se prolonge en ligne droite.
+func _track_point(s: float) -> Array:
+	var sc := clampf(s, 0.0, _track_total)
+	var sm := AmbientLife.sample(track_path, sc)
+	var dir: Vector2 = sm[1]
+	return [(sm[0] as Vector2) + dir * (s - sc), dir]
 
 
 ## Fonction pure (testée) : un point (u, v) est-il dans la zone de blocage ?
@@ -898,15 +930,14 @@ func _place_train() -> void:
 	if not _train_node.visible:
 		return
 	var nose := train_nose_u()
-	var wnose := track_to_world(Vector2(nose, 0.0))
-	var wtail := track_to_world(Vector2(nose - 30.0, 0.0))
-	var hmid := (wnose.y + wtail.y) / 2.0
-	# Le modèle a son nez à +9,1 m de l'origine : on recule l'origine d'autant.
-	var d := Vector2(sin(facing_track), cos(facing_track))
-	var org := Vector2(wnose.x, wnose.z) - d * 9.1
-	_train_node.position = Vector3(org.x, hmid + 0.3, org.y)
-	_train_node.rotation.y = facing_track
-	_train_node.rotation.x = -atan2(wnose.y - wtail.y, 30.0)
+	# Le modèle a son nez à +9,1 m de l'origine ; chaque caisse (17,6 m) se pose entre deux points de la voie : sur la courbe elle reste à moins d'un demi-mètre des rails.
+	for i in 3:
+		var u_c: float = nose - 9.1 + float(PropKit.TRAIN_COACH_Z[i])
+		var wa := track_to_world(Vector2(u_c + PropKit.TRAIN_COACH_LEN / 2.0, 0.0))
+		var wb := track_to_world(Vector2(u_c - PropKit.TRAIN_COACH_LEN / 2.0, 0.0))
+		var coach := _train_node.get_node("Caisse%d" % i) as Node3D
+		coach.position = (wa + wb) * 0.5 + Vector3(0, 0.3, 0)
+		coach.rotation = Vector3(-atan2(wa.y - wb.y, PropKit.TRAIN_COACH_LEN), atan2(wa.x - wb.x, wa.z - wb.z), 0.0)
 
 
 # --- HUD -----------------------------------------------------------------------------------------------------------------------------------

@@ -138,7 +138,8 @@ static func build_tile(data: Dictionary, height_at: Callable, avoid: Array = [])
 	root.name = "Mobilier"
 	var spots := lamp_spots(data, height_at, avoid)
 	_multimesh_cells(root, "Lampadaires", kit("lamp"), spots, 80.0, 190.0)
-	# Pas de collision pour les mâts : fins (28 cm), ils coinçaient les compagnons IA sur les routes de campagne (bissection m05).
+	# Les mâts sont solides pour les joueurs (couche « mobilier », que les compagnons IA et les véhicules ignorent : fins, ils coinçaient les compagnons sur les routes de campagne, bissection m05).
+	_collisions(root, spots, Vector3(0, 1.6, 0), null, Vector2(0.2, 3.2))
 	return root
 
 

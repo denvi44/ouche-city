@@ -90,7 +90,8 @@ static func _eglise(w_in: float, d_in: float) -> Dictionary:
 			k.add_box(Vector3(0.8, 7.6, 1.0), Vector3(s * (W / 2.0 + 0.3), 3.8, z), STONE_DARK)
 			if i < bays:
 				var zw := z + (ln - 2.4) / float(maxi(bays, 1)) / 2.0
-				k.add_box(Vector3(0.12, 4.4, 1.3), Vector3(s * (W / 2.0 + 0.03), 4.9, zw), cols[(i + (0 if s < 0.0 else 2)) % 4])
+				# Le vitrail dépasse de l'encadrement (0,08 m) : avant, leurs faces extérieures étaient dans le même plan et se disputaient les pixels (vitraux qui clignotent).
+				k.add_box(Vector3(0.16, 4.4, 1.3), Vector3(s * (W / 2.0 + 0.09), 4.9, zw), cols[(i + (0 if s < 0.0 else 2)) % 4])
 				k.add_box(Vector3(0.16, 4.7, 1.55), Vector3(s * (W / 2.0 + 0.01), 4.9, zw), CREAM)
 	# Clocher : fût, angles, abat-sons, quatre cadrans, flèche en ardoise et croix à coq.
 	var tz := L / 2.0 - T / 2.0

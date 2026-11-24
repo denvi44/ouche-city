@@ -939,6 +939,63 @@ def lieux_mission08(tuiles: dict, taille: float, normaliser, spawn, utilises: se
     return out
 
 
+# --- Voie ferrée courbe : elle longe le stade au lieu de s'arrêter en plein pré -----------------------------------------------------
+VOIE_GARDE_STADE = 100.0       # m entre l'axe de la voie et le centre du stade (le socle du stade s'arrête à ~68 m)
+VOIE_RAYON = 80.0              # m : rayon de la courbe (un autorail de 17,6 m par caisse s'y inscrit à moins d'un demi-mètre des rails)
+VOIE_TETE = 240.0              # m de voie droite côté tête (à l'opposé du stade), depuis le passage à niveau
+VOIE_DESCENTE = 42.0           # m de voie droite le long du stade après la courbe
+VOIE_Z_MAX = 2240.0            # la voie reste dans les tuiles construites
+
+
+def trace_voie_courbe(cx: float, cz: float, f: float, stade: tuple[float, float]) -> tuple[list, float]:
+    """Tracé de la voie, de la queue (côté stade) à la tête, en points (x, z) ; renvoie (points, distance queue -> passage à niveau).
+
+    Depuis le passage à niveau (cx, cz), la voie file droit en direction du stade (cap opposé à `f`), tourne en arc de VOIE_RAYON vers le stade
+    puis longe son côté ouest à VOIE_GARDE_STADE m de son centre ; côté tête elle reste droite sur VOIE_TETE m."""
+    ex, ez = -math.sin(f), -math.cos(f)                       # vers la queue (le stade)
+    a0 = math.atan2(ez, ex)
+    sgn = 1.0 if stade[1] > cz + ez / ex * (stade[0] - cx) else -1.0      # le stade est-il du côté +z de la droite ? alors on tourne vers +z
+    a1 = sgn * math.pi / 2.0
+    delta = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+    arc_len = abs(delta) * VOIE_RAYON
+
+    def arc_end(x0, z0):
+        x = x0 + VOIE_RAYON * sgn * (math.sin(a0 + delta) - math.sin(a0))
+        z = z0 - VOIE_RAYON * sgn * (math.cos(a0 + delta) - math.cos(a0))
+        return x, z
+
+    x_cible = stade[0] - VOIE_GARDE_STADE
+    x_fin0 = arc_end(cx, cz)[0]
+    s1 = max((x_cible - x_fin0) / ex, 0.0)                      # longueur de la droite avant la courbe
+    sx, sz = cx + ex * s1, cz + ez * s1
+    pts = [(cx + math.sin(f) * VOIE_TETE, cz + math.cos(f) * VOIE_TETE), (cx, cz), (sx, sz)]
+    n = max(int(arc_len // 6.0), 4)
+    for i in range(1, n + 1):
+        a = a0 + delta * i / n
+        pts.append((sx + VOIE_RAYON * sgn * (math.sin(a) - math.sin(a0)), sz - VOIE_RAYON * sgn * (math.cos(a) - math.cos(a0))))
+    ax, az = pts[-1]
+    h = a0 + delta
+    descente = VOIE_DESCENTE
+    if sgn > 0 and math.sin(h) > 0.5:
+        descente = max(min(VOIE_DESCENTE, (VOIE_Z_MAX - az) / math.sin(h)), 6.0)
+    pts.append((ax + math.cos(h) * descente, az + math.sin(h) * descente))
+    pts = [(_r(x), _r(z)) for x, z in pts]                      # tête -> queue
+    queue_a_croisement = sum(math.dist(pts[i], pts[i + 1]) for i in range(1, len(pts) - 1))      # mesuré sur la ligne brisée (l'arc est découpé en cordes)
+    return [list(p) for p in reversed(pts)], _r(queue_a_croisement)
+
+
+def courber_voie(pois: list) -> bool:
+    """Ajoute `track` (tracé queue -> tête) et `track_cross` (distance queue -> passage à niveau) au POI de la voie ferrée, d'après la position du stade."""
+    rail = next((p for p in pois if p.get("prop") == "rail"), None)
+    stade = next((p for p in pois if p.get("prop") == "stade"), None)
+    if rail is None or stade is None:
+        return False
+    pts, cross = trace_voie_courbe(rail["position"][0], rail["position"][1], rail["facing"], tuple(stade["position"]))
+    rail["track"] = pts
+    rail["track_cross"] = cross
+    return True
+
+
 # --- Mission 09 « Le siège des Bretons » : la catapulte, trois étals de camembert et le débarquement -----------------------
 M09 = "m09_siege_des_bretons"
 LABELS_M09 = {

@@ -887,6 +887,18 @@ static func train() -> PropKit:
 	return k
 
 
+## Une caisse de l'autorail seule, centrée à l'origine (0 = voiture de tête, 2 = voiture de queue) ; les caisses d'une voie courbe se placent séparément. Le soufflet qui la relie
+## à la caisse précédente est à son bout avant (+Z).
+static func train_coach(i: int) -> PropKit:
+	var k := PropKit.new()
+	_railcar(k, 0.0, i == 0, i == 2)
+	if i > 0:
+		var zj: float = (TRAIN_COACH_Z[i - 1] - TRAIN_COACH_Z[i]) * 0.5
+		k.add_box(Vector3(2.5, 2.6, 0.55), Vector3(0, 2.05, zj), Color(0.1, 0.1, 0.12))
+		k.add_box(Vector3(0.3, 0.2, 0.6), Vector3(0, 0.75, zj), Color(0.25, 0.26, 0.3))
+	return k
+
+
 ## Une caisse centrée en z = zc ; `cab_front` / `cab_rear` : cabine de conduite à l'avant (+Z) / à l'arrière (-Z).
 static func _railcar(k: PropKit, zc: float, cab_front: bool, cab_rear: bool) -> void:
 	var L := TRAIN_COACH_LEN

@@ -69,6 +69,9 @@ class Monde:
         self.bat_marge = {m: prep(unary_union([b.buffer(m) for b in self.bat])) for m in (1.2, 3.5)}
         self.bat_rural = prep(unary_union([b.buffer(RURAL) for b in self.bat]))
         self.route_geom = [LineString(r["points"]).buffer(demi_chaussee(r) + 0.9) for r, _ in self.routes if len(r["points"]) >= 2]
+        for poi in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]:      # la voie ferrée courbe : rien dans les 7 m de son tracé
+            if poi.get("track"):
+                self.route_geom.append(LineString(poi["track"]).buffer(7.0))
         self.routes_union = prep(unary_union(self.route_geom))
         self.eau_union = prep(unary_union([e.buffer(1.0) for e in self.eau])) if self.eau else None
         self.foret_union = prep(unary_union(self.foret)) if self.foret else None
