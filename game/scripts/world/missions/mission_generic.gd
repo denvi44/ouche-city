@@ -279,6 +279,7 @@ func _enter_stage(i: int) -> void:
 			if st.has("at"):
 				var rp := place_pos(st.at)
 				data.goal = [rp.x, rp.z]
+				data.beat["w"] = true               # le tempo ne démarre (ni le chrono) qu'une fois un joueur arrivé sur place
 		"defend":
 			data.need = int(st.get("need", 8))
 			var tp := place_pos(st.target)
@@ -354,6 +355,12 @@ func _server_tick(delta: float) -> void:
 		return
 	var st := _stage()
 	data.used = float(data.used) + delta
+	if str(st.kind) == "rhythm" and bool((data.beat as Dictionary).get("w", false)):
+		if _any_near(_goal_xz(), float(st.get("arrive", 14.0))):
+			data.beat["w"] = false
+			_log(str(st.get("start_log", "On y est : au rythme !")))
+		_dirty = true
+		return
 	if float(data.t_total) > 0.0:
 		data.t_left = float(data.t_left) - delta
 		if float(data.t_left) <= 0.0:
@@ -1104,7 +1111,7 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 
 func _interact_rhythm(st: Dictionary) -> void:
 	var b: Dictionary = data.beat
-	if int(b.n) >= int(b.k):
+	if int(b.n) >= int(b.k) or bool(b.get("w", false)):
 		return
 	var period := float(st.get("period", 0.9))
 	var window := float(st.get("window", 0.32))
@@ -1184,6 +1191,8 @@ func _interact_target(peer: int, pos: Vector3) -> Dictionary:
 				var e := _ent(it)
 				return {"kind": "take", "label": "%s : %s" % [str(st.get("verb", "Prendre")), str(e.lab)]}
 		"rhythm":
+			if bool((data.beat as Dictionary).get("w", false)):
+				return {}
 			return {"kind": "beat", "label": str(st.get("verb", "Au rythme !"))}
 		"chase":
 			var r := _runner_near(pos)
@@ -1218,7 +1227,10 @@ func _objective_text() -> String:
 		"goto":
 			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
 		"rhythm":
-			base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
+			if bool((data.beat as Dictionary).get("w", false)):
+				base = "Rendez-vous sur place (balise jaune) : " + base
+			else:
+				base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
 		"defend", "shoot", "bombing":
 			base += " (%d/%d)" % [int(data.hits), int(data.need)]
 	return base

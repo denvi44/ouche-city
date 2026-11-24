@@ -211,3 +211,13 @@ def test_assaut_poul_allie_m30():
     fab = next(x for x in d["decor"] if x["kind"] == "fabrique")
     assert fab["at"] == bomb["target"]["at"] and fab["yaw"] == bomb["target"]["yaw"], "la cible de largage est l'usine"
     assert all(x["shape"] == "camembert" for x in camembert["items"])
+
+
+def test_m11_tire_a_la_corde_juste_apres_l_arrivee():
+    """Le tire-à-corde se joue à côté de la ligne d'arrivée du tracteur (pas à 250 m), et le tempo attend le joueur sur place."""
+    d = load(ROOT / "missions/m11_course_de_tracteurs.json")["gameplay"]
+    arrivee = xz(d["stages"][0]["points"][-1]["at"])
+    corde = d["stages"][1]
+    assert math.dist(arrivee, xz(corde["at"])) <= 20.0, "le tire-à-corde est trop loin de l'arrivée du parcours"
+    gen = (ROOT / "game/scripts/world/missions/mission_generic.gd").read_text(encoding="utf-8")
+    assert 'data.beat["w"] = true' in gen and '"arrive"' in gen, "le tempo ne doit démarrer que quand un joueur est arrivé sur place"

@@ -163,19 +163,20 @@
       {
         "id": "corde",
         "kind": "rhythm",
-        "text": "Tire-à-corde : tirez au rythme (E)",
+        "text": "Tire-à-corde : rejoignez la ligne d'arrivée et tirez au rythme (E)",
         "beats": 14,
         "period": 0.8,
         "window": 0.32,
         "need_frac": 0.55,
         "at": {
-          "poi": "stand_comite",
+          "poi": "spawn_rue_sainte_foy",
           "off": [
             0.0,
-            12.0
+            10.0
           ]
         },
-        "verb": "Tirer !"
+        "verb": "Tirer !",
+        "intro_log": "Le tracteur est garé : le tire-à-corde se joue juste à côté de la ligne d'arrivée. Le tempo démarre quand vous y êtes."
       }
     ],
     "max_mistakes": 4,
