@@ -2,7 +2,7 @@ FROM debian:bookworm-slim
 ARG GODOT_VERSION=4.4.1-stable
 ENV GODOT_VERSION=${GODOT_VERSION}
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl unzip git git-lfs make python3 python3-pip \
+      ca-certificates curl unzip git git-lfs make rsync python3 python3-pip \
       xvfb xauth libgl1 mesa-utils libfontconfig1 zip \
  && pip install --break-system-packages jsonschema pytest shapely pyproj \
  && curl -fsSL -o /tmp/g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" \
