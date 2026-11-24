@@ -57,15 +57,15 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "stand_comite",
+        "at": "spawn_rue_sainte_foy",
         "off": [
-          -2.7,
+          -5.5,
           9.0,
-          15.8
+          -15.0
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "spawn_rue_sainte_foy",
         "off": [
           0.0,
           1.5,
