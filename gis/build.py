@@ -25,7 +25,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points
 
-from . import fiction, nivelage, vegetation
+from . import degagement, fiction, nivelage, vegetation
 from .config import GIS_DIR, Emprise, charger
 
 CACHE_OSM = GIS_DIR / "cache" / "osm_conches.json"
@@ -395,6 +395,9 @@ def construire(src: Sources, rep: Repere, relief: Relief, emp: Emprise, toutes: 
             key = (int(x // T), int(z // T))
             if key in garder and zone.contains(Point(x, z)):
                 tuiles[key]["trees"].append([_r(x), _r(z)])
+
+    rognes = degagement.rogner(tuiles, _ring)
+    print("bâtiments rognés hors de la chaussée :", len(rognes))
 
     # Carrière : site libre (ni bâtiment, ni route, ni eau) ; le relief est creusé en même temps que les routes sont nivelées.
     obstacles = [Polygon(b["footprint"]).buffer(10.0) for t in tuiles.values() for b in t["buildings"]]

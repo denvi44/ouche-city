@@ -121,8 +121,8 @@
    "kind": "shop",
    "label": "Presse L'Écho du Bocage",
    "position": [
-    1369.84,
-    1351.53
+    1366.91,
+    1351.3
    ],
    "tile": "5_5",
    "radius": 4.0,
@@ -233,14 +233,14 @@
    "kind": "shop",
    "label": "Pharmacie de la Pomme Verte",
    "position": [
-    1436.19,
-    1473.96
+    1441.5,
+    1472.03
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_18574",
-   "facing": -1.51
+   "facing": 0.04
   },
   {
    "id": "commerce_13863",
@@ -793,14 +793,14 @@
    "kind": "shop",
    "label": "La Table de Fernand & Fils",
    "position": [
-    1423.47,
-    1474.15
+    1423.26,
+    1473.54
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_18718",
-   "facing": 0.16
+   "facing": 0.11
   },
   {
    "id": "commerce_17847",
@@ -975,14 +975,14 @@
    "kind": "shop",
    "label": "Le Grenier de Tata Odette de la Place",
    "position": [
-    1464.78,
-    1742.46
+    1462.23,
+    1743.65
    ],
    "tile": "5_6",
    "radius": 4.0,
    "source": "design",
    "building": "b_15122",
-   "facing": 2.86
+   "facing": -2.73
   },
   {
    "id": "commerce_18915",
@@ -1157,14 +1157,14 @@
    "kind": "shop",
    "label": "La Galette Qui Roule du Lavoir",
    "position": [
-    1418.17,
-    1364.65
+    1414.93,
+    1365.1
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_19016",
-   "facing": 0.17
+   "facing": 0.22
   },
   {
    "id": "commerce_18271",
