@@ -37,3 +37,8 @@ Blason de l'écran titre (`game/assets/ui/blason.png`) : illustration fournie pa
 Pulse de Normandie, Fête de la Moisson, Zinzin du Tuning (+ remix « smooth hardtech »), Breton-Norman Clash (extended), Bal des Vaches Mécaniques, Saloon Shuffle (remix) : morceaux fournis par le propriétaire du projet, qui les a créés ou en détient les droits ; usage autorisé par lui dans le jeu.
 
 Under A Thousand Suns (musique des manches de rythme de la mission 3) : morceau fourni par le propriétaire du projet, qui l'a créé ou en détient les droits ; usage autorisé par lui dans le jeu.
+
+## Eau (shader)
+
+`game/shaders/eau_toon.gdshader` est dérivé de « Stylized Toon Water » de Renka (https://renka-exe.itch.io/), licence MIT (texte : `LICENSES/MIT-RenkaToonWater.txt`) ; modifié (renommé, texture d'écran retirée).
+Les rochers de ce pack (CC0, Quaternius, Stylized Nature MegaKit) n'ont pas été importés.

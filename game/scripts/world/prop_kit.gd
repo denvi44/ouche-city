@@ -910,9 +910,9 @@ static func crossing_signs() -> PropKit:
 
 
 ## Mare des oies : disque d'eau, roseaux et cabane à oies.
+## Roseaux et cabane de la mare (le plan d'eau lui-même est `CityBuilder.water_disc`, au shader d'eau ; rayon 7,5 m).
 static func goose_pond() -> PropKit:
 	var k := PropKit.new()
-	k.add_cyl(7.5, 7.5, 0.1, Vector3(0, 0.03, 0), Color(0.36, 0.6, 0.78), Vector3.ZERO, 18)
 	for i in 14:
 		var a := float(i) * 0.9
 		var r := 7.0 + 0.8 * sin(float(i) * 2.3)

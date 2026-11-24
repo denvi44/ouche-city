@@ -198,6 +198,39 @@ func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, s
 				_tri(st, tri[0], tri[1], tri[2], n, Vector2(tri[0].x, tri[0].z), Vector2(tri[1].x, tri[1].z), Vector2(tri[2].x, tri[2].z))
 
 
+## Disque d'eau (mare, étang de la carrière) au shader d'eau : 6 anneaux × 36 secteurs pour que les vaguelettes aient des sommets à déplacer. Posé à y = 0 (l'appelant le met au niveau voulu).
+## `flat` = posé à même le sol (mare de carrière, pas de lit creusé) : sans mousse de rive, sinon tout le disque serait blanc (profondeur nulle partout).
+func water_disc(radius: float, flat := false) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(material("eau"))
+	var rings := 6
+	var segs := 36
+	for ri in rings:
+		var r0 := radius * float(ri) / float(rings)
+		var r1 := radius * float(ri + 1) / float(rings)
+		for si in segs:
+			var a0 := TAU * float(si) / float(segs)
+			var a1 := TAU * float(si + 1) / float(segs)
+			var p00 := Vector3(cos(a0) * r0, 0.0, sin(a0) * r0)
+			var p01 := Vector3(cos(a1) * r0, 0.0, sin(a1) * r0)
+			var p10 := Vector3(cos(a0) * r1, 0.0, sin(a0) * r1)
+			var p11 := Vector3(cos(a1) * r1, 0.0, sin(a1) * r1)
+			for v in [p00, p10, p11, p00, p11, p01]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var mi := MeshInstance3D.new()
+	mi.name = "Eau"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if flat:
+		var m := (material("eau") as ShaderMaterial).duplicate() as ShaderMaterial
+		m.set_shader_parameter("shore_foam_width", 0.01)
+		m.set_shader_parameter("shore_ripple_count", 0.0)
+		mi.material_override = m
+	return mi
+
+
 func material(name: String) -> Material:
 	if not _materials.has(name):
 		_materials[name] = load(MAT_DIR + name + ".tres")
@@ -1256,7 +1289,7 @@ func _add_carriere(root: Node3D) -> void:
 	rock.mesh = st.commit()
 	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rock)
-	var lake := PropKit.new().add_cyl(6.5, 6.5, 0.12, Vector3(0, 0.06, 0), Color(0.3, 0.55, 0.72), Vector3.ZERO, 16).build()
+	var lake := water_disc(6.5, true)
 	var lw := root.position + basis * Vector3(-18, 0, 12)
 	lake.position = Vector3(-18, height_at(lw.x, lw.z) - root.position.y + 0.02, 12)
 	root.add_child(lake)
@@ -1559,6 +1592,9 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"pond":
 			var pond := PropKit.goose_pond().build()
 			root.add_child(pond)
+			var pond_water := water_disc(7.5)
+			pond_water.position.y = 0.08
+			root.add_child(pond_water)
 			root.position.y += WATER_DEPTH - 0.05          # le lit de l'étang est creusé de WATER_DEPTH : le disque d'eau affleure au niveau voulu
 		"gare":
 			_add_gare(root)

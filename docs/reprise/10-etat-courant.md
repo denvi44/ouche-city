@@ -25,7 +25,10 @@
    fût de 1987 à porter à pied (≈ 780 m à travers le village) jusqu'à la cave d'affinage au fond de la carrière (`carriere_pierres`, décor `cave` : portail de pierre, lanternes, racks de fûts, enseigne), puis défense de la
    cave contre les contrôleurs et trinquer au tempo avec l'Inspectrice. Les objets peuvent avoir une forme (`"shape": "fut"` = tonneau). Bot de marche réel : `qa/playtest/m29_playtest.gd` (178 s sur 470 s).
    La carrière n'est reliée à aucune route (rampe côté ouest, cuvette de 14° de pente) : pas de véhicule pour cette mission.
-7. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
+7. **Eau « toon »** (pack Renka, MIT) : `game/shaders/eau_toon.gdshader` (mousse cellulaire, mousse de rive par le tampon de profondeur, bandes de couleur), paramètres de notre palette dans `game/assets/materials/eau.tres`
+   (utilisé par tous les plans d'eau des tuiles). `CityBuilder.water_disc(rayon, flat)` dessine la mare des oies (lit creusé, mousse de rive) et la mare de la carrière (`flat` : posée au sol, sans mousse de rive, sinon tout le disque
+   serait blanc). Rendu Forward+ (le tampon de profondeur est lu) ; la texture d'écran du shader d'origine a été retirée (copie coûteuse inutile). Licence : `LICENSES/MIT-RenkaToonWater.txt` + `ATTRIBUTIONS.md`.
+8. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
 
 ## Missions bonus 10 à 29 (moteur générique) — comment ça marche
 - **Source de vérité : `tools/gen_bonus_missions.py`** (spécifications Python : lieux, étapes, répliques, cinématiques). Il écrit `missions/mNN_*.json`, `narrative/dialogues/mNN_*.yarn`,
