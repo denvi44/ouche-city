@@ -19,6 +19,11 @@ func _initialize() -> void:
 	check(G.medal_for(rules, 0, 0.8) == "silver", "argent : sans faute mais lent")
 	check(G.medal_for(rules, 2, 0.3) == "silver", "argent : deux fautes")
 	check(G.medal_for(rules, 3, 0.3) == "bronze", "bronze : trois fautes")
+	var course := {"gold": {"mistakes": 0, "time": 0.65, "place": 1}, "silver": {"mistakes": 2, "place": 3}}
+	check(G.medal_for(course, 0, 0.5, 1) == "gold", "course : or en tête")
+	check(G.medal_for(course, 0, 0.5, 2) == "silver", "course : deuxième = argent même sans faute")
+	check(G.medal_for(course, 0, 0.5, 4) == "bronze", "course : dernier = bronze")
+	check(G.medal_for(course, 0, 0.5, 0) == "gold", "sans course : le rang est ignoré")
 	check(G.sees(Vector2.ZERO, 0.0, Vector2(0, 5), 9.0, deg_to_rad(70)), "garde : voit droit devant")
 	check(not G.sees(Vector2.ZERO, 0.0, Vector2(0, -5), 9.0, deg_to_rad(70)), "garde : ne voit pas derrière")
 	check(not G.sees(Vector2.ZERO, 0.0, Vector2(0, 12), 9.0, deg_to_rad(70)), "garde : ne voit pas au-delà de sa portée")

@@ -433,14 +433,37 @@ if any(l is None for l in LEGS):
     raise SystemExit("m11 : une balise n'est pas atteignable par les rues assez larges pour le tracteur : %s" % [i for i, l in enumerate(LEGS) if l is None])
 (ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l[::3] + [l[-1]]] for l in LEGS], "longueur_m": round(sum(math.dist(p, q) for l in LEGS for p, q in zip(l, l[1:])))}) + "\n", encoding="utf-8")
 
+# Parcours complet (départ -> balises -> arrivée) suivi par les tracteurs rivaux. Ils partent DERRIÈRE le joueur (grille de départ prolongeant la première rue en arrière,
+# sur sol libre) : devant lui, ils le bloqueraient sur une rue de 5 m.
+ROUTE = []
+for _l in LEGS:
+    for _p in _l:
+        if not ROUTE or math.dist(ROUTE[-1], _p) > 0.5:
+            ROUTE.append(_p)
+_a, _b = ROUTE[0], ROUTE[1]
+_dd = ((_a[0] - _b[0]) / math.dist(_a, _b), (_a[1] - _b[1]) / math.dist(_a, _b))
+PRE = 0.0
+for _L in (30, 27, 24, 21, 18, 15, 12):
+    _q = (_a[0] + _dd[0] * _L, _a[1] + _dd[1] * _L)
+    if trajet_libre(_a, _q, 2.4):
+        ROUTE.insert(0, _q)
+        PRE = float(_L)
+        break
+print("m11 : grille de départ de %.0f m derrière le départ" % PRE)
+RACE = {"route": [[round(x, 1), round(z, 1)] for x, z in ROUTE],
+        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 4.4, "s0": max(PRE - 7.0, 0.0), "lat": 0.0, "stall_at": 0.5, "stall": 14},
+                   {"label": "Josette", "col": "#e84393", "speed": 3.8, "s0": max(PRE - 14.0, 0.0), "lat": 0.0},
+                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 3.3, "s0": max(PRE - 21.0, 0.0), "lat": 0.0}]}
+
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
-    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut mener le tracteur à travers le parcours d'adresse, sans écraser de poule.",
+    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner la course contre trois rivaux sur le parcours d'adresse, sans écraser de poule.",
     roles=["pilote", "supporter"], spawn=at("spawn_rue_sainte_foy", 0, 0),
+    medals={"gold": {"mistakes": 0, "time": 0.65, "place": 1}, "silver": {"mistakes": 2, "place": 3}, "bronze": {"win": True}},
     vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, BOTTES[0]), "label": "Tracteur de la foire"},
     stages=[
-        goto("slalom", "Parcours d'adresse : au volant du tracteur, passez les balises dans l'ordre", BOTTES, 220, drive=True,
-             log="Le tracteur de la foire vous attend près du départ : montez (E) et suivez les balises. Huit à l'heure, mais sans écraser de poule.",
-             pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]),
+        dict(goto("slalom", "Course de tracteurs : au volant du vôtre, passez les balises dans l'ordre avant les autres", BOTTES, 220, drive=True,
+             log="Quatre tracteurs au départ : montez dans le vôtre (E) et suivez les balises, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.",
+             pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]), race=RACE),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
            ("garage_kevin", (14, 6, 16), (0, 2, 0), "Gégé", "On n'est pas là pour aller vite. On est là pour aller bien."),

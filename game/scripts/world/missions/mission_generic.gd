@@ -26,6 +26,9 @@ var _decor_root: Node3D
 var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse (serveur)
 var _nav                          # RoadNav des piétons (contourne les bâtiments)
 var _probe_shape: SphereShape3D
+var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
+var _race_pts := PackedVector2Array()
+var _race_len := 0.0
 var _flock_nodes := {}            # oies de la formation (mission 30), par identifiant
 var _decor_by_kind := {}          # décors animés (usine qui fond), par genre
 const GRAVITY := 9.8
@@ -52,12 +55,15 @@ func configure(k: String, mid: String) -> void:
 # --- Fonctions pures (testées) ----------------------------------------------------------------------------------------------------------------
 
 ## Médaille d'après les fautes et la part du temps utilisé. `rules` = {"gold": {"mistakes": n, "time": f}, "silver": {"mistakes": n}}.
-static func medal_for(rules: Dictionary, mistakes: int, time_frac: float) -> String:
+## `place` : rang à l'arrivée d'une course (0 = pas de course) ; une médaille peut exiger un rang (`place`) en plus des fautes.
+static func medal_for(rules: Dictionary, mistakes: int, time_frac: float, place := 0) -> String:
 	var g: Dictionary = rules.get("gold", {})
 	var s: Dictionary = rules.get("silver", {})
-	if mistakes <= int(g.get("mistakes", 0)) and time_frac <= float(g.get("time", 0.7)):
+	var rank_ok_g: bool = place <= 0 or place <= int(g.get("place", 99))
+	var rank_ok_s: bool = place <= 0 or place <= int(s.get("place", 99))
+	if mistakes <= int(g.get("mistakes", 0)) and time_frac <= float(g.get("time", 0.7)) and rank_ok_g:
 		return "gold"
-	if mistakes <= int(s.get("mistakes", 2)):
+	if mistakes <= int(s.get("mistakes", 2)) and rank_ok_s:
 		return "silver"
 	return "bronze"
 
@@ -183,7 +189,7 @@ func _ent_xz(e: Dictionary) -> Vector2:
 func _build_world(_p: Array) -> void:
 	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
 		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0,
-		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0}
+		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0, "rivals": [], "place": 0}
 	_ents_root = Node3D.new()
 	_ents_root.name = "BonusEnts"
 	get_parent().add_child(_ents_root)
@@ -234,6 +240,7 @@ func _enter_stage(i: int) -> void:
 	if bool(data.flying) and not (str(st.kind) in ["takeoff", "bombing"]):
 		_end_flight()
 	data.si = i
+	_make_rivals(st)
 	data.ents = []
 	data.carry = {}
 	data.count = 0
@@ -371,6 +378,7 @@ func _server_tick(delta: float) -> void:
 	if step in ["done", "failed"]:
 		return
 	_tick_flock(delta)
+	_tick_rivals(st, delta)
 	match str(st.kind):
 		"collect":
 			_tick_collect(st)
@@ -685,6 +693,158 @@ func _tick_flock(delta: float) -> void:
 			g.f = atan2(fwd.x, fwd.y)
 		elif (np - p).length() > 0.5 * delta:
 			g.f = atan2(np.x - p.x, np.y - p.y)      # au sol, l'oie regarde où elle va réellement (jamais de pas de côté) ; à l'arrêt (< 0,5 m/s) elle garde son cap
+
+
+# --- Course de tracteurs (mission 11) ---------------------------------------------------------------------------------------------------------
+
+## Rivaux de l'étape (`race: {route, rivals}`) : des tracteurs qui suivent le même parcours que le joueur, partent quand quelqu'un monte dans le tracteur,
+## et dont le rang décide de la médaille. Positions calculées par le serveur et répliquées (`data.rivals`), comme la formation d'oies.
+func _make_rivals(st: Dictionary) -> void:
+	data.rivals = []
+	data.place = 0
+	_race_pts = PackedVector2Array()
+	if not st.has("race"):
+		return
+	var race: Dictionary = st.race
+	for p in race.get("route", []):
+		_race_pts.append(Vector2(float(p[0]), float(p[1])))
+	_race_len = 0.0
+	for i in range(_race_pts.size() - 1):
+		_race_len += _race_pts[i].distance_to(_race_pts[i + 1])
+	var j := 0
+	for r in race.get("rivals", []):
+		(data.rivals as Array).append({"id": 2000 + j, "lab": str(r.get("label", "Rival")), "col": str(r.get("col", "#2e86c1")), "v": float(r.get("speed", 3.4)),
+			"s": float(r.get("s0", 0.0)), "lat": float(r.get("lat", 0.0)), "x": 0.0, "z": 0.0, "f": 0.0, "done": false, "stall_at": float(r.get("stall_at", 2.0)),
+			"stall": float(r.get("stall", 0.0)), "stalled": 0.0, "done_t": 0.0, "gone": false})
+		j += 1
+	data["race_go"] = false
+	data["race_t"] = 0.0
+	_rival_place_all(0.0)
+
+
+func _rival_place_all(_delta: float) -> void:
+	for r in data.rivals:
+		var sm := AmbientLife.sample(_race_pts, float(r.s))
+		var pos: Vector2 = sm[0]
+		var dir: Vector2 = sm[1]
+		var normal := Vector2(-dir.y, dir.x)
+		pos += normal * float(r.lat)
+		r.x = pos.x
+		r.z = pos.y
+		r.f = atan2(dir.x, dir.y)
+
+
+func _tick_rivals(st: Dictionary, delta: float) -> void:
+	var rivals: Array = data.rivals
+	if rivals.is_empty() or not st.has("race"):
+		return
+	if int(data.driver) != 0 or bool(data.get("race_go", false)):
+		data["race_go"] = true            # le départ est donné dès que quelqu'un monte dans le tracteur
+		data["race_t"] = float(data.get("race_t", 0.0)) + delta
+	else:
+		return
+	for r in rivals:
+		if bool(r.done):
+			r.done_t = float(r.done_t) + delta
+			if float(r.done_t) > 3.0 and not bool(r.gone):
+				r.gone = true               # le rival quitte la piste après la ligne : il ne doit pas barrer l'arrivée aux suivants
+			continue
+		var v := float(r.v)
+		var frac := float(r.s) / maxf(_race_len, 1.0)
+		if float(r.stall) > 0.0 and frac >= float(r.stall_at) and float(r.stalled) < float(r.stall):
+			r.stalled = float(r.stalled) + delta          # le turbo à purin cale : le tracteur s'arrête un moment (clin d'œil de la mission)
+			continue
+		v *= 1.0 + 0.08 * sin(float(data.used) * 0.7 + float(r.id))
+		v *= clampf(float(data.get("race_t", 0.0)) / 3.0, 0.2, 1.0)      # démarrage progressif
+		r.s = minf(float(r.s) + v * delta, _race_len)
+		if float(r.s) >= _race_len:
+			r.done = true
+			_log("%s a franchi la ligne !" % str(r.lab))
+	_rival_place_all(delta)
+	var place := _race_place()
+	if place != int(data.place):
+		data.place = place
+		_dirty = true
+	_dirty = true
+
+
+## Rang du joueur : 1 + le nombre de rivaux plus avancés sur le parcours (ou déjà arrivés).
+func _race_place() -> int:
+	var rivals: Array = data.rivals
+	if rivals.is_empty() or _race_pts.size() < 2:
+		return 0
+	var mine := 0.0
+	var drv := _driver_node()
+	if drv != null:
+		mine = AmbientLife.nearest_s(_race_pts, Vector2(drv.global_position.x, drv.global_position.z)).x
+	if int(data.points_done) >= (_stage().get("points", []) as Array).size():
+		mine = _race_len
+	var ahead := 0
+	for r in rivals:
+		if bool(r.done) or float(r.s) > mine + 1.5:
+			ahead += 1
+	return 1 + ahead
+
+
+func _driver_node() -> Node3D:
+	if int(data.driver) != 0 and _players_root != null:
+		var n := _players_root.get_node_or_null(str(int(data.driver)))
+		if n != null:
+			return n
+	return van
+
+
+func _refresh_rivals(delta: float) -> void:
+	var seen := {}
+	for r in data.get("rivals", []):
+		var id := int(r.id)
+		seen[id] = true
+		var n: Node3D = _rival_nodes.get(id)
+		var target := Vector3(float(r.x), ground_y(Vector3(float(r.x), 0.0, float(r.z))), float(r.z))
+		if n == null:
+			n = _make_rival_node(r)
+			n.position = target
+			_ents_root.add_child(n)
+			_rival_nodes[id] = n
+		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
+		n.position = n.position.lerp(target, k) if n.position.distance_to(target) < 20.0 else target
+		n.rotation.y = lerp_angle(n.rotation.y, float(r.f) + PI, k)        # le tracteur a l'avant en -Z
+		n.visible = not bool(r.get("gone", false))
+		if n is AnimatableBody3D:
+			(n as AnimatableBody3D).collision_layer = 0 if bool(r.get("gone", false)) else 1
+	for id in _rival_nodes.keys():
+		if not seen.has(id):
+			(_rival_nodes[id] as Node3D).queue_free()
+			_rival_nodes.erase(id)
+
+
+## Tracteur rival : même carrosserie que celui du joueur (sans physique de véhicule), fanion et nom à la couleur du pilote. Sur le serveur le nœud est un corps cinématique
+## (le tracteur du joueur le heurte au lieu de le traverser).
+func _make_rival_node(r: Dictionary) -> Node3D:
+	var root: Node3D = AnimatableBody3D.new() if is_server() else Node3D.new()      # le serveur : le nœud lui-même est le corps cinématique (un corps enfant ne suivrait pas)
+	root.name = "Rival_%d" % int(r.id)
+	var tc := TractorCar.new()
+	tc._build_visual()
+	var vis: Node3D = tc.visual
+	tc.remove_child(vis)
+	tc.free()
+	root.add_child(vis)
+	var col := Color.html(str(r.col))
+	var kit := PropKit.new()
+	kit.add_box(Vector3(1.5, 0.12, 1.6), Vector3(0, 2.68, 0.6), col)                      # toit de la couleur du pilote
+	kit.add_box(Vector3(0.04, 0.9, 0.04), Vector3(0, 3.1, 0.2), Color(0.2, 0.2, 0.22))
+	kit.add_box(Vector3(0.5, 0.32, 0.03), Vector3(0.27, 3.4, 0.2), col)                     # fanion
+	root.add_child(kit.build())
+	_add_label(root, str(r.lab), 3.7, col.lightened(0.3))
+	if is_server():
+		(root as AnimatableBody3D).sync_to_physics = false      # déplacé à chaque image par `_refresh_rivals` (synchroniser avec la physique figeait la collision au point de départ)
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(2.3, 1.7, 3.6)
+		cs.shape = box
+		cs.position = Vector3(0, 0.95, 0)
+		root.add_child(cs)
+	return root
 
 
 ## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
@@ -1144,6 +1304,9 @@ func _stage_done() -> void:
 	var st := _stage()
 	if st.has("done_log"):
 		_log(str(st.done_log))
+	if not (data.rivals as Array).is_empty():
+		data.place = _race_place()
+		_log("Vous franchissez la ligne en %s position sur %d !" % ["1re" if int(data.place) == 1 else "%de" % int(data.place), (data.rivals as Array).size() + 1])
 	var next := int(data.si) + 1
 	if next >= _stages.size():
 		_finish_all()
@@ -1160,8 +1323,8 @@ func _budget() -> float:
 
 func _finish_all() -> void:
 	var frac := float(data.used) / _budget()
-	var m := medal_for(gp.get("medals", {}), int(data.mist), frac)
-	data.final = {"mist": int(data.mist), "frac": snappedf(frac, 0.01), "medal": m}
+	var m := medal_for(gp.get("medals", {}), int(data.mist), frac, int(data.place))
+	data.final = {"mist": int(data.mist), "frac": snappedf(frac, 0.01), "medal": m, "place": int(data.place)}
 	_log("Mission accomplie : %d erreur(s)." % int(data.mist))
 	finish(true, m)
 
@@ -1226,6 +1389,8 @@ func _objective_text() -> String:
 				base += " (%d/%d)" % [int(data.count), int(data.need)]
 		"goto":
 			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
+			if not (data.rivals as Array).is_empty():
+				base += " · %s place sur %d" % ["1re" if _race_place() == 1 else "%de" % _race_place(), (data.rivals as Array).size() + 1]
 		"rhythm":
 			if bool((data.beat as Dictionary).get("w", false)):
 				base = "Rendez-vous sur place (balise jaune) : " + base
@@ -1360,6 +1525,7 @@ func _refresh_visuals(delta: float) -> void:
 			(_ent_nodes[id] as Node3D).queue_free()
 			_ent_nodes.erase(id)
 	_refresh_flock(delta)
+	_refresh_rivals(delta)
 	_refresh_melt(delta)
 
 
