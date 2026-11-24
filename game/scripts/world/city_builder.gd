@@ -1850,10 +1850,10 @@ func _seat_on_slope(n: Node3D, radius: float, color := Color(0.55, 0.47, 0.34)) 
 	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(color)))
 
 
-## Socle de terre solide en tronc de pyramide (pentes à ~30° : on y monte à pied). Sommet à y = 0.02, il plonge de `depth` m.
+## Socle de terre solide en tronc de pyramide (pentes à ~20° : on y monte à pied, et les compagnons IA ne s'y coincent plus ; à 30° ils se calaient contre le flanc). Sommet à y = 0.02, il plonge de `depth` m.
 ## (ni cylindre ni boîte : les faisceaux de lieux sont des cylindres que le système de focus masque)
 static func make_plinth(half_top: float, depth: float, mat: Material) -> Node3D:
-	var hb := half_top + depth / tan(deg_to_rad(30.0))
+	var hb := half_top + depth / tan(deg_to_rad(20.0))
 	var top := 0.02
 	var bot := top - depth
 	var c := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]

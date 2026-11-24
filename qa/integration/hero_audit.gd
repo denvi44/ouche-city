@@ -21,6 +21,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	create_timer(400.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
+	root.get_node("Settings").companions_help = true      # le test compte les compagnons : ils n'existent plus qu'avec ce réglage
 	var H = load("res://scripts/core/heroes.gd")
 	H.force = true
 	check(H.hero_of("m01") == -1 and H.hero_of("m05") == -5 and H.hero_of("m99") == 0, "table des héros lue dans les missions")
