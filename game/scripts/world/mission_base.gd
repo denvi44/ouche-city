@@ -256,7 +256,7 @@ func companion_status(_c: Player) -> String:
 	return "attend"
 
 
-## Les compagnons font-ils leurs tâches de mission (réglage) ? Par défaut non : en solo ils guident seulement.
+## Compagnons IA (réglage « compagnons_aident ») ? Par défaut non : en solo il n'y a aucun compagnon qui suit le joueur (ils n'ont de sens que dans les dialogues de cinématique).
 func companions_help() -> bool:
 	return bool(get_node("/root/Settings").companions_help)
 

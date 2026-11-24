@@ -181,6 +181,8 @@ func _build_van_and_mission() -> void:
 func _spawn_companions() -> void:
 	if Net.mode != Net.Mode.SOLO or Net.arg("no-companions") != null or mission == null:
 		return
+	if not Settings.companions_help:      # pas de compagnons IA qui suivent le joueur (ils n'ont de sens que dans les dialogues de cinématique) ; l'option « compagnons qui aident » les rétablit
+		return
 	var roles: Dictionary = mission.companion_roles()
 	var allowed: PackedStringArray = str(Net.arg("companions", "gege,ginette,radio,kevin")).split(",")
 	var names := {-1: "gege", -2: "ginette", -3: "radio", -4: "kevin"}

@@ -176,15 +176,6 @@ func _refresh_visuals() -> void:
 			var m := CharacterModel.make(shirt, shorts, shirt, {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
 			m.position = slot_local(i)
 			m.rotation.y = PI
-			var lb := Label3D.new()
-			lb.text = str(s.name)
-			lb.font_size = 48
-			lb.pixel_size = 0.006
-			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			lb.no_depth_test = true
-			lb.position = Vector3(0, 2.3, 0)
-			lb.modulate = shirt.lightened(0.5) if team != "ref" else Color(0.9, 0.9, 0.9)
-			m.add_child(lb)
 			_stade.add_child(m)
 			_slot_models[i] = m
 	# La seconde mi-temps démarre chez tous les pairs avec les mêmes données.

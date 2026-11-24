@@ -835,7 +835,6 @@ func _make_rival_node(r: Dictionary) -> Node3D:
 	kit.add_box(Vector3(0.04, 0.9, 0.04), Vector3(0, 3.1, 0.2), Color(0.2, 0.2, 0.22))
 	kit.add_box(Vector3(0.5, 0.32, 0.03), Vector3(0.27, 3.4, 0.2), col)                     # fanion
 	root.add_child(kit.build())
-	_add_label(root, str(r.lab), 3.7, col.lightened(0.3))
 	if is_server():
 		(root as AnimatableBody3D).sync_to_physics = false      # déplacé à chaque image par `_refresh_rivals` (synchroniser avec la physique figeait la collision au point de départ)
 		var cs := CollisionShape3D.new()
@@ -1530,14 +1529,6 @@ func _refresh_visuals(delta: float) -> void:
 
 
 ## Formation d'oies : un modèle d'oie par entrée de `data.flock`, ailes ouvertes en vol.
-## Nom de la i-ième oie de la formation : les personnages principaux d'abord (ils sont devenus oies), puis les oies de Mémé Odette.
-static func _flock_name(i: int) -> String:
-	var heroes := [-1, -2, -4, -3, -5]
-	if i >= 0 and i < heroes.size():
-		return Heroes.name_of(int(heroes[i]))
-	return "Oie d'Odette n°%d" % (i - heroes.size() + 1)
-
-
 func _refresh_flock(delta: float) -> void:
 	var flying := bool(data.get("flying", false))
 	for g in data.get("flock", []):
@@ -1551,7 +1542,6 @@ func _refresh_flock(delta: float) -> void:
 			n.add_child(m)
 			n.set_meta("model", m)
 			n.position = target
-			_add_label(n, _flock_name(int(id) - 1000), 2.0, Color(1.0, 0.92, 0.7))        # les oies de la formation portent les noms des personnages principaux
 			_ents_root.add_child(n)
 			_flock_nodes[id] = n
 		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
@@ -1624,16 +1614,13 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			root.add_child(ks.build())
 		"ally":
 			root.add_child(PropKit.hen(col).build())
-			_add_label(root, str(e.lab), 1.0, col.lightened(0.2))
 		_:
 			if str(e.get("shp", "")) == "poule":
 				root.add_child(PropKit.hen(col).build())
-				_add_label(root, str(e.lab), 1.0, col.lightened(0.3))
 				return root
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)
-			_add_label(root, str(e.lab), 2.4, col.lightened(0.45))
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
 	return root
@@ -1661,7 +1648,6 @@ func _make_pnj(d: Dictionary) -> Node3D:
 	var col := Color.html(str(d.get("col", "#8e44ad")))
 	var m := CharacterModel.make(col, Color(0.22, 0.22, 0.3), col.darkened(0.3), {"headgear": str(d.get("headgear", "none")), "hair": Color(0.72, 0.72, 0.7), "hair_style": str(d.get("hair_style", "bun"))})
 	root.add_child(m)
-	_add_label(root, str(d.get("label", "")), 2.3, col.lightened(0.5))
 	return root
 
 
@@ -1750,7 +1736,6 @@ func _make_fabrique(d: Dictionary) -> Node3D:
 	maire.position = Vector3(0, 0.5, -dd / 2.0 - 4.9)
 	maire.rotation.y = 0.0                      # le visage d'un CharacterModel regarde -Z local, côté invités
 	root.add_child(maire)
-	_add_label(maire, str(d.get("maire", "Le nouveau maire")), 2.3, Color(0.7, 0.85, 1.0))
 	var cols := [Color(0.85, 0.3, 0.3), Color(0.3, 0.6, 0.4), Color(0.9, 0.7, 0.2), Color(0.5, 0.35, 0.65), Color(0.25, 0.5, 0.8)]
 	for i in 5:
 		var gst := CharacterModel.make(cols[i], Color(0.2, 0.22, 0.3), cols[i].darkened(0.3), {"headgear": "none", "hair": Color(0.3 + 0.1 * float(i % 3), 0.22, 0.15)})

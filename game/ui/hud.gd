@@ -135,6 +135,17 @@ func _build_mission(root: Control) -> void:
 	_minimap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_minimap.position += Vector2(-18, 18)
 	root.add_child(_minimap)
+	var map_hint := Label.new()            # rappel de la touche de la grande carte, sous la minicarte (la touche suit le remappage)
+	var bindings = load("res://scripts/core/input_bindings.gd")
+	map_hint.text = "%s · grande carte" % bindings.key_text(bindings.key_of("map_toggle"))
+	map_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	map_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_hint.position += Vector2(-18, 18 + 214)
+	map_hint.add_theme_font_size_override("font_size", 15)
+	map_hint.add_theme_color_override("font_color", HudWidgets.CREAM)
+	map_hint.add_theme_color_override("font_outline_color", HudWidgets.INK)
+	map_hint.add_theme_constant_override("outline_size", 5)
+	root.add_child(map_hint)
 	_bigmap = HudWidgets.BigMap.new()
 	var wb = get_parent().get("builder") if get_parent() else null
 	_bigmap.island = (wb as CityBuilder).bounds.grow(CityBuilder.SHORE_GROW) if wb else Rect2()
@@ -351,7 +362,7 @@ func _build_pause(root: Control) -> void:
 		Settings.save_settings())
 	box.add_child(pace)
 	var help := CheckButton.new()
-	help.text = "Les compagnons font les tâches à ma place (sinon : ils guident)"
+	help.text = "Compagnons IA qui me suivent et font les tâches à ma place (sinon : aucun)"
 	help.button_pressed = Settings.companions_help
 	help.toggled.connect(func(on: bool):
 		Settings.companions_help = on
@@ -417,11 +428,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if event.is_action_pressed("map_toggle"):
 		_bigmap.visible = not _bigmap.visible
-		_bigmap.zoom = 1.0
-		_bigmap.queue_redraw()
+		_bigmap.reset_view()
+		# La souris se libère pour pointer les icônes et glisser la carte ; elle est reprise à la fermeture.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _bigmap.visible else Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 		return
 	if _bigmap.visible:
+		if event is InputEventMouseMotion:
+			if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+				_bigmap.pan_by(event.relative)
+			else:
+				_bigmap.queue_redraw()                # l'infobulle des icônes suit le pointeur
+			get_viewport().set_input_as_handled()
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_bigmap.zoom_by(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8)
 			get_viewport().set_input_as_handled()
@@ -478,7 +496,7 @@ func _process(_delta: float) -> void:
 			_bigmap.player_pos = _minimap.player_pos
 			_bigmap.player_yaw = me.facing
 		_minimap.queue_redraw()
-		if _bigmap.visible:
+		if _bigmap.visible and Engine.get_process_frames() % 6 == 0:          # la carte est riche : 10 redessins par seconde suffisent (le pointeur et le zoom redessinent aussitôt)
 			_bigmap.queue_redraw()
 		_prompt.visible = false
 		_speed_box.visible = false

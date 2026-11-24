@@ -207,13 +207,17 @@ class Minimap:
 
 class BigMap:
 	extends Control
-	## Carte plein cadre : toute l'île, zoomable (molette ou + / −), centrée sur le joueur dès qu'on zoome.
-	const ZOOM_MAX := 8.0
+	## Carte plein cadre (touche M) : toute l'île, avec bâtiments, eau, forêts et lieux d'intérêt en icônes (mairie, supermarché, gare, stade, garage…).
+	## Molette ou + / − : zoom ; glisser : déplacer la carte ; au zoom, elle suit le joueur tant qu'on ne la déplace pas.
+	const ZOOM_MAX := 12.0
 	var player_pos := Vector2.ZERO
 	var player_yaw := 0.0
 	var markers: Array = []
 	var island := Rect2()          # emprise terrestre (repère du jeu, x/z)
 	var zoom := 1.0
+	var follow := true             # centrée sur le joueur (zoom > 1) tant qu'on n'a pas glissé la carte
+	var view_center := Vector2.ZERO
+	var _k := 1.0                  # px par mètre au dernier dessin
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -225,6 +229,24 @@ class BigMap:
 		zoom = clampf(zoom * factor, 1.0, ZOOM_MAX)
 		queue_redraw()
 
+	func reset_view() -> void:
+		zoom = 1.0
+		follow = true
+		queue_redraw()
+
+	## Glissement de la carte de `delta_px` pixels (la vue cesse de suivre le joueur).
+	func pan_by(delta_px: Vector2) -> void:
+		if zoom <= 1.01:
+			return
+		view_center = _centre_world() - delta_px / maxf(_k, 0.0001)
+		follow = false
+		queue_redraw()
+
+	func _centre_world() -> Vector2:
+		if zoom <= 1.01:
+			return island.get_center()
+		return player_pos if follow else view_center
+
 	## Échelle (px par mètre) qui fait tenir toute l'île dans le cadre à zoom 1.
 	static func fit_scale(view: Vector2, extent: Vector2) -> float:
 		if extent.x <= 0.0 or extent.y <= 0.0:
@@ -232,13 +254,17 @@ class BigMap:
 		return minf(view.x / extent.x, view.y / extent.y)
 
 	func _draw() -> void:
+		MapData.ensure_loaded()
+		if island.size == Vector2.ZERO:
+			island = MapData.island
 		var view := size
 		draw_rect(Rect2(Vector2.ZERO, view), Color(0.05, 0.06, 0.09, 0.82))
 		var pad := 48.0
 		var frame := Rect2(Vector2(pad, pad), view - Vector2(pad, pad) * 2.0)
 		var ext := island.size if island.size != Vector2.ZERO else Vector2(4000, 4000)
 		var k := fit_scale(frame.size, ext) * zoom
-		var centre_world := island.get_center() if zoom <= 1.01 else player_pos
+		_k = k
+		var centre_world := _centre_world()
 		var c := frame.get_center()
 		draw_rect(frame, Color(0.11, 0.2, 0.34))                 # mer : tout ce qui n'est pas l'île
 		var a := HudWidgets.to_map(island.position, centre_world, k, c)
@@ -246,10 +272,31 @@ class BigMap:
 		var land := Rect2(a, b - a)
 		draw_rect(land.grow(6.0), Color(0.93, 0.88, 0.7))        # plage
 		draw_rect(land, Color(0.2, 0.24, 0.33))                  # terre : ardoise, comme la minicarte
+		# Zone du monde visible (pour ne dessiner que ce qui est à l'écran).
+		var wmin := centre_world - (c - frame.position) / k
+		var wview := Rect2(wmin, frame.size / k).grow(20.0)
+		for layer in [[MapData.forest, Color(0.22, 0.34, 0.27)], [MapData.water, Color(0.24, 0.45, 0.68)]]:
+			for v in layer[0]:
+				var ring: PackedVector2Array = v.ring
+				var tri: PackedInt32Array = v.tri
+				for i in range(0, tri.size(), 3):
+					draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([layer[1], layer[1], layer[1]]), PackedVector2Array())
+		var bcol := Color(0.36, 0.39, 0.5)
+		for bd in MapData.buildings:
+			var box: Rect2 = bd.box
+			if not wview.intersects(box):
+				continue
+			if box.size.x * k < 3.0 and box.size.y * k < 3.0:
+				var q := HudWidgets.to_map(box.get_center(), centre_world, k, c)
+				draw_rect(Rect2(q - Vector2(1.2, 1.2), Vector2(2.4, 2.4)), bcol)
+				continue
+			var ring: PackedVector2Array = bd.ring
+			var tri: PackedInt32Array = bd.tri
+			for i in range(0, tri.size(), 3):
+				draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([bcol, bcol, bcol]), PackedVector2Array())
 		Minimap.load_roads()
 		var shore := PackedVector2Array([land.position, Vector2(land.end.x, land.position.y), land.end, Vector2(land.position.x, land.end.y)])
 		var layers := [["residential", 5.0, Color(0.93, 0.88, 0.76)], ["major", 8.0, Color(1.0, 0.97, 0.88)], ["small", 2.5, Color(0.7, 0.68, 0.62)]]
-		var widths := {"major": 1.0, "residential": 0.7, "small": 0.4}
 		for layer in [0, 1]:
 			for road in Minimap._roads:
 				var pts: PackedVector2Array = road.pts
@@ -264,6 +311,43 @@ class BigMap:
 				# Hors de l'île il n'y a ni village ni route jouable : on coupe les tracés au rivage.
 				for piece in Geometry2D.intersect_polyline_with_polygon(poly, shore):
 					draw_polyline(piece, col, wd + (0.0 if layer == 1 else 2.0), true)
+		# Lieux d'intérêt : icônes (les commerces n'apparaissent qu'en zoomant) ; les édifices majeurs d'abord, et un nom qui chevaucherait un autre n'est pas écrit.
+		var font := ThemeDB.fallback_font
+		var mouse := get_local_mouse_position()
+		var hover := ""
+		var hover_at := Vector2.ZERO
+		var taken: Array[Rect2] = []
+		var ordered: Array = []
+		for p in MapData.pois:
+			if p.icon in MapData.MAJOR:
+				ordered.append(p)
+		for p in MapData.pois:
+			if not (p.icon in MapData.MAJOR) and zoom >= 3.0:
+				ordered.append(p)
+		for p in ordered:
+			var major: bool = p.icon in MapData.MAJOR
+			var mp := HudWidgets.to_map(p.pos, centre_world, k, c)
+			if not frame.grow(-8.0).has_point(mp) or not land.has_point(mp):
+				continue
+			var rad := 12.0 if major else 9.0
+			MapIcons.draw(self, p.icon, mp, rad)
+			taken.append(Rect2(mp - Vector2(rad, rad), Vector2(rad, rad) * 2.0))
+			if (major and zoom >= 1.8) or zoom >= 6.0:
+				var name := str(p.label) if p.label != "" else str(MapData.ICON_NAME.get(p.icon, ""))
+				var tw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				var lr := Rect2(mp + Vector2(rad + 4.0, -9.0), Vector2(tw + 4.0, 18.0))
+				var free := frame.grow(-4.0).encloses(lr)
+				for t in taken:
+					if t.intersects(lr):
+						free = false
+						break
+				if free:
+					draw_string_outline(font, mp + Vector2(rad + 5.0, 5.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, HudWidgets.INK)
+					draw_string(font, mp + Vector2(rad + 5.0, 5.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, HudWidgets.CREAM)
+					taken.append(lr)
+			if mouse.distance_to(mp) < rad + 4.0:
+				hover = str(p.label)
+				hover_at = mp
 		for m in markers:
 			var mp := HudWidgets.to_map(Vector2(m.pos.x, m.pos.z), centre_world, k, c)
 			if frame.has_point(mp):
@@ -274,10 +358,44 @@ class BigMap:
 		var sd := Vector2(-f.y, f.x)
 		draw_colored_polygon(PackedVector2Array([pp + f * 15.0, pp - f * 10.0 + sd * 10.0, pp - f * 4.0, pp - f * 10.0 - sd * 10.0]), HudWidgets.INK)
 		draw_colored_polygon(PackedVector2Array([pp + f * 11.0, pp - f * 7.0 + sd * 7.0, pp - f * 3.0, pp - f * 7.0 - sd * 7.0]), Color(0.3, 0.55, 0.95))
+		if hover != "":
+			var tw := font.get_string_size(hover, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			var box := Rect2(hover_at + Vector2(16, -34), Vector2(tw + 16, 26))
+			draw_rect(box, HudWidgets.INK)
+			draw_rect(box.grow(-2.0), HudWidgets.CREAM)
+			draw_string(font, box.position + Vector2(8, 19), hover, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, HudWidgets.INK)
+		var out_col := Color(0.07, 0.08, 0.11)
+		draw_rect(Rect2(0, 0, view.x, frame.position.y), out_col)
+		draw_rect(Rect2(0, frame.end.y, view.x, view.y - frame.end.y), out_col)
+		draw_rect(Rect2(0, frame.position.y, frame.position.x, frame.size.y), out_col)
+		draw_rect(Rect2(frame.end.x, frame.position.y, view.x - frame.end.x, frame.size.y), out_col)
+		_draw_legend(frame, font)
 		draw_rect(frame, HudWidgets.INK, false, 4.0)
-		var font := ThemeDB.fallback_font
 		draw_string(font, frame.position + Vector2(14, 28), "Frouch — l'île", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
-		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "M : fermer   ·   molette ou + / − : zoom   ·   N en haut", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "M : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+
+	## Légende : une ligne par type d'icône présent sur la carte, en bas à droite du cadre.
+	func _draw_legend(frame: Rect2, font: Font) -> void:
+		var present := {}
+		for p in MapData.pois:
+			present[p.icon] = true
+		var rows: Array = []
+		for ic in MapData.MAJOR + ["pharmacie", "commerce", "pain", "cafe", "banque"]:
+			if present.has(ic):
+				rows.append(ic)
+		var cols := 2
+		var per := int(ceil(float(rows.size()) / float(cols)))
+		var cw := 190.0
+		var rh := 24.0
+		var box := Rect2(Vector2(frame.end.x - cw * float(cols) - 20.0, frame.end.y - per * rh - 48.0), Vector2(cw * float(cols) + 10.0, per * rh + 14.0))
+		draw_rect(box, Color(0.05, 0.06, 0.09, 0.78))
+		draw_rect(box, HudWidgets.INK, false, 2.0)
+		for i in rows.size():
+			var cx := i / per
+			var ry := i % per
+			var o := box.position + Vector2(10.0 + float(cx) * cw, 8.0 + float(ry) * rh)
+			MapIcons.draw(self, rows[i], o + Vector2(10, 10), 8.0)
+			draw_string(font, o + Vector2(26, 15), str(MapData.ICON_NAME.get(rows[i], "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.CREAM)
 
 
 # --- Piste de rythme (mission 3) ------------------------------------------------------------------------------------------------------------

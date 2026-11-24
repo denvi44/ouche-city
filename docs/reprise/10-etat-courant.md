@@ -81,7 +81,7 @@
 - Les PNJ contournent les murs (voir plus haut) mais ne s'asseyent ni ne s'animent : ce sont des mannequins colorés qui glissent ; les gardes voient à travers les clôtures (seuls les bâtiments de la carte bloquent leur vue).
 - Le bot `bonus_flow.gd` se **téléporte** : il valide la logique et la fin de mission, pas la difficulté réelle à pied. La faisabilité à pied est vérifiée par le calcul
   (`test_bonus_missions.py::test_faisable_a_pied`, marche à 4,2 m/s, marge 15 %). Aucun humain n'a encore joué ces missions.
-- Compagnons IA : ils guident (mode par défaut) mais ne savent pas faire les tâches des missions bonus (`companion_roles()` vide).
+- Compagnons IA : désactivés par défaut (réglage « compagnons_aident », menu pause) ; activés, ils suivent le joueur et tiennent leurs rôles (les missions bonus n'ont pas de `companion_roles()`). Plus aucun nom flottant au-dessus des personnages (sauf les autres joueurs en ligne).
 - Logos générés automatiquement (titre Impact + sous-titre néon Brush Script) ; le propriétaire a fourni à la main ceux des missions 1 à 8.
 
 ## Packs d'assets du propriétaire (licences) — ne rien commiter sans lire ce paragraphe

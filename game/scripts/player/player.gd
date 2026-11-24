@@ -139,17 +139,19 @@ func _build_visual() -> void:
 	visual.add_child(model)
 	if is_local():
 		model.step_taken.connect(func(_side): Sfx.play_at("step", global_position, 0.0, randf_range(0.9, 1.1)))
-	var label := Label3D.new()
-	label.text = display_name
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.add_to_group("etiquettes")
-	label.set_meta("prio", 3)
-	label.position.y = 2.5 if avatar != "oie" else 1.7
-	label.font_size = 48
-	label.outline_size = 12
-	label.pixel_size = 0.004
-	label.no_depth_test = false
-	add_child(label)
+	# Pas de nom au-dessus des personnages (joueur, compagnons, PNJ) ; seuls les autres joueurs humains d'une partie en ligne en gardent un, pour s'y retrouver.
+	if not is_ai and not is_local() and Net.mode != Net.Mode.SOLO:
+		var label := Label3D.new()
+		label.text = display_name
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.add_to_group("etiquettes")
+		label.set_meta("prio", 3)
+		label.position.y = 2.5 if avatar != "oie" else 1.7
+		label.font_size = 48
+		label.outline_size = 12
+		label.pixel_size = 0.004
+		label.no_depth_test = false
+		add_child(label)
 
 
 # --- Entrées ------------------------------------------------------------------------

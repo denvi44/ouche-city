@@ -189,16 +189,6 @@ func _build_visuals() -> void:
 	w.add_child(_hubert)
 	_hubert.global_position = to_world(CHAT_SPOT + Vector2(1.0, 0))
 	_hubert.rotation.y = facing - PI / 2.0
-	var label := Label3D.new()
-	label.text = "Mme Hubert"
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.add_to_group("etiquettes")
-	label.set_meta("prio", 4)
-	label.position.y = 2.4
-	label.font_size = 40
-	label.pixel_size = 0.004
-	label.outline_size = 10
-	_hubert.add_child(label)
 
 
 func companion_roles() -> Dictionary:
