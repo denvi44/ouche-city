@@ -8,6 +8,8 @@ var world
 var mission
 var player
 var key := ""
+var wall_hits := 0            # PNJ trouvés dans un bâtiment pendant la mission
+var wall_samples := 0
 
 
 func _initialize() -> void:
@@ -126,6 +128,13 @@ func _run() -> void:
 	check(mission.started and mission.step == mission.steps_order[0], "mission démarrée à l'étape « %s »" % mission.steps_order[0])
 	var sp: Vector3 = mission.spawn_hint()
 	check(Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(sp.x, sp.z)) < 40.0, "le joueur démarre près du lieu prévu (%.1f m)" % Vector2(player.global_position.x - sp.x, player.global_position.z - sp.z).length())
+	if mission.gp.has("decor"):
+		var n := 0
+		for c in world.get_node("BonusDecor").get_children():
+			n += 1
+		check(n == (mission.gp.decor as Array).size(), "décor construit (%d)" % n)
+	if mission.gp.has("vehicle"):
+		await check_vehicle()
 	var seen_steps := []
 	var guard := 0
 	while mission.step != "done" and mission.step != "failed" and guard < 40000:
@@ -137,7 +146,15 @@ func _run() -> void:
 			act()
 		if guard % 30 == 0:
 			smoke()
+		if guard % 6 == 0 and mission._walls != null:
+			for e in mission.data.ents:
+				if str(e.k) in ["pest", "guard", "runner", "npc"]:
+					wall_samples += 1
+					if mission._walls._inside(Vector2(float(e.x), float(e.z))):
+						wall_hits += 1
+						printerr("  PNJ dans un mur : ", e.lab, " (", snappedf(float(e.x), 0.1), ", ", snappedf(float(e.z), 0.1), ")")
 		await frames(1)
+	check(wall_hits == 0, "aucun PNJ dans un mur (%d relevés)" % wall_samples)
 	check(mission.step == "done" and mission.result == "win", "mission réussie (étape %s, %d erreur(s), temps %.0f s)" % [mission.step, int(mission.data.mist), mission.data.used])
 	check(seen_steps.size() == mission.steps_order.size(), "toutes les étapes ont été jouées : %s" % str(seen_steps))
 	check(mission.medal in ["gold", "silver", "bronze"], "médaille : %s" % mission.medal)
@@ -153,6 +170,30 @@ func _run() -> void:
 	check(mission.step == "failed" and mission.result == "lose", "temps écoulé sans rien faire : mission ratée")
 	print("--- bonus %s : %s" % [key, "OK" if fails == 0 else "%d ÉCHEC(S)" % fails])
 	quit(0 if fails == 0 else 1)
+
+
+## Le véhicule de la mission : le monde l'adopte, on peut monter (E), le HUD propose « Descendre », on descend, et le changement d'étape fait descendre.
+func check_vehicle() -> void:
+	var v = mission.van
+	check(v != null and world.van == v and player.vehicle == v, "le véhicule de la mission est celui du joueur")
+	place(v.global_position.x + 2.5, v.global_position.z)
+	check(str(mission.resolve(1, player.global_position).get("kind", "")) == "enter", "le HUD propose « Monter » près du véhicule")
+	mission.interact(1)
+	await frames(3)
+	check(v.driver == 1 and int(mission.data.driver) == 1 and player.is_driving(), "au volant : conducteur répliqué (%d)" % v.driver)
+	check(mission.objective().find("Montez") < 0 and str(mission.resolve(1, player.global_position).get("kind", "")) == "exit", "au volant : le HUD propose « Descendre »")
+	v.forced_input = {"move": Vector2(0, -1), "jump": false}
+	await frames(60)
+	check(v.speed > 1.5, "le tracteur avance (%.1f m/s)" % v.speed)
+	v.forced_input = {}
+	mission.interact(1)
+	await frames(3)
+	check(v.driver == 0 and int(mission.data.driver) == 0 and not player.is_driving(), "descendu : plus de conducteur")
+	mission.interact(1)           # remonte, puis un changement d'étape fait descendre
+	await frames(3)
+	mission._eject_driver()
+	await frames(3)
+	check(v.driver == 0 and not player.is_driving(), "fin d'étape à conduire : on descend")
 
 
 func _count_stages() -> int:

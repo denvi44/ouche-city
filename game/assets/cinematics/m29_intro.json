@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m29_intro",
+  "mission": "m29",
+  "when": "intro",
+  "title": "La cave de la carrière",
+  "subtitle": "vieilli en profondeur",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "usine_calva",
+        "off": [
+          30.0,
+          9.0,
+          8.0
+        ]
+      },
+      "look": {
+        "at": "usine_calva",
+        "off": [
+          0.0,
+          3.0,
+          8.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "usine_calva",
+        "off": [
+          30.0,
+          9.0,
+          8.0
+        ]
+      },
+      "look": {
+        "at": "usine_calva",
+        "off": [
+          0.0,
+          2.5,
+          8.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "carriere_pierres",
+        "off": [
+          -44.0,
+          14.0,
+          20.0
+        ]
+      },
+      "look": {
+        "at": "carriere_pierres",
+        "off": [
+          24.0,
+          3.0,
+          -6.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade."
+      }
+    }
+  ]
+}

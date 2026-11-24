@@ -42,6 +42,8 @@ var engine_pitch_mult := 1.0
 var driver := 0
 var speed := 0.0                 # vitesse signée le long de l'axe avant (m/s)
 var vehicle_name := "Camionnette de Gégé"
+## Boîte de collision (largeur, hauteur, longueur) ; les sous-classes la surchargent dans `_init`.
+var hull_size := Vector3(2.0, 1.5, 4.4)
 
 var _body_visual: Node3D
 var _wheels: Array[Node3D] = []
@@ -66,9 +68,9 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(50.0)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2.0, 1.5, 4.4)
+	box.size = hull_size
 	shape.shape = box
-	shape.position.y = 0.77             # le dessous de la boîte est à 2 cm du sol : les roues (bas à y = 0) posent sur la route, elles ne s'y enfoncent plus
+	shape.position.y = hull_size.y * 0.5 + 0.02             # le dessous de la boîte est à 2 cm du sol : les roues (bas à y = 0) posent sur la route, elles ne s'y enfoncent plus
 	add_child(shape)
 	_build_visual()
 	if _body_visual:
@@ -216,7 +218,7 @@ func _process(delta: float) -> void:
 	for w in _front_wheels:
 		w.rotation.y = lerp_angle(w.rotation.y, -_steer_visual, clampf(10.0 * delta, 0.0, 1.0))
 	for w in _wheels:
-		w.get_child(0).rotation.x += speed * delta / 0.38
+		w.get_child(0).rotation.x += speed * delta / float(w.get_meta("r", 0.38))
 	# Assiette : la caisse suit la pente (visuel seulement) et se penche un peu en virage / freinage.
 	if _body_visual:
 		var target_pitch := 0.0

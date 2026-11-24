@@ -3,15 +3,31 @@
 **Mis à jour le 24 novembre 2026.** Branche `claude/blissful-meitner-cywnil`. Ce fichier est tenu à jour à chaque lot de travail : si tu reprends, mets-le à jour toi aussi avant de t'arrêter.
 
 ## Où j'en suis exactement
-1. **Missions 1 à 28 jouables.** 1 à 9 : scripts dédiés (`mission_m0N.gd`). 17 : script dédié (`missions/mission_m17.gd`, stade, buvette). **10 à 16 et 18 à 28 : moteur générique
+1. **Missions 1 à 29 jouables.** 1 à 9 : scripts dédiés (`mission_m0N.gd`). 17 : script dédié (`missions/mission_m17.gd`, stade, buvette). **10 à 16 et 18 à 29 : moteur générique
    piloté par les données** (`game/scripts/world/missions/mission_generic.gd`), un bloc `gameplay` par mission dans `missions/mNN_*.json` (voir « Missions bonus » ci-dessous).
 2. **Joueurs testeurs (bots)** : mission 1 complète au volant (`qa/playtest/m01_playtest.gd`, argent, 22/24 bouteilles), mission 17 (`qa/playtest/m17_playtest.gd`),
    missions bonus par un joueur « logique » qui se téléporte et appuie sur E au bon moment (`qa/integration/bonus_flow.gd`, `bonus_all.sh` : 18/18 OK).
 3. **Correctif récent** : la camionnette de la mission 1 démarrait à contre-sens de l'itinéraire (cap·route −0,97, demi-tour impossible en rue étroite). `MissionM01._build_hazards`
    l'oriente maintenant vers la route au démarrage (si personne n'est au volant).
-4. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
+4. **Retours du propriétaire après son premier essai des missions bonus (24 nov. 2026)**, tous traités :
+   - **Mission 10** : il n'y avait pas de stand du jury → décor `jury` (auvent rayé, table nappée, bannière « FOIRE AUX FROMAGES », trois jurés **assis** sur des chaises, avec pancartes nominatives).
+     `CharacterModel.seated` donne la pose assise ; le dépôt des camemberts est au bout gauche de la table, la présentation au jury face à eux.
+   - **Mission 11** : la course se faisait à pied → véhicule de mission `TractorCar` (`game/scripts/player/tractor_car.gd`, 29 km/h de pointe) : E pour monter / descendre, étape `drive: true`.
+   - **Enchaînement sans repasser par le menu** : Entrée en fin de mission lance la suivante jusqu'à la 28 (avant : seulement 1 → 9) ; « Continuer » du menu enchaîne aussi sur les missions bonus.
+5. **PNJ sans murs** (retour du propriétaire : « l'espion breton passe à travers des murs ») : tous les PNJ du moteur générique (nuisibles, gardes, fuyards, cible de tir) contournent désormais
+   les bâtiments ET les obstacles physiques du monde. `game/scripts/ai/wall_grid.gd` (contours des bâtiments de la carte en grille de 40 m + sonde physique `_occupied`, sphère de 0,35 m à hauteur de corps) ;
+   `MissionGeneric._walk` suit un itinéraire par les rues (`RoadNav`) recalculé chaque seconde et ne fait jamais un pas dans un mur (`WallGrid.step` longe le mur) ; `_legs` contourne les trajets de gardes et de tir ;
+   les gardes ne voient plus à travers un mur ; pas de contact d'un nuisible à travers un mur. Contrôle : `qa/integration/npc_walls_audit.gd` (`npc_walls_all.sh`, 19 missions) — il échoue avec l'ancien
+   déplacement en ligne droite (7 trajets sur 10 traversaient un mur sur la mission 10) et passe avec le nouveau.
+   **Sens de marche** : `qa/integration/facing_audit.gd` mesure si le visage regarde dans le sens du déplacement ; il a trouvé que les PNJ du moteur générique marchaient de dos (le visage d'un `CharacterModel`
+   regarde -Z alors que le nœud tourne de `f` vers +Z) : modèle tourné de π dans `_make_ent_node`. Le `GooseModel` est modelé tête vers +Z (le test le sait). Les joueurs et compagnons étaient déjà corrects.
+6. **Mission 29 « La cave de la carrière »** (demande du propriétaire : une mission avec la distillerie et la carrière) : cour de la distillerie (`usine_calva`, deux contrôleurs à cône de vision + un flaireur qui suit),
+   fût de 1987 à porter à pied (≈ 780 m à travers le village) jusqu'à la cave d'affinage au fond de la carrière (`carriere_pierres`, décor `cave` : portail de pierre, lanternes, racks de fûts, enseigne), puis défense de la
+   cave contre les contrôleurs et trinquer au tempo avec l'Inspectrice. Les objets peuvent avoir une forme (`"shape": "fut"` = tonneau). Bot de marche réel : `qa/playtest/m29_playtest.gd` (178 s sur 470 s).
+   La carrière n'est reliée à aucune route (rampe côté ouest, cuvette de 14° de pente) : pas de véhicule pour cette mission.
+7. **À faire ensuite** (dans l'ordre) : voir « Prochaines étapes conseillées ».
 
-## Missions bonus 10 à 28 (moteur générique) — comment ça marche
+## Missions bonus 10 à 29 (moteur générique) — comment ça marche
 - **Source de vérité : `tools/gen_bonus_missions.py`** (spécifications Python : lieux, étapes, répliques, cinématiques). Il écrit `missions/mNN_*.json`, `narrative/dialogues/mNN_*.yarn`,
   `narrative/cinematics/mNN_{intro,done,failed}.json`, le bloc `EXTRA` de `game/scripts/world/mission_registry.gd` et `tools/bonus_missions.json`.
   **Ne modifie pas ces fichiers à la main : modifie le générateur puis régénère.**
@@ -27,16 +43,28 @@
 - Médailles : `medals.gold.mistakes` et `.time` (part du temps total des étapes), `silver.mistakes` ; `max_mistakes` = échec au-delà. Temps écoulé = échec (sauf `defend` réussi).
 - Lieux = `{"poi": id, "off": [dx, dz]}` relatifs à un POI existant ; **aucun nouveau POI** (les cinématiques bonus ont le droit d'ancrer sur les POI cités par leur gameplay :
   règle dans `qa/unit/test_cinematics.py::_lieux_de_jeu`).
+- **Décor propre à une mission** : `gameplay.decor` = liste de `{"kind": "jury", "at": lieu, "yaw": degrés, …}` construits à l'identique chez tous les pairs (`MissionGeneric._make_decor`, pour l'instant seul `jury` existe ;
+  ajouter un genre = une branche de `_make_decor`). Le générateur pose le décor avec `zone()` (disque de 4,4 m sans bâtiment, eau ni route, presque plat) et `stand()`.
+- **Véhicule de mission** : `gameplay.vehicle` = `{"kind": "tractor", "at": lieu, "yaw": degrés, "label": …}` ; le véhicule s'appelle « Van » sur tous les pairs et devient `world.van` / `player.vehicle`.
+  Une étape `"drive": true` (genre `goto` seulement) permet de monter (E, à moins de 4,5 m) ; E redescend ; changer d'étape ou finir la mission fait descendre le conducteur. Le conducteur est répliqué par `data.driver`.
+  Les balises d'une course doivent être sur des **rues assez larges** (couloir libre ≥ 4,8 m) : `route_large()` du générateur calcule l'itinéraire, **refuse de générer** si une balise est inatteignable et écrit
+  `qa/playtest/m11_route.json` (utilisé par `qa/playtest/m11_playtest.gd`, bot qui conduit pour de vrai : 133 s sur 220 s). Pour placer un point sur une route : `sur_axe(poi, dx, dz)`.
 - Visuels : objets = caisses colorées + nom flottant ; PNJ = `CharacterModel` coloré + nom ; gardes = cône rouge au sol ; objectif = colonne lumineuse. Rien de spécifique par mission.
 
 ## Limites honnêtes (missions bonus)
-- Gameplay **arcade et générique** : pas de décor propre à chaque mission (sauf le stade, déjà là pour la 17), pas d'animation dédiée (slip, vache qui tire, fronde…), pas de musique dédiée.
+- Gameplay **arcade et générique** : décor propre seulement pour la 10 (stand du jury), la 11 (tracteur) et le stade de la 17, pas d'animation dédiée (slip, vache qui tire, fronde…), pas de musique dédiée.
   C'est le prochain chantier si le propriétaire veut aller plus loin mission par mission (le doc `docs/missions-supplementaires.md` décrit l'ambition complète).
-- Les gardes voient **à travers les murs** (cône 2D sans lancer de rayon) ; les PNJ marchent en ligne droite (pas de navigation).
+- Les PNJ contournent les murs (voir plus haut) mais ne s'asseyent ni ne s'animent : ce sont des mannequins colorés qui glissent ; les gardes voient à travers les clôtures (seuls les bâtiments de la carte bloquent leur vue).
 - Le bot `bonus_flow.gd` se **téléporte** : il valide la logique et la fin de mission, pas la difficulté réelle à pied. La faisabilité à pied est vérifiée par le calcul
   (`test_bonus_missions.py::test_faisable_a_pied`, marche à 4,2 m/s, marge 15 %). Aucun humain n'a encore joué ces missions.
 - Compagnons IA : ils guident (mode par défaut) mais ne savent pas faire les tâches des missions bonus (`companion_roles()` vide).
 - Logos générés automatiquement (titre Impact + sous-titre néon Brush Script) ; le propriétaire a fourni à la main ceux des missions 1 à 8.
+
+## Packs d'assets du propriétaire (licences) — ne rien commiter sans lire ce paragraphe
+Fournis dans `~/Downloads/musique_jeu/` : **MIT** (commitables avec mention dans `LICENSES/ATTRIBUTIONS.md`) : Low Poly Terrain Builder, Renka Stylized Toon Water (rochers de Quaternius en CC0) ;
+**CC0** : Universal Animation Library (squelette humanoïde : nos personnages sont procéduraux, pas squelettes) ; **EmacEArt (redistribution interdite)** : Swamp Remake, Stylized Procedural Sky.
+Les packs EmacEArt vivent dans le dépôt Gitea **privé** `ouche-city-packs` (cloné à côté de ce dépôt : `~/Projets/ouche-city-packs`), copiés dans `game/assets/packs_privees/` par `make packs` (ignoré par git, jamais sur GitHub).
+Le code doit tester leur présence (`FileAccess.file_exists` / `ResourceLoader.exists`) et avoir un repli : la CI GitHub construit sans eux. Le builder Unraid doit faire `make packs` avant l'export.
 
 ## Dépôts, builds, droits
 - GitHub `denvi44/ouche-city` (CI GitHub Actions) et **Gitea** sur le serveur Unraid du propriétaire (`http://192.168.1.28:3001`, SSH port 2222, remote `gitea`).
@@ -45,8 +73,8 @@
 - Bug signalé non reproduit : « Entrée à la fin de la mission 1 ferme le jeu » (build exportée). Il faut le `godot.log` du joueur.
 
 ## Chiffres de contrôle (24 novembre 2026)
-pytest 491 ; tests GDScript des missions bonus 12 ; `bonus_all.sh` 18/18 ; `cinematic_audit` sans échec (missions 1 à 9, 17, 10 à 28) ; audit de faisabilité m01 à m09 OK
-(m01 742/1110 s, m04 la plus serrée : marge 10 %) ; bot m01 : 602/1110 s, argent, 3/3 checkpoints dans le bon sens.
+pytest 508 ; tests GDScript des missions bonus 12 ; `bonus_all.sh` 19/19 ; `npc_walls_all.sh` 19/19 (aucun PNJ dans un mur) ; `facing_all.sh` 6/6 (m01, m08, m10, m12, m22, m29 : visage devant) ;
+`cinematic_audit` sans échec (missions 1 à 9, 17, 10 à 29) ; audit de faisabilité m01 à m09 OK (m01 742/1110 s, m04 la plus serrée : marge 10 %) ; bots : m01 602/1110 s, m11 (tracteur) 133/220 s, m29 (marche) 178/470 s.
 
 ## Pièges rencontrés (lis avant de toucher)
 1. **Ne jamais éditer `game/`, lancer `make city` ou `--import` pendant que `make test` tourne** ; pour comparer deux états : `git worktree add --detach /tmp/wt_xxx <commit>`.
@@ -60,9 +88,9 @@ pytest 491 ; tests GDScript des missions bonus 12 ; `bonus_all.sh` 18/18 ; `cine
 8. Les captures demandent Vulkan (voir `03`).
 
 ## Prochaines étapes conseillées (dans l'ordre)
-1. Pousser sur Gitea et vérifier la build Unraid (zips Windows et macOS) ; faire jouer une mission bonus au propriétaire et recueillir ses retours.
+1. Faire rejouer les missions 10 et 11 au propriétaire ; recueillir ses retours sur les autres missions bonus (un retour = un décor ou un véhicule manquant, comme pour la 10 et la 11).
 2. Donner à chaque mission bonus son identité : décors dédiés (stand du jury, fronde entre deux tilleuls, aire de pique-nique, food-trucks…), animations (`CharacterModel.play_wedgie`
    existe déjà pour la 14), musiques, compagnons qui tiennent un rôle (`companion_roles`).
-3. Gardes : ligne de vue réelle (rayon physique) et accroupissement ; PNJ : navigation sur `RoadNav`.
+3. Gardes : ligne de vue par rayon physique (clôtures, décors) et accroupissement ; animation de marche des PNJ.
 4. Bots « à pied » (comme `m01_playtest`) pour 2 ou 3 missions bonus représentatives (une infiltration, une défense, un rythme) pour mesurer la difficulté réelle.
 5. Reste du backlog : `08-backlog.md`.

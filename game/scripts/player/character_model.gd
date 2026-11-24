@@ -26,6 +26,8 @@ const SKIN := Color(0.96, 0.8, 0.66)
 
 ## Pose imposée (captures, tests) : {"speed": m/s, "carrying": bool, "airborne": bool}. Vide = automatique.
 var pose_override := {}
+## Assis (jury, spectateurs) : cuisses à l'horizontale, bassin posé sur une assise à 0,47 m. Le modèle doit être posé sur le sol, la chaise est à part.
+var seated := false
 
 var _hips: Node3D
 var _torso: Node3D
@@ -436,6 +438,24 @@ func _process(delta: float) -> void:
 	_turn_rate = lerpf(_turn_rate, wrapf(yaw - _last_yaw_body, -PI, PI) / maxf(delta, 0.0001), clampf(10.0 * delta, 0.0, 1.0))
 	_last_yaw_body = yaw
 	animate(delta, target_speed)
+	if seated:
+		_apply_seated()
+
+
+## Pose assise : écrase les jambes et le bassin calculés par `animate`, avant-bras posés devant soi.
+func _apply_seated() -> void:
+	_hips.position.y = SHIN + 0.08
+	for leg in [_leg_l, _leg_r]:
+		leg.rotation.x = PI / 2.0 - 0.1
+		leg.rotation.z = 0.0
+	for knee in [_knee_l, _knee_r]:
+		knee.rotation.x = -(PI / 2.0 - 0.1)
+	for ankle in [_ankle_l, _ankle_r]:
+		ankle.rotation.x = 0.0
+	for arm in [_arm_l, _arm_r]:
+		arm.rotation.x = 0.7
+	for elbow in [_elbow_l, _elbow_r]:
+		elbow.rotation.x = 0.9
 
 
 ## Le « tir de slip » (slapstick, mission 14). La victime : `play_wedgie()` ; l'auteur : `play_pull()` (le bras part vers le haut).

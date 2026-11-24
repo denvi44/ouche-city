@@ -56,8 +56,8 @@ def load(p):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def test_il_y_a_dix_huit_missions_bonus():
-    assert len(FILES) == 18
+def test_il_y_a_dix_neuf_missions_bonus():
+    assert len(FILES) == 19
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -126,3 +126,67 @@ def test_registre_a_jour():
     reg = (ROOT / "game/scripts/world/mission_registry.gd").read_text(encoding="utf-8")
     for p in FILES:
         assert f'"{p.name[:3]}": {{"id": "{p.stem}"' in reg, f"{p.stem} absent du registre"
+
+
+# --- Décors et véhicules propres à une mission -----------------------------------------------------------------------------------------------------
+
+DEMI_ROUTE = {"primary": 5.0, "secondary": 4.5, "tertiary": 4.0, "residential": 3.5, "service": 2.5, "track": 2.5}
+
+
+def _routes():
+    from shapely.geometry import LineString
+    out = []
+    for f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
+        for r in json.load(open(f, encoding="utf-8"))["roads"]:
+            if r["kind"] in DEMI_ROUTE and len(r["points"]) >= 2:
+                out.append(LineString(r["points"]).buffer(DEMI_ROUTE[r["kind"]]))
+    return out
+
+
+def _local(c, yaw_deg, q):
+    """Point monde -> repère du décor (x à droite, z vers l'arrière ; l'avant est -Z)."""
+    a = math.radians(yaw_deg)
+    dx, dz = q[0] - c[0], q[1] - c[1]
+    return dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
+
+
+def test_stand_du_jury_m10():
+    """Le stand de la mission 10 (auvent, table, jurés assis) tient sur un terrain dégagé : ni bâtiment, ni eau, ni route sous l'auvent ; le dépôt et le point de présentation sont devant la table."""
+    d = load(ROOT / "missions/m10_foire_aux_fromages.json")["gameplay"]
+    stand = next(x for x in d["decor"] if x["kind"] == "jury")
+    assert len(stand["jures"]) == 3 and stand["titre"]
+    c = xz(stand["at"])
+    routes = _routes()
+    for k in range(16):
+        q = Point(c[0] + math.cos(k * math.pi / 8) * 3.5, c[1] + math.sin(k * math.pi / 8) * 3.5)       # emprise de l'auvent (6 × 3,7 m)
+        assert not any(BAT[i].intersects(q) for i in TB.query(q)), "bâtiment sous l'auvent"
+        assert not any(EAU[i].intersects(q) for i in TE.query(q)), "eau sous l'auvent"
+        assert not any(r.intersects(q) for r in routes), "route sous l'auvent"
+    depot = xz(d["stages"][0]["deliver"]["at"])
+    present = xz(d["stages"][1]["points"][0]["at"])
+    for nom, p in (("dépôt", depot), ("présentation", present)):
+        lx, lz = _local(c, stand["yaw"], p)
+        assert lz < -1.6, f"{nom} : pas devant la table (z local {lz:.1f})"
+        assert abs(lx) < 3.6, f"{nom} : trop loin sur le côté (x local {lx:.1f})"
+    assert math.dist(depot, present) > 1.8 + 0.5, "dépôt et présentation trop proches : l'étape « jury » serait validée sans bouger"
+    assert d["stages"][1]["radius"] < 2.5
+
+
+def test_tracteur_m11():
+    """La course de la mission 11 se conduit : un tracteur au départ, des étapes `drive`, un parcours atteignable par les rues assez larges, et un temps réaliste (3 m/s de moyenne)."""
+    d = load(ROOT / "missions/m11_course_de_tracteurs.json")["gameplay"]
+    v = d["vehicle"]
+    assert v["kind"] == "tractor"
+    assert math.dist(xz(v["at"]), xz(d["spawn"])) < 4.5, "le tracteur doit être à portée du joueur (monter : 4,5 m)"
+    conduites = [s for s in d["stages"] if s.get("drive")]
+    assert conduites and all(s["kind"] == "goto" for s in conduites)
+    route = load(ROOT / "qa/playtest/m11_route.json")
+    assert route["longueur_m"] / 3.0 <= conduites[0]["time"], f"{route['longueur_m']} m en {conduites[0]['time']} s : trop juste pour un tracteur à 8 m/s de pointe"
+    pts = [xz(p["at"]) for p in conduites[0]["points"]]
+    assert all(math.dist(a, b) > 30 for a, b in zip(pts, pts[1:])), "balises trop proches l'une de l'autre"
+
+
+def test_seules_les_etapes_goto_se_conduisent():
+    for p in FILES:
+        for s in load(p)["gameplay"]["stages"]:
+            assert not s.get("drive") or s["kind"] == "goto", f"{p.stem}/{s['id']}"

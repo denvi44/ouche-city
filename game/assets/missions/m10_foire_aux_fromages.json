@@ -143,11 +143,11 @@
           "at": {
             "poi": "place_fete",
             "off": [
-              6.0,
-              6.0
+              18.3,
+              -20.3
             ]
           },
-          "label": "Stand du jury",
+          "label": "Plateau du jury",
           "what": "Camembert"
         },
         "pests": [
@@ -177,14 +177,14 @@
       {
         "id": "jury",
         "kind": "goto",
-        "text": "Présentez-vous au jury de la foire",
+        "text": "Présentez-vous devant le jury, assis sous l'auvent",
         "points": [
           {
             "at": {
               "poi": "place_fete",
               "off": [
-                12.0,
-                -4.0
+                20.4,
+                -22.0
               ],
               "label": "Jury de la foire"
             },
@@ -192,10 +192,38 @@
           }
         ],
         "time": 40,
-        "radius": 3.6
+        "radius": 1.8
       }
     ],
     "max_mistakes": 4,
+    "decor": [
+      {
+        "kind": "jury",
+        "at": {
+          "poi": "place_fete",
+          "off": [
+            22.0,
+            -20.8
+          ]
+        },
+        "yaw": 52.3,
+        "jures": [
+          {
+            "nom": "Josette",
+            "col": "#c0392b"
+          },
+          {
+            "nom": "Tonton Raymond",
+            "col": "#2e86c1"
+          },
+          {
+            "nom": "Mémé Odette",
+            "col": "#8e44ad"
+          }
+        ],
+        "titre": "FOIRE AUX FROMAGES"
+      }
+    ],
     "done_text": "Mission accomplie : La foire aux fromages.",
     "failed_text": "Mission ratée : La foire aux fromages."
   }

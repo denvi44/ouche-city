@@ -2,7 +2,7 @@
 GODOT ?= godot
 PY ?= python3
 
-.PHONY: gis gis-fetch city test test-py test-godot screenshots server capture-titre
+.PHONY: packs gis gis-fetch city test test-py test-godot screenshots server capture-titre
 
 ## Télécharge les données ouvertes (réseau requis) : IGN puis OSM si joignable.
 gis-fetch:
@@ -21,6 +21,10 @@ city:
 	rm -rf game/assets/missions && mkdir -p game/assets/missions && cp missions/*.json game/assets/missions/
 	rm -rf game/assets/dialogues && mkdir -p game/assets/dialogues && cp narrative/dialogues/*.yarn game/assets/dialogues/
 	rm -rf game/assets/cinematics && mkdir -p game/assets/cinematics && cp narrative/cinematics/*.json game/assets/cinematics/
+
+## Packs privés (licence EmacEArt : pas de redistribution) : copiés depuis le dépôt Gitea privé `ouche-city-packs` cloné à côté de ce dépôt ; absents = le jeu se construit sans eux.
+packs:
+	@if [ -d ../ouche-city-packs ]; then mkdir -p game/assets/packs_privees && rsync -a --exclude project.godot --exclude .git --exclude README.md ../ouche-city-packs/ game/assets/packs_privees/ && echo "packs privés copiés dans game/assets/packs_privees"; else echo "../ouche-city-packs absent : build sans les packs privés"; fi
 
 test: test-py test-godot
 
@@ -67,6 +71,8 @@ test-godot:
 	$(GODOT) --headless --path game -s ../qa/unit/run_m17_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_generic_tests.gd
 	GODOT=$(GODOT) sh qa/integration/bonus_all.sh
+	GODOT=$(GODOT) sh qa/integration/npc_walls_all.sh
+	GODOT=$(GODOT) sh qa/integration/facing_all.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/vehicle_slope_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/focus_audit.gd

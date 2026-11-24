@@ -33,19 +33,19 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "eglise",
+        "at": "garage_kevin",
         "off": [
-          26.1,
-          26.0,
-          17.2
+          14.0,
+          6.0,
+          16.0
         ]
       },
       "look": {
-        "at": "eglise",
+        "at": "garage_kevin",
         "off": [
-          6.0,
+          0.0,
           2.0,
-          10.4
+          0.0
         ]
       },
       "fov": 55.0,

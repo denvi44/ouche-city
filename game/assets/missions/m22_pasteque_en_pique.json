@@ -133,25 +133,25 @@
         "text": "Tirez sur la voiture de Dylan quand elle passe devant le repère (E)",
         "path": [
           {
-            "poi": "mairie",
+            "poi": "cour_dylan",
             "off": [
-              0.0,
-              20.0
+              -37.8,
+              -4.3
             ]
           },
           {
-            "poi": "mairie",
+            "poi": "cour_dylan",
             "off": [
-              4.0,
-              -50.0
+              24.0,
+              12.3
             ]
           }
         ],
         "aim": {
-          "poi": "mairie",
+          "poi": "cour_dylan",
           "off": [
-            2.0,
-            -15.0
+            -6.9,
+            4.0
           ]
         },
         "label": "Voiture de Dylan",

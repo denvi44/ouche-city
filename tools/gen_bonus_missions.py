@@ -8,11 +8,14 @@ import math
 import re
 from pathlib import Path
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parents[1]
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
+
+
+ROUTE_DEMI = {"motorway": 6.0, "trunk": 6.0, "primary": 5.0, "secondary": 4.5, "tertiary": 4.0, "residential": 3.5, "service": 2.5, "track": 2.5, "path": 1.5, "footway": 1.5}
 
 
 def _monde():
@@ -30,6 +33,108 @@ def _monde():
 
 
 TB, BAT, TE, EAU = _monde()
+
+
+def _routes():
+    out = []
+    for f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
+        for r in json.load(open(f, encoding="utf-8"))["roads"]:
+            if len(r["points"]) >= 2:
+                out.append(LineString(r["points"]).buffer(ROUTE_DEMI.get(r["kind"], 3.5) + 0.5))
+    return STRtree(out), out
+
+
+TR, ROUTES = _routes()
+
+
+def _axes():
+    """Axes des voies carrossables (pas les sentiers) : servent à poser les balises et les véhicules sur une route."""
+    from shapely.ops import unary_union
+    out = []
+    for f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
+        for r in json.load(open(f, encoding="utf-8"))["roads"]:
+            if r["kind"] != "footway" and len(r["points"]) >= 2:
+                out.append(LineString(r["points"]))
+    return unary_union(out)
+
+
+AXES = _axes()
+
+
+_LARGE = {}
+
+
+def _graphe_large(min_clear=2.4):
+    """Graphe des rues carrossables dont l'axe est à au moins `min_clear` m de tout bâtiment (couloir libre de 2 × min_clear m) : ce que peut emprunter un tracteur de 2,3 m."""
+    if _LARGE:
+        return _LARGE
+    import heapq
+    g = json.loads((ROOT / "gis/out/road_graph.json").read_text(encoding="utf-8"))
+    adj, clr = {}, {}
+    for e in g["edges"]:
+        if e["kind"] not in ("primary", "secondary", "tertiary", "residential", "service"):
+            continue
+        P = e["points"]
+        dense = []
+        for a, b in zip(P, P[1:]):
+            n = max(1, int(math.dist(a, b) // 2))
+            dense += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+        dense.append(tuple(P[-1]))
+        prev = None
+        for q in dense:
+            q = (round(q[0], 1), round(q[1], 1))
+            if q not in clr:
+                pt = Point(*q)
+                clr[q] = min([BAT[i].distance(pt) + 1.6 for i in TB.query(pt.buffer(10))] or [99.0])    # BAT est tamponné de 1,6 m : on revient au contour réel
+            if prev is not None and clr[q] >= min_clear and clr[prev] >= min_clear:
+                adj.setdefault(prev, []).append(q)
+                adj.setdefault(q, []).append(prev)
+            prev = q
+    _LARGE.update({"adj": adj, "heapq": heapq})
+    return _LARGE
+
+
+def route_large(a, b):
+    """Itinéraire (liste de points x, z) entre deux lieux par les rues larges, ou None si le tracteur ne peut pas y aller."""
+    G = _graphe_large()
+    adj = G["adj"]
+    near = lambda q: min(adj, key=lambda v: math.dist(v, q))
+    s, t = near(xz(a)), near(xz(b))
+    dist, prev, pq = {s: 0.0}, {}, [(0.0, s)]
+    while pq:
+        d, u = G["heapq"].heappop(pq)
+        if u == t:
+            break
+        if d > dist[u]:
+            continue
+        for v in adj[u]:
+            nd = d + math.dist(u, v)
+            if nd < dist.get(v, 1e18):
+                dist[v], prev[v] = nd, u
+                G["heapq"].heappush(pq, (nd, v))
+    if t not in dist or math.dist(t, xz(b)) > 15:
+        return None
+    out, u = [t], t
+    while u != s:
+        u = prev[u]
+        out.append(u)
+    return out[::-1]
+
+
+def sur_axe(poi, dx=0, dz=0, label=None):
+    """Lieu {poi, off} ramené sur l'axe de la voie carrossable la plus proche (balises de course, véhicules)."""
+    from shapely.ops import nearest_points
+    px, pz = POIS[poi]["position"]
+    q = nearest_points(AXES, Point(px + dx, pz + dz))[0]
+    out = {"poi": poi, "off": [round(q.x - px, 1), round(q.y - pz, 1)]}
+    if label:
+        out["label"] = label
+    return out
+
+
+def sur_route(x, z):
+    pt = Point(x, z)
+    return any(ROUTES[i].intersects(pt) for i in TR.query(pt))
 
 
 def libre(x, z):
@@ -55,6 +160,109 @@ def at(poi, dx=0, dz=0, label=None):
     if label:
         out["label"] = label
     return out
+
+
+GRIDS = {}
+for _f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
+    _t = json.load(open(_f, encoding="utf-8"))
+    GRIDS[(_t["tile"]["x"], _t["tile"]["y"])] = (_t["origin"], _t["size"], _t["ground"]["resolution"], _t["ground"]["heights"])
+
+
+def sol(x, z):
+    """Altitude du terrain (même interpolation que CityBuilder.height_at)."""
+    size = 250.0
+    key = (int(x // size), int(z // size))
+    if key not in GRIDS:
+        return 0.0
+    (ox, oz), size, res, hs = GRIDS[key]
+    step = size / (res - 1)
+    gx = min(max((x - ox) / step, 0.0), res - 1.001)
+    gz = min(max((z - oz) / step, 0.0), res - 1.001)
+    i, j = int(gx), int(gz)
+    fx, fz = gx - i, gz - j
+    top = hs[j * res + i] * (1 - fx) + hs[j * res + i + 1] * fx
+    bot = hs[(j + 1) * res + i] * (1 - fx) + hs[(j + 1) * res + i + 1] * fx
+    return top * (1 - fz) + bot * fz
+
+
+def zone(poi, dx, dz, r=4.4):
+    """Centre d'un décor : tout le disque de r mètres est hors bâtiment, hors eau, hors route (largeur du type de voie + 0,5 m) et presque plat (pente < 0,7 m).
+    Spirale de 2 m autour du point voulu ; renvoie {poi, off} comme `at`."""
+    px, pz = POIS[poi]["position"]
+    for rr in range(0, 80, 2):
+        n = 1 if rr == 0 else max(8, rr * 2)
+        for k in range(n):
+            x = px + dx + math.cos(2 * math.pi * k / n) * rr
+            z = pz + dz + math.sin(2 * math.pi * k / n) * rr
+            pts = [(x, z)] + [(x + math.cos(a * math.pi / 8) * r, z + math.sin(a * math.pi / 8) * r) for a in range(16)] + [(x + math.cos(a * math.pi / 4) * r * 0.5, z + math.sin(a * math.pi / 4) * r * 0.5) for a in range(8)]
+            if all(libre(*q) and not sur_route(*q) for q in pts):
+                hs = [sol(*q) for q in pts]
+                if max(hs) - min(hs) < 0.7:
+                    return {"poi": poi, "off": [round(x - px, 1), round(z - pz, 1)]}
+    raise SystemExit(f"aucune zone libre de {r} m près de {poi} {dx},{dz}")
+
+
+def trajet_libre(a, b, marge=1.8):
+    """Vrai si le segment a-b (x, z) ne rencontre aucun bâtiment (marge de chaque côté) : un PNJ qui le suit ne traverse pas de mur."""
+    ls = LineString([a, b]).buffer(marge)
+    return not any(BAT[i].intersects(ls) for i in TB.query(ls)) and not any(EAU[i].intersects(ls) for i in TE.query(ls))
+
+
+def ligne_libre(poi, longueur, rayon=60, sur_route=True):
+    """Segment de `longueur` m, rectiligne, sans bâtiment ni eau, de préférence sur une rue (trajet d'une voiture) ; renvoie (début, fin, milieu) comme lieux.
+    Cherche en spirale autour du POI, toutes les 15°."""
+    px, pz = POIS[poi]["position"]
+    for rr in range(0, rayon, 4):
+        for k in range(12 if rr else 1):
+            cx = px + math.cos(2 * math.pi * k / 12) * rr
+            cz = pz + math.sin(2 * math.pi * k / 12) * rr
+            for deg in range(0, 180, 15):
+                ux, uz = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+                a = (cx - ux * longueur / 2, cz - uz * longueur / 2)
+                b = (cx + ux * longueur / 2, cz + uz * longueur / 2)
+                if not trajet_libre(a, b):
+                    continue
+                if sur_route and not all(sur_route_pt(q) for q in (a, (cx, cz), b)):
+                    continue
+                mk = lambda q: {"poi": poi, "off": [round(q[0] - px, 1), round(q[1] - pz, 1)]}
+                return mk(a), mk(b), mk((cx, cz))
+    if sur_route:
+        return ligne_libre(poi, longueur, rayon, False)
+    raise SystemExit(f"aucune ligne libre de {longueur} m près de {poi}")
+
+
+def sur_route_pt(q):
+    return sur_route(*q)
+
+
+def xz(place):
+    px, pz = POIS[place["poi"]]["position"]
+    return px + place["off"][0], pz + place["off"][1]
+
+
+def cap(place, vers):
+    """Angle (degrés, rotation Godot autour de Y) pour qu'un objet dont l'avant est -Z regarde `vers`."""
+    (ax, az), (bx, bz) = xz(place), xz(vers)
+    return round(math.degrees(math.atan2(-(bx - ax), -(bz - az))), 1)
+
+
+def loc(c, yaw, lx, lz):
+    """Point du repère du décor (x à droite, z vers l'arrière ; l'avant est -Z) exprimé en monde, relatif au POI de `c`."""
+    a = math.radians(yaw)
+    cx, cz = xz(c)
+    px, pz = POIS[c["poi"]]["position"]
+    return cx + lx * math.cos(a) + lz * math.sin(a) - px, cz - lx * math.sin(a) + lz * math.cos(a) - pz
+
+
+def stand(poi, dx, dz, vers, **kw):
+    """Décor « jury » (auvent, table, jurés assis) tourné vers `vers`. Renvoie (décor, dépôt à l'extrémité gauche de la table, point de présentation face aux jurés)."""
+    c = zone(poi, dx, dz)
+    yaw = cap(c, at(vers) if isinstance(vers, str) else vers)
+    d = {"kind": "jury", "at": c, "yaw": yaw}
+    d.update(kw)
+    depot = at(poi, *loc(c, yaw, -2.7, -2.6))
+    face = at(poi, *loc(c, yaw, 0.0, -2.0))
+    return d, depot, face
 
 
 def ring(poi, n, r, label, k="item", col="#e8a33c", acts=None, phase=0.0, cx=0, cz=0):
@@ -94,8 +302,10 @@ def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pes
     return s
 
 
-def goto(sid, text, points, time, pests=None, radius=3.6, log=None):
+def goto(sid, text, points, time, pests=None, radius=3.6, log=None, drive=False):
     s = {"id": sid, "kind": "goto", "text": text, "points": [{"at": p, "label": p.get("label", "Étape")} for p in points], "time": time, "radius": radius}
+    if drive:
+        s["drive"] = True       # étape à conduire : on peut monter dans le véhicule de la mission (E)
     if pests:
         s["pests"] = pests
     if log:
@@ -103,7 +313,7 @@ def goto(sid, text, points, time, pests=None, radius=3.6, log=None):
     return s
 
 
-def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prendre", rate=55.0, need=None, log=None):
+def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prendre", rate=55.0, need=None, log=None, pests=None):
     s = {"id": sid, "kind": "stealth", "text": text, "items": items, "guards": guards, "time": time, "verb": verb, "alert_rate": rate}
     if goal:
         s["goal"] = {"at": goal, "label": goal.get("label", "Sortie")}
@@ -113,6 +323,8 @@ def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prend
         s["need"] = need
     if log:
         s["intro_log"] = log
+    if pests:
+        s["pests"] = pests
     return s
 
 
@@ -167,15 +379,18 @@ def add(**kw):
     M.append(kw)
 
 
+JURY, JURY_DEPOT, JURY_FACE = stand("place_fete", 10, 0, "stock_fromage_2", jures=[{"nom": "Josette", "col": "#c0392b"}, {"nom": "Tonton Raymond", "col": "#2e86c1"}, {"nom": "Mémé Odette", "col": "#8e44ad"}],
+                                    titre="FOIRE AUX FROMAGES")
+
 add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="coulants, mais pas trop", hero="gege",
     summary="La foire ouvre à 14 h et la fromagerie est en panne de froid : rapatrier cinq camemberts jusqu'au stand du jury sans les laisser couler, pendant qu'un espion breton veut les « goûter pour vérifier ».",
-    roles=["porteur", "guetteur"], spawn=at("stock_fromage_2", -6, 4),
+    roles=["porteur", "guetteur"], spawn=at("stock_fromage_2", -6, 4), decor=[JURY],
     stages=[
         collect("fromages", "Rapportez les camemberts au stand du jury avant qu'ils ne coulent", ring("stock_fromage_2", 5, 12, "Camembert n°{}", col="#f1e3a1"), 340,
-                deliver={"at": at("place_fete", 6, 6), "label": "Stand du jury", "what": "Camembert"}, verb="Prendre",
+                deliver={"at": JURY_DEPOT, "label": "Plateau du jury", "what": "Camembert"}, verb="Prendre",
                 pests=[pest("Espion breton", at("debarquement_bretons", -10, 5), speed=2.1, every=18, mx=1, col="#e8c820", hit_text="L'espion goûte un camembert « pour vérifier » !", repel_text="L'espion repart, vexé, avec un peu de croûte.")],
                 log="Le jury ouvre dans quatre minutes. Gare à l'espion en ciré jaune."),
-        goto("jury", "Présentez-vous au jury de la foire", [at("place_fete", 12, -4, "Jury de la foire")], 40),
+        goto("jury", "Présentez-vous devant le jury, assis sous l'auvent", [dict(JURY_FACE, label="Jury de la foire")], 40, radius=1.8),
     ],
     intro=[("stock_fromage_2", (-14, 8, 16), (0, 1.5, 0), "Gégé", "Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand."),
            ("place_fete", (-12, 6, 14), (0, 2, 0), "Le speaker du stade", "La foire aux fromages ouvre dans quatre minutes. Le jury a faim."),
@@ -189,17 +404,28 @@ add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="co
            "jury": [("Josette", "Voyons voir ça de près. Du nez d'abord, de la bouche ensuite.")],
            "done": [("Josette", "Cœur coulant, croûte fleurie. Gégé gagne la foire.")], "failed": [("Josette", "Trop mou. Même le chien n'en veut pas.")]})
 
+TRACTEUR = sur_axe("spawn_rue_sainte_foy", 3, 1)
+# Parcours sur les rues assez larges pour le tracteur (couloir libre d'au moins 4,8 m, vérifié par qa/playtest/m11_playtest.gd) : environ 520 m.
+BOTTES = [sur_axe("garage_kevin", 2, -6, "Botte n°1"), sur_axe("mairie", 12, -4, "Botte n°2"), sur_axe("van_gege", 2, 0, "Botte n°3"), sur_axe("fete_pomme", 0, 0, "Botte n°4"), sur_axe("spawn_rue_sainte_foy", 0, 0, "Arrivée")]
+
+_etapes = [TRACTEUR] + BOTTES
+LEGS = [route_large(a, b) for a, b in zip(_etapes, _etapes[1:])]
+if any(l is None for l in LEGS):
+    raise SystemExit("m11 : une balise n'est pas atteignable par les rues assez larges pour le tracteur : %s" % [i for i, l in enumerate(LEGS) if l is None])
+(ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l[::3] + [l[-1]]] for l in LEGS], "longueur_m": round(sum(math.dist(p, q) for l in LEGS for p, q in zip(l, l[1:])))}) + "\n", encoding="utf-8")
+
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
     summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut passer le parcours d'adresse puis gagner le tire-à-corde, sans écraser de poule.",
     roles=["pilote", "supporter"], spawn=at("spawn_rue_sainte_foy", 0, 0),
+    vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, BOTTES[0]), "label": "Tracteur de la foire"},
     stages=[
-        goto("slalom", "Parcours d'adresse : passez les balises dans l'ordre",
-             [at("spawn_rue_sainte_foy", 0, -15, "Botte n°1"), at("cave_gege", 6, 10, "Botte n°2"), at("garage_kevin", -8, 12, "Botte n°3"), at("eglise", 8, 15, "Botte n°4"), at("mairie", -10, 5, "Arrivée")], 200,
+        goto("slalom", "Parcours d'adresse : au volant du tracteur, passez les balises dans l'ordre", BOTTES, 220, drive=True,
+             log="Le tracteur de la foire vous attend près du départ : montez (E) et suivez les balises. Huit à l'heure, mais sans écraser de poule.",
              pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]),
         rhythm("corde", "Tire-à-corde : tirez au rythme (E)", 14, 0.8, at("stand_comite", 0, 12), need_frac=0.55, verb="Tirer !"),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
-           ("eglise", (14, 6, 16), (0, 2, 0), "Gégé", "On n'est pas là pour aller vite. On est là pour aller bien."),
+           ("garage_kevin", (14, 6, 16), (0, 2, 0), "Gégé", "On n'est pas là pour aller vite. On est là pour aller bien."),
            ("stand_comite", (-10, 5, 12), (0, 1.5, 0), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Je note tout.")],
     done=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), ("mairie", (12, 5, 14), (0, 2, 0), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
     failed=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), ("mairie", (12, 5, 14), (0, 2, 0), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
@@ -425,13 +651,15 @@ add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen con
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Un calva pour le monsieur !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Le speaker du stade", "Le public a voté : le calva reste officiel.")], "failed": [("Le speaker du stade", "Le public a voté : chouchen.")]})
 
+_TIR22 = ligne_libre("cour_dylan", 64)          # la voiture de Dylan roule sur une rue rectiligne, sans bâtiment sur son trajet
+
 add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="kevin_radio",
     summary="La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.",
     roles=["tireur", "chargeur"], spawn=at("mairie", -12, 6), max_mistakes=5,
     stages=[
         collect("pasteques", "Rapportez trois pastèques à la fronde géante", ring("supermarche", 3, 9, "Pastèque n°{}", col="#2ecc71"), 210,
                 deliver={"at": at("mairie", 0, -22), "label": "La fronde géante", "what": "Pastèque"}, verb="Prendre"),
-        shoot("tir", "Tirez sur la voiture de Dylan quand elle passe devant le repère (E)", [at("mairie", 0, 20), at("mairie", 4, -50)], at("mairie", 2, -15), "Voiture de Dylan", 3, 8, 110,
+        shoot("tir", "Tirez sur la voiture de Dylan quand elle passe devant le repère (E)", [_TIR22[0], _TIR22[1]], _TIR22[2], "Voiture de Dylan", 3, 8, 110,
               speed=5.0, radius=4.0, verb="Lâcher la pastèque", hit_text="Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.", log="La voiture de Dylan fait des allers-retours. Lâchez la pastèque quand elle passe au repère."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
@@ -565,6 +793,52 @@ add(key="m28", slug="kikinoa_clash", title="Kikinoa Clash", sub="le quinoa, c'es
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Galette !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Un Breton", "Kenavo, Frouch. Merci pour le calva.")], "failed": [("Un vendeur de quinoa", "Dégustation pour tout le monde !")]})
 
+# Mission 29 : la distillerie (Pommier & Fils) et la carrière de pierres du Bocage. Le fût part de la cour de la distillerie, traverse tout le village à pied (≈ 780 m),
+# et finit dans une cave d'affinage au fond de la carrière (cuvette plate, pente de 14° sur les bords).
+CAVE, CAVE_DEPOT, CAVE_FACE = None, None, None
+
+
+def _cave():
+    c = zone("carriere_pierres", 24, -6)
+    yaw = cap(c, at("carriere_pierres", -40, 10))             # la cave regarde la rampe d'entrée
+    d = {"kind": "cave", "at": c, "yaw": yaw, "titre": "CAVE D'AFFINAGE", "sous_titre": "Pommier & Fils - depuis 1987"}
+    return d, at("carriere_pierres", *loc(c, yaw, 0.0, -3.4)), at("carriere_pierres", *loc(c, yaw, 0.0, -2.4))
+
+
+CAVE, CAVE_DEPOT, CAVE_FACE = _cave()
+
+add(key="m29", slug="cave_de_la_carriere", title="La cave de la carrière", sub="vieilli en profondeur", hero="gege",
+    summary="L'Inspectrice contrôle la distillerie Pommier & Fils demain à l'aube. Le plus vieux fût de calva (1987) ne doit pas s'y trouver : Gégé le sort de la cour sous le nez des contrôleurs, le convoie à pied à travers le village jusqu'à la carrière de pierres du Bocage, et le cache dans la cave d'affinage, au fond. Les contrôleurs suivent le parfum.",
+    roles=["convoyeur", "guetteur"], spawn=at("usine_calva", -16, 18), decor=[CAVE], max_mistakes=5,
+    stages=[
+        stealth("fut", "Sortez le fût de 1987 de la distillerie sans croiser les contrôleurs, puis roulez-le jusqu'à la cave de la carrière",
+                [{"at": at("usine_calva", 17, 4), "label": "Fût de 1987", "k": "item", "shape": "fut", "col": "#8b5a2b", "act": "Le fût de 1987 sur l'épaule : trente litres de patience."}],
+                [guard("Contrôleur Dupont", "usine_calva", [(-20, -16), (20, -16), (20, 16)], speed=1.5, rng=11, cone=75, col="#2c3e50"),
+                 guard("Contrôleuse Martin", "usine_calva", [(22, 20), (-22, 20)], speed=1.3, rng=10, cone=70, col="#34495e", phase=5)],
+                470, deliver={"at": CAVE_DEPOT, "label": "Cave d'affinage", "what": "Fût de 1987"}, verb="Prendre", rate=50,
+                pests=[pest("Contrôleur flaireur", zone("usine_calva", -12, -14, 4.0), speed=2.6, every=60, mx=1, col="#566573", touch=1.6, first=70,
+                            hit_text="Le contrôleur renifle le fût : « Ça sent la pomme, monsieur. »", repel_text="Un verre de jus de pomme : le contrôleur repart, rassuré.")],
+                log="Deux contrôleurs patrouillent dans la cour. Le fût est au fond, près des alambics : cône rouge au sol, évitez-le."),
+        defend("inspection", "L'Inspectrice monte à la carrière : arrêtez ses contrôleurs avant la cave", (CAVE_FACE, "Cave d'affinage"),
+               [pest("Contrôleur curieux", at("carriere_pierres", -40, 12), to=CAVE_FACE, speed=1.9, every=7, mx=2, effect="leak", total=9, col="#566573",
+                     leak_text="Un contrôleur a mis le nez dans la cave !", repel_text="Une tournée de jus de pomme : le contrôleur fait demi-tour.")],
+               need=6, time=130, max_leaks=3, verb="Offrir un jus de pomme", reach=3.4, log="Ils ont suivi le parfum jusqu'à la carrière. Un jus de pomme chacun, et ils repartent."),
+        rhythm("trinquer", "L'Inspectrice goûte : trinquez au tempo pour la rassurer (E)", 12, 0.9, CAVE_FACE, need_frac=0.55, verb="Trinquer", window=0.36),
+    ],
+    intro=[("usine_calva", (-20, 8, 26), (0, 3, 0), "Gégé", "Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité."),
+           ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Ginette", "Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."),
+           ("carriere_pierres", (-44, 14, 20), (24, 3, -6), "Kévin Radio", "Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.")],
+    done=[("carriere_pierres", (-44, 14, 20), (24, 3, -6), "L'Inspectrice", "Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."), ("carriere_pierres", (6, 8, 34), (24, 3, -6), "Gégé", "Trente-sept ans de patience. Et une bonne cave.")],
+    failed=[("usine_calva", (-20, 8, 26), (0, 3, 0), "L'Inspectrice", "Un fût de 1987, sans déclaration. Je vais devoir noter ça."), ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Gégé", "Je n'étais pas là. Le fût non plus.")],
+    lines={"intro": [("Gégé", "Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air."), ("Ginette", "À pied. Sur sept cents mètres. En roulant un fût.")],
+           "fut": [("Kévin Radio", "Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.")],
+           "inspection": [("Kévin Radio", "Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?")],
+           "trinquer": [("L'Inspectrice", "Un petit verre ? Strictement pour le contrôle.")],
+           "oups": [("L'Inspectrice", "Ça sent la pomme, ici. Beaucoup.")], "repel": [("Gégé", "Un jus de pomme ? C'est la maison qui offre.")],
+           "item": [("Gégé", "Il est lourd, mais il est vieux, il a le droit.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
+           "done": [("L'Inspectrice", "Rien à signaler. Strictement rien. Vraiment rien.")], "failed": [("L'Inspectrice", "Un fût sans déclaration. Je note.")]})
+
+
 # --- Sorties ------------------------------------------------------------------------------------------------------------------------------------
 
 SPEAKER_FIX = {"Le soigneur": "Le soigneur", "Gendarme": "Gendarme", "Judith": "Judith"}
@@ -599,32 +873,9 @@ def write_mission(m):
     d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
-         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"],
+         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}),
                       "done_text": "Mission accomplie : %s." % m["title"], "failed_text": "Mission ratée : %s." % m["title"]}}
     (ROOT / "missions" / f"{mid(m)}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-GRIDS = {}
-for _f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
-    _t = json.load(open(_f, encoding="utf-8"))
-    GRIDS[(_t["tile"]["x"], _t["tile"]["y"])] = (_t["origin"], _t["size"], _t["ground"]["resolution"], _t["ground"]["heights"])
-
-
-def sol(x, z):
-    """Altitude du terrain (même interpolation que CityBuilder.height_at)."""
-    size = 250.0
-    key = (int(x // size), int(z // size))
-    if key not in GRIDS:
-        return 0.0
-    (ox, oz), size, res, hs = GRIDS[key]
-    step = size / (res - 1)
-    gx = min(max((x - ox) / step, 0.0), res - 1.001)
-    gz = min(max((z - oz) / step, 0.0), res - 1.001)
-    i, j = int(gx), int(gz)
-    fx, fz = gx - i, gz - j
-    top = hs[j * res + i] * (1 - fx) + hs[j * res + i + 1] * fx
-    bot = hs[(j + 1) * res + i] * (1 - fx) + hs[(j + 1) * res + i + 1] * fx
-    return top * (1 - fz) + bot * fz
 
 
 def best_cam(poi, pref, look):

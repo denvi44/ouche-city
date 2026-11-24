@@ -1,5 +1,5 @@
 extends SceneTree
-## Enchaînement des missions en solo : Entrée après une victoire lance la mission suivante, après un échec rejoue la même, sans repasser par le menu.
+## Enchaînement des missions en solo : Entrée après une victoire lance la mission suivante (de la 1 à la 28), après un échec rejoue la même, sans repasser par le menu.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 var fails := 0
@@ -20,7 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(300.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
 	var net = root.get_node("Net")
-	for i in range(1, 10):
+	for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 28, 29]:       # 1 à 9 : scripts dédiés ; 10, 16, 17, 28, 29 : moteur générique et mission 17 (stade)
 		var key := "m%02d" % i
 		net.leave()
 		net.mission_id = key
@@ -34,13 +34,13 @@ func _run() -> void:
 		await physics_frame
 		check(hud != null and world.mission != null, "%s : monde et interface présents" % key)
 		world.mission.step = "done"
-		var want := "m%02d" % (i + 1) if i < 9 else ""
+		var want := "m%02d" % (i + 1) if i < 29 else ""
 		check(hud._next_key(world.mission) == want, "%s gagnée : suite = %s" % [key, want if want != "" else "aucune (dernière mission)"])
 		world.mission.step = "failed"
 		check(hud._next_key(world.mission) == key, "%s ratée : on rejoue %s" % [key, key])
 		world.mission.step = "defend" if i == 9 else "parts"
 		check(hud._next_key(world.mission) == "", "%s en cours : pas de raccourci" % key)
-		if i < 9:
+		if want != "":
 			world.mission.step = "done"
 			var ev := InputEventKey.new()
 			ev.keycode = KEY_ENTER

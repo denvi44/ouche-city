@@ -27,7 +27,7 @@ func _run() -> void:
 	var space: PhysicsDirectSpaceState3D
 	var count := 0
 	var all_m := ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m17"]
-	for n in range(10, 29):
+	for n in range(10, 30):
 		if n != 17:
 			all_m.append("m%d" % n)
 	for m in all_m:

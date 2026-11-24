@@ -25,6 +25,7 @@ const EXTRA := {
 	"m26": {"id": "m26_frouch_beach", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Frouch Beach", "requires": "m25_savonnette_les_bains"},
 	"m27": {"id": "m27_dj_musette", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "DJ Musette", "requires": "m26_frouch_beach"},
 	"m28": {"id": "m28_kikinoa_clash", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Kikinoa Clash", "requires": "m27_dj_musette"},
+	"m29": {"id": "m29_cave_de_la_carriere", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "La cave de la carrière", "requires": "m28_kikinoa_clash"},
 }
 
 

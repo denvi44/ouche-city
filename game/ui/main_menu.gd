@@ -223,14 +223,22 @@ static func next_mission_key() -> String:
 	for i in CHAIN.size():
 		if not prog.is_done(CHAIN[i]):
 			return "m%02d" % (i + 1)
-	return "m%02d" % CHAIN.size()
+	var last := "m%02d" % CHAIN.size()
+	for k in MissionRegistry.keys():                  # puis les missions bonus, dans l'ordre
+		last = k
+		if not prog.is_done(MissionRegistry.mission_id(k)):
+			return k
+	return last
 
 
 ## Résumé de la sauvegarde, « Continuer » et « Nouvelle partie » (avec confirmation).
 func _build_save_block(box: VBoxContainer) -> void:
 	var done := 0
 	var medals: PackedStringArray = []
-	for id in CHAIN:
+	var all_ids: Array = CHAIN.duplicate()
+	for k in MissionRegistry.keys():
+		all_ids.append(MissionRegistry.mission_id(k))
+	for id in all_ids:
 		if Progress.is_done(id):
 			done += 1
 			medals.append(MEDAL_TXT.get(Progress.medal_of(id), "–"))
@@ -239,14 +247,15 @@ func _build_save_block(box: VBoxContainer) -> void:
 	if done == 0 and Progress.money() == 0:
 		info.text = "Aucune sauvegarde : une nouvelle partie commence."
 	else:
-		info.text = "Sauvegarde : %d / %d missions, %d €, médailles : %s." % [done, CHAIN.size(), Progress.money(), ", ".join(medals) if medals.size() > 0 else "aucune"]
+		info.text = "Sauvegarde : %d / %d missions, %d €, médailles : %s." % [done, all_ids.size(), Progress.money(), ", ".join(medals) if medals.size() > 0 else "aucune"]
 	box.add_child(info)
 	var key := next_mission_key()
 	var chap := Label.new()
 	chap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chap.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
 	var hero_name := Heroes.name_of(Heroes.raw_hero_of(key))
-	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), SOLO_MISSIONS[int(key.substr(1)) - 1][1].replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")"), ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
+	var chap_title := MissionRegistry.title(key) if MissionRegistry.has(key) else str(SOLO_MISSIONS[int(key.substr(1)) - 1][1]).replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")")
+	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), chap_title, ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
 	box.add_child(chap)
 	var cont := Button.new()
 	cont.text = "Continuer (mission %d)" % int(key.substr(1)) if done > 0 else "Nouvelle partie (mission 1)"

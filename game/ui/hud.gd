@@ -408,8 +408,8 @@ func _next_key(mission: MissionBase) -> String:
 	var key := str(get_parent().get("mission_key"))
 	if str(mission.step) == "failed":
 		return key
-	var n := int(key.substr(1)) + 1
-	return "m%02d" % n if n <= 9 else ""
+	var next := "m%02d" % (int(key.substr(1)) + 1)
+	return next if (int(next.substr(1)) <= 9 or MissionRegistry.has(next)) else ""
 
 
 func _next_hint(mission: MissionBase) -> String:
