@@ -88,7 +88,11 @@ func _run() -> void:
 	for i in 60:
 		await physics_frame
 	world._update_place_focus()
-	check(visible_places(world) == ["chez_soi"], "mission 7 : seule la maison est balisée (%s)" % str(visible_places(world)))
+	check(visible_places(world) == ["wc_publics"], "mission 7 : d'abord les toilettes publiques seules (%s)" % str(visible_places(world)))
+	for pid in world.mission.victims:
+		world.mission.victims[pid]["wc"] = true
+	world._update_place_focus()
+	check(visible_places(world) == ["chez_soi"], "mission 7 : ensuite seule la maison est balisée (%s)" % str(visible_places(world)))
 	world.queue_free()
 	await process_frame
 	# --- Mission 3 : un objet à la fois ---
