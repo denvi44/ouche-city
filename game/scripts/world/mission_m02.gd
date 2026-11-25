@@ -15,6 +15,7 @@ const PART_NAMES := {"jantes": "Jantes", "pot": "Pot d'échappement", "neons": "
 const PART_PRICE := {"jantes": 90, "pot": 120, "neons": 70, "caisson": 100, "aileron": 80}
 const NEAR := {"casse": 7.0, "annonce": 4.5, "shop": 4.5, "dylan": 6.0, "garage": 6.0, "car": 4.5, "meet": 9.0, "start": 40.0}
 const HAGGLE := [[0.4, 0.25], [0.6, 0.55], [0.8, 0.9]]     # [part du prix proposée, chance d'accord]
+const HAGGLE_HINT := ["très bas : il va râler", "honnête : ça se discute", "généreux : il dira oui"]
 const GINETTE_BONUS := 0.3                                   # Ginette négocie mieux que quiconque
 const SEARCH_TIME := 6.0
 const SEARCH_COOLDOWN := 8.0
@@ -94,6 +95,7 @@ var td_par := 0.0
 var _search_peer := 0
 var _search_cd := 0.0
 var _haggle_cd := 0.0
+var _annonce_pot: Node3D          # le pot d'échappement posé sur l'étal du père Bernard (disparaît une fois acheté)
 var _boost_left := 0.0
 var _last_count := 0
 var _spots := {}
@@ -171,6 +173,8 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 	w.add_child.call_deferred(guard)
 	if zones.has("start"):
 		_build_strip_lights(w)
+	if zones.has("annonce"):
+		_build_annonce(w, float(info.annonce_vendeur.get("facing", 0.0)))
 	_activate_deferred.call_deferred()
 	var humans := 1
 	required_parts = 3
@@ -180,6 +184,43 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 func _activate_deferred() -> void:
 	if guard:
 		guard.set_active(true)
+
+
+## L'étal du père Bernard : un tréteau, le pot d'échappement chromé qu'on marchande, et le panneau de l'annonce (prix demandé).
+## Sans ça, le menu de marchandage proposait des pourcentages sans qu'on voie de quoi il s'agissait.
+func _build_annonce(w: Node, facing: float) -> void:
+	var root := Node3D.new()
+	root.name = "EtalAnnonce"
+	var k := PropKit.new()
+	k.add_box(Vector3(1.8, 0.1, 0.8), Vector3(0, 0.85, 0), PropKit.WOOD)
+	for sx in [-0.75, 0.75]:
+		k.add_box(Vector3(0.1, 0.85, 0.7), Vector3(sx, 0.42, 0), PropKit.WOOD_DARK)
+	k.add_cyl(0.05, 0.05, 1.7, Vector3(-1.3, 0.85, 0), PropKit.WOOD_DARK, Vector3.ZERO, 6)      # montant du panneau, bas : la maison a déjà son enseigne plus haut
+	k.add_box(Vector3(1.9, 0.75, 0.06), Vector3(-1.3, 1.75, 0), PropKit.CREAM)
+	k.add_box(Vector3(1.96, 0.06, 0.07), Vector3(-1.3, 2.15, 0), PropKit.RED)
+	root.add_child(k.build())
+	var pot := PropKit.new()      # silencieux chromé posé à plat : corps, cône, embout
+	var chrome := Color(0.78, 0.8, 0.84)
+	pot.add_cyl(0.2, 0.2, 0.9, Vector3(0, 0, 0), chrome, Vector3(0, 0, PI / 2.0), 12)
+	pot.add_cyl(0.07, 0.2, 0.3, Vector3(0.55, 0, 0), chrome.darkened(0.12), Vector3(0, 0, -PI / 2.0), 12)
+	pot.add_cyl(0.09, 0.09, 0.45, Vector3(-0.65, 0, 0), chrome.darkened(0.25), Vector3(0, 0, PI / 2.0), 10)
+	_annonce_pot = pot.build()
+	_annonce_pot.position = Vector3(0.1, 1.17, 0)
+	root.add_child(_annonce_pot)
+	var lab := Label3D.new()
+	lab.text = "POT D'ÉCHAPPEMENT\n%d €\nPère Bernard" % int(PART_PRICE.pot)
+	lab.font_size = 48
+	lab.pixel_size = 0.0034
+	lab.outline_size = 0
+	lab.modulate = Color(0.15, 0.12, 0.1)
+	lab.position = Vector3(-1.3, 1.75, 0.05)
+	lab.double_sided = true
+	root.add_child(lab)
+	var z: Vector3 = zones.annonce
+	var side := Basis(Vector3.UP, facing) * Vector3(0, 0, 1.2)      # un peu devant la maison, face à la rue
+	root.position = Vector3(z.x + side.x, _ground.call(z.x + side.x, z.z + side.z), z.z + side.z)
+	root.rotation.y = facing
+	w.add_child.call_deferred(root)
 
 
 ## Piste du drag éclairée (la mission se joue à la nuit tombée) : un lampadaire tous les 50 m en quinconce, portiques de départ et d'arrivée.
@@ -320,7 +361,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	if step in ["done", "failed"]:
 		return {}
 	if menu != "" and menu_peer == peer:
-		return {"kind": "none", "label": "Choisissez avec les touches 1 à %d" % menu_options.size()}
+		return {"kind": "none", "label": ("Tapez 1, 2 ou 3 : votre offre pour le pot" if menu == "haggle" else "Tapez le numéro de la pièce à acheter (1 à %d)" % menu_options.size())}
 	if van and van.driver == peer:
 		if step == "drag" and race_state == "idle" and _dist(van.global_position, "start") < float(NEAR.start):
 			return {"kind": "start_race", "label": "Se placer sur la grille et lancer le départ"}
@@ -332,7 +373,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 			if _near(pos, "casse") and not sources.casse and _search_cd <= 0.0 and _search_peer == 0:
 				return {"kind": "search", "label": "Fouiller la casse (restez immobile, le gardien rôde)"}
 			if _near(pos, "annonce") and not sources.annonce and _haggle_cd <= 0.0:
-				return {"kind": "haggle", "label": "Marchander les pièces de l'annonce"}
+				return {"kind": "haggle", "label": "Marchander le pot d'échappement du père Bernard (%d €)" % int(PART_PRICE.pot)}
 			if _near(pos, "shop"):
 				return {"kind": "shop", "label": "Acheter des pièces chez Auto Bling 27 (prix +50 %)"}
 			if _near(pos, "dylan") and not sources.cour_dylan:
@@ -448,8 +489,9 @@ func _open_menu(kind: String, peer: int) -> void:
 	menu_peer = peer
 	menu_options = []
 	if kind == "haggle":
-		for h in HAGGLE:
-			menu_options.append("Offrir %d %% du prix (%d €)" % [int(h[0] * 100), int(PART_PRICE.pot * h[0])])
+		for i in HAGGLE.size():
+			var h: Array = HAGGLE[i]
+			menu_options.append("Offrir %d € pour le pot (%d %% de %d €) : %s" % [int(PART_PRICE.pot * h[0]), int(h[0] * 100), int(PART_PRICE.pot), HAGGLE_HINT[i]])
 	else:
 		for part in PARTS:
 			var owned: bool = part in parts
@@ -1031,6 +1073,8 @@ func _audio_events() -> void:
 
 
 func _process(delta: float) -> void:
+	if _annonce_pot != null:
+		_annonce_pot.visible = not sources.annonce
 	_strip_t -= delta
 	if _strip_t <= 0.0 and not _strip_lights.is_empty():
 		_strip_t = 0.5
@@ -1105,7 +1149,7 @@ func hud_lines() -> PackedStringArray:
 		owned.append(PART_NAMES[p])
 	lines.append("Heure : %s (avant 22 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
 	if menu != "":
-		lines.append("Menu :")
+		lines.append("Menu : le père Bernard vend un pot d'échappement chromé (%d € affichés). Votre offre ? Tapez 1, 2 ou 3 :" % int(PART_PRICE.pot) if menu == "haggle" else "Menu : Auto Bling 27, tapez le numéro de la pièce à acheter (budget %d €) :" % budget)
 		for i in menu_options.size():
 			lines.append("  [%d] %s" % [i + 1, menu_options[i]])
 	if search_progress >= 0.0:

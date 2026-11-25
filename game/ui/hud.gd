@@ -479,7 +479,7 @@ func _process(_delta: float) -> void:
 		_objective.text = str(lines[1]) if lines.size() > 1 else ""
 		_update_gauges(gauges)
 		var journal := status_lines(lines, not gauges.is_empty())
-		_status.text = "\n".join(journal.slice(maxi(journal.size() - JOURNAL_LINES, 0)))      # les deux dernières lignes seulement
+		_status.text = "\n".join(journal_view(journal))
 		_status_chip.visible = _status.text != ""
 		_card.visible = true
 		var markers := mission.focus_markers()
@@ -530,6 +530,22 @@ func _process(_delta: float) -> void:
 	var hid: int = int(scene.get("hero_id")) if scene != null and scene.get("hero_id") != null else 0
 	var hero_txt := ("Vous êtes " + Heroes.name_of(hid) + " · ") if hid != 0 else ""
 	_info.text = "Rue Sainte-Foy · %02d h %02d · %s%s · %d joueur(s)" % [int(h), int(fmod(h, 1.0) * 60), hero_txt, mode_txt, maxi(Net.players.size(), 1)]
+
+
+## Ce qui s'affiche vraiment : un menu ouvert (« Menu… » et ses « [n] … ») reste entier, sinon on ne voit que sa dernière option et l'on ne sait
+## pas quoi choisir ; le reste du journal se limite aux dernières lignes (fonction pure, testée).
+static func journal_view(journal: PackedStringArray) -> PackedStringArray:
+	var menu := PackedStringArray()
+	var rest := PackedStringArray()
+	for l in journal:
+		if l.begins_with("Menu") or l.begins_with("  ["):
+			menu.append(l)
+		else:
+			rest.append(l)
+	var keep := maxi(JOURNAL_LINES - (1 if not menu.is_empty() else 0), 0)
+	var out := menu.duplicate()
+	out.append_array(rest.slice(maxi(rest.size() - keep, 0)))
+	return out
 
 
 ## Lignes d'état affichées sous les jauges : le journal et les compagnons (« • … ») et les menus ; les lignes de chiffres sont

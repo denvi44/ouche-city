@@ -23,7 +23,9 @@ const NEAR_BARRAGE := 16.0          # distance (m) à laquelle Ginette est « su
 const NEAR_DIVERSION := 30.0        # distance (m) à laquelle Kévin peut faire diversion
 const CONFISCATED := 3              # bouteilles saisies par le gendarme si le bluff rate
 const OPTIONS := ["bluff", "detour", "diversion"]
-const GATE_BACK := [110.0, 60.0, 26.0]   # checkpoints : distances (m) avant le barrage, mesurées sur l'itinéraire ; à franchir dans l'ordre, dans le sens de la route
+const GATE_AT := [0.35, 0.65, 0.92]      # checkpoints : fractions de l'itinéraire (0 = départ, 1 = barrage), répartis sur tout le trajet ; à franchir dans l'ordre, dans le sens de la route
+const GUIDE_STEP := 18.0                 # m entre deux chevrons jaunes peints sur la route (ils montrent le chemin jusqu'au barrage)
+const GUIDE_AHEAD := 7                   # nombre de chevrons visibles devant la camionnette
 const GATE_RADIUS := 8.5
 const OPEN_SHOT_FALLBACK := 0.6          # s qui restent après la fin de la scène avant que la barrière s'ouvre pour de bon
 # Événements de route (missions/m01 : "potholes", "slow_tractor", "cows").
@@ -67,6 +69,8 @@ var gate_idx := 0                        # prochain checkpoint à franchir
 var opening_left := 0.0                  # s avant l'ouverture réelle de la barrière (scène du barrage)
 var outcome := ""                        # bluff_ok | bluff_fail | detour | diversion
 var _gate_nodes: Array = []
+var _guide_nodes: Array = []             # chevrons jaunes du parcours
+var _guide_dirs: Array = []
 var _warn_cd := 0.0
 var checkpoint_left := 0.0      # s restantes pour choisir (étape « checkpoint »)
 var failed_options: Array = []  # options déjà tentées en vain
@@ -146,7 +150,7 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 		elif p.id == "barrage_bosc_tenney":
 			zones["barrage"] = Vector3(pos2.x, h, pos2.y)
 			zone_dirs["barrage"] = Vector2(sin(float(p.get("facing", 0.0))), cos(float(p.get("facing", 0.0))))
-		elif p.id == "stand_comite":
+		elif p.id == "stand_foire":
 			zones["stand"] = Vector3(pos2.x, h, pos2.y)
 			zone_dirs["stand"] = Vector2(sin(float(p.get("facing", 0.0))), cos(float(p.get("facing", 0.0))))
 	var city = get_parent().get("city")
@@ -434,11 +438,16 @@ func _build_hazards() -> void:
 		var vf := Vector2(van.forward().x, van.forward().z)
 		if vf.dot(rd.normalized()) < 0.3:
 			van.rotation.y = atan2(-rd.x, -rd.y)
-	var h := {"potholes": [], "tractor": [], "cows": {}, "gates": []}
+	var h := {"potholes": [], "tractor": [], "cows": {}, "gates": [], "guide": []}
+	var gd := 14.0
+	while gd < route_length - 6.0:       # chevrons le long de l'itinéraire : le trajet jusqu'au barrage se lit d'un coup d'œil
+		var rgd := route_at(gd)
+		h.guide.append([rgd.pos.x, rgd.pos.y, rgd.dir.x, rgd.dir.y])
+		gd += GUIDE_STEP
 	gates.clear()
 	gate_dirs.clear()
-	for back in GATE_BACK:
-		var rg := route_at(maxf(route_length - float(back), 8.0))
+	for frac in GATE_AT:
+		var rg := route_at(maxf(route_length * float(frac), 8.0))
 		gates.append(rg.pos)
 		gate_dirs.append(rg.dir)
 		h.gates.append([rg.pos.x, rg.pos.y, rg.dir.x, rg.dir.y])
@@ -506,6 +515,13 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 		gates.append(Vector2(g[0], g[1]))
 		gate_dirs.append(Vector2(g[2], g[3]))
 		_gate_nodes.append(_make_gate(_gate_nodes.size()))
+	for gn in _guide_nodes:
+		gn.queue_free()
+	_guide_nodes.clear()
+	_guide_dirs.clear()
+	for g in h.get("guide", []):
+		_guide_nodes.append(_make_chevron(Vector2(g[0], g[1]), Vector2(g[2], g[3])))
+		_guide_dirs.append(Vector2(g[2], g[3]))
 	tractor_start = Vector2(h.tractor[0], h.tractor[1])
 	if tractor == null:
 		tractor = Tractor.new()
@@ -537,6 +553,40 @@ func _make_hazard_nodes(h: Dictionary) -> void:
 		var cp := o + dir * (i - 1) * 2.4 - across * half
 		cw.teleport(Vector3(cp.x, w.builder.height_at(cp.x, cp.y) + 0.4, cp.y), atan2(-across.x, -across.y))
 	hazards_ready = true
+
+
+## Chevron jaune lumineux peint sur la chaussée, pointe dans le sens de la route.
+func _make_chevron(p: Vector2, d: Vector2) -> Node3D:
+	var w := get_parent()
+	var n := Node3D.new()
+	n.name = "Chevron"
+	n.position = Vector3(p.x, w.builder.road_surface_y(p, w.builder.height_at(p.x, p.y) + 0.1) + 0.06, p.y)
+	n.rotation.y = atan2(d.x, d.y)
+	var k := PropKit.new()
+	var c := Color(1.0, 0.82, 0.1)
+	k.add_box(Vector3(0.45, 0.05, 1.7), Vector3(0.62, 0.0, -0.1), c, Vector3(0, -0.8, 0), true)
+	k.add_box(Vector3(0.45, 0.05, 1.7), Vector3(-0.62, 0.0, -0.1), c, Vector3(0, 0.8, 0), true)
+	n.add_child(k.build(false))
+	n.visible = false
+	w.add_child(n)
+	return n
+
+
+## Seuls les chevrons situés devant la camionnette (et pas déjà passés) sont allumés, dans la limite de GUIDE_AHEAD.
+func _update_guide() -> void:
+	if _guide_nodes.is_empty():
+		return
+	var on := step == "road" and van != null
+	var shown := 0
+	for i in _guide_nodes.size():
+		var n: Node3D = _guide_nodes[i]
+		var vis := false
+		if on and shown < GUIDE_AHEAD:
+			var rel := Vector2(n.global_position.x - van.global_position.x, n.global_position.z - van.global_position.z)
+			if rel.dot(_guide_dirs[i]) > 0.0:
+				vis = true
+				shown += 1
+		n.visible = vis
 
 
 ## Checkpoint : deux poteaux rouge et blanc de part et d'autre de la route et une bannière numérotée, orientés dans le sens de la route.
@@ -783,7 +833,7 @@ func _open_barrier() -> void:
 	barrier_open = true
 	step = "fair"
 	checkpoint_left = 0.0
-	_radio("foire", "La voie est libre ! Le stand du Comité est place Carnot, je vous vois d'ici.")
+	_radio("foire", "La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.")
 	_mark()
 
 
@@ -1033,7 +1083,7 @@ func _crate_count(state_name: String) -> int:
 
 func _audio_events() -> void:
 	var now := {"jolt": jolt_serial, "horn": horn_serial, "broken": broken, "loaded": _crate_count("loaded"),
-		"carried": _crate_count("carried"), "step": step, "last": messages[-1] if messages.size() > 0 else ""}
+		"carried": _crate_count("carried"), "gt": gate_idx, "open": barrier_open, "step": step, "last": messages[-1] if messages.size() > 0 else ""}
 	if _snd.is_empty():
 		_snd = now
 		return
@@ -1048,6 +1098,10 @@ func _audio_events() -> void:
 		Sfx.play("crate")
 	if now.loaded > _snd.loaded:
 		Sfx.play("chime")
+	if now.gt > _snd.gt:
+		Sfx.play("step_ok" if now.gt >= gates.size() else "chime")      # checkpoint franchi ; le dernier a son petit jingle
+	if now.open and not _snd.open:
+		Sfx.play("step_ok")                                              # la barrière se lève
 	if now.step != _snd.step:
 		if now.step == "done":
 			Sfx.play("jingle_win" if medal != "" else "chime")
@@ -1059,6 +1113,7 @@ func _audio_events() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_guide()
 	_audio_events()
 	if step == "opening":
 		_refresh_nodes()          # la barre se lève au dernier plan de la scène
@@ -1135,7 +1190,7 @@ func objective() -> String:
 			return "Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d." % [crates.size(), left]
 		"road":
 			if gate_idx < gates.size():
-				return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Passez les checkpoints dans l'ordre (%d/%d) pour arriver au barrage du Bosc-Tenney dans le bon sens." % [gate_idx, gates.size()]
+				return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Suivez les chevrons jaunes : les checkpoints dans l'ordre (%d/%d passés), puis le barrage du Bosc-Tenney ; le stand du Comité est juste derrière." % [gate_idx, gates.size()]
 			return "Dernier checkpoint passé : le barrage de l'avenue du Bosc-Tenney est droit devant. Doucement !"
 		"opening":
 			return "Le barrage : on discute avec le gendarme…"
@@ -1143,7 +1198,7 @@ func objective() -> String:
 			var opts := "[1] Bluffer (Ginette)  ·  [2] Contourner (+%d s)  ·  [3] Diversion (Kévin)%s" % [int(DETOUR_COST), "  — diversion ratée" if "diversion" in failed_options else ""]
 			return "Barrage de gendarmes ! %s. Décision dans %d s, sinon Ginette s'en charge." % [opts, int(ceil(checkpoint_left))]
 		"fair":
-			return "Le barrage est passé. Rendez-vous au stand du Comité des fêtes, place Carnot."
+			return "Le barrage est ouvert. Le stand du Comité des fêtes est juste après, sur la même avenue : déchargez les bouteilles."
 		"done":
 			return "Mission accomplie."
 		"failed":

@@ -74,3 +74,18 @@ def test_variantes_valides(plan):
     for cat, (x, z, lacet, ech, var) in instances(plan):
         assert 0 <= var < len(PV.MESHES[cat]), f"{cat} : variante {var}"
         assert 0.15 <= ech <= 1.5, f"{cat} : échelle {ech}"
+
+
+def test_aucun_decor_sur_la_voie_ferree_ni_dans_l_etang():
+    """Les rochers, cailloux, haies et clôtures du plan restent à l'écart de la voie ferrée (4 m de l'axe) et de l'étang des oies."""
+    from shapely.geometry import LineString, Point
+    pois = [p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]]
+    plan = json.loads((ROOT / "gis/out/pack_vegetation.json").read_text(encoding="utf-8"))
+    rail = next(p for p in pois if p.get("prop") == "rail")
+    axe = LineString(rail["track"])
+    etang = next(p for p in pois if p.get("prop") == "pond")
+    for cat in ("roche", "caillou", "pierre", "buisson", "cloture", "arbre", "pieu"):
+        for tile in plan["tiles"].values():
+            for e in tile.get(cat, []):
+                assert axe.distance(Point(e[0], e[1])) >= 4.0, f"{cat} sur la voie en {e[:2]}"
+                assert Point(e[0], e[1]).distance(Point(*etang["position"])) >= 8.5, f"{cat} dans l'étang en {e[:2]}"

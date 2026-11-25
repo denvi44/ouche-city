@@ -640,14 +640,55 @@ func add_ribbon(points_in: PackedVector2Array, width: float, y: float, mat: Stri
 		var r0 := Vector3(right[i].x, base[i] + y, right[i].y)
 		var r1 := Vector3(right[i + 1].x, base[i + 1] + y, right[i + 1].y)
 		var l1 := Vector3(left[i + 1].x, base[i + 1] + y, left[i + 1].y)
+		if width <= 3.0:          # sentier : il épouse la pente, côté par côté (à hauteur unique, il surplombait le versant de plus d'un mètre)
+			l0.y = height_at(l0.x, l0.z) + y
+			r0.y = height_at(r0.x, r0.z) + y
+			r1.y = height_at(r1.x, r1.z) + y
+			l1.y = height_at(l1.x, l1.z) + y
 		_quad(st, l0, r0, r1, l1, Vector3.UP,
 			Vector2(0, v), Vector2(width, v), Vector2(width, v + seg_len), Vector2(0, v + seg_len))
 		v += seg_len
+	if width > 3.0:
+		_add_banks(points, left, right, base, y)
 	_cur_color = Color(0.0, 0.0, 0.0, 1.0)       # pastilles : largeur 0 = aucun marquage (leurs UV sont des coordonnées du monde)
 	# Pastilles aux extrémités pour masquer les jonctions.
 	for p in [points[0], points[points.size() - 1]]:
 		_add_disc(st, p, half, y)
 	_cur_color = Color.WHITE
+
+
+## Talus sous les bords d'un ruban : la chaussée est posée à la hauteur du point le plus haut de sa largeur, donc sur un versant elle surplombait
+## le terrain (chemin « flottant » à la mairie). Un talus d'herbe descend du bord jusqu'au sol, pente d'environ 40° au plus.
+func _add_banks(points: PackedVector2Array, left: PackedVector2Array, right: PackedVector2Array, base: PackedFloat32Array, y: float) -> void:
+	var edges := [left, right]
+	var sides: Array = []
+	var any := false
+	for s in 2:
+		var arr := []
+		for i in points.size():
+			var e: Vector2 = (edges[s] as PackedVector2Array)[i]
+			var ey := base[i] + y
+			var gap := ey - height_at(e.x, e.y)
+			var out := (e - points[i]).normalized()
+			var d := clampf(gap * 1.3, 0.0, 5.0) if gap > 0.05 else 0.0
+			var q := e + out * d
+			var hq := minf(height_at(q.x, q.y) - 0.02, ey) if d > 0.0 else minf(height_at(e.x, e.y) - 0.02, ey)
+			arr.append([Vector3(e.x, ey, e.y), Vector3(q.x, hq, q.y)])
+			if gap > 0.15:
+				any = true
+		sides.append(arr)
+	if not any:
+		return
+	_cur_color = Color.WHITE
+	var st := _tool("vert_bocage")
+	for s in 2:
+		for i in points.size() - 1:
+			var a: Array = sides[s][i]
+			var b: Array = sides[s][i + 1]
+			if (a[0] as Vector3).y - (a[1] as Vector3).y < 0.02 and (b[0] as Vector3).y - (b[1] as Vector3).y < 0.02:
+				continue
+			_quad(st, a[0], a[1], b[1], b[0], Vector3.UP, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
+			_quad(st, a[0], b[0], b[1], a[1], Vector3.UP, Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0))
 
 
 func _add_disc(st: SurfaceTool, c: Vector2, r: float, y: float, segments: int = 10) -> void:

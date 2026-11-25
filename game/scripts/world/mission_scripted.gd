@@ -25,7 +25,22 @@ var _sync_t := 0.0
 var _scene_left := 0.0
 
 
+var _jingle_step := ""
+
+
+## Jingle de fin joué sur chaque pair quand la mission passe à « réussie » ou « ratée » (missions bonus, m17, m21 : les missions 1 à 9 ont le leur).
+func _watch_end() -> void:
+	if step == _jingle_step:
+		return
+	_jingle_step = step
+	if step == "done":
+		Sfx.play("jingle_win")
+	elif step == "failed":
+		Sfx.play("jingle_fail")
+
+
 func _ready() -> void:
+	changed.connect(_watch_end)
 	var path := "res://assets/missions/%s.json" % mission_id
 	if mission_id != "" and FileAccess.file_exists(path):
 		var m = JSON.parse_string(FileAccess.get_file_as_string(path))

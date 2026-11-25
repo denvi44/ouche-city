@@ -82,7 +82,9 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 ## Marionnette d'un locuteur : la tenue du personnage s'il est connu (Gégé, Ginette…), sinon des couleurs tirées de son nom.
 static func make_actor(who: String) -> CharacterModel:
 	var m: CharacterModel
-	if OUTFIT_OF.has(who):
+	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
+		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "glasses": true, "scarf": Color(0.85, 0.2, 0.3)})
+	elif OUTFIT_OF.has(who):
 		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
 		m = CharacterModel.make(o.shirt, o.trousers, o.hat, o.style)
 	else:
@@ -108,6 +110,36 @@ static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> V
 	if Vector2(cam.x - p.x, cam.z - p.z).length() > ACTOR_MAX_DIST:
 		return null
 	return Vector3(p.x, p.y - 1.4, p.z)
+
+
+## Où se tient celui qui parle quand le plan est trop large ou trop haut pour `actor_spot` (vue aérienne, caméra lointaine) : au sol, sous le point regardé.
+static func speaker_spot(shot: Dictionary, anchors: Dictionary) -> Variant:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+		return null
+	var look = resolve(shot.look, anchors)
+	var anc = anchors.get(str(shot.look.get("at", "")), null)
+	if look == null or anc == null:
+		return null
+	return Vector3((look as Vector3).x, float((anc as Dictionary).pos.y), (look as Vector3).z)
+
+
+const CLOSE_FAR := 12.0           # au-delà, le plan d'ensemble garde le début du plan puis la caméra s'approche de l'orateur
+const CLOSE_SPLIT := 0.4
+
+## Gros plan sur celui qui parle : visage plein cadre, trois quarts, léger travelling avant. `cam0` : caméra du début du plan. Null pendant la
+## partie « plan d'ensemble » (un plan lointain montre d'abord le lieu, puis se resserre sur l'orateur).
+static func closeup_state(u: float, spot: Vector3, cam0: Vector3) -> Variant:
+	var d := Vector2(cam0.x - spot.x, cam0.z - spot.z)
+	var split := CLOSE_SPLIT if d.length() > CLOSE_FAR else 0.0
+	if u < split:
+		return null
+	var k := smooth((u - split) / maxf(1.0 - split, 0.01))
+	d = d.normalized() if d.length() > 0.5 else Vector2(0.0, 1.0)
+	var side := Vector2(-d.y, d.x)
+	var head := spot + Vector3(0, 1.6, 0)
+	var dist := lerpf(2.6, 1.9, k)
+	var cam := head + Vector3(d.x, 0.0, d.y) * dist + Vector3(side.x, 0.05, side.y) * 0.4
+	return {"cam": cam, "look": head + Vector3(0, -0.04, 0), "fov": 36.0}
 
 
 static func smooth(u: float) -> float:
@@ -296,6 +328,8 @@ func _spawn_actors(shot: Dictionary) -> void:
 	if a == null:
 		return
 	var spot = actor_spot(shot, anchors, a)
+	if spot == null:
+		spot = speaker_spot(shot, anchors)          # plan large : l'orateur est quand même posé là, la caméra viendra le cadrer
 	var who := str(shot.get("caption", {}).get("who", ""))
 	if spot == null:
 		_last_who = ""
@@ -329,6 +363,15 @@ func _apply(u: float) -> void:
 	var st = shot_state(shots[_shot], u, anchors)
 	if st == null:
 		return
+	if _actors.size() > 0 and is_instance_valid(_actors[0]):
+		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3))
+		if cu != null:
+			var head: Vector3 = cu.look
+			var hit := _cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, cu.cam))
+			if not hit.is_empty():                 # un mur ou une camionnette entre le visage et la caméra : on la rapproche (jamais à l'intérieur)
+				var dist: float = maxf(head.distance_to(hit.position) - 0.25, 0.9)
+				cu.cam = head + (cu.cam - head).normalized() * dist
+			st = cu
 	if (st.cam as Vector3).distance_to(st.look) < 0.01:
 		return
 	_cam.fov = st.fov

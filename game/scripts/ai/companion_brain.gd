@@ -84,7 +84,7 @@ func think(delta: float) -> Dictionary:
 		"guetteur" when mission is MissionM09:
 			return _watch_m09(delta)
 		"guetteur":
-			return _hold("radio", "gagne son poste de guet", "guette depuis la place Carnot", delta)
+			return _hold("radio", "gagne son poste de guet", "guette depuis le stand du Comité", delta)
 		"mecano":
 			return _hold("garage_kevin", "file au garage", "prépare le cric", delta)
 		"ambianceur":

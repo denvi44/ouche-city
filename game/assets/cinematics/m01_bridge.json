@@ -9,7 +9,7 @@
     {
       "dur": 4.5,
       "cam": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           -9,
           3.2,
@@ -17,7 +17,7 @@
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           0,
           1.4,
@@ -30,7 +30,7 @@
         "text": "Flash spécial sur Radio Pommiers : l'inspectrice Hautefeuille, du Label Village Enchanté, visitera Frouch City vendredi, par le Train des Vacances."
       },
       "cam_to": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           -6,
           2.6,
@@ -41,7 +41,7 @@
     {
       "dur": 4.0,
       "cam": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           22,
           28,
@@ -49,7 +49,7 @@
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           0,
           1.4,
@@ -62,7 +62,7 @@
         "text": "Six jours, mes p'tits ! Le calva a fait la foire. Maintenant il faut du sport, de la musique, de la table, de la campagne…"
       },
       "cam_to": {
-        "at": "stand_comite",
+        "at": "stand_foire",
         "off": [
           14,
           18,

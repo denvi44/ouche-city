@@ -186,7 +186,7 @@ func _run() -> void:
 	pr2.free()
 
 	# --- Audio : synthèse ---
-	var synth_names := ["groan", "jingle_win", "jingle_fail", "klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
+	var synth_names := ["groan", "jingle_win", "step_ok", "jingle_fail", "klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
 	for n in synth_names:
 		var smp: PackedFloat32Array = Callable(Synth, n).call()
 		var peak := 0.0
@@ -508,6 +508,13 @@ func _run() -> void:
 	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": {"at": "lieu", "off": [0, 40, 0]}, "caption": {"who": "Gégé", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "plan aérien : pas de marionnette")
 	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": shot_ok.look, "caption": {"who": "Vous", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "« Vous » : pas de marionnette")
 	check(CinePlayer.actor_spot(shot_ok, anc, Vector3(300, 2, 300)) == null, "caméra lointaine : pas de marionnette")
+	var spk = CinePlayer.speaker_spot({"cam": shot_ok.cam, "look": {"at": "lieu", "off": [0, 40, 0]}, "caption": {"who": "Gégé", "text": "x"}}, anc)
+	check(spk != null and CinePlayer.speaker_spot({"cam": shot_ok.cam, "look": shot_ok.look, "caption": {"who": "Vous", "text": "x"}}, anc) == null, "plan aérien : l'orateur est quand même posé au sol sous le point regardé")
+	var far_u0 = CinePlayer.closeup_state(0.1, Vector3(0, 0, 0), Vector3(30, 20, 0))
+	var far_u1 = CinePlayer.closeup_state(0.9, Vector3(0, 0, 0), Vector3(30, 20, 0))
+	var near_u0 = CinePlayer.closeup_state(0.0, Vector3(0, 0, 0), Vector3(5, 2, 0))
+	check(far_u0 == null and far_u1 != null and near_u0 != null, "gros plan : un plan lointain montre d'abord le lieu, puis se resserre ; un plan proche est en gros plan d'emblée")
+	check(far_u1 != null and (far_u1.cam as Vector3).distance_to(far_u1.look) < 2.8 and float(far_u1.fov) < 45.0, "gros plan : visage plein cadre (moins de 2,8 m, champ serré)")
 	check(sfx2.onoma_log == ["POUUUT !"], "onomatopée : « POUUUT ! » une seule fois (pause de 0,35 s)")
 	set2.onomatopees = false
 	sfx2._onoma_t.clear()
@@ -621,6 +628,8 @@ func _run() -> void:
 	check(s1 == Vector2(100, 100) and s2.y >= 120.0, "libellés de balises : le second est décalé pour ne pas recouvrir le premier")
 	var lines_h := PackedStringArray(["Titre", "Consigne", "Pression [███] 40 %", "Menu :", "  [1] Oui", "• Ginette : attend", "• Journal"])
 	check(Hud.status_lines(lines_h, true) == PackedStringArray(["Menu :", "  [1] Oui", "• Ginette : attend", "• Journal"]) and Hud.status_lines(lines_h, false).size() == 5, "HUD : les lignes de chiffres cèdent la place aux jauges, le journal et les menus restent")
+	var jv: PackedStringArray = Hud.journal_view(PackedStringArray(["Menu : choisissez", "  [1] Un", "  [2] Deux", "  [3] Trois", "• a", "• b", "• c"]))
+	check(jv == PackedStringArray(["Menu : choisissez", "  [1] Un", "  [2] Deux", "  [3] Trois", "• c"]) and Hud.journal_view(PackedStringArray(["• a", "• b", "• c"])).size() == Hud.JOURNAL_LINES, "HUD : un menu ouvert s'affiche en entier (plus seulement sa dernière option), le journal se limite aux dernières lignes")
 	var wav: AudioStreamWAV = Synth.to_stream(eng, true)
 	check(wav.data.size() == eng.size() * 2 and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.mix_rate == 22050, "flux WAV 16 bits mono, bouclé")
 	var Amb = load("res://scripts/audio/ambiance.gd")

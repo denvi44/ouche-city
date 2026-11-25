@@ -337,8 +337,8 @@ def test_lieux_de_mission08():
 
 
 def test_gare_du_pays_d_frouch():
-    """Gare sur la voie : quai de 80 m et bâtiment libres de tout obstacle, quai avant le passage à niveau (le train s'y arrête quand
-    les oies le bloquent), chemin d'accès libre jusqu'à la route."""
+    """Gare sur la voie : quai de 80 m et bâtiment libres de tout obstacle, quai APRÈS le passage à niveau (les oies bloquent le train avant
+    qu'il n'atteigne la gare), chemin d'accès libre jusqu'à la route."""
     import math
     from shapely.geometry import LineString, Point, Polygon
     pois = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
@@ -349,8 +349,8 @@ def test_gare_du_pays_d_frouch():
     rx = (d[1], -d[0])
     q = (g["position"][0] - rail["position"][0], g["position"][1] - rail["position"][1])
     u, v = q[0] * d[0] + q[1] * d[1], q[0] * rx[0] + q[1] * rx[1]
-    assert abs(v) < 0.5, "la gare est sur l'axe de la voie"
-    assert -rail["length"] / 2 + 40 < u <= -60.0, f"le quai doit finir avant le passage à niveau (u = {u:.0f})"
+    assert abs(v) < 1.0, "la gare est sur l'axe de la voie (le cap est arrondi à 0,01 rad : 0,5 m à 100 m)"
+    assert 60.0 <= u < rail["length"] / 2 - 40, f"le quai doit commencer après le passage à niveau, où le train est bloqué (u = {u:.0f})"
     side = g["side"]
     lot = Polygon([(g["position"][0] + d[0] * s * 40 + rx[0] * side * w, g["position"][1] + d[1] * s * 40 + rx[1] * side * w)
                    for s, w in ((-1, 2), (1, 2), (1, 26), (-1, 26))])

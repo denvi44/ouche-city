@@ -322,9 +322,16 @@ def lieux_mission01(tuiles: dict, taille: float, normaliser, spawn) -> list[dict
         (x, z), f = bosc
         out.append(_poi("barrage_bosc_tenney", "mission_target", LABELS_M01["barrage_bosc_tenney"], x, z, f, taille, "checkpoint", prop="barrier", radius=8.0))
     carnot = _point_sur_route(tuiles, normaliser("Place Carnot"), normaliser, 0.5)
-    if carnot:
+    if carnot:       # repère historique : les missions bonus (m13, m23…) s'y réfèrent ; la mission 1 n'y va plus (voir stand_foire)
         (x, z), f = carnot
         out.append(_poi("stand_comite", "mission_target", LABELS_M01["stand_comite"], x, z, f, taille, "fair", prop="stand", radius=5.0))
+    # Le stand de la foire de la mission 1 est sur le trajet, APRÈS le barrage (même avenue, 70 m plus loin, côté est, tourné vers la chaussée) :
+    # on franchit les checkpoints, le barrage, puis on arrive à la foire sans faire demi-tour.
+    stand = _point_sur_route(tuiles, normaliser("Avenue du Bosc Tenney"), normaliser, 0.88)
+    if stand:
+        (x, z), f = stand
+        x, z = x + math.sin(f + math.pi / 2) * 8.5, z + math.cos(f + math.pi / 2) * 8.5
+        out.append(_poi("stand_foire", "mission_target", LABELS_M01["stand_comite"], x, z, f - math.pi / 2, taille, "fair", prop="stand", radius=5.0))
     return out
 
 
@@ -334,7 +341,7 @@ LABELS_M02 = {
     "garage_kevin": "Garage de Kévin (mécanique à la dure)",
     "voiture_kevin": "La Fusée de Kévin",
     "casse_dugenou": "Casse Auto Dugenou",
-    "annonce_vendeur": "Chez le père Bernard (annonce : jantes à saisir)",
+    "annonce_vendeur": "Chez le père Bernard (annonce : pot d'échappement à saisir)",
     "cour_dylan": "Cour de Dylan",
     "parc_rdv": "Parking du rendez-vous du samedi soir",
     "drag_depart": "Ligne de départ du drag",
@@ -841,9 +848,9 @@ def _poi8(pid, label, x, z, facing, taille, step, prop=None, radius=5.0, length=
 
 
 def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur: float, obstacles_tous: list):
-    """Gare sur la voie : quai de 80 m et bâtiment du même côté, libres de tout obstacle, au plus près de u = -60 m du passage à
-    niveau (côté d'où vient le train : il s'arrête devant le quai quand les oies le bloquent), reliée par un chemin à la route la plus
-    proche. Renvoie (u, côté, chemin) ou None."""
+    """Gare sur la voie : quai de 80 m et bâtiment du même côté, libres de tout obstacle, au plus près de u = +70 m du passage à
+    niveau, APRÈS lui dans le sens du train : les oies bloquent le train avant qu'il n'atteigne la gare (qu'il dépasserait sinon),
+    reliée par un chemin à la route la plus proche. Renvoie (u, côté, chemin) ou None."""
     from shapely.strtree import STRtree
     p = (-d[1], d[0])
     arbre = STRtree(obstacles_tous)
@@ -852,8 +859,8 @@ def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur:
     batis += [Polygon(v["polygon"]) for t in tuiles.values() for v in t["vegetation"] if v["kind"] == "water"]
     arbre_b = STRtree(batis)
     meilleur = None
-    u = -longueur / 2 + 80.0
-    while u <= min(longueur / 2 - 80.0, -60.0):      # le quai s'arrête avant le passage à niveau
+    u = 60.0
+    while u <= min(longueur / 2 - 80.0, 160.0):      # le quai commence après le passage à niveau (et reste sur la partie droite de la voie)
         for cote in (-1, 1):
             x, z = cx + d[0] * u, cz + d[1] * u
             lot = Polygon([(x + d[0] * s * (GARE_QUAI / 2) + p[0] * cote * w, z + d[1] * s * (GARE_QUAI / 2) + p[1] * cote * w)
@@ -869,7 +876,7 @@ def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur:
             hauteurs = [_hauteur(tuiles, x + d[0] * k, z + d[1] * k, taille) for k in (-40, -20, 0, 20, 40)]
             if None in hauteurs:
                 continue
-            score = abs(u + 70.0) * 0.6 + chemin.length * 0.5 + (max(hauteurs) - min(hauteurs)) * 25.0
+            score = abs(u - 70.0) * 0.6 + chemin.length * 0.5 + (max(hauteurs) - min(hauteurs)) * 25.0
             if meilleur is None or score < meilleur[0] - 1e-9:
                 meilleur = (score, u, cote, [[round(parvis.x, 2), round(parvis.y, 2)], [round(q.x, 2), round(q.y, 2)]])
         u += 10.0

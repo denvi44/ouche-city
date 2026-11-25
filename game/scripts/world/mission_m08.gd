@@ -24,6 +24,7 @@ const FLEE_TIME := 6.0
 const CALM_TIME := 6.0                              # s pendant lesquelles un « HONK ! » rassure les oies sur la voie
 const ZONE_U := Vector2(-12.0, 6.0)                 # zone de blocage : abscisse le long de la voie (m, 0 = passage à niveau)
 const ZONE_V := 2.0                                 # demi-largeur (m)
+const BRAKE_COMFORT := 3.0                          # m/s² : le train commence à freiner à v²/(2×3) m de l'arrêt (≈ 37 m à 15 m/s)
 const STOP_BEFORE := 16.0                           # m : le train s'arrête avant la première oie
 const TRAIN_LEN := 52.0
 const MASTER_SPEED := 1.7
@@ -215,7 +216,7 @@ func _build_visuals() -> void:
 	w.add_child(_master_node)
 
 
-## Voyageurs parisiens sur le quai : visibles quand le train est arrêté devant les oies (visuel seulement, positions fixes).
+## Voyageurs parisiens descendus du train, à côté des voitures arrêtées (la gare est plus loin, après le passage à niveau) : visibles quand le train est arrêté devant les oies (visuel seulement, positions fixes).
 func _build_visitors(w: Node) -> void:
 	var shirts := [Color(0.2, 0.2, 0.25), Color(0.85, 0.75, 0.6), Color(0.35, 0.5, 0.45), Color(0.15, 0.15, 0.18), Color(0.7, 0.35, 0.4), Color(0.9, 0.9, 0.85)]
 	var cases := [Color(0.8, 0.25, 0.25), Color(0.25, 0.4, 0.75), Color(0.15, 0.15, 0.18), Color(0.85, 0.7, 0.2), Color(0.3, 0.6, 0.4), Color(0.6, 0.3, 0.6)]
@@ -525,15 +526,18 @@ func _tick_train(delta: float) -> void:
 			var nose := train_nose_u()
 			var b := blockers()
 			var stop_u := ZONE_U.x - STOP_BEFORE + 4.0
-			if b >= 1 and nose < stop_u:
-				# Freinage doux : décélération qui amène le nez à l'arrêt à `stop_u` (jamais de choc).
-				var d := maxf(stop_u - nose, 0.5)
+			var d_stop := stop_u - nose
+			# Le train ne freine qu'une fois dans sa distance de freinage : avant, il fonce. (Avec des oies déjà sur la voie dès le départ, il
+			# freinait à 300 m, s'arrêtait en rase campagne à 200 m des oies et ne « avançait » plus.)
+			if b >= 1 and (t.st == "brake" or (nose < stop_u and d_stop <= float(t.v) * float(t.v) / (2.0 * BRAKE_COMFORT) + 8.0)):
+				# Freinage doux : décélération qui amène le nez à l'arrêt à `stop_u` (jamais de choc) ; une fois commencé, il va à son terme.
+				var d := maxf(d_stop - 0.5, 0.3)
 				var a := clampf(t.v * t.v / (2.0 * d), 1.2, 25.0)       # freinage d'urgence si les oies arrivent tard
 				t.v = maxf(float(t.v) - a * delta, 0.0)
-				if float(t.v) < 0.3 and d < 4.0:
+				if float(t.v) < 0.3 and d_stop < 4.0:
 					t.v = 0.0
 				t.st = "brake"
-			elif t.st == "brake" and b == 0 and nose < stop_u:
+			elif t.st == "brake" and b == 0:
 				t.st = "run"
 			if t.st == "run":
 				t.v = move_toward(float(t.v), train_speed, 3.0 * delta)
@@ -917,7 +921,7 @@ func _place_visitors() -> void:
 		n.visible = out and (step == "done" or float(train.hold) > 1.0 + 0.8 * float(i))
 		if not n.visible:
 			continue
-		var w := track_to_world(Vector2(-70.0 + 7.0 * float(i) + 2.0 * sin(float(i)), float(station_side) * 3.7))
+		var w := track_to_world(Vector2(-66.0 + 8.0 * float(i) + 2.0 * sin(float(i)), float(station_side) * 3.7))      # le long des voitures (nez arrêté à u = -24, 52 m de long) : le train est bloqué avant la gare
 		n.position = Vector3(w.x, w.y + 0.8, w.z)
 		var toward := r * float(-station_side)                   # vers l'axe de la voie
 		n.rotation.y = atan2(toward.x, toward.y) + 0.35 * sin(float(i) * 1.7 + _clock * 0.3)

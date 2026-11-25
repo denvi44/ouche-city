@@ -77,7 +77,7 @@ func _run() -> void:
 	check(visible_places(world) == ["barrage_bosc_tenney"], "checkpoints franchis : le barrage seul (%s)" % str(visible_places(world)))
 	m.step = "fair"
 	world._update_place_focus()
-	check(visible_places(world) == ["stand_comite"], "à la foire : le stand seul (%s)" % str(visible_places(world)))
+	check(visible_places(world) == ["stand_foire"], "à la foire : le stand seul (%s)" % str(visible_places(world)))
 	m.step = "done"
 	world._update_place_focus()
 	check(visible_places(world).is_empty(), "mission finie : plus aucun faisceau")

@@ -270,6 +270,52 @@ def detail(monde, sortie, rng, mare_poi):
                     pose(monde, sortie, "pomme", x + rng.uniform(-1.8, 1.8), z + rng.uniform(-1.8, 1.8), rng, (0.55, 0.85))
 
 
+GROS = {"roche", "caillou", "arbre", "buisson", "cloture", "pieu", "pierre"}     # encombrants : tenus à l'écart des lieux de mission
+
+
+def zones_lieux(pois: list) -> tuple[list, list]:
+    """Zones à garder libres, (gros décors, tous décors) : voie ferrée (9 m / 2,5 m de part et d'autre), gare, étang (le disque d'eau fait 7,5 m), lieux de mission."""
+    gros, tous = [], []
+    for p in pois:
+        x, z = p["position"]
+        if p.get("prop") == "rail" and "length" in p:
+            d = (math.sin(p["facing"]), math.cos(p["facing"]))
+            L = p["length"] / 2.0
+            axe = LineString([(x - d[0] * L, z - d[1] * L), (x + d[0] * L, z + d[1] * L)])
+            if p.get("track"):
+                axe = LineString(p["track"])
+            gros.append(axe.buffer(9.0))
+            tous.append(axe.buffer(2.5))
+        elif p.get("prop") == "gare":
+            d = (math.sin(p["facing"]), math.cos(p["facing"]))
+            r = (d[1], -d[0])
+            s = p.get("side", 1)
+            quai = Polygon([(x + d[0] * a * 44 + r[0] * s * b, z + d[1] * a * 44 + r[1] * s * b) for a, b in ((-1, -4), (1, -4), (1, 36), (-1, 36))])
+            gros.append(quai)
+            tous.append(quai)
+        elif p.get("prop") == "pond":
+            tous.append(Point(x, z).buffer(8.5))
+            gros.append(Point(x, z).buffer(12.0))
+        elif p.get("step") or p.get("prop"):
+            gros.append(Point(x, z).buffer(p.get("radius", 4.0) * 0.5 + 2.5))
+    return gros, tous
+
+
+def filtrer_lieux(plan: dict, pois: list) -> int:
+    """Retire du plan les décors qui tomberaient sur la voie ferrée, la gare, l'étang ou un lieu de mission (rochers sur les rails…)."""
+    gros, tous = zones_lieux(pois)
+    ug, ut = unary_union(gros), unary_union(tous)
+    pg, pt = prep(ug), prep(ut)
+    retires = 0
+    for tile in plan["tiles"].values():
+        for cat, lst in tile.items():
+            zone = pg if cat in GROS else pt
+            gardes = [e for e in lst if not zone.contains(Point(e[0], e[1])) and not (cat in GROS and pt.contains(Point(e[0], e[1])))]
+            retires += len(lst) - len(gardes)
+            tile[cat] = gardes
+    return retires
+
+
 def planifier():
     rng = random.Random(SEED)
     monde = Monde()
@@ -282,11 +328,19 @@ def planifier():
     marais(monde, sortie, rng, mare)
     pied_des_arbres(monde, sortie, rng)
     detail(monde, sortie, rng, mare)
-    return {"version": 1, "meshes": MESHES, "tiles": sortie}
+    plan = {"version": 1, "meshes": MESHES, "tiles": sortie}
+    filtrer_lieux(plan, list(pois.values()))
+    return plan
 
 
 def main():
-    plan = planifier()
+    import sys
+    if "--filtrer" in sys.argv:          # filtre le plan déjà écrit sans le recalculer (le recalcul suit l'évolution des tuiles et déplacerait d'autres décors)
+        plan = json.loads(OUT.read_text(encoding="utf-8"))
+        pois = json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]
+        print("décors retirés des voies, gare, étang et lieux :", filtrer_lieux(plan, pois))
+    else:
+        plan = planifier()
     OUT.write_text(json.dumps(plan, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     total = {}
     for t in plan["tiles"].values():

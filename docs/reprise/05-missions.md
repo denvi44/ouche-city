@@ -75,3 +75,17 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 ### Mission 7 : parcours en deux temps
 
 D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introduction y mènent ; une file de cinq clients) : on y est rangé automatiquement dans la file (9 s, 4,5 s si Kévin Radio la garde), « trop de monde, la queue ne bouge pas » ; **ensuite seulement** la maison (flèche et objectif changent, la porte devient l'objectif). Plus d'issue « soulagé au public » (médaille de bronze supprimée du jeu, la fonction pure `medal_for` la gère encore). Départ à 10 % de pression (détour de 279 m).
+
+### Corrections de jouabilité m02, m04, m08 (et HUD)
+
+- **HUD** : un menu ouvert (`Menu…` + `  [n] …`) s'affiche en entier (`Hud.journal_view`) ; avant, seul le journal des deux dernières lignes passait, donc on ne voyait que la dernière option (m02 : marchandage et boutique, m03).
+- **m02** : l'annonce du père Bernard est un étal visible (`_build_annonce` : tréteau, pot d'échappement chromé qui disparaît une fois acheté, panneau « POT D'ÉCHAPPEMENT 120 € »). Le menu dit ce qu'on marchande (« Offrir 48 € pour le pot… ») ; le POI `annonce_vendeur` parle du pot (et non plus de jantes).
+- **m04** : le socle de la place (`LIFT_PROPS["fete"]`, pyramide de ~17 m de demi-côté, surélevée de ~2 m) cachait les tables, posées à la hauteur du terrain. `MissionM04._surface` (rayon sur le « Socle ») sert aux tables et aux chiens ; tables rapprochées du foyer.
+- **m08** : la gare est APRÈS le passage à niveau (u ≈ +110, `_gare` de `gis/fiction.py`) : les oies bloquent le train avant la gare. Le train ne freine plus dès que des oies sont sur la voie (il s'arrêtait à 200 m en rase campagne) mais à sa distance de freinage (`BRAKE_COMFORT`). Les plans de cinématique qui posaient Odette/Gégé au centre de la mare les posent sur la terre ferme (`etang_oies` off [0, 1.4, 11], z local = vers le passage à niveau). `poi.json` : seule la gare a été déplacée à la main (une régénération complète de `gis.build` décale d'autres POI, à traiter à part).
+
+### Cinématiques en gros plan, m01 lisible, décor (session suivante)
+
+- `CinematicPlayer.closeup_state` : quand quelqu'un parle, la caméra se resserre sur son visage (2,6 → 1,9 m, fov 36). Un plan lointain/aérien garde d'abord 40 % du plan d'ensemble puis s'approche (`speaker_spot` pose l'orateur au sol sous le point regardé) ; la caméra est ramenée devant tout mur (rayon). Prologue de la m01 : lettre de l'inspectrice Hautefeuille + Ginette devant la mairie (voir `narrative/histoire.md`).
+- **m01** : le stand du Comité est après le barrage, sur l'avenue du Bosc-Tenney (`gis/fiction.py`, patché à la main dans `poi.json`) : plus de demi-tour. Checkpoints répartis sur tout le trajet (`GATE_AT`), chevrons jaunes peints sur la route (`GUIDE_STEP`, `GUIDE_AHEAD`).
+- Sons : `step_ok` (petit jingle d'étape : checkpoints, barrière qui se lève) ; `MissionScripted._watch_end` joue `jingle_win` / `jingle_fail` pour les missions bonus, m17 et m21.
+- Décor : `tools/plan_vegetation.py --filtrer` retire du plan de végétation les rochers et clôtures sur la voie ferrée, la gare, l'étang et les lieux de mission ; les sentiers (largeur ≤ 3 m) épousent la pente (`add_ribbon`), les routes ont un talus (`_add_banks`) : plus de chemins en surplomb (mairie).

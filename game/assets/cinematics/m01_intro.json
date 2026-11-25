@@ -19,7 +19,7 @@
         "off": [
           0,
           0,
-          0
+          5
         ]
       },
       "fov": 60,
@@ -34,6 +34,70 @@
       "caption": {
         "who": "Kévin Radio",
         "text": "Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme."
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "stand_foire",
+        "off": [
+          4,
+          1.7,
+          6
+        ]
+      },
+      "cam_to": {
+        "at": "stand_foire",
+        "off": [
+          2.5,
+          1.6,
+          4.5
+        ]
+      },
+      "look": {
+        "at": "stand_foire",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "À Frouch : je viendrai vendredi, par le train de 17 h 42, juger si votre village mérite le Label « Village Enchanté ». Surprenez-moi."
+      }
+    },
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "stand_foire",
+        "off": [
+          -4,
+          1.7,
+          6
+        ]
+      },
+      "cam_to": {
+        "at": "stand_foire",
+        "off": [
+          -2.6,
+          1.6,
+          4.5
+        ]
+      },
+      "look": {
+        "at": "stand_foire",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Ginette",
+        "text": "Le Label, c'est des touristes, des subventions et peut-être un rond-point. Sans lui, c'est la poste qui ferme. Et l'épicerie."
       }
     },
     {
@@ -65,7 +129,7 @@
       },
       "caption": {
         "who": "Gégé",
-        "text": "Vingt-quatre bouteilles de calva à livrer au Comité des fêtes. Discrètement."
+        "text": "Six jours pour lui prouver que Frouch est vivant. Épreuve numéro un : vingt-quatre bouteilles de calva au Comité des fêtes. Discrètement."
       }
     },
     {

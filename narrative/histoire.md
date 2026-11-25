@@ -14,6 +14,9 @@ Un seul fil rouge pour les huit missions : **l'inspectrice Hautefeuille**, du *L
 | Ven. 17 h | 8 · Les oies font grève | Accueil (campagne) | Devenir l'oie meneuse et bloquer le train des Parisiens. | **Épilogue** : l'inspectrice décerne le Label « à l'unanimité des oies ». |
 | Bonus (saison 2) | 9 · Le siège des Bretons | Défense du patrimoine | Charger dix camemberts dans la catapulte avant que le village ne soit englouti de beurre salé. | **Épilogue** `m09_epilogue` : « Frouch défend son patrimoine ». |
 
+## Prologue (avant la mission 1)
+L'introduction de la mission 1 (`m01_intro`) pose l'enjeu avant tout geste : une **lettre de l'inspectrice Hautefeuille** (lue par elle, en gros plan devant la mairie) annonce sa visite vendredi par le train de 17 h 42 pour décider du **Label « Village Enchanté »** ; Ginette dit ce que ça change (touristes, subventions, le rond-point… sinon la poste ferme) ; Gégé lance la première épreuve. Hautefeuille est une inspectrice du Label, tailleur bleu nuit, chignon gris, lunettes et foulard rouge ; elle ne fait rien d'autre en ville que **regarder si Frouch est vivant** : chaque mission est, à son insu, une pièce à conviction.
+
 ## Les personnages
 - **Le héros change selon la mission** (champ `hero` de `missions/*.json`, contrat v2 ; `Heroes`, `game/scripts/core/heroes.gd`). Le joueur prend le nom et la tenue du personnage, et son compagnon IA disparaît (c'est lui) :
   m01 Tonton Gégé · m02 Kévin · m03 Kévin Radio · m04 Ginette · m05 Mémé Odette · m06 Tonton Gégé · m07 Kévin · m08 Mémé Odette (sous la forme d'une oie) · m09 Kévin.

@@ -1509,6 +1509,24 @@
    "prop": "stand"
   },
   {
+   "id": "stand_foire",
+   "kind": "mission_target",
+   "label": "Stand du Comité des fêtes",
+   "position": [
+    1214.55,
+    1733.26
+   ],
+   "tile": "4_6",
+   "radius": 5.0,
+   "source": "design",
+   "missions": [
+    "m01_calva_gege"
+   ],
+   "step": "fair",
+   "facing": -1.81,
+   "prop": "stand"
+  },
+  {
    "id": "garage_kevin",
    "kind": "hideout",
    "label": "Garage de Kévin (mécanique à la dure)",
@@ -1567,7 +1585,7 @@
   {
    "id": "annonce_vendeur",
    "kind": "mission_target",
-   "label": "Chez le père Bernard (annonce : jantes à saisir)",
+   "label": "Chez le père Bernard (annonce : pot d'échappement à saisir)",
    "position": [
     1334.34,
     1276.53
@@ -2077,10 +2095,10 @@
    "kind": "landmark",
    "label": "Gare du Pays de Frouch",
    "position": [
-    1318.94,
-    2102.16
+    1141.67,
+    2070.9
    ],
-   "tile": "5_8",
+   "tile": "4_8",
    "radius": 40.0,
    "source": "design",
    "missions": [
@@ -2092,12 +2110,12 @@
    "side": -1,
    "path": [
     [
-     1323.45,
-     2076.55
+     1146.19,
+     2045.29
     ],
     [
-     1306.81,
-     2026.83
+     1160.51,
+     1980.43
     ]
    ]
   },

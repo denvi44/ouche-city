@@ -272,6 +272,22 @@ static func jingle_win() -> PackedFloat32Array:
 	return normalized(out, 0.75)
 
 
+## Petit jingle de réussite d'étape (1,3 s) : trois notes de cuivre qui montent, la dernière tenue (barrage franchi, dernier checkpoint, livraison).
+static func step_ok() -> PackedFloat32Array:
+	var out := _buf(1.3)
+	var seq := [[0.0, 392.0, 0.16], [0.13, 523.25, 0.16], [0.26, 659.25, 0.16], [0.42, 783.99, 0.8]]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			if ls > 0.0 and ls < float(n[2]) + 0.1:
+				v += _lookup(_saw(), float(n[1]) * ls) * _env(ls, float(n[2]) + 0.1, 0.01, 0.12) * 0.45
+				v += _lookup(_sine(), float(n[1]) * 2.0 * ls) * _env(ls, float(n[2]) + 0.1, 0.01, 0.2) * 0.12
+		out[i] = v
+	return normalized(out, 0.72)
+
+
 ## Jingle de mission ratée (2,6 s) : quatre notes qui descendent en glissando de trombone « wah wah », la dernière traînante.
 static func jingle_fail() -> PackedFloat32Array:
 	var out := _buf(2.6)
