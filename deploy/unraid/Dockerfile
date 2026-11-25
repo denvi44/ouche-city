@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && unzip -q /tmp/g.zip -d /tmp && mv /tmp/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot \
  && curl -fsSL -o /tmp/t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" \
  && D="/root/.local/share/godot/export_templates/$(echo ${GODOT_VERSION} | sed 's/-/./')" \
- && mkdir -p "$D" && unzip -q /tmp/t.tpz -d /tmp/tpl && mv /tmp/tpl/templates/* "$D/" \
+ && mkdir -p "$D" && unzip -q /tmp/t.tpz 'templates/windows_release_x86_64*' 'templates/macos.zip' 'templates/version.txt' -d /tmp/tpl && rm /tmp/t.tpz && mv /tmp/tpl/templates/* "$D/" \
  && rm -rf /tmp/* /var/lib/apt/lists/* \
  && git lfs install
 COPY build-loop.sh /usr/local/bin/build-loop.sh
