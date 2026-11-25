@@ -138,7 +138,8 @@ func _build_mission(root: Control) -> void:
 	root.add_child(_minimap)
 	var map_hint := Label.new()            # rappel de la touche de la grande carte, sous la minicarte (la touche suit le remappage)
 	var bindings = load("res://scripts/core/input_bindings.gd")
-	map_hint.text = "%s · grande carte" % bindings.key_text(bindings.key_of("map_toggle"))
+	var map_key: String = bindings.key_text(bindings.key_of("map_toggle"))
+	map_hint.text = "%s · grande carte" % map_key
 	map_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	map_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	map_hint.position += Vector2(-18, 18 + 214)
@@ -148,6 +149,7 @@ func _build_mission(root: Control) -> void:
 	map_hint.add_theme_constant_override("outline_size", 5)
 	root.add_child(map_hint)
 	_bigmap = HudWidgets.BigMap.new()
+	_bigmap.key_label = map_key
 	var wb = get_parent().get("builder") if get_parent() else null
 	_bigmap.island = (wb as CityBuilder).bounds.grow(CityBuilder.SHORE_GROW) if wb else Rect2()
 	root.add_child(_bigmap)

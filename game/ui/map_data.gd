@@ -1,6 +1,6 @@
 class_name MapData
 extends RefCounted
-## Données de la grande carte (touche M) : bâtiments, eau, forêts et lieux d'intérêt tirés des tuiles et de poi.json, mis en cache à la première ouverture.
+## Données de la grande carte (touche C) : bâtiments, eau, forêts et lieux d'intérêt tirés des tuiles et de poi.json, mis en cache à la première ouverture.
 ## Chaque lieu porte une icône (`icon_of`) dessinée par `MapIcons` ; sa position est celle de son bâtiment (centre de l'emprise) quand il en a un.
 
 const ICON_COLOR := {

@@ -203,11 +203,11 @@ class Minimap:
 		draw_string(ThemeDB.fallback_font, c + Vector2(-5, -r + 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.INK)
 
 
-# --- Grande carte (touche M) -------------------------------------------------------------------------------------------------------------------
+# --- Grande carte (touche C) -------------------------------------------------------------------------------------------------------------------
 
 class BigMap:
 	extends Control
-	## Carte plein cadre (touche M) : toute l'île, avec bâtiments, eau, forêts et lieux d'intérêt en icônes (mairie, supermarché, gare, stade, garage…).
+	## Carte plein cadre (touche C par défaut) : toute l'île, avec bâtiments, eau, forêts et lieux d'intérêt en icônes (mairie, supermarché, gare, stade, garage…).
 	## Molette ou + / − : zoom ; glisser : déplacer la carte ; au zoom, elle suit le joueur tant qu'on ne la déplace pas.
 	const ZOOM_MAX := 12.0
 	var player_pos := Vector2.ZERO
@@ -215,6 +215,7 @@ class BigMap:
 	var markers: Array = []
 	var island := Rect2()          # emprise terrestre (repère du jeu, x/z)
 	var zoom := 1.0
+	var key_label := "C"           # touche de la carte (suit le remappage et la disposition du clavier)
 	var follow := true             # centrée sur le joueur (zoom > 1) tant qu'on n'a pas glissé la carte
 	var mission_mode := false      # mission en cours : seuls ses lieux sont mis en évidence ; une fois terminée, la carte montre tous les lieux de la ville
 	var places: Array = []         # lieux de la mission : [{label, icon, pos: Vector2}]
@@ -384,7 +385,7 @@ class BigMap:
 			_draw_legend(frame, font)
 		draw_rect(frame, HudWidgets.INK, false, 4.0)
 		draw_string(font, frame.position + Vector2(14, 28), "Frouch — lieux de la mission" if mission_mode else "Frouch — la ville", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
-		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "M : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "%s : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut" % key_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
 
 	## Légende : une ligne par type d'icône présent sur la carte, en bas à droite du cadre.
 	func _draw_legend(frame: Rect2, font: Font) -> void:
