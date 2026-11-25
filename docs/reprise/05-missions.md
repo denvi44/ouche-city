@@ -67,3 +67,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 ### Musiques d'ambiance des missions 4 à 30
 
 `MusicLibrary.MOODS` associe chaque mission sans dossier à elle à une humeur (`bonus_fete`, `bonus_course`, `bonus_ferme` livrés dans `game/assets/musique_perso/` ; `bonus_calme`, `bonus_comique`, `bonus_western` dans le pack privé `ouche-city-packs/Musique/`, copié par `make packs` dans `game/assets/packs_privees/Musique/`, absents des builds publics : retombée sur l'humeur suivante, sinon silence). m15 reprend `m02` (Zinzin du Tuning), m21 et m28 reprennent `m09` (Breton-Norman Clash). Aucune musique sur les missions de rythme (m24, m25, m27).
+
+### Mission 7 : parcours en deux temps
+
+D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introduction y mènent ; une file de cinq clients) : on y est rangé automatiquement dans la file (9 s, 4,5 s si Kévin Radio la garde), « trop de monde, la queue ne bouge pas » ; **ensuite seulement** la maison (flèche et objectif changent, la porte devient l'objectif). Plus d'issue « soulagé au public » (médaille de bronze supprimée du jeu, la fonction pure `medal_for` la gère encore). Départ à 10 % de pression (détour de 279 m).

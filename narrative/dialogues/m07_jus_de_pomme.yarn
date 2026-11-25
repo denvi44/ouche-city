@@ -3,12 +3,12 @@ title: m07_intro
 ---
 Gégé: Un petit verre de mon jus de pomme, mon p'tit ? Cuvée spéciale, un peu… vive. #line:m07_intro_01
 Vous: Merci, c'est très bon. Ça pique un peu. Ça gargouille, aussi. #line:m07_intro_02 #onoma:GRRRBLOUP !
-Gégé: Ah ben ça, c'est qu'il travaille ! Tu devrais rentrer chez toi, tiens. Vite. #line:m07_intro_03
+Gégé: Ah ben ça, c'est qu'il travaille ! Cours aux toilettes publiques, tiens. Vite. Et sinon, chez toi. #line:m07_intro_03
 Ginette: Je file ouvrir ta porte. J'ai la clé de secours, comme toujours. #line:m07_intro_04
 ===
 title: m07_run
 ---
-Vous: Les toilettes… c'est tout au bout de la rue. Tenir, tenir, tenir. #line:m07_run_01
+Vous: Les toilettes publiques, tout de suite. Tenir, tenir, tenir. #line:m07_run_01
 Gégé: Serre, mon gars, serre ! Mais pas trop longtemps, les muscles, ça se fatigue ! #line:m07_run_02
 ===
 title: m07_done_home
@@ -59,6 +59,11 @@ Vous: Ouaf ?! Mon cœur ! Et le reste ! #line:m07_dog_01 #onoma:OUAF OUAF !
 title: m07_queue
 ---
 Client: Occupé ! Il y en a pour un moment ! #line:m07_queue_01 #onoma:TOC TOC !
+===
+title: m07_wc_full
+---
+Client: Ma p'tite dame, y'a la queue depuis midi ! Tout le monde a goûté le jus de Gégé ! #line:m07_wc_full_01 #onoma:GRRRBLOUP !
+Vous: Ah non, non, non… Chez moi, alors. Courir. Serrer. #line:m07_wc_full_02
 ===
 title: m07_door_locked
 ---

@@ -260,7 +260,7 @@ func scenario_m07(policy: String, companions: bool) -> void:
 		elif r.get("kind") == "enter":
 			mission.interact(1, ["enter"])
 		elif str(v.fz) == "":
-			walker.target = door if mission.door_open or at_door() else door
+			walker.target = door if bool(v.get("wc", false)) else mission.spot("wc")          # d'abord les toilettes publiques (la file ne bouge pas), puis la maison
 			walker.use_nav = true
 		await physics_frame
 	walker.stop()
