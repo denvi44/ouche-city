@@ -19,6 +19,12 @@ const REGLAGES := {
 	"buisson": {"portee": 85.0, "contour": true, "ombre": true, "vent": 0.35},
 	"cloture": {"portee": 95.0, "contour": true, "ombre": true, "vent": 0.0},
 	"arbre": {"portee": 180.0, "contour": true, "ombre": true, "vent": 0.2},
+	"branche": {"portee": 55.0, "contour": false, "ombre": false, "vent": 0.0},
+	"racine": {"portee": 55.0, "contour": false, "ombre": false, "vent": 0.0},
+	"caillou": {"portee": 60.0, "contour": false, "ombre": false, "vent": 0.0},
+	"planche": {"portee": 50.0, "contour": false, "ombre": false, "vent": 0.0},
+	"pieu": {"portee": 65.0, "contour": false, "ombre": false, "vent": 0.0},
+	"pomme": {"portee": 40.0, "contour": false, "ombre": false, "vent": 0.0},
 }
 
 static var _plan: Dictionary = {}

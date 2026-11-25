@@ -32,6 +32,13 @@ MESHES = {
     "arbre": ["EA_Swamp_tree10", "EA_Swamp_tree4", "EA_Swamp_tree5", "EA_Swamp_BrokenTree_01a"],
     "mousse": ["EA_Swamp_Moss_01a", "EA_Swamp_Moss_01b"],
     "roche": ["EA_Swamp_RockBig_01a", "EA_Swamp_RockBig_Moss_01a"],
+    # Décor de détail (ajouté après coup, toujours en queue de plan pour ne pas déplacer les positions existantes).
+    "branche": ["EA_branch3", "EA_branch4"],                                   # branches tombées sous les arbres
+    "racine": ["EA_Swamp_Root_03a", "EA_Swamp_Root_03b"],                      # racines basses au sol en sous-bois
+    "caillou": ["EA_Rock31", "EA_Rock31_Big"],                                 # petits rochers au bord des champs
+    "planche": ["EA_Planks_01a", "EA_Planks_02a"],                             # planches échouées au bord de l'eau
+    "pieu": ["EA_Pin_01a", "EA_Pin_01b", "EA_Pin_02a"],                        # piquets le long des clôtures de verger
+    "pomme": ["EA_Swamp_Fruit_03a", "EA_Swamp_Fruit_03b", "EA_Swamp_Fruit_04a"],   # fruits tombés sous les arbres des vergers
 }
 # Routes carrossables bordées de haies (pas les sentiers ni les voies piétonnes).
 ROUTES_HAIES = {"residential", "tertiary", "secondary", "track", "service", "unclassified"}
@@ -224,6 +231,45 @@ def pied_des_arbres(monde, sortie, rng):
             pose(monde, sortie, "champi" if rng.random() < 0.6 else "mousse", x + 1.2, z + 0.8, rng, (0.7, 1.1))
 
 
+def detail(monde, sortie, rng, mare_poi):
+    """Décor de détail pour le réalisme : branches et racines en sous-bois, cailloux au bord des champs, planches au bord de l'eau, piquets de verger, pommes tombées."""
+    for f in sorted(glob.glob(str(ROOT / "gis/out/tiles/*.json"))):
+        t = json.load(open(f, encoding="utf-8"))
+        ox, oz = t["origin"]
+        pas = 17.0
+        for i in range(int(TAILLE_TUILE / pas)):
+            for j in range(int(TAILLE_TUILE / pas)):
+                cx = ox + (i + rng.random()) * pas
+                cz = oz + (j + rng.random()) * pas
+                if not monde.libre(cx, cz):
+                    continue
+                if monde.en_foret(cx, cz):
+                    for _ in range(rng.choice((0, 1, 1, 2))):
+                        pose(monde, sortie, "branche", cx + rng.uniform(-3, 3), cz + rng.uniform(-3, 3), rng, (0.8, 1.3))
+                    if rng.random() < 0.35:
+                        pose(monde, sortie, "racine", cx + rng.uniform(-3, 3), cz + rng.uniform(-3, 3), rng, (0.7, 1.2))
+                elif rng.random() < 0.22:
+                    for _ in range(rng.randint(1, 3)):
+                        pose(monde, sortie, "caillou", cx + rng.uniform(-1.5, 1.5), cz + rng.uniform(-1.5, 1.5), rng, (0.7, 1.4))
+    anneaux = [list(e.buffer(2.0).exterior.coords) for e in monde.eau]
+    if mare_poi:
+        cx, cz = mare_poi
+        anneaux.append([(cx + math.cos(a * math.tau / 40) * 10.5, cz + math.sin(a * math.tau / 40) * 10.5) for a in range(40)] + [(cx + 10.5, cz)])
+    for anneau in anneaux:
+        for (x, z), cap in densifie(anneau, 14.0):
+            if rng.random() < 0.6:
+                pose(monde, sortie, "planche", x + rng.uniform(-1, 1), z + rng.uniform(-1, 1), rng, (0.8, 1.2), lacet=cap + rng.uniform(-0.4, 0.4), marge=3.5)
+    for poly in monde.verger:
+        for k, ((x, z), cap) in enumerate(densifie(list(poly.exterior.coords), PANNEAU)):
+            if k % 4 == 0:
+                pose(monde, sortie, "pieu", x, z, rng, (0.9, 1.1), marge=3.5)
+        zone = prep(poly)
+        for (x, z) in monde.arbres:
+            if zone.contains(Point(x, z)):
+                for _ in range(rng.randint(1, 4)):
+                    pose(monde, sortie, "pomme", x + rng.uniform(-1.8, 1.8), z + rng.uniform(-1.8, 1.8), rng, (0.55, 0.85))
+
+
 def planifier():
     rng = random.Random(SEED)
     monde = Monde()
@@ -235,6 +281,7 @@ def planifier():
     mare = tuple(pois["etang_oies"]["position"]) if "etang_oies" in pois else None
     marais(monde, sortie, rng, mare)
     pied_des_arbres(monde, sortie, rng)
+    detail(monde, sortie, rng, mare)
     return {"version": 1, "meshes": MESHES, "tiles": sortie}
 
 

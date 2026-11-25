@@ -89,6 +89,7 @@ Fournis dans `~/Downloads/musique_jeu/` : **MIT** (commitables avec mention dans
 **CC0** : Universal Animation Library (squelette humanoïde : nos personnages sont procéduraux, pas squelettes) ; **EmacEArt (redistribution interdite)** : Swamp Remake, Stylized Procedural Sky.
 Les packs EmacEArt vivent dans le dépôt Gitea **privé** `ouche-city-packs` (cloné à côté de ce dépôt : `~/Projets/ouche-city-packs`), copiés dans `game/assets/packs_privees/` par `make packs` (ignoré par git, jamais sur GitHub).
 Le code doit tester leur présence (`FileAccess.file_exists` / `ResourceLoader.exists`) et avoir un repli : la CI GitHub construit sans eux. Le builder Unraid doit faire `make packs` avant l'export.
+Décor de détail du pack Swamp Remake (plan `tools/plan_vegetation.py`, catégories `branche`, `racine`, `caillou`, `planche`, `pieu`, `pomme` : branches et racines en sous-bois, cailloux au bord des champs, planches au bord de l'eau, piquets et pommes tombées dans les vergers). Non utilisés : les `EA_Swamp_Wall` (falaises de 10 à 30 m, trop grosses sans mise en scène), lianes, îlots, UAL (personnages restés cartoon).
 
 ## Dépôts, builds, droits
 - GitHub `denvi44/ouche-city` (CI GitHub Actions) et **Gitea** sur le serveur Unraid du propriétaire (`http://192.168.1.28:3001`, SSH port 2222, remote `gitea`).

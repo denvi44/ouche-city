@@ -11,7 +11,8 @@ extends MissionBase
 
 const MISSION_FILE := "res://assets/missions/m09_siege_des_bretons.json"
 const SYNC_PERIOD := 0.25
-const START_HOUR := 18.6                           # fin de journée, ciel sombre : sous la pluie
+const START_HOUR := 14.0                           # en pleine journée, sous la pluie (le ciel reste gris, jamais de nuit)
+const DAY_RATE := 0.1                              # minutes de jeu par seconde réelle : l'heure avance à peine (14 h → ~15 h) et la mission reste de jour
 const NEAR_STOCK := 3.4
 const NEAR_CATAPULT := 4.8
 const NEAR_POST := 4.0
@@ -497,6 +498,7 @@ func _physics_process(delta: float) -> void:
 			get_node("/root/Progress").start(mission_id)
 			if day_night:
 				day_night.hour = START_HOUR
+				day_night.minutes_per_second = DAY_RATE
 			_log("Il pleut des Bretons en ciré jaune, et du beurre salé sur les façades ! Dix camemberts dans la catapulte, vite.")
 			_mark()
 		return

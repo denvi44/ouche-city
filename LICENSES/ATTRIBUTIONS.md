@@ -36,6 +36,10 @@ Blason de l'écran titre (`game/assets/ui/blason.png`) : illustration fournie pa
 
 Pulse de Normandie, Fête de la Moisson, Zinzin du Tuning (+ remix « smooth hardtech »), Breton-Norman Clash (extended), Bal des Vaches Mécaniques, Saloon Shuffle (remix) : morceaux fournis par le propriétaire du projet, qui les a créés ou en détient les droits ; usage autorisé par lui dans le jeu.
 
+Fête de la Moisson (remix), Quick Draw Quest, Spurs on the Barn Floor (`bonus_fete/`, `bonus_course/`, `bonus_ferme/` : musiques d'ambiance des missions 10 à 30) : morceaux fournis par le propriétaire du projet, qui les a créés ou en détient les droits ; usage autorisé par lui dans le jeu.
+
+The Mountain, Funny Funny Music (deux morceaux) et Spaghetti Western (`Musique/` du dépôt privé `ouche-city-packs`, copiés dans `game/assets/packs_privees/Musique/` par `make packs`) : morceaux tiers dont la licence n'est pas confirmée (noms de fichiers de type Pixabay) ; **jamais committés dans ce dépôt public**, absents des builds publics.
+
 Under A Thousand Suns (musique des manches de rythme de la mission 3) : morceau fourni par le propriétaire du projet, qui l'a créé ou en détient les droits ; usage autorisé par lui dans le jeu.
 
 ## Eau (shader)

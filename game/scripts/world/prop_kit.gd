@@ -1537,27 +1537,27 @@ static func buvette() -> PropKit:
 	var k := PropKit.new()
 	var wood := Color(0.6, 0.42, 0.25)
 	var dark := Color(0.36, 0.25, 0.16)
-	k.add_box(Vector3(9.0, 0.2, 5.0), Vector3(0, 0.1, -0.5), Color(0.55, 0.5, 0.42))                          # plancher
-	k.add_box(Vector3(8.4, 1.1, 0.9), Vector3(0, 0.75, 1.4), wood)                                           # comptoir
-	k.add_box(Vector3(8.6, 0.08, 1.1), Vector3(0, 1.32, 1.4), dark)                                          # plateau
-	k.add_box(Vector3(8.4, 2.4, 0.15), Vector3(0, 1.4, -2.9), dark)                                          # mur du fond
-	for sx in [-4.2, 4.2]:
-		k.add_box(Vector3(0.15, 2.4, 4.6), Vector3(sx, 1.4, -0.5), dark)                                     # côtés
+	k.add_box(Vector3(14.0, 0.2, 6.7), Vector3(0, 0.1, -1.4), Color(0.55, 0.5, 0.42))                         # plancher
+	k.add_box(Vector3(13.4, 1.1, 0.9), Vector3(0, 0.75, 1.4), wood)                                          # comptoir
+	k.add_box(Vector3(13.6, 0.08, 1.1), Vector3(0, 1.32, 1.4), dark)                                         # plateau
+	k.add_box(Vector3(13.4, 2.4, 0.15), Vector3(0, 1.4, -4.7), dark)                                         # mur du fond
+	for sx in [-6.9, 6.9]:
+		k.add_box(Vector3(0.15, 2.4, 6.6), Vector3(sx, 1.4, -1.4), dark)                                     # côtés
 	for s in 3:
-		k.add_box(Vector3(7.6, 0.06, 0.5), Vector3(0, 1.0 + 0.55 * float(s), -2.6), wood)                    # étagères
-		for q in 8:
-			k.add_cyl(0.09, 0.07, 0.16, Vector3(-3.4 + float(q) * 0.97, 1.1 + 0.55 * float(s), -2.6), Color(0.95, 0.95, 0.9), Vector3.ZERO, 6)   # gobelets
-	for q in 4:
-		k.add_cyl(0.42, 0.42, 0.9, Vector3(-3.0 + float(q) * 2.0, 0.65, -1.4), Color(0.45, 0.3, 0.18), Vector3.ZERO, 10)    # fûts
-		k.add_cyl(0.44, 0.44, 0.06, Vector3(-3.0 + float(q) * 2.0, 0.95, -1.4), Color(0.7, 0.7, 0.72), Vector3.ZERO, 10)
+		k.add_box(Vector3(12.6, 0.06, 0.5), Vector3(0, 1.0 + 0.55 * float(s), -4.4), wood)                   # étagères
+		for q in 14:
+			k.add_cyl(0.09, 0.07, 0.16, Vector3(-6.0 + float(q) * 0.92, 1.1 + 0.55 * float(s), -4.4), Color(0.95, 0.95, 0.9), Vector3.ZERO, 6)   # gobelets
+	for fx in [-6.3, -2.6, 2.6, 6.3]:                                                                         # fûts décoratifs ; les trois fûts de la mission 17 se posent entre eux (x = -5,2 / 0 / 5,2, contre le mur du fond)
+		k.add_cyl(0.42, 0.42, 0.9, Vector3(fx, 0.65, -3.4), Color(0.45, 0.3, 0.18), Vector3.ZERO, 10)       # fûts
+		k.add_cyl(0.44, 0.44, 0.06, Vector3(fx, 0.95, -3.4), Color(0.7, 0.7, 0.72), Vector3.ZERO, 10)
 	k.add_cyl(0.08, 0.08, 0.5, Vector3(0, 1.62, 1.5), Color(0.8, 0.8, 0.82), Vector3.ZERO, 6)                # tireuse
-	k.add_box(Vector3(0.3, 0.25, 0.2), Vector3(2.5, 1.5, 1.5), Color(0.25, 0.25, 0.3))                       # caisse
-	for q in 14:                                                                                             # auvent rayé rouge et crème
-		k.add_box(Vector3(0.66, 0.1, 2.6), Vector3(-4.3 + float(q) * 0.66, 3.0, 1.0), Color(0.82, 0.18, 0.15) if q % 2 == 0 else Color(0.97, 0.93, 0.82), Vector3(0.3, 0, 0))
-	for sx in [-4.2, 4.2]:
+	k.add_box(Vector3(0.3, 0.25, 0.2), Vector3(4.5, 1.5, 1.5), Color(0.25, 0.25, 0.3))                       # caisse
+	for q in 22:                                                                                             # auvent rayé rouge et crème
+		k.add_box(Vector3(0.66, 0.1, 2.6), Vector3(-6.9 + float(q) * 0.66, 3.0, 1.0), Color(0.82, 0.18, 0.15) if q % 2 == 0 else Color(0.97, 0.93, 0.82), Vector3(0.3, 0, 0))
+	for sx in [-6.9, 6.9]:
 		k.add_cyl(0.07, 0.07, 3.0, Vector3(sx, 1.5, 2.2), dark, Vector3.ZERO, 6)
 	for q in 3:                                                                                              # marques de file d'attente (un joueur à servir par marque)
-		k.add_box(Vector3(1.0, 0.03, 0.8), Vector3(-2.4 + float(q) * 2.4, 0.03, 3.1), Color(0.95, 0.8, 0.15))
+		k.add_box(Vector3(1.0, 0.03, 0.8), Vector3(-4.5 + float(q) * 4.5, 0.03, 3.1), Color(0.95, 0.8, 0.15))
 	return k
 
 

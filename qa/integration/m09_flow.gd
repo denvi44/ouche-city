@@ -63,7 +63,7 @@ func _run() -> void:
 		quit(1)
 		return
 	check(mission.started and mission.step == "defend", "mission démarrée à l'étape « defend »")
-	check(abs(world.day_night.hour - 18.6) < 0.1, "il est 18 h 36 (ciel sombre)")
+	check(abs(world.day_night.hour - 14.0) < 0.1, "il est 14 h (en journée, sous la pluie)")
 	check(world.van == null, "la mission se joue à pied")
 	check(mission.stocks.size() == 3 and mission.zones.catapult != Vector3.ZERO and mission.zones.landing != Vector3.ZERO, "catapulte, trois étals et débarquement posés")
 	check(mission.targets.size() >= 3, "façades visées par le beurre (%d)" % mission.targets.size())

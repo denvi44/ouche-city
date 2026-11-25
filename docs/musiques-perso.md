@@ -33,3 +33,16 @@ Les titres passent dans l'ordre alphabétique (préfixez `01_`, `02_`…). Un fi
 Mission 3 : aucune autre musique que celle des manches de rythme. Sans musique livrée : m04, m06, m07 (la mission garde ses sons) ; la radio du véhicule garde la valse synthétique.
 Rythme de la mission 3 : les flèches sont calées sur **128 BPM** (le jeu et les boucles synthétiques). Un morceau d'un autre tempo les désynchroniserait. « Under A Thousand Suns » (`m03_rythme/`) est à 128 BPM, sa grosse caisse tombe à 0,054 s (`Sfx.RHYTHM_TRACK_OFFSET`) ; la musique démarre avec le décompte de 6 temps.
 Le dossier utilisateur (`user://musique/`) passe avant les fichiers livrés dans une même catégorie : y déposer un fichier ajoute des titres à la liste.
+
+## Missions 4 à 30 : humeurs (`MusicLibrary.MOODS`)
+
+| Humeur | Dossier | Morceaux | Missions |
+| --- | --- | --- | --- |
+| fête | `bonus_fete/` | Fête de la Moisson (remix) | 4, 10 (+ repli de 14, 18, 22, 26) |
+| course | `bonus_course/` | Quick Draw Quest | 11, 19, 30 (+ repli de 16, 23) |
+| ferme | `bonus_ferme/` | Spurs on the Barn Floor | 7, 12, 17, 25… (+ repli de 6, 13, 20, 24, 29) |
+| calme (privé) | `packs_privees/Musique/bonus_calme/` | The Mountain | 6, 13, 26, 29 |
+| comique (privé) | `packs_privees/Musique/bonus_comique/` | Funny Funny Music ×2 | 14, 18, 20, 22 |
+| western (privé) | `packs_privees/Musique/bonus_western/` | Spaghetti Western | 16, 23 |
+
+Les dossiers « privé » viennent du dépôt `ouche-city-packs` (morceaux tiers à la licence non confirmée : jamais dans le dépôt public).

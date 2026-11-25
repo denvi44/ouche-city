@@ -10,12 +10,32 @@ const BUNDLED_DIR := "res://assets/musique_perso"
 const CATEGORIES := ["titre", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08",
 	"m03_rythme", "m03_musette_remix", "m03_techno_foraine", "m03_tube_ete_2003"]
 
-## Dossiers racines (modifiable par les tests).
-static var roots: Array = [BUNDLED_DIR]
+## Musiques d'ambiance des missions qui n'ont pas de dossier à elles : l'humeur de la mission -> dossiers essayés dans l'ordre (le premier qui contient des morceaux gagne).
+## `bonus_course` (tension, western nerveux), `bonus_ferme` (ferme, bal), `bonus_fete` (kermesse), `bonus_calme` (soir doux), `bonus_comique`, `bonus_western` : les trois derniers viennent
+## du pack privé (`packs_privees/Musique/`, absents des builds publics : retombée sur l'humeur suivante, sinon silence). Pas de musique sur les missions de rythme (m24, m25, m27 : elles ont leur battement).
+const MOODS := {
+	"m04": ["bonus_fete"], "m06": ["bonus_calme", "bonus_ferme"], "m07": ["bonus_ferme"], "m10": ["bonus_fete"], "m11": ["bonus_course"], "m12": ["bonus_ferme"],
+	"m13": ["bonus_calme", "bonus_ferme"], "m14": ["bonus_comique", "bonus_fete"], "m15": ["m02"], "m16": ["bonus_western", "bonus_course"], "m17": ["bonus_ferme"],
+	"m18": ["bonus_comique", "bonus_fete"], "m19": ["bonus_course"], "m20": ["bonus_comique", "bonus_ferme"], "m21": ["m09"], "m22": ["bonus_comique", "bonus_fete"],
+	"m23": ["bonus_western", "bonus_course"], "m26": ["bonus_calme", "bonus_fete"], "m28": ["m09"], "m29": ["bonus_calme", "bonus_ferme"], "m30": ["bonus_course"],
+}
+
+## Dossiers racines (modifiable par les tests) : les musiques livrées, puis celles du pack privé s'il est présent.
+static var roots: Array = [BUNDLED_DIR, "res://assets/packs_privees/Musique"]
 
 
 ## Chemins des fichiers audio d'une catégorie, triés par nom.
 static func tracks(category: String) -> Array:
+	if MOODS.has(category):
+		for mood in MOODS[category]:
+			var t := _tracks_in(mood)
+			if not t.is_empty():
+				return t
+		return []
+	return _tracks_in(category)
+
+
+static func _tracks_in(category: String) -> Array:
 	var out: Array = []
 	for root in roots:
 		var dir := DirAccess.open("%s/%s" % [root, category])

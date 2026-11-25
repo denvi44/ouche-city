@@ -173,7 +173,7 @@ func _build_van_and_mission() -> void:
 	# Certaines missions démarrent ailleurs qu'au point d'apparition commun (m08 : près de la mare des oies).
 	var sh: Vector3 = mission.spawn_hint()
 	if sh != Vector3.ZERO:
-		spawn_point = Vector3(sh.x, builder.height_at(sh.x, sh.z) + 1.0, sh.z)
+		spawn_point = Vector3(sh.x, maxf(builder.height_at(sh.x, sh.z), sh.y) + 1.0, sh.z)          # `sh.y` : un décor surélevé (socle du stade) fixe le sol réel
 
 
 ## Compagnons IA : en solo, ils tiennent les rôles que le joueur ne tient pas (conducteur) :
@@ -346,7 +346,7 @@ func find_free_spawn(base: Vector3) -> Vector3:
 		for k in count:
 			var a := TAU * k / count
 			var p := Vector3(base.x + cos(a) * ring * 1.2, 0.0, base.z + sin(a) * ring * 1.2)
-			p.y = builder.height_at(p.x, p.z) + 0.15
+			p.y = maxf(builder.height_at(p.x, p.z), base.y - 1.0) + 0.15          # base.y - 1 : sol du point de départ (socle du stade au-dessus du terrain)
 			query.transform = Transform3D(Basis(), p + Vector3(0, 1.1, 0))
 			if space.intersect_shape(query, 1).is_empty() and not _near_player(p) and _open_sky(space, p):
 				return p + Vector3(0, 0.05, 0)

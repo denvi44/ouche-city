@@ -31,7 +31,7 @@ Mission 3 : à l'entrée dans la première manche, `hud_lines` affiche « Commen
 
 
 ## Missions bonus 10 à 30
-Mission 17 « Le Picogny FC » : script dédié (`missions/mission_m17.gd`), stade, buvette, seconde mi-temps en cinématique ; tests `run_m17_tests.gd`, `m17_flow.gd`, bot `m17_playtest.gd`.
+Mission 17 « Le Picogny FC » (16 h, horloge figée) : script dédié (`missions/mission_m17.gd`), stade, **buvette agrandie (14 × 6,7 m)** ; plus d'étape de préparation : le joueur commence DANS le bar, derrière le comptoir, et fait des allers-retours entre **trois fûts** (prunes, calva, sucre, contre le mur du fond, `FUTS_L`) et le comptoir : chaque client (bulle de commande au-dessus de lui) veut un breuvage précis, un gobelet à la fois (E au fût = prendre/changer, E au comptoir = servir ; mauvais breuvage refusé, rouges et noirs seulement). La puissance monte de 25 % par breuvage différent servi à un Picogny (100 % = les trois), seconde mi-temps en cinématique ; tests `run_m17_tests.gd`, `m17_flow.gd`, bot `m17_playtest.gd`.
 Les autres sont **générées** par `tools/gen_bonus_missions.py` et jouées par le moteur `mission_generic.gd` (détail, chaîne de génération et limites : `10-etat-courant.md`).
 Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18 après 17. Menu : liste « Choisir une mission » (défilante).
 
@@ -63,3 +63,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 - Chaque mission bonus a une heure (`HOURS` dans `tools/gen_bonus_missions.py`, clé `gameplay.hour {from, to, span}` : l'heure glisse de `from` à `to` sur `span` s de mission, la nuit peut tomber en cours de route ; m13 et m27/m29 finissent de nuit, m15/m16 se jouent de nuit). `MissionGeneric._tick_hour` fige le cycle libre et pilote `day_night.hour`.
 - Les missions 1 à 9 ont leur `START_HOUR` (m02 : 18 h 30 → 22 h).
 - La nuit réagit partout : fenêtres allumées (shader façade), phares (`vehicle.gd`), lucioles, verre des lampadaires/lanternes (`PropKit.set_lamp_night`) et **flaques de lumière des lampadaires** (`LampLights` : 8 `OmniLight3D` posées sur les têtes de lampadaire les plus proches de la caméra, `StreetFurniture.lamp_heads`). `omni_attenuation = 0` : le shader toon seuille l'atténuation (0,45–0,55), une décroissance en 1/d éteindrait la lumière.
+
+### Musiques d'ambiance des missions 4 à 30
+
+`MusicLibrary.MOODS` associe chaque mission sans dossier à elle à une humeur (`bonus_fete`, `bonus_course`, `bonus_ferme` livrés dans `game/assets/musique_perso/` ; `bonus_calme`, `bonus_comique`, `bonus_western` dans le pack privé `ouche-city-packs/Musique/`, copié par `make packs` dans `game/assets/packs_privees/Musique/`, absents des builds publics : retombée sur l'humeur suivante, sinon silence). m15 reprend `m02` (Zinzin du Tuning), m21 et m28 reprennent `m09` (Breton-Norman Clash). Aucune musique sur les missions de rythme (m24, m25, m27).

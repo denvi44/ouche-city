@@ -1,5 +1,5 @@
 extends SceneTree
-## Test d'intégration de la mission 17 « Le Picogny FC » (en solo headless, sans compagnons) : préparation (ingrédients versés dans le fût), service à la buvette (choix des joueurs),
+## Test d'intégration de la mission 17 « Le Picogny FC » (en solo headless, sans compagnons) : service au comptoir (allers-retours entre les trois fûts et le comptoir, breuvage commandé),
 ## seconde mi-temps, score, médaille ; puis les pièges : carton de l'arbitre (échec), joueur de l'AS Frouch servi par erreur.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
@@ -42,16 +42,16 @@ func boot() -> bool:
 	return mission != null and mission.get_script() == M17 and player != null
 
 
-func prep_done() -> void:
-	for ing in M17.INGREDIENTS:
-		place(mission.local_to_world(M17.CRATES_L[ing]))
-		await frames(2)
-		mission.interact(1)
-		await frames(2)
-		place(mission.local_to_world(mission.barrel_local()))
-		await frames(2)
-		mission.interact(1)
-		await frames(2)
+## Aller-retour complet : gobelet pris au fût `ing`, rapporté au comptoir devant la place `i`, service.
+func fetch_and_serve(ing: String, i: int) -> void:
+	place(mission.local_to_world(M17.FUTS_L[ing]))
+	await frames(2)
+	mission.interact(1)
+	await frames(2)
+	place(mission.local_to_world(mission.slot_local(i) - Vector3(0, 0, 2.7)))             # derrière le comptoir, face au client
+	await frames(2)
+	mission.interact(1)
+	await frames(2)
 
 
 ## Fait avancer le service d'une seconde à la fois jusqu'à ce que `cond` soit vraie (ou 400 s).
@@ -71,35 +71,25 @@ func _run() -> void:
 		return
 	check(world.find_child("Stade_stade_communal", true, false) != null, "le stade municipal est dans le monde")
 	check(mission.get_node_or_null("../Stades") == null and mission._match != null and mission._match.home.size() == 11 and mission._match.away.size() == 11, "22 joueurs sur la pelouse (11 + 11)")
-	check(mission.step == "prep" and mission.started, "mission démarrée à l'étape « prep »")
-	check(player.global_position.distance_to(mission.spawn_hint()) < 12.0, "le joueur démarre près du stade (%.1f m)" % player.global_position.distance_to(mission.spawn_hint()))
-	# --- Préparation -------------------------------------------------------------------------------------------------------------------------
-	place(mission.local_to_world(M17.CRATES_L.prunes))
+	check(mission.step == "service" and mission.started, "mission démarrée directement à l'étape « service » (plus de préparation)")
+	check(player.global_position.distance_to(mission.local_to_world(mission.counter_local())) < 8.0, "le joueur démarre au comptoir de la buvette (%.1f m)" % player.global_position.distance_to(mission.local_to_world(mission.counter_local())))
+	for ing in M17.INGREDIENTS:
+		var d: float = mission.local_to_world(M17.FUTS_L[ing]).distance_to(mission.local_to_world(mission.counter_local()))
+		check(d > 3.0 and d < 8.0, "fût de %s à %.1f m du comptoir, dans la buvette" % [ing, d])
+		check(abs(mission.local_to_world(M17.FUTS_L[ing]).y - mission.local_to_world(mission.counter_local()).y) < 0.5 and M17.FUTS_L[ing].z < CityBuilder.STADE_BUVETTE.z, "fût de %s : derrière le comptoir, dans le bar" % ing)
+	# --- Gobelet : fût, comptoir ---------------------------------------------------------------------------------------------------------------
+	place(mission.local_to_world(M17.FUTS_L.calva))
 	await frames(2)
-	check(mission.resolve(1, player.global_position).get("kind") == "take", "près des prunes : on peut les prendre")
+	check(mission.resolve(1, player.global_position).get("kind") == "take", "près d'un fût : on peut remplir un gobelet")
 	mission.interact(1)
 	await frames(2)
-	check((mission.data.carry as Dictionary).has(1) and player.carrying, "ingrédient pris : le joueur le porte")
-	check(mission.resolve(1, player.global_position).get("kind") == "none", "loin du fût : « portez-le au fût »")
-	place(mission.local_to_world(mission.barrel_local()))
-	await frames(2)
-	check(mission.resolve(1, player.global_position).get("kind") == "load", "au fût : on peut verser")
-	mission.interact(1)
-	await frames(2)
-	check(int(mission.data.loaded) == 1 and float(mission.data.power) == 50.0 and not player.carrying, "premier ingrédient versé : breuvage à 50 %")
-	for ing in ["calva", "sucre"]:
-		place(mission.local_to_world(M17.CRATES_L[ing]))
-		await frames(2)
-		mission.interact(1)
-		await frames(2)
-		place(mission.local_to_world(mission.barrel_local()))
-		await frames(2)
-		mission.interact(1)
-		await frames(2)
-	await frames(10)
-	check(float(mission.data.power) == 100.0 and mission.step == "service", "trois ingrédients : breuvage à 100 %, le service commence")
-	# --- Service -----------------------------------------------------------------------------------------------------------------------------
+	check((mission.data.carry as Dictionary).get(1) == "calva" and player.carrying, "gobelet de calva en main")
 	await tick_until(func(): return not (mission.data.slots[0] as Dictionary).is_empty() or not (mission.data.slots[1] as Dictionary).is_empty())
+	var first := 0 if not (mission.data.slots[0] as Dictionary).is_empty() else 1
+	var sl: Dictionary = mission.data.slots[first]
+	check(str(sl.want) in M17.INGREDIENTS, "le client commande un breuvage (%s)" % str(sl.want))
+	check(float(mission.data.power) == 25.0, "avant tout service : breuvage à 25 %")
+	await frames(2)
 	var seen_asf := false
 	var seen_pic := false
 	var guard := 0
@@ -110,17 +100,18 @@ func _run() -> void:
 			if s.is_empty():
 				continue
 			if str(s.team) == "pic" or str(s.team) == "medic":
-				place(mission.local_to_world(mission.slot_local(i)) + Vector3(0, 0, 0.8))
+				place(mission.local_to_world(mission.slot_local(i) - Vector3(0, 0, 2.7)))
 				await frames(1)
 				var target: Dictionary = mission.resolve(1, player.global_position)
 				if str(s.team) == "pic":
-					seen_pic = seen_pic or str(target.get("label", "")).contains("Servir")
-				mission.interact(1)
+					seen_pic = seen_pic or str(target.get("label", "")).contains("Servir") or str(target.get("label", "")).contains("gobelet")
+				await fetch_and_serve(str(s.want), i)
 			elif str(s.team) == "asf":
 				seen_asf = true
 		mission._server_tick(1.0)
 		await frames(1)
-	check(seen_pic, "à la buvette : « Servir <nom> » est proposé pour un joueur du Picogny")
+	check(seen_pic, "au comptoir : « Servir <nom> » (ou « prenez un gobelet ») est proposé pour un joueur du Picogny")
+	check(float(mission.data.power) == 100.0 or mission.step != "service", "les trois breuvages servis : 100 %")
 	check(seen_asf, "des joueurs de l'AS Frouch se présentent aussi (il faut les laisser passer)")
 	await frames(10)
 	check(mission.step == "scene" or mission.step == "done", "tous les joueurs sont passés : seconde mi-temps")
@@ -135,26 +126,42 @@ func _run() -> void:
 	await frames(5)
 	# --- Piège : l'arbitre servi deux fois = échec --------------------------------------------------------------------------------------
 	check(await boot(), "second monde")
-	await prep_done()
 	await frames(5)
-	mission.data.slots[0] = {"id": 99, "team": "ref", "num": 0, "name": "L'arbitre", "ttl": 20.0}
-	place(mission.local_to_world(mission.slot_local(0)) + Vector3(0, 0, 0.8))
+	mission.data.slots[0] = {"id": 99, "team": "ref", "num": 0, "name": "L'arbitre", "ttl": 20.0, "want": "calva"}
+	place(mission.local_to_world(mission.slot_local(0) - Vector3(0, 0, 2.7)))
 	await frames(2)
 	mission.interact(1)
 	await frames(2)
+	check(int(mission.data.cards) == 0 and not (mission.data.slots[0] as Dictionary).is_empty(), "sans gobelet, on ne peut pas servir (même l'arbitre)")
+	(mission.data.carry as Dictionary)[1] = "calva"
+	mission.interact(1)
+	await frames(2)
 	check(int(mission.data.cards) == 1 and mission.step == "service", "l'arbitre servi : carton jaune, la mission continue")
-	mission.data.slots[0] = {"id": 98, "team": "ref", "num": 0, "name": "L'arbitre", "ttl": 20.0}
+	mission.data.slots[0] = {"id": 98, "team": "ref", "num": 0, "name": "L'arbitre", "ttl": 20.0, "want": "calva"}
+	(mission.data.carry as Dictionary)[1] = "calva"
 	mission.interact(1)
 	await frames(5)
 	check(mission.step == "failed" and mission.result == "lose", "deuxième carton : mission échouée")
 	world.queue_free()
 	await frames(5)
+	# --- Piège : mauvais breuvage ----------------------------------------------------------------------------------------------------------
+	check(await boot(), "quatrième monde")
+	await frames(5)
+	mission.data.slots[2] = {"id": 96, "team": "pic", "num": 5, "name": "Rouge n°5", "ttl": 20.0, "want": "prunes"}
+	(mission.data.carry as Dictionary)[1] = "sucre"
+	place(mission.local_to_world(mission.slot_local(2) - Vector3(0, 0, 2.7)))
+	await frames(2)
+	mission.interact(1)
+	await frames(2)
+	check(int(mission.data.served_n) == 0 and not bool(mission.data.served[4]) and (mission.data.carry as Dictionary).has(1), "mauvais breuvage : refusé, le gobelet reste en main")
+	world.queue_free()
+	await frames(5)
 	# --- Piège : un joueur de l'AS Frouch servi ------------------------------------------------------------------------------------------
 	check(await boot(), "troisième monde")
-	await prep_done()
 	await frames(5)
-	mission.data.slots[1] = {"id": 97, "team": "asf", "num": 4, "name": "Bleu n°4", "ttl": 20.0}
-	place(mission.local_to_world(mission.slot_local(1)) + Vector3(0, 0, 0.8))
+	mission.data.slots[1] = {"id": 97, "team": "asf", "num": 4, "name": "Bleu n°4", "ttl": 20.0, "want": "sucre"}
+	(mission.data.carry as Dictionary)[1] = "sucre"
+	place(mission.local_to_world(mission.slot_local(1) - Vector3(0, 0, 2.7)))
 	await frames(2)
 	mission.interact(1)
 	await frames(2)
