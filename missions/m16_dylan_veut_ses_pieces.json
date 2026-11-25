@@ -116,6 +116,7 @@
         "max_leaks": 2,
         "repel_label": "Lever la queue de Marguerite",
         "repel_reach": 14.0,
+        "cow": true,
         "intro_log": "Marguerite est en position sur le tracteur-remorque. Une seule touche pour lever la queue : E."
       },
       {

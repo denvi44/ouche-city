@@ -61,6 +61,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 ### Heure du jour et lumière
 
 - Chaque mission bonus a une heure (`HOURS` dans `tools/gen_bonus_missions.py`, clé `gameplay.hour {from, to, span}` : l'heure glisse de `from` à `to` sur `span` s de mission, la nuit peut tomber en cours de route ; m13 et m27/m29 finissent de nuit, m15/m16 se jouent de nuit). `MissionGeneric._tick_hour` fige le cycle libre et pilote `day_night.hour`.
+- Entités « humaines » de l'étape `collect` : `k: npc` photographié → état `posed` (immobile, saut de joie, flash) ; seule l'étape `stealth` (m14) met la victime en `hurt` (gémit, gros plan). `shape: mamie` habille une Miss (chignon blanc, lunettes, foulard). Étape `defend` avec `cow: true` (m16) : Marguerite sur sa remorque, 10 m du garage côté voleurs, la queue se lève à chaque tir (`data.tail_t`).
 - Les missions 1 à 9 ont leur `START_HOUR` (m02 : 18 h 30 → 22 h).
 - La nuit réagit partout : fenêtres allumées (shader façade), phares (`vehicle.gd`), lucioles, verre des lampadaires/lanternes (`PropKit.set_lamp_night`) et **flaques de lumière des lampadaires** (`LampLights` : 8 `OmniLight3D` posées sur les têtes de lampadaire les plus proches de la caméra, `StreetFurniture.lamp_heads`). `omni_attenuation = 0` : le shader toon seuille l'atténuation (0,45–0,55), une décroissance en 1/d éteindrait la lumière.
 

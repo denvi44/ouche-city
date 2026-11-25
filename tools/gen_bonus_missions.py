@@ -339,10 +339,12 @@ def rhythm(sid, text, beats, period, at_place, window=0.32, need_frac=0.6, verb=
     return s
 
 
-def defend(sid, text, target, pests, need, time, max_leaks=4, verb="Repousser", reach=None, log=None):
+def defend(sid, text, target, pests, need, time, max_leaks=4, verb="Repousser", reach=None, log=None, cow=False):
     s = {"id": sid, "kind": "defend", "text": text, "target": {"label": target[1], **target[0]}, "pests": pests, "need": need, "time": time, "max_leaks": max_leaks, "repel_label": verb}
     if reach:
         s["repel_reach"] = reach
+    if cow:
+        s["cow"] = True
     if log:
         s["intro_log"] = log
     return s
@@ -601,7 +603,7 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
         defend("voleurs", "Repoussez les voleurs de Dylan avant qu'ils n'atteignent le garage", (at("garage_kevin", 0, 6), "Garage de Kévin"),
                [pest("Voleur de Dylan", at("cour_dylan", -10, 8), to=at("garage_kevin", 0, 6), speed=2.5, every=7, mx=3, effect="leak", total=9, col="#8e44ad",
                      leak_text="Un voleur repart avec une pièce !", repel_text="Marguerite a parlé : le voleur fuit en se bouchant le nez !")],
-               need=7, time=120, max_leaks=2, verb="Lever la queue de Marguerite", reach=14.0,
+               need=7, time=120, max_leaks=2, verb="Lever la queue de Marguerite", reach=14.0, cow=True,
                log="Marguerite est en position sur le tracteur-remorque. Une seule touche pour lever la queue : E."),
         rhythm("salve", "Salve finale de Marguerite : levez la queue au tempo (E)", 12, 0.7, at("garage_kevin", 0, 6), need_frac=0.55, verb="Queue !"),
     ],
@@ -620,7 +622,7 @@ add(key="m18", slug="miss_patelin_2027", title="Miss Patelin 2027", sub="douze m
     roles=["photographe", "assistant"], spawn=at("comite_fetes", 12, 8), max_mistakes=6, medals={"gold": {"mistakes": 1, "time": 0.75}, "silver": {"mistakes": 3}, "bronze": {"win": True}},
     stages=[
         collect("calendrier", "Retrouvez les douze Miss du village et prenez la photo du mois", [
-            {"at": at(p, dx, dz), "label": l, "k": "npc", "col": c, "act": a} for (p, dx, dz, l, c, a) in [
+            {"at": at(p, dx, dz), "label": l, "k": "npc", "shape": "mamie", "col": c, "act": a} for (p, dx, dz, l, c, a) in [
                 ("comite_fetes", -6, -8, "Miss Janvier", "#c0392b", "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"),
                 ("mairie", 10, 10, "Miss Février", "#d35400", "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"),
                 ("eglise", -10, 8, "Miss Mars", "#16a085", "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"),

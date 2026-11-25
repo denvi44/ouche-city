@@ -175,6 +175,11 @@ func _add_ent(k: String, pos: Vector2, label: String, col: String, extra := {}) 
 	return e
 
 
+func _add_cow() -> void:
+	var c: Array = data.cow
+	_add_ent("cow", Vector2(float(c[0]), float(c[1])), "Marguerite", "#f4f0e6")["f"] = float(c[2])
+
+
 func _ent(id: int) -> Dictionary:
 	for e in data.ents:
 		if int(e.id) == id:
@@ -310,6 +315,8 @@ func _enter_stage(i: int) -> void:
 			data.need = pts.size()
 			_goto_goal(st)
 		"rhythm":
+			if data.has("cow"):
+				_add_cow()
 			var beats := int(st.get("beats", 16))
 			data.need = int(ceil(float(beats) * float(st.get("need_frac", 0.6))))
 			data.beat = {"t": -float(st.get("lead", 2.5)), "n": 0, "hits": 0, "miss": 0, "k": beats}
@@ -322,6 +329,13 @@ func _enter_stage(i: int) -> void:
 			var tp := place_pos(st.target)
 			data.goal = [tp.x, tp.z]
 			_add_ent("goal", Vector2(tp.x, tp.z), str(st.target.get("label", "")), "#f7c734")
+			if bool(st.get("cow", false)):
+				# Marguerite, sur sa remorque, à 10 m du garage côté cour des voleurs (là où le joueur monte la garde) : elle fait face aux arrivants.
+				var from := _xz(place_pos((st.pests as Array)[0].from))
+				var mid := Vector2(tp.x, tp.z) + (from - Vector2(tp.x, tp.z)).normalized() * 10.0
+				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y)]
+				data["tail_t"] = -99.0
+				_add_cow()
 		"chase":
 			var rs: Array = st.get("runners", [])
 			for r in rs:
@@ -967,6 +981,23 @@ func _hurt_victim(e: Dictionary, n: Node3D) -> void:
 			_closeup(n)
 
 
+## Miss photographiée : immobile, face au photographe, un petit saut de joie et un éclair de flash au moment de la photo.
+func _posed_model(e: Dictionary, n: Node3D) -> void:
+	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
+	var model = n.get_meta("model", null)
+	if model != null:
+		(model as CharacterModel).pose_override = {"speed": 0.0}
+	n.position.y += absf(sin(age * 6.0)) * 0.22 * exp(-age * 1.6)
+	var fl := n.get_node_or_null("Flash") as OmniLight3D
+	if fl == null:
+		fl = OmniLight3D.new()
+		fl.name = "Flash"
+		fl.position = Vector3(0, 1.6, -1.2)
+		fl.omni_range = 7.0
+		n.add_child(fl)
+	fl.light_energy = 6.0 * exp(-age * 7.0)
+
+
 func _local_player_node() -> Node3D:
 	if _players_root == null:
 		return null
@@ -1302,6 +1333,7 @@ func _on_interact(peer: int) -> void:
 		if str(st.kind) != "defend":
 			pass
 		_log(str(sp.get("repel_text", "%s repoussé !" % str(pe.lab))))
+		data["tail_t"] = float(data.used)           # Marguerite lève la queue
 		bark("%s_repel" % dialogue_prefix(), 8.0)
 		_remove_ent(pid)
 		_mark()
@@ -1418,6 +1450,11 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
 		bark("%s_item" % dialogue_prefix(), 6.0)
+		if str(e.k) == "npc" and str(st.kind) == "collect":
+			e["st"] = "posed"                      # photo prise : la Miss reste là, souriante, et ne s'en va plus
+			e["t0"] = float(data.used)
+			_mark()
+			return
 		if str(e.k) == "npc":
 			e["st"] = "hurt"                       # la victime reste là, plantée, à gémir (elle ne disparaît plus) ; un gros plan accompagne le tirage chez celui qui l'a fait
 			e["t0"] = float(data.used)
@@ -1676,12 +1713,18 @@ func _refresh_visuals(delta: float) -> void:
 			n.position = target
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
-		n.visible = str(e.st) == "on" or str(e.st) == "hurt"
+		n.visible = str(e.st) in ["on", "hurt", "posed"]
 		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
 		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
+		if str(e.k) == "cow":
+			var tail := n.get_node_or_null("QueueLevee") as Node3D
+			if tail != null:
+				tail.visible = float(data.used) - float(data.get("tail_t", -99.0)) < 0.9
 		if str(e.st) == "hurt":
 			_hurt_victim(e, n)
-		if str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
+		elif str(e.st) == "posed":
+			_posed_model(e, n)
+		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():
 		if not seen.has(id):
@@ -1785,11 +1828,36 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			root.add_child(ks.build())
 		"ally":
 			root.add_child(PropKit.hen(col).build())
+		"cow":
+			# Marguerite sur une remorque de ferme ; la queue levée (nœud « QueueLevee ») n'apparaît que quand elle tire.
+			var kt := PropKit.new()
+			kt.add_box(Vector3(2.6, 0.18, 4.0), Vector3(0, 0.62, 0), Color(0.5, 0.36, 0.22))
+			for sx in [-1.0, 1.0]:
+				kt.add_cyl(0.42, 0.42, 0.22, Vector3(sx * 1.3, 0.42, -0.6), Color(0.15, 0.15, 0.17), Vector3(0, 0, PI / 2.0), 10)
+				kt.add_box(Vector3(0.1, 0.5, 4.0), Vector3(sx * 1.25, 0.9, 0), Color(0.42, 0.3, 0.18))
+			kt.add_box(Vector3(2.5, 0.5, 0.1), Vector3(0, 0.9, -2.0), Color(0.42, 0.3, 0.18))
+			kt.add_box(Vector3(0.2, 0.15, 1.4), Vector3(0, 0.55, 2.6), Color(0.3, 0.3, 0.32))
+			root.add_child(kt.build())
+			var kc := PropKit.cow(1).build()
+			kc.position = Vector3(0, 0.7, 0)
+			kc.scale = Vector3.ONE * 1.4
+			root.add_child(kc)
+			var kq := PropKit.new()
+			kq.add_cyl(0.07, 0.1, 1.5, Vector3(0, 2.6, -1.5), Color(0.95, 0.93, 0.88), Vector3(-0.15, 0, 0), 6)
+			kq.add_sphere(0.2, Vector3(0, 3.4, -1.65), Color(0.32, 0.2, 0.12), Vector3(1, 1.5, 1), 6)
+			var kqn := kq.build()
+			kqn.name = "QueueLevee"
+			kqn.visible = false
+			root.add_child(kqn)
+			_add_label(root, "Marguerite", 3.0, Color(0.96, 0.94, 0.9))
 		_:
 			if str(e.get("shp", "")) == "poule":
 				root.add_child(PropKit.hen(col).build())
 				return root
-			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
+			var style := {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)}
+			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
+				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
+			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
 			root.set_meta("model", m)
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)

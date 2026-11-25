@@ -79,6 +79,7 @@
             },
             "label": "Miss Janvier",
             "k": "npc",
+            "shape": "mamie",
             "col": "#c0392b",
             "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"
           },
@@ -92,6 +93,7 @@
             },
             "label": "Miss Février",
             "k": "npc",
+            "shape": "mamie",
             "col": "#d35400",
             "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
           },
@@ -105,6 +107,7 @@
             },
             "label": "Miss Mars",
             "k": "npc",
+            "shape": "mamie",
             "col": "#16a085",
             "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"
           },
@@ -118,6 +121,7 @@
             },
             "label": "Miss Avril",
             "k": "npc",
+            "shape": "mamie",
             "col": "#8e44ad",
             "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »"
           },
@@ -131,6 +135,7 @@
             },
             "label": "Miss Mai",
             "k": "npc",
+            "shape": "mamie",
             "col": "#2980b9",
             "act": "Miss Mai a apporté son propre transat. Flash !"
           },
@@ -144,6 +149,7 @@
             },
             "label": "Miss Juin",
             "k": "npc",
+            "shape": "mamie",
             "col": "#27ae60",
             "act": "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait."
           },
@@ -157,6 +163,7 @@
             },
             "label": "Miss Juillet",
             "k": "npc",
+            "shape": "mamie",
             "col": "#f39c12",
             "act": "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
           },
@@ -170,6 +177,7 @@
             },
             "label": "Miss Août",
             "k": "npc",
+            "shape": "mamie",
             "col": "#e84393",
             "act": "Miss Août pose avec une poule. La poule a l'air consentante."
           },
@@ -183,6 +191,7 @@
             },
             "label": "Miss Septembre",
             "k": "npc",
+            "shape": "mamie",
             "col": "#00b894",
             "act": "Miss Septembre pose à côté des WC : « Pas de commentaire. »"
           },
@@ -196,6 +205,7 @@
             },
             "label": "Miss Octobre",
             "k": "npc",
+            "shape": "mamie",
             "col": "#e17055",
             "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux."
           },
@@ -209,6 +219,7 @@
             },
             "label": "Miss Novembre",
             "k": "npc",
+            "shape": "mamie",
             "col": "#0984e3",
             "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"
           },
@@ -222,6 +233,7 @@
             },
             "label": "Miss Décembre",
             "k": "npc",
+            "shape": "mamie",
             "col": "#6c5ce7",
             "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !"
           }
