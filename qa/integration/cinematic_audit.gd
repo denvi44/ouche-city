@@ -25,6 +25,7 @@ func _run() -> void:
 	var world = null
 	var anchors := {}
 	var space: PhysicsDirectSpaceState3D
+	var ignored: Array[RID] = []
 	var count := 0
 	var all_m := ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m17"]
 	for n in range(10, 31):
@@ -48,6 +49,10 @@ func _run() -> void:
 			anchors.merge(world.mission.cinematic_anchors(), true)
 			world.mission.step = "defend"
 		space = world.get_world_3d().direct_space_state
+		ignored.clear()
+		for nm in ["Prismes", "Solide"]:
+			for bd in world.find_children(nm, "StaticBody3D", true, false):
+				ignored.append((bd as StaticBody3D).get_rid())
 		for w in IDS:
 			var d := CinematicPlayer.load_def("%s_%s" % [m, w])
 			if d.is_empty():
@@ -68,12 +73,14 @@ func _run() -> void:
 					var cam: Vector3 = st.cam
 					var look: Vector3 = st.look
 					var q := PhysicsPointQueryParameters3D.new()
+					q.exclude = ignored
 					q.position = cam
 					if not space.intersect_point(q, 1).is_empty():
 						ok = false
 						why = "plan %d (u=%.1f) : caméra dans un mur, en %s" % [i + 1, u, str(cam.round())]
 						break
 					var r := PhysicsRayQueryParameters3D.create(cam, look)
+					r.exclude = ignored
 					var hit := space.intersect_ray(r)
 					if not hit.is_empty() and hit.collider is StaticBody3D and (hit.collider.collision_layer & 1) != 0 and hit.collider.get_parent().name != "Socle" and cam.distance_to(hit.position) < 0.8 * cam.distance_to(look):
 						ok = false

@@ -843,6 +843,7 @@ func build_tile(data: Dictionary) -> Node3D:
 		hi.mesh = hull_mesh
 		hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(hi)
+	_add_footprint_prisms(root, data.buildings)
 	var size := float(data.size)
 	add_ground_grid(Vector2(float(data.origin[0]), float(data.origin[1])), Vector2(size, size), size / float(maxi(int(data.ground.resolution) - 1, 1)), "sol")
 	var terrain := _commit()
@@ -883,6 +884,40 @@ func _add_collision(body: StaticBody3D, mesh: ArrayMesh) -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = mesh.create_trimesh_shape()
 	body.add_child(shape)
+
+
+## Bâtiment « plein » : en plus des murs (maillage), le contour du bâtiment est extrudé en solide convexe (par morceaux). Les murs seuls laissaient des
+## trous (cabanes à toit plat, face est de la mairie…) par où le joueur entrait ; un bâtiment plein ne se traverse plus par aucun côté.
+func _add_footprint_prisms(tile_root: Node3D, buildings: Array) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Prismes"          # corps à part : les audits de caméra l'ignorent (une caméra de cinématique peut survoler un bâtiment)
+	tile_root.add_child(body)
+	for b in buildings:
+		var ring := to_ring(b.footprint)
+		if ring.size() < 3:
+			continue
+		var lo := INF
+		var hi := -INF
+		for v in ring:
+			var y := height_at(v.x, v.y)
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+		var top := maxf(lo + float(b.height) * 0.9, hi + 2.2)      # sous l'égout côté aval, au moins une tête au-dessus du sol côté amont : pas de volume fantôme au-dessus des toits
+		var inset := Geometry2D.offset_polygon(ring, -0.1)
+		var poly: PackedVector2Array = inset[0] if inset.size() > 0 else ring
+		var pieces: Array = Geometry2D.decompose_polygon_in_convex(poly)
+		if pieces.is_empty():
+			pieces = [poly]          # contour tordu que la décomposition refuse : l'enveloppe convexe vaut mieux qu'un trou
+		for piece in pieces:
+			var pts := PackedVector3Array()
+			for v in piece:
+				pts.append(Vector3(v.x, lo - 0.3, v.y))
+				pts.append(Vector3(v.x, top, v.y))
+			var shape := ConvexPolygonShape3D.new()
+			shape.points = pts
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			body.add_child(cs)
 
 
 ## Niveau de la mer : juste sous le point le plus bas du pourtour des tuiles (aucune terre du bord n'est noyée).
@@ -1335,6 +1370,8 @@ func _add_carriere(root: Node3D) -> void:
 		b.position = Vector3(lp2.x, height_at(wp2.x, wp2.z) - root.position.y, lp2.z)
 		b.rotation.y = a2
 		root.add_child(b)
+		var bsz := 0.8 + 0.5 * float(i % 3)
+		_solid_box(b, Vector3(1.8, 1.8, 1.6) * bsz * 0.9, Vector3(0.2, 0.9, 0.0) * bsz)      # un rocher se contourne
 	# Sol de roche : maillage de 5 m posé sur le relief creusé (gradins et fond), en gravier clair.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1501,6 +1538,19 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, rot_y: floa
 	return mi
 
 
+## Collision pleine (boîte) posée sur un décor : couche 1, comme les murs (les piétons et les véhicules la heurtent).
+func _solid_box(parent: Node3D, size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Solide"
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.position = pos
+	body.add_child(cs)
+	parent.add_child(body)
+
+
 func _add_prop(root: Node3D, prop: String) -> void:
 	match prop:
 		"van":
@@ -1537,6 +1587,7 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"stand":
 			# Stand de foire : comptoir, quatre poteaux, toit rayé.
 			_box(root, Vector3(3.6, 1.0, 1.2), Vector3(0, 0.5, 0), Color(0.62, 0.42, 0.28))
+			_solid_box(root, Vector3(3.6, 1.0, 1.2), Vector3(0, 0.5, 0))      # le comptoir se contourne, il ne se traverse pas
 			for sx in [-1.7, 1.7]:
 				_box(root, Vector3(0.12, 2.6, 0.12), Vector3(sx, 1.3, -0.5), Color(0.38, 0.26, 0.18))
 				_box(root, Vector3(0.12, 2.6, 0.12), Vector3(sx, 1.3, 0.5), Color(0.38, 0.26, 0.18))

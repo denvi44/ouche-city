@@ -609,6 +609,16 @@ func _make_gate(i: int) -> Node3D:
 		if q % 2 == 0:
 			k.add_box(Vector3(half * 2.0 / 8.0, 0.5, 0.14), Vector3(-half + half * 2.0 / 8.0 * (float(q) + 0.5), 4.0, 0), Color(0.85, 0.15, 0.12), Vector3.ZERO, true)
 	n.add_child(k.build())
+	var pb := StaticBody3D.new()           # les deux poteaux sont solides (le passage de 10 m entre eux reste libre)
+	for sx in [-1.0, 1.0]:
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.18
+		cyl.height = 4.2
+		cs.shape = cyl
+		cs.position = Vector3(sx * half, 2.1, 0)
+		pb.add_child(cs)
+	n.add_child(pb)
 	var l := Label3D.new()
 	l.text = "CHECKPOINT %d" % (i + 1)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
