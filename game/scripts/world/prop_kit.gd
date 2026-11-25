@@ -195,6 +195,21 @@ const GREEN := Color(0.32, 0.55, 0.3)
 # --- Mobilier de rue -----------------------------------------------------------------------------------------------------------------
 
 ## Lampadaire de village : socle, fût, collier, crosse recourbée, lanterne à toit et verre lumineux.
+## Lanterne de fête sur un piquet (mission 13) : cage de fer, verre éteint (sombre) ou allumé (lueur chaude sans éclairage). Origine au pied du piquet, hauteur 1,7 m.
+static func lantern(lit: bool) -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.04, 0.05, 1.3, Vector3(0, 0.65, 0), WOOD, Vector3.ZERO, 6)
+	k.add_box(Vector3(0.36, 0.05, 0.36), Vector3(0, 1.3, 0), IRON)
+	var glass := Color(1.0, 0.78, 0.36) if lit else Color(0.32, 0.27, 0.22)
+	k.add_box(Vector3(0.26, 0.34, 0.26), Vector3(0, 1.49, 0), glass, Vector3.ZERO, lit)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			k.add_box(Vector3(0.035, 0.38, 0.035), Vector3(sx * 0.15, 1.49, sz * 0.15), IRON)
+	k.add_box(Vector3(0.38, 0.05, 0.38), Vector3(0, 1.7, 0), IRON)
+	k.add_cyl(0.0, 0.2, 0.14, Vector3(0, 1.8, 0), IRON, Vector3.ZERO, 6)
+	return k
+
+
 static func lamp() -> PropKit:
 	var k := PropKit.new()
 	k.add_cyl(0.2, 0.26, 0.5, Vector3(0, 0.25, 0), IRON, Vector3.ZERO, 8)

@@ -517,16 +517,17 @@ add(key="m12", slug="inspectrice_debarque", title="L'Inspectrice débarque", sub
            "done": [("L'Inspectrice", "Tout est en ordre. C'est suspect, mais en ordre.")], "failed": [("L'Inspectrice", "Une oie avec un tablier. Je note.")]})
 
 add(key="m13", slug="nuit_des_lanternes", title="La nuit des lanternes", sub="douce et lumineuse", hero="ginette",
+    hour={"from": 18.9, "to": 21.9, "span": 420.0},          # la mission commence au crépuscule ; la nuit tombe pendant qu'on allume les lanternes
     summary="Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
     roles=["allumeur", "artificier"], spawn=at("eglise", 0, 12), medals={"gold": {"mistakes": 0, "time": 0.85}, "silver": {"mistakes": 3}, "bronze": {"win": True}}, max_mistakes=9,
     stages=[
         collect("lanternes", "Allumez les six lanternes du village", [
-            {"at": at("eglise", 12, 0), "label": "Lanterne de l'église", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. Elle était déjà tiède. Étrange."},
-            {"at": at("mairie", 10, -10), "label": "Lanterne de la mairie", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre."},
-            {"at": at("cave_gege", -10, 4), "label": "Lanterne de la cave", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. Ça sent le calva. Évidemment."},
-            {"at": at("fete_pomme", 8, -8), "label": "Lanterne du pressoir", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé."},
-            {"at": at("comite_fetes", 6, 10), "label": "Lanterne du Comité", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. Une empreinte de bottes de mémé."},
-            {"at": at("stand_comite", -6, 6), "label": "Lanterne du stand", "k": "item", "col": "#ffcf5a", "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."}], 420, verb="Allumer",
+            {"at": at("eglise", 12, 0), "label": "Lanterne de l'église", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Elle était déjà tiède. Étrange."},
+            {"at": at("mairie", 10, -10), "label": "Lanterne de la mairie", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre."},
+            {"at": at("cave_gege", -10, 4), "label": "Lanterne de la cave", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Ça sent le calva. Évidemment."},
+            {"at": at("fete_pomme", 8, -8), "label": "Lanterne du pressoir", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé."},
+            {"at": at("comite_fetes", 6, 10), "label": "Lanterne du Comité", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une empreinte de bottes de mémé."},
+            {"at": at("stand_comite", -6, 6), "label": "Lanterne du stand", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."}], 420, verb="Allumer",
             log="La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède."),
         goto("colline", "Montez sur la colline du bûcher", [at("bucher", 0, 10, "Colline")], 120),
         rhythm("feu", "Feu d'artifice : lancez les fusées au tempo (E)", 10, 1.3, at("bucher", 0, 10), window=0.45, need_frac=0.5, verb="Lancer"),
@@ -975,7 +976,7 @@ def write_mission(m):
     d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
-         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}),
+         "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}), **({"hour": m["hour"]} if m.get("hour") else {}),
                       "done_text": "Mission accomplie : %s." % m["title"], "failed_text": "Mission ratée : %s." % m["title"]}}
     (ROOT / "missions" / f"{mid(m)}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

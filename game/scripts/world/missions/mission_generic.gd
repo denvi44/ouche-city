@@ -26,6 +26,7 @@ var _decor_root: Node3D
 var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse (serveur)
 var _nav                          # RoadNav des piétons (contourne les bâtiments)
 var _probe_shape: SphereShape3D
+var _lamp_nodes := {}            # lanternes allumées (mission 13), par identifiant
 var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
 var _race_pts := PackedVector2Array()
 var _race_len := 0.0
@@ -217,7 +218,7 @@ func _ent_xz(e: Dictionary) -> Vector2:
 func _build_world(_p: Array) -> void:
 	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
 		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0,
-		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0, "rivals": [], "place": 0}
+		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0, "rivals": [], "place": 0, "lamps": []}
 	_ents_root = Node3D.new()
 	_ents_root.name = "BonusEnts"
 	get_parent().add_child(_ents_root)
@@ -407,6 +408,7 @@ func _server_tick(delta: float) -> void:
 		return
 	_tick_flock(delta)
 	_tick_rivals(st, delta)
+	_tick_hour()
 	match str(st.kind):
 		"collect":
 			_tick_collect(st)
@@ -725,6 +727,18 @@ func _tick_flock(delta: float) -> void:
 
 # --- Course de tracteurs (mission 11) ---------------------------------------------------------------------------------------------------------
 
+## Heure du jour imposée par la mission (`gameplay.hour` : de `from` à `to` en `span` s de jeu) : la nuit peut tomber pendant la mission.
+func _tick_hour() -> void:
+	if not gp.has("hour"):
+		return
+	var dn = get_parent().get("day_night")
+	if dn == null:
+		return
+	var h: Dictionary = gp.hour
+	dn.running = false
+	dn.hour = lerpf(float(h.get("from", 12.0)), float(h.get("to", 12.0)), clampf(float(data.used) / maxf(float(h.get("span", 300.0)), 1.0), 0.0, 1.0))
+
+
 ## Rivaux de l'étape (`race: {route, rivals}`) : des tracteurs qui suivent le même parcours que le joueur, partent quand quelqu'un monte dans le tracteur,
 ## et dont le rang décide de la médaille. Positions calculées par le serveur et répliquées (`data.rivals`), comme la formation d'oies.
 func _make_rivals(st: Dictionary) -> void:
@@ -872,6 +886,64 @@ func _make_rival_node(r: Dictionary) -> Node3D:
 		cs.position = Vector3(0, 0.95, 0)
 		root.add_child(cs)
 	return root
+
+
+# --- Lanternes allumées (mission 13) ---------------------------------------------------------------------------------------------------------
+
+## Une lanterne allumée par entrée de `data.lamps` : verre chaud, lumière qui monte en deux temps (éclair d'allumage puis flamme qui vacille) et gerbe d'étincelles.
+func _refresh_lamps(_delta: float) -> void:
+	var now := float(data.get("used", 0.0))
+	for l in data.get("lamps", []):
+		var id := int(l.id)
+		var n: Node3D = _lamp_nodes.get(id)
+		if n == null:
+			n = Node3D.new()
+			n.name = "Lanterne_%d" % id
+			n.position = Vector3(float(l.x), ground_y(Vector3(float(l.x), 0.0, float(l.z))), float(l.z))
+			var lv := PropKit.lantern(true).build()
+			lv.scale = Vector3.ONE * 1.6
+			n.add_child(lv)
+			var light := OmniLight3D.new()
+			light.name = "Lumiere"
+			light.position = Vector3(0, 1.5, 0)
+			light.light_color = Color(1.0, 0.78, 0.42)
+			light.omni_range = 13.0
+			light.omni_attenuation = 1.4
+			light.shadow_enabled = false
+			light.light_energy = 0.0
+			n.add_child(light)
+			var sparks := CPUParticles3D.new()               # étincelles de l'allumage
+			sparks.name = "Etincelles"
+			sparks.position = Vector3(0, 1.55, 0)
+			sparks.one_shot = true
+			sparks.amount = 16
+			sparks.lifetime = 1.1
+			sparks.explosiveness = 0.9
+			sparks.direction = Vector3.UP
+			sparks.spread = 70.0
+			sparks.initial_velocity_min = 1.0
+			sparks.initial_velocity_max = 2.4
+			sparks.gravity = Vector3(0, -1.6, 0)
+			sparks.scale_amount_min = 0.5
+			sparks.scale_amount_max = 1.0
+			var sm := QuadMesh.new()
+			sm.size = Vector2(0.06, 0.06)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(1.0, 0.82, 0.4)
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			sm.material = mat
+			sparks.mesh = sm
+			n.add_child(sparks)
+			_ents_root.add_child(n)
+			_lamp_nodes[id] = n
+			sparks.emitting = true
+		var age := maxf(now - float(l.t0), 0.0)
+		var t := Time.get_ticks_msec() / 1000.0
+		var ramp := smoothstep(0.0, 1.2, age)                                   # la flamme prend
+		var flash := 2.8 * exp(-age * 2.4) if age < 2.5 else 0.0                # éclair d'allumage, qui retombe
+		var flicker := 1.0 + 0.07 * sin(t * 9.0 + float(id)) + 0.04 * sin(t * 23.0 + float(id) * 2.0)
+		(n.get_node("Lumiere") as OmniLight3D).light_energy = (3.6 * ramp + flash * 2.0) * flicker
 
 
 ## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
@@ -1292,6 +1364,8 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
 		bark("%s_item" % dialogue_prefix(), 6.0)
+		if str(e.get("shp", "")) == "lanterne":
+			(data.lamps as Array).append({"id": 3000 + (data.lamps as Array).size(), "x": float(e.x), "z": float(e.z), "t0": float(data.used)})      # elle reste allumée pour le reste de la mission
 		_remove_ent(it2)
 		_mark()
 
@@ -1553,6 +1627,7 @@ func _refresh_visuals(delta: float) -> void:
 			_ent_nodes.erase(id)
 	_refresh_flock(delta)
 	_refresh_rivals(delta)
+	_refresh_lamps(delta)
 	_refresh_melt(delta)
 
 
@@ -1619,8 +1694,12 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			return root
 		"item":
 			var k := PropKit.new()
+			var scale_item := 1.0
 			if str(e.get("shp", "")) == "fut":
 				_barrel(k, Vector3.ZERO, col, 1.0)
+			elif str(e.get("shp", "")) == "lanterne":
+				k = PropKit.lantern(false)
+				scale_item = 1.6
 			elif str(e.get("shp", "")) == "camembert":
 				k.add_cyl(0.42, 0.42, 0.16, Vector3(0, 0.1, 0), Color(0.97, 0.94, 0.8), Vector3.ZERO, 12)
 				k.add_cyl(0.43, 0.43, 0.05, Vector3(0, 0.1, 0), Color(0.86, 0.78, 0.55), Vector3.ZERO, 12)
@@ -1628,8 +1707,10 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			else:
 				k.add_box(Vector3(0.8, 0.5, 0.6), Vector3(0, 0.25, 0), Color(0.55, 0.4, 0.25))
 				k.add_box(Vector3(0.62, 0.1, 0.46), Vector3(0, 0.55, 0), col)
-			root.add_child(k.build())
-			_add_label(root, str(e.lab), 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2, col)
+			var kn := k.build()
+			kn.scale = Vector3.ONE * scale_item
+			root.add_child(kn)
+			_add_label(root, str(e.lab), (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2) + (1.2 if scale_item > 1.0 else 0.0), col)
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)

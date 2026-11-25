@@ -93,6 +93,7 @@
             },
             "label": "Lanterne de l'église",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. Elle était déjà tiède. Étrange."
           },
@@ -106,6 +107,7 @@
             },
             "label": "Lanterne de la mairie",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre."
           },
@@ -119,6 +121,7 @@
             },
             "label": "Lanterne de la cave",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. Ça sent le calva. Évidemment."
           },
@@ -132,6 +135,7 @@
             },
             "label": "Lanterne du pressoir",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé."
           },
@@ -145,6 +149,7 @@
             },
             "label": "Lanterne du Comité",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. Une empreinte de bottes de mémé."
           },
@@ -158,6 +163,7 @@
             },
             "label": "Lanterne du stand",
             "k": "item",
+            "shape": "lanterne",
             "col": "#ffcf5a",
             "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."
           }
@@ -205,6 +211,11 @@
       }
     ],
     "max_mistakes": 9,
+    "hour": {
+      "from": 18.9,
+      "to": 21.9,
+      "span": 420.0
+    },
     "done_text": "Mission accomplie : La nuit des lanternes.",
     "failed_text": "Mission ratée : La nuit des lanternes."
   }
