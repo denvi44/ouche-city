@@ -566,6 +566,21 @@ static func coin() -> PackedFloat32Array:
 
 
 ## Soupir agacé : souffle grave qui retombe.
+## Gémissement de douleur (« ouiiille… ») : la voix monte d'un coup puis retombe en vibrant, un peu de souffle.
+static func groan() -> PackedFloat32Array:
+	_rng.seed = 818
+	var out := _buf(1.15)
+	var ph := 0.0
+	for i in out.size():
+		var s := float(i) / RATE
+		var rise := clampf(s / 0.22, 0.0, 1.0)
+		var f := 200.0 + 190.0 * sin(PI * 0.5 * rise) - 150.0 * clampf((s - 0.22) / 0.9, 0.0, 1.0)
+		f += 7.0 * sin(TAU * 6.5 * s)
+		ph += f / RATE
+		out[i] = (_lookup(_reed(), ph) * 0.62 + _noise() * 0.08) * _env(s, 1.15, 0.03, 0.4)
+	return normalized(out, 0.7)
+
+
 static func sigh() -> PackedFloat32Array:
 	_rng.seed = 606
 	var out := _buf(0.9)

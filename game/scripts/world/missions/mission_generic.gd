@@ -26,6 +26,7 @@ var _decor_root: Node3D
 var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse (serveur)
 var _nav                          # RoadNav des piétons (contourne les bâtiments)
 var _probe_shape: SphereShape3D
+var _groan_cycle := {}           # victimes du tir de slip : dernier gémissement joué, par identifiant
 var _lamp_nodes := {}            # lanternes allumées (mission 13), par identifiant
 var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
 var _race_pts := PackedVector2Array()
@@ -946,6 +947,59 @@ func _refresh_lamps(_delta: float) -> void:
 		(n.get_node("Lumiere") as OmniLight3D).light_energy = (3.6 * ramp + flash * 2.0) * flicker
 
 
+# --- Le tir de slip (mission 14) : la victime gémit, saute sur place, et un gros plan accompagne le tirage ----------------------------------------
+
+## Victime blessée : poings serrés, tremblante, petits bonds qui retombent, gémissement toutes les ~3 s tant qu'on est à portée ; le gros plan se joue une fois chez le farceur.
+func _hurt_victim(e: Dictionary, n: Node3D) -> void:
+	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
+	var model = n.get_meta("model", null)
+	if model != null:
+		(model as CharacterModel).pose_override = {"speed": 0.0, "mood": "clench", "tremble": 1.0}
+	n.position.y += absf(sin(age * 7.5)) * 0.45 * exp(-age * 1.1) + 0.04 * absf(sin(age * 14.0))          # bonds qui s'éteignent, puis frémissement
+	var id := int(e.id)
+	var cycle := int(age / 3.1)
+	if cycle != int(_groan_cycle.get(id, -1)):
+		_groan_cycle[id] = cycle
+		var me := _local_player_node()
+		if me != null and me.global_position.distance_to(n.global_position) < 32.0 and DisplayServer.get_name() != "headless":
+			Sfx.play_at("groan", n.global_position + Vector3(0, 1.7, 0), 0.0, randf_range(0.9, 1.12))
+		if cycle == 0 and int(e.get("by", 0)) == local_peer() and DisplayServer.get_name() != "headless":
+			_closeup(n)
+
+
+func _local_player_node() -> Node3D:
+	if _players_root == null:
+		return null
+	return _players_root.get_node_or_null(str(local_peer())) as Node3D
+
+
+## Gros plan du tirage : la caméra se pose près de la victime et s'approche (1,6 s), au ralenti en solo, puis rend la main au joueur.
+func _closeup(victim: Node3D) -> void:
+	var prev := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 48.0
+	get_parent().add_child(cam)
+	var side := Vector3(1.0, 0.0, 0.7).normalized()
+	var look := victim.global_position + Vector3(0, 1.25, 0)
+	cam.global_position = victim.global_position + side * 3.6 + Vector3(0, 1.55, 0)
+	cam.look_at(look)
+	cam.make_current()
+	var solo := Net.mode == Net.Mode.SOLO
+	if solo:
+		Engine.time_scale = 0.4
+	var tw := cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.set_parallel(true)
+	tw.tween_property(cam, "global_position", victim.global_position + side * 2.1 + Vector3(0, 1.4, 0), 1.6)
+	tw.tween_property(cam, "fov", 38.0, 1.6)
+	Sfx.say_onoma("OUILLE !", victim.global_position + Vector3(0, 2.3, 0), "loud")
+	await get_tree().create_timer(2.3, true, false, true).timeout
+	if solo:
+		Engine.time_scale = 1.0
+	if is_instance_valid(prev):
+		prev.make_current()
+	cam.queue_free()
+
+
 ## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
 func _begin_flight(st: Dictionary) -> void:
 	var from := _goal_xz()
@@ -1364,6 +1418,12 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
 		bark("%s_item" % dialogue_prefix(), 6.0)
+		if str(e.k) == "npc":
+			e["st"] = "hurt"                       # la victime reste là, plantée, à gémir (elle ne disparaît plus) ; un gros plan accompagne le tirage chez celui qui l'a fait
+			e["t0"] = float(data.used)
+			e["by"] = peer
+			_mark()
+			return
 		if str(e.get("shp", "")) == "lanterne":
 			(data.lamps as Array).append({"id": 3000 + (data.lamps as Array).size(), "x": float(e.x), "z": float(e.z), "t0": float(data.used)})      # elle reste allumée pour le reste de la mission
 		_remove_ent(it2)
@@ -1616,9 +1676,11 @@ func _refresh_visuals(delta: float) -> void:
 			n.position = target
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
-		n.visible = str(e.st) == "on"
+		n.visible = str(e.st) == "on" or str(e.st) == "hurt"
 		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
 		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
+		if str(e.st) == "hurt":
+			_hurt_victim(e, n)
 		if str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():
@@ -1728,6 +1790,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				root.add_child(PropKit.hen(col).build())
 				return root
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
+			root.set_meta("model", m)
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)
 			if str(e.k) == "guard":
