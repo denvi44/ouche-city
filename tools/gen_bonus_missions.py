@@ -423,55 +423,70 @@ add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="co
            "jury": [("Josette", "Voyons voir ça de près. Du nez d'abord, de la bouche ensuite.")],
            "done": [("Josette", "Cœur coulant, croûte fleurie. Gégé gagne la foire.")], "failed": [("Josette", "Trop mou. Même le chien n'en veut pas.")]})
 
-TRACTEUR = sur_axe("spawn_rue_sainte_foy", 3, 1)
-# Parcours sur les rues assez larges pour le tracteur (couloir libre d'au moins 4,8 m, vérifié par qa/playtest/m11_playtest.gd) : environ 520 m.
-BOTTES = [sur_axe("garage_kevin", 2, -6, "Botte n°1"), sur_axe("mairie", 12, -4, "Botte n°2"), sur_axe("van_gege", 2, 0, "Botte n°3"), sur_axe("fete_pomme", 0, 0, "Botte n°4"), sur_axe("spawn_rue_sainte_foy", 0, 0, "Arrivée")]
+# --- Mission 11 : course de tracteurs DE FRONT dans un champ (quatre couloirs côte à côte, départ commun, trois portes puis l'arrivée) -----------------------------------------
+CHAMP = {"centre": (1198.68, 2211.02), "deg": 0.0, "longueur": 260.0, "largeur": 30.0}     # trouvé par tools/champ_course.py : rectangle libre (ni bâtiment, route, eau, forêt, arbre ni lieu de mission)
+_cx, _cz = CHAMP["centre"]
+_ux, _uz = math.cos(math.radians(CHAMP["deg"])), math.sin(math.radians(CHAMP["deg"]))      # sens de la course
+_nx, _nz = -_uz, _ux                                                                       # « droite » du sens de course (même convention que le moteur)
+_MARGE = 12.0
 
-_etapes = [TRACTEUR] + BOTTES
-LEGS = [route_large(a, b) for a, b in zip(_etapes, _etapes[1:])]
-if any(l is None for l in LEGS):
-    raise SystemExit("m11 : une balise n'est pas atteignable par les rues assez larges pour le tracteur : %s" % [i for i, l in enumerate(LEGS) if l is None])
-(ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l[::3] + [l[-1]]] for l in LEGS], "longueur_m": round(sum(math.dist(p, q) for l in LEGS for p, q in zip(l, l[1:])))}) + "\n", encoding="utf-8")
 
-# Parcours complet (départ -> balises -> arrivée) suivi par les tracteurs rivaux. Ils partent DERRIÈRE le joueur (grille de départ prolongeant la première rue en arrière,
-# sur sol libre) : devant lui, ils le bloqueraient sur une rue de 5 m.
-ROUTE = []
-for _l in LEGS:
-    for _p in _l:
-        if not ROUTE or math.dist(ROUTE[-1], _p) > 0.5:
-            ROUTE.append(_p)
-_a, _b = ROUTE[0], ROUTE[1]
-_dd = ((_a[0] - _b[0]) / math.dist(_a, _b), (_a[1] - _b[1]) / math.dist(_a, _b))
-PRE = 0.0
-for _L in (30, 27, 24, 21, 18, 15, 12):
-    _q = (_a[0] + _dd[0] * _L, _a[1] + _dd[1] * _L)
-    if trajet_libre(_a, _q, 2.4):
-        ROUTE.insert(0, _q)
-        PRE = float(_L)
-        break
-print("m11 : grille de départ de %.0f m derrière le départ" % PRE)
+def pt_champ(t, lat):
+    """Point du champ : t m le long de la course (0 = ligne de départ), lat m de l'axe."""
+    d = CHAMP["longueur"] / 2.0 - _MARGE
+    return (_cx - _ux * d + _ux * t + _nx * lat, _cz - _uz * d + _uz * t + _nz * lat)
+
+
+def at_xy(q, label=None):
+    """Lieu {poi, off} d'un point du monde, rattaché au lieu le plus proche (sans recalage : le champ est libre)."""
+    pid = min(POIS, key=lambda i: math.dist(POIS[i]["position"], q))
+    px, pz = POIS[pid]["position"]
+    out = {"poi": pid, "off": [round(q[0] - px, 1), round(q[1] - pz, 1)]}
+    if label:
+        out["label"] = label
+    return out
+
+
+_LONG = 200.0                                    # distance de départ à la porte n°3 ; l'arrivée est 34 m plus loin (reste dans le rectangle libre)
+
+
+def plan_champ(t_cam, lat_cam, h_cam, t_look, lat_look, h_look):
+    """Plan de cinématique dans le champ : caméra et point visé donnés en (t le long de la course, lat), exprimés en décalages du lieu d'ancrage."""
+    pid = TRACTEUR["poi"]
+    px, pz = POIS[pid]["position"]
+    c, l = pt_champ(t_cam, lat_cam), pt_champ(t_look, lat_look)
+    return pid, (round(c[0] - px, 1), h_cam, round(c[1] - pz, 1)), (round(l[0] - px, 1), h_look, round(l[1] - pz, 1))
+
+LANES = [-9.5, -3.2, 3.2, 9.5]
+TRACTEUR = at_xy(pt_champ(0.0, LANES[2]))
+SPAWN_M11 = at_xy(pt_champ(-1.5, LANES[2] + 3.2))
+BOTTES = [at_xy(pt_champ(_LONG / 3.0, 0.0), "Porte n°1"), at_xy(pt_champ(2.0 * _LONG / 3.0, 0.0), "Porte n°2"), at_xy(pt_champ(_LONG, 0.0), "Porte n°3"), at_xy(pt_champ(_LONG + 34.0, 0.0), "Arrivée")]
+LEGS = [[pt_champ(0.0, LANES[2]), pt_champ(_LONG / 3.0, 0.0)], [pt_champ(_LONG / 3.0, 0.0), pt_champ(2.0 * _LONG / 3.0, 0.0)],
+        [pt_champ(2.0 * _LONG / 3.0, 0.0), pt_champ(_LONG, 0.0)], [pt_champ(_LONG, 0.0), pt_champ(_LONG + 34.0, 0.0)]]
+(ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l] for l in LEGS], "longueur_m": round(_LONG + 34.0)}) + "\n", encoding="utf-8")
+ROUTE = [pt_champ(0.0, 0.0), pt_champ(_LONG + 34.0, 0.0)]                    # axe de la course : chaque rival garde son couloir (`lat`)
 RACE = {"route": [[round(x, 1), round(z, 1)] for x, z in ROUTE],
-        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 4.4, "s0": max(PRE - 7.0, 0.0), "lat": 0.0, "stall_at": 0.5, "stall": 14},
-                   {"label": "Josette", "col": "#e84393", "speed": 3.8, "s0": max(PRE - 14.0, 0.0), "lat": 0.0},
-                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 3.3, "s0": max(PRE - 21.0, 0.0), "lat": 0.0}]}
+        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 4.6, "s0": 0, "lat": LANES[1], "stall_at": 0.5, "stall": 14},
+                   {"label": "Josette", "col": "#e84393", "speed": 4.0, "s0": 0, "lat": LANES[0]},
+                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 3.5, "s0": 0, "lat": LANES[3]}]}
 
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
-    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner la course contre trois rivaux sur le parcours d'adresse, sans écraser de poule.",
-    roles=["pilote", "supporter"], spawn=at("spawn_rue_sainte_foy", 0, 0),
+    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule.",
+    roles=["pilote", "supporter"], spawn=SPAWN_M11,
     medals={"gold": {"mistakes": 0, "time": 0.65, "place": 1}, "silver": {"mistakes": 2, "place": 3}, "bronze": {"win": True}},
     vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, BOTTES[0]), "label": "Tracteur de la foire"},
     stages=[
-        dict(goto("slalom", "Course de tracteurs : au volant du vôtre, passez les balises dans l'ordre avant les autres", BOTTES, 220, drive=True,
-             log="Quatre tracteurs au départ : montez dans le vôtre (E) et suivez les balises, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.",
-             pests=[pest("Poule de Ginette", at("poulailler_ginette", 0, -30), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]), race=RACE),
+        dict(goto("course", "Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres", BOTTES, 220, drive=True, radius=16.0,
+             log="Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.",
+             pests=[pest("Poule de Ginette", at_xy(pt_champ(_LONG / 2.0, -24.0)), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]), race=RACE),
     ],
-    intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
-           ("garage_kevin", (14, 6, 16), (0, 2, 0), "Gégé", "On n'est pas là pour aller vite. On est là pour aller bien."),
-           ("spawn_rue_sainte_foy", (-10, 5, 12), (0, 1.5, 0), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Je note tout.")],
-    done=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), ("mairie", (12, 5, 14), (0, 2, 0), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
-    failed=[("mairie", (-16, 8, 18), (0, 2, 0), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), ("mairie", (12, 5, 14), (0, 2, 0), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
+    intro=[(*plan_champ(-12, -20, 4.0, 0, LANES[1], 1.6), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
+           (*plan_champ(-8, 16, 3.5, 0, LANES[2], 1.8), "Gégé", "Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."),
+           (*plan_champ(20, 26, 4.5, 8, 0.0, 1.5), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Je note tout.")],
+    done=[(*plan_champ(_LONG + 10, -18, 4.0, _LONG + 34, 0.0, 1.6), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), (*plan_champ(_LONG - 6, 18, 4.0, _LONG + 10, LANES[1], 1.8), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
+    failed=[(*plan_champ(_LONG + 10, -18, 4.0, _LONG + 34, 0.0, 1.6), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), (*plan_champ(_LONG - 6, 18, 4.0, _LONG + 10, LANES[1], 1.8), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
     lines={"intro": [("Dylan", "Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."), ("Gégé", "Huit à l'heure, on a le temps de voir les poules.")],
-           "slalom": [("Gégé", "Bottes de paille dans l'ordre. Gauche, droite, gauche, devant le café.")],
+           "course": [("Gégé", "Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette.")],
            "oups": [("L'Inspectrice", "Une poule, monsieur. Une.")], "repel": [("Gégé", "Pousse-toi, la poule, c'est un concours officiel.")],
            "item": [("Gégé", "Balise validée.")], "catch": [("Gégé", "Hop.")], "hit": [("Gégé", "Hop.")],
            "done": [("L'Inspectrice", "Un sans-faute. Je suis presque émue.")], "failed": [("Dylan", "Mon tracteur a gagné. Quelle surprise.")]})

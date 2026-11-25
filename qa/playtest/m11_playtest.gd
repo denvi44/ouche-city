@@ -94,7 +94,7 @@ func _run() -> void:
 	var last_done := 0
 	var times: Array = []
 	var guard := 0
-	while mission.step == "slalom" and guard < 40000:
+	while mission.step == "course" and guard < 40000:
 		guard += 1
 		van.forced_input = _drive(1.0 / 60.0)
 		await physics_frame
@@ -104,9 +104,10 @@ func _run() -> void:
 			times.append(snappedf(float(mission.data.used) - t0, 0.1))
 			print("  balise %d franchie à %.1f s (blocages : %d, fautes : %d)" % [pd, times[-1], stuck_events, int(mission.data.mist)])
 	var budget: float = float(mission._stage().get("time", 220.0)) if false else 220.0
-	var total: float = times[-1] if times.size() == 5 else 9999.0
-	check(times.size() == 5, "les 5 balises sont franchies au volant (%d)" % times.size())
-	check(total <= budget * 0.75, "slalom en %.0f s sur %.0f s (marge 25 %%)" % [total, budget])
+	var gates: int = (mission._stage().points as Array).size() if mission._stage().has("points") else 4
+	var total: float = times[-1] if times.size() == gates else 9999.0
+	check(times.size() == gates, "les %d portes sont franchies au volant (%d)" % [gates, times.size()])
+	check(total <= budget * 0.75, "course en %.0f s sur %.0f s (marge 25 %%)" % [total, budget])
 	print("  blocages : ", stuck_events, " ; fautes : ", int(mission.data.mist), " ; vitesse max ", snappedf(van.max_speed, 0.1))
 	print("--- m11_playtest : %s" % ("OK" if fails == 0 else "%d ÉCHEC(S)" % fails))
 	quit(0 if fails == 0 else 1)

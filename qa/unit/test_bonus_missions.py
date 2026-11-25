@@ -216,12 +216,14 @@ def test_assaut_poul_allie_m30():
 def test_m11_course_seule_et_poule_en_poule():
     """Mission 11 : la course d'adresse suffit (pas de tire-à-corde) et la « poule de Ginette » est dessinée en poule (pas en humain)."""
     d = load(ROOT / "missions/m11_course_de_tracteurs.json")["gameplay"]
-    assert [st["id"] for st in d["stages"]] == ["slalom"]
+    assert [st["id"] for st in d["stages"]] == ["course"]
     poules = [pe for pe in d["stages"][0]["pests"] if "poule" in pe["label"].lower()]
     assert poules and all(pe.get("shape") == "poule" for pe in poules)
     race = d["stages"][0]["race"]
-    assert len(race["rivals"]) >= 2 and len(race["route"]) > 10, "la course doit avoir des rivaux et un parcours"
+    assert len(race["rivals"]) >= 2 and len(race["route"]) >= 2, "la course doit avoir des rivaux et un parcours"
     assert load(ROOT / "missions/m11_course_de_tracteurs.json")["medals"]["gold"].get("place") == 1
+    # La course se court de front : tous les rivaux partent du même point de la route, chacun dans son couloir (décalage latéral distinct).
+    assert len({r["s0"] for r in race["rivals"]}) == 1 and len({r["lat"] for r in race["rivals"]}) == len(race["rivals"])
 
 
 def test_poules_dessinees_en_poules():

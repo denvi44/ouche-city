@@ -72,6 +72,10 @@ class Monde:
         for poi in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]:      # la voie ferrée courbe : rien dans les 7 m de son tracé
             if poi.get("track"):
                 self.route_geom.append(LineString(poi["track"]).buffer(7.0))
+        for f in sorted(glob.glob(str(ROOT / "missions/m*.json"))):                     # couloir des courses (mission 11) : champ dégagé de 17 m de part et d'autre de l'axe
+            for st in json.load(open(f, encoding="utf-8")).get("gameplay", {}).get("stages", []):
+                if st.get("race", {}).get("route"):
+                    self.route_geom.append(LineString(st["race"]["route"]).buffer(17.0))
         self.routes_union = prep(unary_union(self.route_geom))
         self.eau_union = prep(unary_union([e.buffer(1.0) for e in self.eau])) if self.eau else None
         self.foret_union = prep(unary_union(self.foret)) if self.foret else None
