@@ -150,6 +150,11 @@
       }
     ],
     "max_mistakes": 5,
+    "hour": {
+      "from": 19.5,
+      "to": 21.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Les sangliers contre-attaquent.",
     "failed_text": "Mission ratée : Les sangliers contre-attaquent."
   }

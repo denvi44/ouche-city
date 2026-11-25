@@ -196,6 +196,11 @@
       "yaw": -87.2,
       "label": "Tracteur de la foire"
     },
+    "hour": {
+      "from": 15.0,
+      "to": 16.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Course de tracteurs.",
     "failed_text": "Mission ratée : Course de tracteurs."
   }

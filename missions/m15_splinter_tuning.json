@@ -219,6 +219,11 @@
       }
     ],
     "max_mistakes": 2,
+    "hour": {
+      "from": 20.3,
+      "to": 22.3,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Splinter Tuning.",
     "failed_text": "Mission ratée : Splinter Tuning."
   }

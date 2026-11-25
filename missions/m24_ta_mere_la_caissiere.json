@@ -137,6 +137,11 @@
       }
     ],
     "max_mistakes": 5,
+    "hour": {
+      "from": 14.0,
+      "to": 15.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Ta mère la caissière.",
     "failed_text": "Mission ratée : Ta mère la caissière."
   }

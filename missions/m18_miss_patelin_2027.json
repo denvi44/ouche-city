@@ -254,6 +254,11 @@
       }
     ],
     "max_mistakes": 6,
+    "hour": {
+      "from": 14.0,
+      "to": 15.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Miss Patelin 2027.",
     "failed_text": "Mission ratée : Miss Patelin 2027."
   }

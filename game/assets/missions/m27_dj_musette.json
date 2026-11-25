@@ -130,6 +130,11 @@
       }
     ],
     "max_mistakes": 6,
+    "hour": {
+      "from": 20.0,
+      "to": 23.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : DJ Musette.",
     "failed_text": "Mission ratée : DJ Musette."
   }

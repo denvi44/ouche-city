@@ -113,6 +113,11 @@
       }
     ],
     "max_mistakes": 5,
+    "hour": {
+      "from": 17.0,
+      "to": 18.5,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Kenavo again !.",
     "failed_text": "Mission ratée : Kenavo again !."
   }

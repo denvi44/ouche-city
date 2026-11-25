@@ -143,6 +143,11 @@
       }
     ],
     "max_mistakes": 5,
+    "hour": {
+      "from": 15.0,
+      "to": 16.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Savonnette les Bains.",
     "failed_text": "Mission ratée : Savonnette les Bains."
   }

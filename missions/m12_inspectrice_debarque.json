@@ -197,6 +197,11 @@
       }
     ],
     "max_mistakes": 4,
+    "hour": {
+      "from": 10.0,
+      "to": 11.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : L'Inspectrice débarque.",
     "failed_text": "Mission ratée : L'Inspectrice débarque."
   }

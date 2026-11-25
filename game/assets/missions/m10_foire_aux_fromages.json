@@ -224,6 +224,11 @@
         "titre": "FOIRE AUX FROMAGES"
       }
     ],
+    "hour": {
+      "from": 14.0,
+      "to": 15.5,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : La foire aux fromages.",
     "failed_text": "Mission ratée : La foire aux fromages."
   }

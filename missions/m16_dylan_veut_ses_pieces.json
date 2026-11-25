@@ -137,6 +137,11 @@
       }
     ],
     "max_mistakes": 5,
+    "hour": {
+      "from": 22.0,
+      "to": 23.5,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Dylan veut ses pièces.",
     "failed_text": "Mission ratée : Dylan veut ses pièces."
   }

@@ -81,6 +81,7 @@ func apply() -> void:
 		return
 	night_now = night_amount(s.sun_energy)
 	RenderingServer.global_shader_parameter_set("nuit_ville", night_now)
+	PropKit.set_lamp_night(night_now)
 	if sun:
 		sun.rotation = sun_rotation(hour)
 		sun.light_color = s.sun_color

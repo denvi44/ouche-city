@@ -37,6 +37,18 @@ static func material_for(color: Color, glow := false) -> Material:
 	return m
 
 
+## Verre des lampadaires et des lanternes : pâle et éteint le jour, chaud et vif la nuit (appelé par DayNight, 0 = jour, 1 = nuit).
+static var _lamp_level := -1.0
+
+static func set_lamp_night(n: float) -> void:
+	if absf(n - _lamp_level) < 0.01:
+		return
+	_lamp_level = n
+	for base in [GLASS, Color(1.0, 0.78, 0.36)]:
+		var m := material_for(base, true) as StandardMaterial3D
+		m.albedo_color = Color(0.62, 0.6, 0.55).lerp(base.lightened(0.1), n)
+
+
 static func sway_material_for(color: Color) -> Material:
 	var key := "%s|sway" % color.to_html(false)
 	if _materials.has(key):

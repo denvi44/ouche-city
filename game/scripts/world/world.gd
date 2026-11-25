@@ -73,6 +73,7 @@ func _ready() -> void:
 			amb.church_pos = Vector3(float(poi.position[0]), builder.height_at(float(poi.position[0]), float(poi.position[1])), float(poi.position[1]))
 			amb.has_church = true
 	add_child(amb)
+	add_child(LampLights.new())
 	if DisplayServer.get_name() != "headless":
 		add_child(preload("res://ui/hud.gd").new())
 	if DisplayServer.get_name() != "headless":

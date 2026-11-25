@@ -206,6 +206,11 @@
       }
     ],
     "max_mistakes": 3,
+    "hour": {
+      "from": 16.5,
+      "to": 18.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : Le tir de slip.",
     "failed_text": "Mission ratée : Le tir de slip."
   }

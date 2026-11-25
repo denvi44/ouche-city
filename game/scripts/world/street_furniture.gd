@@ -133,11 +133,17 @@ static func _multimesh_cells(root: Node3D, name: String, k: PropKit, xfs: Array,
 
 
 ## Mobilier d'une tuile : lampadaires. (Les commerces ont le leur : `shop_furniture`.)
+## Têtes de lampadaire (positions monde) : la lumière de nuit (LampLights) les consulte.
+static var lamp_heads := PackedVector3Array()
+
+
 static func build_tile(data: Dictionary, height_at: Callable, avoid: Array = []) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Mobilier"
 	var spots := lamp_spots(data, height_at, avoid)
 	_multimesh_cells(root, "Lampadaires", kit("lamp"), spots, 80.0, 190.0)
+	for xf in spots:
+		lamp_heads.append((xf as Transform3D) * Vector3(0, 3.7, 0.82))
 	# Les mâts sont solides pour les joueurs (couche « mobilier », que les compagnons IA et les véhicules ignorent : fins, ils coinçaient les compagnons sur les routes de campagne, bissection m05).
 	_collisions(root, spots, Vector3(0, 1.6, 0), null, Vector2(0.2, 3.2))
 	return root

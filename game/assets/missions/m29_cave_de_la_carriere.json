@@ -276,6 +276,11 @@
         "sous_titre": "Pommier & Fils - depuis 1987"
       }
     ],
+    "hour": {
+      "from": 22.5,
+      "to": 25.0,
+      "span": 600.0
+    },
     "done_text": "Mission accomplie : La cave de la carrière.",
     "failed_text": "Mission ratée : La cave de la carrière."
   }

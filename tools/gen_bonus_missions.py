@@ -966,7 +966,15 @@ def step_type(kind):
     return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "takeoff": "event", "bombing": "event"}[kind]
 
 
+# Heure du jour de chaque mission (de, à) sur ~10 min de jeu : le soleil et la nuit suivent le scénario (lampadaires, fenêtres, phares réagissent).
+HOURS = {"m10": (14.0, 15.5), "m11": (15.0, 16.0), "m12": (10.0, 11.0), "m14": (16.5, 18.0), "m15": (20.3, 22.3), "m16": (22.0, 23.5), "m17": (16.0, 17.5),
+         "m18": (14.0, 15.0), "m19": (19.0, 20.5), "m20": (9.0, 10.0), "m21": (17.0, 18.5), "m22": (18.0, 19.5), "m23": (19.5, 21.0), "m24": (14.0, 15.0),
+         "m25": (15.0, 16.0), "m26": (15.0, 16.0), "m27": (20.0, 23.0), "m28": (11.0, 12.0), "m29": (22.5, 25.0), "m30": (11.0, 12.0)}
+
+
 def write_mission(m):
+    if m["key"] in HOURS and not m.get("hour"):
+        m["hour"] = {"from": HOURS[m["key"]][0], "to": HOURS[m["key"]][1], "span": 600.0}
     stages = m["stages"]
     steps = [{"id": "intro", "type": "cutscene", "skip": "majority_vote"}]
     for s in stages:

@@ -737,7 +737,7 @@ func _tick_hour() -> void:
 		return
 	var h: Dictionary = gp.hour
 	dn.running = false
-	dn.hour = lerpf(float(h.get("from", 12.0)), float(h.get("to", 12.0)), clampf(float(data.used) / maxf(float(h.get("span", 300.0)), 1.0), 0.0, 1.0))
+	dn.hour = fposmod(lerpf(float(h.get("from", 12.0)), float(h.get("to", 12.0)), clampf(float(data.used) / maxf(float(h.get("span", 300.0)), 1.0), 0.0, 1.0)), 24.0)
 
 
 ## Rivaux de l'étape (`race: {route, rivals}`) : des tracteurs qui suivent le même parcours que le joueur, partent quand quelqu'un monte dans le tracteur,
