@@ -1,7 +1,7 @@
 {
   "id": "m20_cest_pas_mon_soutif",
   "title": "C'est pas mon soutif !",
-  "hero": "ginette",
+  "hero": "cindy",
   "requires": [
     "m19_top_a_la_vachette"
   ],
@@ -93,8 +93,9 @@
             },
             "label": "Le fil à linge du lavoir",
             "k": "item",
+            "shape": "fil_soutif",
             "col": "#ff8fb1",
-            "act": "Le fil à linge. Une pince à linge manque. La vérité est ailleurs."
+            "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."
           },
           {
             "at": {
@@ -106,8 +107,9 @@
             },
             "label": "Gégé (suspect n°1)",
             "k": "npc",
+            "shape": "gege",
             "col": "#8b5a2b",
-            "act": "Gégé : « Ce n'est pas mon soutif. Je ne prête jamais rien. »"
+            "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"
           },
           {
             "at": {
@@ -119,6 +121,7 @@
             },
             "label": "Une botte de paille",
             "k": "item",
+            "shape": "botte",
             "col": "#e8c547",
             "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."
           },
@@ -132,6 +135,7 @@
             },
             "label": "Kévin (suspect n°2)",
             "k": "npc",
+            "shape": "kevin",
             "col": "#2c3e50",
             "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"
           },
@@ -145,6 +149,7 @@
             },
             "label": "Mémé Josette",
             "k": "npc",
+            "shape": "mamie",
             "col": "#a05a8c",
             "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"
           },
@@ -158,12 +163,14 @@
             },
             "label": "Ticket de caisse",
             "k": "item",
+            "shape": "ticket",
             "col": "#ffffff",
             "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."
           }
         ],
         "time": 360,
         "verb": "Examiner",
+        "inspect": true,
         "intro_log": "Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."
       },
       {

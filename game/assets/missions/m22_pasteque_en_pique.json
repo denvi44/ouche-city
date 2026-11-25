@@ -1,7 +1,7 @@
 {
   "id": "m22_pasteque_en_pique",
   "title": "Pastèque en piqué",
-  "hero": "kevin_radio",
+  "hero": "cindy",
   "requires": [
     "m21_kenavo_again"
   ],
@@ -119,39 +119,41 @@
           "at": {
             "poi": "mairie",
             "off": [
-              0.0,
-              -22.0
-            ]
+              28.9,
+              6.9
+            ],
+            "label": "La fronde géante"
           },
           "label": "La fronde géante",
-          "what": "Pastèque"
+          "what": "Pastèque",
+          "shape": "fronde"
         }
       },
       {
         "id": "tir",
         "kind": "shoot",
-        "text": "Tirez sur la voiture de Dylan quand elle passe devant le repère (E)",
+        "text": "À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)",
         "path": [
           {
-            "poi": "cour_dylan",
+            "poi": "mairie",
             "off": [
-              -37.8,
-              -4.3
+              11.6,
+              -11.3
             ]
           },
           {
-            "poi": "cour_dylan",
+            "poi": "mairie",
             "off": [
-              24.0,
-              12.3
+              23.0,
+              31.3
             ]
           }
         ],
         "aim": {
-          "poi": "cour_dylan",
+          "poi": "mairie",
           "off": [
-            -6.9,
-            4.0
+            17.3,
+            10.0
           ]
         },
         "label": "Voiture de Dylan",
@@ -162,7 +164,17 @@
         "radius": 4.0,
         "verb": "Lâcher la pastèque",
         "hit_text": "Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.",
-        "intro_log": "La voiture de Dylan fait des allers-retours. Lâchez la pastèque quand elle passe au repère."
+        "station": {
+          "poi": "mairie",
+          "off": [
+            28.9,
+            6.9
+          ],
+          "label": "La fronde géante"
+        },
+        "shape": "voiture",
+        "col": "#e74c3c",
+        "intro_log": "La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."
       }
     ],
     "max_mistakes": 5,

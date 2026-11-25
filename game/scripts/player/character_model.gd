@@ -34,6 +34,8 @@ var _torso: Node3D
 var _head: Node3D
 var _held: Node3D
 var _briefs: MeshInstance3D          # le slip qu'on remonte (caché hors animation)
+var _loupe: Node3D                   # la loupe de l'enquêtrice (visible en pose « inspect »)
+var _shades: Node3D                  # ses lunettes de soleil (relevées pendant l'examen)
 var _wedgie_t := -1.0
 var _pull_t := -1.0
 var _wedgie_peaked := false
@@ -277,7 +279,7 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	body.height = 0.84
 	body.radial_segments = 10
 	body.rings = 3
-	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(1.14, 1.0, 0.78))
+	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
 	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
 	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
 	_arm_l = al[0]
@@ -313,6 +315,8 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
 	_dress(shirt, trousers)
+	if bool(_style.get("feminine", false)):
+		_feminine(shirt, skin)
 	_last_pos = global_position if is_inside_tree() else Vector3.ZERO
 
 
@@ -423,6 +427,45 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	if sc is Color:
 		_d(_torso, "torus", Vector3(0.12, 0.19, 0.0), sc, Vector3(0, 0.78, 0.0), Vector3.ZERO, true)
 		_d(_torso, "box", Vector3(0.1, 0.3, 0.03), sc, Vector3(0.08, 0.62, -0.2))
+
+
+## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,
+## boucles d'oreilles, lunettes de soleil rondes (`sunglasses`) et loupe d'enquêtrice (`loupe`). Style : `skirt` (couleur), `lips`, `sunglasses`, `loupe`, `crop`.
+func _feminine(shirt: Color, skin: Color) -> void:
+	for lg in [_leg_l, _leg_r]:
+		lg.scale = Vector3(0.78, 1.0, 0.78)                                                       # jambes plus fines
+	for am in [_arm_l, _arm_r]:
+		am.scale = Vector3(0.82, 1.0, 0.82)
+	for sx in [-1.0, 1.0]:
+		_d(_torso, "sphere", Vector3(0.105, 0.1, 0.1), shirt, Vector3(sx * 0.1, 0.52, -0.165))          # buste
+	if bool(_style.get("crop", true)):
+		_d(_torso, "cyl", Vector3(0.292, 0.17, 0.292), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.68)      # ventre nu sous le haut court
+		_d(_torso, "sphere", Vector3(0.016, 0.016, 0.012), skin.darkened(0.25), Vector3(0, 0.12, -0.2))                   # nombril
+	var sk = _style.get("skirt")
+	if sk is Color:
+		_d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.85)
+		_d(_hips, "cyl", Vector3(0.215, 0.035, 0.215), sk.darkened(0.25), Vector3(0, 0.06, 0.0)).scale = Vector3(1.0, 1.0, 0.85)       # ceinture de la jupe
+	if _style.has("lips"):
+		_d(_head, "box", Vector3(0.085, 0.022, 0.014), _style.lips, Vector3(0, -0.085, -0.186))
+	for sx in [-1.0, 1.0]:
+		_d(_head, "box", Vector3(0.07, 0.012, 0.012), Color(0.08, 0.06, 0.07), Vector3(sx * 0.075, 0.07, -0.19), Vector3(0, 0, sx * -0.3))      # cils
+		_d(_head, "sphere", Vector3(0.022, 0.022, 0.02), Color(0.95, 0.78, 0.25), Vector3(sx * 0.2, -0.07, 0.0))                              # boucles d'oreilles
+	if bool(_style.get("sunglasses", false)):
+		_shades = Node3D.new()
+		_head.add_child(_shades)
+		for sx in [-1.0, 1.0]:
+			_d(_shades, "sphere", Vector3(0.058, 0.05, 0.02), Color(0.06, 0.06, 0.1), Vector3(sx * 0.078, 0.035, -0.196), Vector3.ZERO, true)
+		_d(_shades, "box", Vector3(0.05, 0.012, 0.012), Color(0.06, 0.06, 0.1), Vector3(0, 0.045, -0.2))
+		for sx in [-1.0, 1.0]:
+			_d(_shades, "box", Vector3(0.012, 0.012, 0.18), Color(0.06, 0.06, 0.1), Vector3(sx * 0.14, 0.045, -0.11))
+	if bool(_style.get("loupe", false)):
+		_loupe = Node3D.new()
+		_loupe.visible = false
+		_elbow_r.add_child(_loupe)
+		_loupe.position = Vector3(0, -FOREARM - 0.14, -0.04)
+		_d(_loupe, "torus", Vector3(0.1, 0.135, 0.0), Color(0.75, 0.62, 0.2), Vector3(0, 0.12, 0), Vector3(PI / 2, 0, 0), true)
+		_d(_loupe, "cyl", Vector3(0.1, 0.012, 0.1), Color(0.75, 0.9, 1.0), Vector3(0, 0.12, 0), Vector3.ZERO)
+		_d(_loupe, "cyl", Vector3(0.018, 0.16, 0.018), Color(0.3, 0.2, 0.12), Vector3(0, -0.04, 0))
 
 
 func _process(delta: float) -> void:
@@ -724,6 +767,17 @@ func animate(delta: float, speed: float) -> void:
 		_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 1.0, 0.8)
 		_arm_l.rotation.z = -0.3
 		_arm_r.rotation.z = 0.3
+	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, une main sur la hanche, lunettes relevées
+		_arm_r.rotation.x = -1.7
+		_arm_r.rotation.z = 0.15
+		_elbow_r.rotation.x = 1.4
+		_arm_l.rotation.x = -0.3
+		_arm_l.rotation.z = -0.4
+		_elbow_l.rotation.x = 1.3
+	if _loupe != null:
+		_loupe.visible = mood == "inspect"
+	if _shades != null:
+		_shades.visible = mood != "inspect"
 	arm_angle_l = _arm_l.rotation.x
 	elbow_angle_l = _elbow_l.rotation.x
 	# Bassin : s'abaisse à chaque appui (double soutien), roule et pivote avec les jambes ; atterrissage amorti.
@@ -736,6 +790,8 @@ func animate(delta: float, speed: float) -> void:
 	_hips.rotation.y = 0.13 * sl * moving * minf(1.0, amp * 1.5)
 	# Torse : contre-rotation, inclinaison en course, penché quand on serre, tremblement, virage.
 	_torso.rotation.y = -0.7 * _hips.rotation.y
+	if mood == "inspect":
+		_torso.rotation.x += 0.42 + 0.05 * sin(_t * 3.0)
 	_torso.rotation.x = -0.2 * run - 0.05 * _carry_blend + breath * 0.5 + (-0.3 if clench else 0.0) - 0.05 * moving
 	var lean := clampf(-_turn_rate * clampf(_speed, 0.0, 6.0) * 0.012, -0.18, 0.18)
 	_torso.rotation.z = -0.5 * _hips.rotation.z + lean

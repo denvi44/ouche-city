@@ -71,7 +71,9 @@ test-godot:
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m21_flow.gd -- --mission=m21 --no-companions || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m21_flow.gd -- --mission=m21 --no-companions
 	$(GODOT) --headless --path game -s ../qa/unit/run_stealth_tests.gd
+	$(GODOT) --headless --path game -s ../qa/unit/run_m21_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_stade_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_m17_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_generic_tests.gd

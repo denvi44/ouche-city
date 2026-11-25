@@ -46,8 +46,8 @@ var _last_spot := Vector3.ZERO
 ## Tempérament de parole de chaque voix (voir CharacterModel.TALK_STYLES) et identifiant de tenue des personnages connus.
 const STYLE_OF := {"Gégé": "exuberant", "Tonton Gégé": "exuberant", "Dylan": "exuberant", "Breton": "exuberant", "Josette": "exuberant",
 	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise",
-	"Kévin Radio": "nervous", "Kévin": "nervous", "Parisien": "nervous", "Parisienne": "nervous"}
-const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5}
+	"Kévin Radio": "nervous", "Kévin": "nervous", "La Cindy": "exuberant", "Cindy": "exuberant", "Parisien": "nervous", "Parisienne": "nervous"}
+const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5, "La Cindy": -6, "Cindy": -6}
 const ACTOR_MAX_DIST := 30.0      # au-delà (plan aérien, vue lointaine), pas de marionnette : on ne verrait qu'un point
 
 

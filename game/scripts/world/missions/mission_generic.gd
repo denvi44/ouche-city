@@ -303,7 +303,7 @@ func _enter_stage(i: int) -> void:
 			if st.has("deliver"):
 				var dp := place_pos(st.deliver.at)
 				data.goal = [dp.x, dp.z]
-				_add_ent("goal", Vector2(dp.x, dp.z), str(st.deliver.get("label", "")), "#f7c734")
+				_add_ent("goal", Vector2(dp.x, dp.z), str(st.deliver.get("label", "")), "#f7c734", {"shp": str(st.deliver.get("shape", ""))})
 			elif st.kind == "stealth" and st.has("goal"):
 				var gp3 := place_pos(st.goal.at)
 				data.goal = [gp3.x, gp3.z]
@@ -360,10 +360,17 @@ func _enter_stage(i: int) -> void:
 			var b := _xz(place_pos(st.path[1]))
 			_rt["path"] = [a] + _legs(a, b)
 			_rt["s"] = 0.0
-			var rn := _add_ent("runner", a, str(st.get("label", "")), str(st.get("col", "#3a6fd9")))
+			var rn := _add_ent("runner", a, str(st.get("label", "")), str(st.get("col", "#3a6fd9")), {"shp": str(st.get("shape", ""))})
 			_rt["runner"] = int(rn.id)
 			var ap := place_pos(st.aim)
 			data.goal = [ap.x, ap.z]
+			if st.has("station"):
+				# La fronde géante (soutien-gorge de la Cindy, élastiques, deux tilleuls) : il faut être à côté pour tirer, face au repère.
+				var sp0 := _xz(place_pos(st.station))
+				data["station"] = [sp0.x, sp0.y]
+				var sl := _add_ent("sling", sp0, "La fronde", "#ff8fb1")
+				sl["f"] = atan2(ap.x - sp0.x, ap.z - sp0.y)
+				data["shot"] = {"n": 0, "t": -99.0, "hit": false, "x": ap.x, "z": ap.z}
 			data.ammo = int(st.get("ammo", 8))
 			data.need = int(st.get("need", 4))
 	if st.has("pests"):
@@ -981,12 +988,16 @@ func _hurt_victim(e: Dictionary, n: Node3D) -> void:
 			_closeup(n)
 
 
-## Miss photographiée : immobile, face au photographe, un petit saut de joie et un éclair de flash au moment de la photo.
+## Personne photographiée (m18) : immobile, un petit saut de joie et un éclair de flash. Personne interrogée (m20) : elle répond en gesticulant quelques secondes.
 func _posed_model(e: Dictionary, n: Node3D) -> void:
 	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
 	var model = n.get_meta("model", null)
 	if model != null:
 		(model as CharacterModel).pose_override = {"speed": 0.0}
+		if not bool(e.get("photo", false)):
+			(model as CharacterModel).talk = 1.0 if age < 3.5 else 0.0
+	if not bool(e.get("photo", false)):
+		return
 	n.position.y += absf(sin(age * 6.0)) * 0.22 * exp(-age * 1.6)
 	var fl := n.get_node_or_null("Flash") as OmniLight3D
 	if fl == null:
@@ -996,6 +1007,144 @@ func _posed_model(e: Dictionary, n: Node3D) -> void:
 		fl.omni_range = 7.0
 		n.add_child(fl)
 	fl.light_energy = 6.0 * exp(-age * 7.0)
+
+
+## La fronde géante : deux tilleuls, deux élastiques roses et, en guise de poche, le soutien-gorge de la Cindy qui tient une pastèque. Avant = +Z (le tir part vers +Z).
+func _sling_model() -> Node3D:
+	var k := PropKit.new()
+	var pink := Color(1.0, 0.56, 0.69)
+	for sx in [-2.2, 2.2]:
+		k.add_cyl(0.26, 0.34, 4.0, Vector3(sx, 2.0, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 8)
+		k.add_sphere(1.5, Vector3(sx, 4.8, 0), Color(0.32, 0.62, 0.3), Vector3(1.0, 0.85, 1.0), 8)
+		k.add_sphere(1.0, Vector3(sx * 1.08, 5.5, 0.2), Color(0.38, 0.7, 0.33), Vector3.ONE, 7)
+		k.add_box(Vector3(0.5, 0.12, 0.5), Vector3(sx, 3.6, 0), Color(0.3, 0.3, 0.32))              # fixation de l'élastique
+	# Élastiques tendus vers la poche (reculée en -Z) ; poche = bonnets + bretelles du soutien-gorge.
+	for sx in [-1.0, 1.0]:
+		var a := Vector3(sx * 2.2, 3.6, 0.0)
+		var b := Vector3(sx * 0.55, 2.0, -1.5)
+		k.add_box(Vector3(0.1, 0.1, a.distance_to(b)), (a + b) * 0.5, pink.darkened(0.1), Basis.looking_at((b - a).normalized(), Vector3.UP).get_euler())
+	for sx in [-0.38, 0.38]:
+		k.add_sphere(0.45, Vector3(sx, 1.9, -1.5), pink, Vector3(1.0, 0.9, 0.7), 9)
+		k.add_box(Vector3(0.05, 0.9, 0.05), Vector3(sx * 1.45, 2.4, -1.5), pink.darkened(0.2), Vector3(0, 0, sx * 0.9))
+	k.add_box(Vector3(0.5, 0.12, 0.05), Vector3(0, 1.9, -1.55), pink.darkened(0.1))
+	var node := k.build()
+	node.name = "Fronde"
+	var melon := PropKit.new()
+	melon.add_sphere(0.42, Vector3.ZERO, Color(0.2, 0.62, 0.28), Vector3(1.0, 0.9, 1.1), 10)
+	for ang in [0.0, 1.05, 2.1]:
+		melon.add_box(Vector3(0.05, 0.8, 0.84), Vector3.ZERO, Color(0.08, 0.36, 0.14), Vector3(0, ang, 0))
+	var mn := melon.build()
+	mn.name = "Pasteque"
+	mn.position = Vector3(0, 2.2, -1.45)
+	node.add_child(mn)
+	return node
+
+
+var _shot_seen := 0
+
+## Tir de pastèque : elle quitte la poche, vole en arc vers la voiture (1 s), éclate en rose si elle touche ; la poche se recharge ensuite.
+func _refresh_shot() -> void:
+	var sh: Dictionary = data.get("shot", {})
+	if sh.is_empty() or int(sh.n) == _shot_seen:
+		return
+	_shot_seen = int(sh.n)
+	var sling: Node3D = null
+	for e in data.ents:
+		if str(e.k) == "sling":
+			sling = _ent_nodes.get(int(e.id))
+	if sling == null or _ents_root == null:
+		return
+	var melon := sling.get_node_or_null("Fronde/Pasteque") as Node3D
+	var from := sling.to_global(Vector3(0, 2.2, -1.45))
+	var to := Vector3(float(sh.x), ground_y(Vector3(float(sh.x), 0, float(sh.z))) + 0.9, float(sh.z))
+	if melon != null:
+		melon.visible = false
+	var ball := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.42
+	sm.height = 0.84
+	ball.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.2, 0.62, 0.28)
+	ball.material_override = mat
+	get_parent().add_child(ball)
+	ball.global_position = from
+	var tw := ball.create_tween()
+	tw.tween_method(func(u: float):
+		if is_instance_valid(ball):
+			ball.global_position = from.lerp(to, u) + Vector3(0, sin(u * PI) * 6.0, 0), 0.0, 1.0, 1.0)
+	tw.tween_callback(func():
+		if bool(sh.get("hit", false)) and is_instance_valid(ball):
+			var splash := MeshInstance3D.new()
+			var ss := SphereMesh.new()
+			ss.radius = 1.1
+			ss.height = 1.2
+			splash.mesh = ss
+			var sm2 := StandardMaterial3D.new()
+			sm2.albedo_color = Color(1.0, 0.35, 0.5)
+			sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			splash.material_override = sm2
+			get_parent().add_child(splash)
+			splash.global_position = to
+			var tw2 := splash.create_tween()
+			tw2.tween_property(splash, "scale", Vector3(1.8, 0.2, 1.8), 0.5)
+			tw2.tween_callback(splash.queue_free)
+			Sfx.say_onoma("SPLASH !", to + Vector3(0, 1.5, 0), "good")
+		if is_instance_valid(ball):
+			ball.queue_free()
+		if is_instance_valid(melon):
+			melon.visible = true)
+
+
+var _insp_seen := 0
+
+## Examen d'indice (m20) : pose « inspect » (loupe, buste penché, lunettes relevées) pendant 2,4 s chez celui qui examine, et gros plan pour lui seul.
+func _refresh_inspect() -> void:
+	var ins: Dictionary = data.get("insp", {})
+	if ins.is_empty():
+		return
+	var a := actor(int(ins.p))
+	var model = a.get("model") if a != null else null
+	if model == null:
+		return
+	var age := float(data.used) - float(ins.t)
+	var cm := model as CharacterModel
+	if age >= 0.0 and age < 2.4:
+		cm.pose_override = {"mood": "inspect"}
+	elif str(cm.pose_override.get("mood", "")) == "inspect":
+		cm.pose_override = {}
+	if int(ins.n) != _insp_seen:
+		_insp_seen = int(ins.n)
+		if int(ins.p) == local_peer() and DisplayServer.get_name() != "headless":
+			_inspect_closeup(a, Vector3(float(ins.x), 0.0, float(ins.z)))
+
+
+func _inspect_closeup(who: Node3D, clue: Vector3) -> void:
+	var prev := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 46.0
+	get_parent().add_child(cam)
+	var dir := Vector3(clue.x - who.global_position.x, 0.0, clue.z - who.global_position.z)
+	dir = dir.normalized() if dir.length() > 0.1 else Vector3(0, 0, -1)
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var look := who.global_position + Vector3(0, 1.25, 0)
+	cam.global_position = who.global_position + dir * 3.4 + side * 1.2 + Vector3(0, 1.5, 0)
+	cam.look_at(look)
+	cam.make_current()
+	var solo := Net.mode == Net.Mode.SOLO
+	if solo:
+		Engine.time_scale = 0.5
+	var tw := cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.set_parallel(true)
+	tw.tween_property(cam, "global_position", who.global_position + dir * 2.0 + side * 0.7 + Vector3(0, 1.45, 0), 1.2)
+	tw.tween_property(cam, "fov", 36.0, 1.2)
+	Sfx.say_onoma("HMMM…", who.global_position + Vector3(0, 2.3, 0), "soft")
+	await get_tree().create_timer(1.7, true, false, true).timeout
+	if solo:
+		Engine.time_scale = 1.0
+	if is_instance_valid(prev):
+		prev.make_current()
+	cam.queue_free()
 
 
 func _local_player_node() -> Node3D:
@@ -1360,7 +1509,7 @@ func _on_interact(peer: int) -> void:
 				_remove_ent(r)
 				_mark()
 		"shoot":
-			_interact_shoot(st)
+			_interact_shoot(st, pos)
 		"takeoff":
 			if _any_near(_goal_xz(), float(st.get("radius", 5.0))) and not bool(data.flying):
 				_begin_flight(st)
@@ -1450,9 +1599,13 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
 		bark("%s_item" % dialogue_prefix(), 6.0)
+		if bool(st.get("inspect", false)):
+			# Enquête (m20) : l'enquêtrice se penche, loupe à l'œil, et un gros plan accompagne l'examen.
+			data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
 		if str(e.k) == "npc" and str(st.kind) == "collect":
-			e["st"] = "posed"                      # photo prise : la Miss reste là, souriante, et ne s'en va plus
+			e["st"] = "posed"                      # photo prise ou interrogatoire : la personne reste là (elle ne s'en va plus)
 			e["t0"] = float(data.used)
+			e["photo"] = bool(st.get("photo", false))
 			_mark()
 			return
 		if str(e.k) == "npc":
@@ -1481,12 +1634,24 @@ func _interact_rhythm(st: Dictionary) -> void:
 		_mark()
 
 
-func _interact_shoot(st: Dictionary) -> void:
+func _interact_shoot(st: Dictionary, pos: Vector3 = Vector3.ZERO) -> void:
 	if int(data.ammo) <= 0:
+		return
+	if data.has("station") and Vector2(pos.x, pos.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+		_log("Retournez à la fronde : c'est le soutien-gorge rose qui lance les pastèques !")
 		return
 	data.ammo = int(data.ammo) - 1
 	var e := _ent(int(_rt.runner))
-	if not e.is_empty() and _ent_xz(e).distance_to(_goal_xz()) <= float(st.get("radius", 3.2)):
+	var hit := not e.is_empty() and _ent_xz(e).distance_to(_goal_xz()) <= float(st.get("radius", 3.2))
+	if data.has("shot"):
+		var sh: Dictionary = data.shot
+		sh.n = int(sh.n) + 1
+		sh.t = float(data.used)
+		sh.hit = hit
+		if not e.is_empty():
+			sh.x = float(e.x)
+			sh.z = float(e.z)
+	if hit:
 		data.hits = int(data.hits) + 1
 		data.count = int(data.hits)
 		_log(str(st.get("hit_text", "Touché !")))
@@ -1560,6 +1725,8 @@ func _interact_target(peer: int, pos: Vector3) -> Dictionary:
 			if r >= 0:
 				return {"kind": "grab", "label": "%s : %s" % [str(st.get("verb", "Attraper")), str(_ent(r).lab)]}
 		"shoot":
+			if data.has("station") and Vector2(pos.x, pos.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+				return {"kind": "none", "label": "Rejoignez la fronde (le soutif rose)"}
 			return {"kind": "fire", "label": "%s (%d)" % [str(st.get("verb", "Tirer")), int(data.ammo)]}
 		"takeoff":
 			if not bool(data.flying) and Vector2(pos.x, pos.z).distance_to(_goal_xz()) <= float(st.get("radius", 5.0)):
@@ -1652,7 +1819,15 @@ func _markers() -> Array:
 							bd = d
 				if bd < INF:
 					out.append(marker(best, str(st.get("verb", "Objectif")), C_ITEM))
-		"goto", "defend", "rhythm", "shoot", "takeoff", "bombing":
+		"shoot":
+			var me2 := actor(local_peer())
+			if data.has("station") and me2 != null and Vector2(me2.global_position.x, me2.global_position.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+				var sx := float(data.station[0])
+				var sz := float(data.station[1])
+				out.append(marker(Vector3(sx, ground_y(Vector3(sx, 0, sz)), sz), "La fronde", C_ITEM))
+			elif goal_ok:
+				out.append(_goal_marker("Repère : lâchez ici"))
+		"goto", "defend", "rhythm", "takeoff", "bombing":
 			if goal_ok:
 				var lbl := ""
 				for e in data.ents:
@@ -1724,13 +1899,15 @@ func _refresh_visuals(delta: float) -> void:
 			_hurt_victim(e, n)
 		elif str(e.st) == "posed":
 			_posed_model(e, n)
-		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow"]:
+		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow", "sling"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():
 		if not seen.has(id):
 			(_ent_nodes[id] as Node3D).queue_free()
 			_ent_nodes.erase(id)
 	_refresh_flock(delta)
+	_refresh_inspect()
+	_refresh_shot()
 	_refresh_rivals(delta)
 	_refresh_lamps(delta)
 	_refresh_melt(delta)
@@ -1780,7 +1957,12 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 	var col := Color.html(str(e.col))
 	var root := Node3D.new()
 	match str(e.k):
+		"sling":
+			root.add_child(_sling_model())
+			return root
 		"goal":
+			if str(e.get("shp", "")) == "fronde":
+				root.add_child(_sling_model())
 			var mi := MeshInstance3D.new()
 			var cyl := CylinderMesh.new()
 			cyl.top_radius = 1.4
@@ -1805,6 +1987,29 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			elif str(e.get("shp", "")) == "lanterne":
 				k = PropKit.lantern(false)
 				scale_item = 1.6
+			elif str(e.get("shp", "")) == "fil_soutif":
+				# Le fil à linge du lavoir : deux poteaux, la corde, le soutien-gorge rose qui pend, une pince manquante.
+				for sx in [-1.4, 1.4]:
+					k.add_cyl(0.06, 0.07, 2.1, Vector3(sx, 1.05, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 6)
+				k.add_box(Vector3(2.8, 0.02, 0.02), Vector3(0, 1.95, 0), Color(0.85, 0.82, 0.75))
+				for sx in [-0.5, 0.5]:
+					k.add_sphere(0.17, Vector3(sx * 0.5 + (-0.05 if sx < 0 else 0.05), 1.62, 0.0), col, Vector3(1.0, 0.85, 0.7), 8)
+					k.add_box(Vector3(0.025, 0.3, 0.02), Vector3(sx * 0.62, 1.8, 0.0), col.darkened(0.2))
+					k.add_cyl(0.035, 0.035, 0.08, Vector3(sx * 0.62, 1.9, 0.0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)
+				k.add_box(Vector3(0.7, 0.07, 0.03), Vector3(0, 1.58, 0.0), col.darkened(0.1))
+				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
+				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
+				scale_item = 1.0
+			elif str(e.get("shp", "")) == "botte":
+				k.append(PropKit.hay_bale(), Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
+			elif str(e.get("shp", "")) == "ticket":
+				# Ticket de caisse géant sur son piquet : papier blanc, lignes grises, trois pinces à linge dessinées.
+				k.add_cyl(0.04, 0.04, 1.1, Vector3(0, 0.55, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 5)
+				k.add_box(Vector3(0.45, 0.75, 0.02), Vector3(0, 1.2, 0), Color(0.97, 0.97, 0.94))
+				for ly in [1.45, 1.3, 1.15, 1.0]:
+					k.add_box(Vector3(0.3, 0.025, 0.025), Vector3(0, ly, -0.012), Color(0.45, 0.45, 0.5))
+				for lx in [-0.12, 0.0, 0.12]:
+					k.add_box(Vector3(0.04, 0.09, 0.03), Vector3(lx, 0.86, -0.02), Color(0.55, 0.38, 0.2))
 			elif str(e.get("shp", "")) == "camembert":
 				k.add_cyl(0.42, 0.42, 0.16, Vector3(0, 0.1, 0), Color(0.97, 0.94, 0.8), Vector3.ZERO, 12)
 				k.add_cyl(0.43, 0.43, 0.05, Vector3(0, 0.1, 0), Color(0.86, 0.78, 0.55), Vector3.ZERO, 12)
@@ -1815,7 +2020,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2) + (1.2 if scale_item > 1.0 else 0.0), col)
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col)
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -1851,10 +2056,23 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			root.add_child(kqn)
 			_add_label(root, "Marguerite", 3.0, Color(0.96, 0.94, 0.9))
 		_:
+			if str(e.get("shp", "")) == "voiture":
+				var kcar := PropKit.traffic_car(col, 1).build()           # l'avant du modèle est +Z, comme le nœud : elle roule dans le sens de `f`
+				root.add_child(kcar)
+				_add_label(root, str(e.lab), 2.4, Color(0.97, 0.9, 0.5))
+				return root
 			if str(e.get("shp", "")) == "poule":
 				root.add_child(PropKit.hen(col).build())
 				return root
 			var style := {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)}
+			var known := {"gege": -1, "kevin": -4}
+			if known.has(str(e.get("shp", ""))):          # un personnage connu : sa propre tenue
+				var o: Dictionary = (load("res://scripts/player/player.gd") as GDScript).OUTFITS[int(known[str(e.get("shp", ""))])]
+				var mk := CharacterModel.make(o.shirt, o.trousers, o.hat, o.get("style", {}))
+				root.set_meta("model", mk)
+				mk.rotation.y = PI
+				root.add_child(mk)
+				return root
 			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
 				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)

@@ -117,6 +117,8 @@ func act() -> void:
 				place(float(rs[0].x) + 1.2, float(rs[0].z))
 				mission.interact(1)
 		"shoot":
+			if mission.data.has("station"):
+				place(float(mission.data.station[0]) + 1.5, float(mission.data.station[1]))      # on tire depuis la fronde
 			var rn := ents("runner")
 			if not rn.is_empty() and Vector2(float(rn[0].x), float(rn[0].z)).distance_to(Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))) < float(st.get("radius", 3.2)) * 0.6:
 				mission.interact(1)

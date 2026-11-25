@@ -287,8 +287,12 @@ def pest(label, frm, to="player", speed=2.0, every=10.0, mx=2, effect="mistake",
     return d
 
 
-def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None):
+def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False):
     s = {"id": sid, "kind": "collect", "text": text, "items": items, "time": time, "verb": verb}
+    if photo:
+        s["photo"] = True          # les PNJ « photographiés » posent et reçoivent un flash (m18)
+    if inspect:
+        s["inspect"] = True        # examen d'indice : l'enquêtrice se penche, loupe à l'œil, gros plan (m20)
     if deliver:
         s["deliver"] = deliver
     if need:
@@ -380,8 +384,14 @@ def chase(sid, text, runners, need, time, speed=3.0, area=None, verb="Attraper",
     return s
 
 
-def shoot(sid, text, path, aim, label, need, ammo, time, speed=4.5, radius=3.4, verb="Tirer", hit_text="Touché !", log=None):
+def shoot(sid, text, path, aim, label, need, ammo, time, speed=4.5, radius=3.4, verb="Tirer", hit_text="Touché !", log=None, station=None, shape=None, col=None):
     s = {"id": sid, "kind": "shoot", "text": text, "path": path, "aim": aim, "label": label, "need": need, "ammo": ammo, "time": time, "speed": speed, "radius": radius, "verb": verb, "hit_text": hit_text}
+    if station:
+        s["station"] = station      # la fronde : on tire depuis cet endroit (à moins de 5,5 m)
+    if shape:
+        s["shape"] = shape          # modèle de la cible mobile (« voiture »)
+    if col:
+        s["col"] = col
     if log:
         s["intro_log"] = log
     return s
@@ -634,7 +644,7 @@ add(key="m18", slug="miss_patelin_2027", title="Miss Patelin 2027", sub="douze m
                 ("wc_publics", -8, -6, "Miss Septembre", "#00b894", "Miss Septembre pose à côté des WC : « Pas de commentaire. »"),
                 ("college_bocage", 10, 8, "Miss Octobre", "#e17055", "Miss Octobre : « Quel est mon bon profil ? » Les deux."),
                 ("stand_comite", -6, -8, "Miss Novembre", "#0984e3", "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"),
-                ("garage_kevin", -8, -8, "Miss Décembre", "#6c5ce7", "Miss Décembre en bonnet de Noël et maillot à pois. Flash !")]], 600, verb="Photographier",
+                ("garage_kevin", -8, -8, "Miss Décembre", "#6c5ce7", "Miss Décembre en bonnet de Noël et maillot à pois. Flash !")]], 600, verb="Photographier", photo=True,
             pests=[pest("Photobomb de Dylan", at("cour_dylan", 0, 0), speed=2.2, every=40, mx=1, col="#8e44ad", hit_text="Dylan s'est mis dans le cadre en faisant les cornes !", repel_text="Dylan est sorti du cadre.")],
             log="Douze dames, douze mois, un seul photographe. Chacune a ses exigences."),
     ],
@@ -666,17 +676,17 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
            "oups": [("Gégé", "Aïe.")], "repel": [("Gégé", "Top à la vachette !")], "item": [("Gégé", "Ouf.")], "catch": [("Gégé", "Ouf.")], "hit": [("Gégé", "Ouf.")],
            "done": [("Mémé Odette", "Titine est rentrée. Elle a mangé le drapeau. Rien de grave.")], "failed": [("Le maire", "Titine a gagné. Les tables sont à refaire.")]})
 
-add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="ginette",
+add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="cindy",
     summary="Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié.",
     roles=["enquêtrice", "assistant"], spawn=at("comite_fetes", 14, 10), max_mistakes=5,
     stages=[
         collect("indices", "Interrogez les habitants et examinez les indices (six au total)", [
-            {"at": at("comite_fetes", -4, 6), "label": "Le fil à linge du lavoir", "k": "item", "col": "#ff8fb1", "act": "Le fil à linge. Une pince à linge manque. La vérité est ailleurs."},
-            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "col": "#8b5a2b", "act": "Gégé : « Ce n'est pas mon soutif. Je ne prête jamais rien. »"},
-            {"at": at("eglise", -8, 8), "label": "Une botte de paille", "k": "item", "col": "#e8c547", "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."},
-            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "col": "#2c3e50", "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"},
-            {"at": at("mairie", 8, 8), "label": "Mémé Josette", "k": "npc", "col": "#a05a8c", "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"},
-            {"at": at("supermarche", -8, -4), "label": "Ticket de caisse", "k": "item", "col": "#ffffff", "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."}], 360, verb="Examiner",
+            {"at": at("comite_fetes", -4, 6), "label": "Le fil à linge du lavoir", "k": "item", "shape": "fil_soutif", "col": "#ff8fb1", "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."},
+            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"},
+            {"at": at("eglise", -8, 8), "label": "Une botte de paille", "k": "item", "shape": "botte", "col": "#e8c547", "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."},
+            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"},
+            {"at": at("mairie", 8, 8), "label": "Mémé Josette", "k": "npc", "shape": "mamie", "col": "#a05a8c", "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"},
+            {"at": at("supermarche", -8, -4), "label": "Ticket de caisse", "k": "item", "shape": "ticket", "col": "#ffffff", "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."}], 360, verb="Examiner", inspect=True,
             log="Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."),
         goto("lavoir", "Rendez-vous à la mairie pour la révélation", [at("mairie", 0, 10, "La révélation")], 90),
         rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at("mairie", 0, 10), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
@@ -690,8 +700,8 @@ add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="
            "oups": [("La Cindy", "Hm.")], "repel": [("La Cindy", "Pas maintenant.")], "item": [("La Cindy", "Un indice. La vérité est ailleurs.")], "catch": [("La Cindy", "Intéressant.")], "hit": [("La Cindy", "Intéressant.")],
            "done": [("La Cindy", "Affaire classée. Il était à Odette. Chut.")], "failed": [("La Cindy", "L'enquête continue. Les lunettes aussi.")]})
 
-add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen contre-attaque", hero="gege",
-    summary="Les Bretons reviennent avec une maquette gonflable du Mont-Saint-Michel. Pendant la Coupe des régions, ils veulent remplacer le calva des buvettes par du chouchen. Celui qui sert le plus de supporters gagne : gardez la buvette de Gégé et convertissez les passants.",
+add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen contre-attaque", hero="gege", script="mission_m21",
+    summary="Les Bretons reviennent avec une maquette gonflable du Mont-Saint-Michel. Pendant la Coupe des régions, ils veulent remplacer le calva des buvettes par du chouchen. La buvette du stade a désormais deux barmans : Gégé sert du calva, un Breton sert du chouchen. Les supporters ne choisissent pas : ils boivent ce qu'on leur tend en premier. Celui qui en sert le plus gagne la saison.",
     roles=["serveur", "guetteur"], spawn=at("stade_communal", 10, 52), max_mistakes=5,
     stages=[
         defend("buvette", "Servez les supporters avant qu'ils n'aillent chez les Bretons", (at("stade_communal", 10, 58), "Buvette de Gégé"),
@@ -706,20 +716,42 @@ add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen con
     done=[("stade_communal", (-30, 18, 80), (0, 4, 0), "Le speaker du stade", "Le public a voté : le calva reste la boisson officielle de la saison."), ("stade_communal", (30, 10, 70), (0, 4, 0), "Un Breton", "On reviendra. Avec des crêpes.")],
     failed=[("stade_communal", (-30, 18, 80), (0, 4, 0), "Le speaker du stade", "Le public a voté : le chouchen est la boisson officielle de la saison."), ("stade_communal", (30, 10, 70), (0, 4, 0), "Gégé", "Ça sent la crêpe. Et la défaite.")],
     lines={"intro": [("Gégé", "Le Mont-Saint-Michel gonflable à l'entrée du stade. Ils ne doutent de rien."), ("Un Breton", "Il est à nous. Il est à vous. On verra.")],
-           "buvette": [("Kévin Radio", "Les supporters arrivent par la gauche. Servez-les avant qu'ils n'aillent chez les Bretons.")],
+           "buvette": [("Kévin Radio", "Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !")],
+           "pour": [("Gégé", "Plein à ras bord.")], "serve": [("Gégé", "Un calva pour le monsieur !")], "breton_serve": [("Un Breton", "Kenavo, un chouchen !")],
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Un calva pour le monsieur !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Le speaker du stade", "Le public a voté : le calva reste officiel.")], "failed": [("Le speaker du stade", "Le public a voté : chouchen.")]})
 
-_TIR22 = ligne_libre("cour_dylan", 64)          # la voiture de Dylan roule sur une rue rectiligne, sans bâtiment sur son trajet
+_TIR22 = ligne_libre("mairie", 44)          # la voiture de Dylan roule sur une rue rectiligne, sans bâtiment sur son trajet, tout près de la mairie (visible du départ)
 
-add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="kevin_radio",
+
+def _station22():
+    """Emplacement de la fronde géante : à 10–18 m du milieu du trajet, sur sol libre (ni bâtiment, ni eau, ni route) et avec vue dégagée sur le repère."""
+    px, pz = POIS["mairie"]["position"]
+    a, b, m_ = _TIR22
+    ax, az = px + a["off"][0], pz + a["off"][1]
+    bx, bz = px + b["off"][0], pz + b["off"][1]
+    mx, mz = px + m_["off"][0], pz + m_["off"][1]
+    ux, uz = bx - ax, bz - az
+    n = math.hypot(ux, uz)
+    nx, nz = -uz / n, ux / n
+    for d in (12, 14, 10, 16, 18):
+        for sg in (1, -1):
+            x, z = mx + nx * d * sg, mz + nz * d * sg
+            if all(libre(x + dx, z + dz) for dx in (-3, 0, 3) for dz in (-3, 0, 3)) and not sur_route(x, z) and trajet_libre((x, z), (mx, mz), 0.8):
+                return {"poi": "mairie", "off": [round(x - px, 1), round(z - pz, 1)], "label": "La fronde géante"}
+    raise SystemExit("aucune place libre pour la fronde géante")
+
+
+_FRONDE22 = _station22()
+
+add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy",
     summary="La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.",
     roles=["tireur", "chargeur"], spawn=at("mairie", -12, 6), max_mistakes=5,
     stages=[
         collect("pasteques", "Rapportez trois pastèques à la fronde géante", ring("supermarche", 3, 9, "Pastèque n°{}", col="#2ecc71"), 210,
-                deliver={"at": at("mairie", 0, -22), "label": "La fronde géante", "what": "Pastèque"}, verb="Prendre"),
-        shoot("tir", "Tirez sur la voiture de Dylan quand elle passe devant le repère (E)", [_TIR22[0], _TIR22[1]], _TIR22[2], "Voiture de Dylan", 3, 8, 110,
-              speed=5.0, radius=4.0, verb="Lâcher la pastèque", hit_text="Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.", log="La voiture de Dylan fait des allers-retours. Lâchez la pastèque quand elle passe au repère."),
+                deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
+        shoot("tir", "À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)", [_TIR22[0], _TIR22[1]], _TIR22[2], "Voiture de Dylan", 3, 8, 110,
+              speed=5.0, radius=4.0, verb="Lâcher la pastèque", station=_FRONDE22, shape="voiture", col="#e74c3c", hit_text="Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.", log="La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
            ("mairie", (14, 6, 16), (0, 2, 0), "Kévin Radio", "Une fronde géante, des pastèques et une voiture qui frime. Je commente."),
@@ -727,7 +759,7 @@ add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Ci
     done=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Ça, c'est de la balistique de précision."), ("mairie", (14, 6, 16), (0, 2, 0), "Dylan", "Mon pare-brise est rose. Je ne sais pas pourquoi.")],
     failed=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "On a manqué de pastèques. Ou de visée."), ("mairie", (14, 6, 16), (0, 2, 0), "Kévin Radio", "Dylan a continué à frimer. Un triste constat.")],
     lines={"intro": [("La Cindy", "Une fronde, des pastèques, une cible. La science, c'est simple."), ("Kévin Radio", "Je suis le commentateur et le chargeur.")],
-           "pasteques": [("Kévin Radio", "Trois pastèques à rapporter à la fronde.")], "tir": [("Kévin Radio", "La voiture passe. Tir au repère. Trois, deux, un.")],
+           "pasteques": [("Kévin Radio", "Trois pastèques à rapporter à la fronde.")], "tir": [("Kévin Radio", "La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.")],
            "oups": [("Kévin Radio", "Raté.")], "repel": [("Kévin Radio", "Hop.")], "item": [("Kévin Radio", "Pastèque en main.")], "catch": [("Kévin Radio", "Hop.")], "hit": [("Dylan", "Mon pare-brise !")],
            "done": [("La Cindy", "Pastèque en piqué : réussi.")], "failed": [("La Cindy", "Pas assez de pastèques.")]})
 
@@ -1060,7 +1092,7 @@ def write_registry():
     s = p.read_text(encoding="utf-8")
     ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m09_siege_des_bretons"},']
     for m in M:
-        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
+        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
     s = re.sub(r"const EXTRA := \{.*?\n\}\n", "const EXTRA := {\n" + "\n".join(ents) + "\n}\n", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
 
