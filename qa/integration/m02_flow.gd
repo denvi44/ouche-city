@@ -56,7 +56,7 @@ func _run() -> void:
 	await frames(60)
 	check(mission.started and mission.step == "parts", "mission démarrée à l'étape pièces")
 	check(mission.budget == 400 and mission.required_parts == 3, "budget 400 € (solo), 3 pièces à trouver")
-	check(abs(world.day_night.hour - 15.0) < 0.1, "il est 15 h")
+	check(abs(world.day_night.hour - 18.5) < 0.1, "il est 18 h 30")
 	for z in ["garage", "casse", "annonce", "shop", "dylan", "car_spawn", "meet", "start", "finish"]:
 		check(mission.zones.has(z), "lieu posé : %s" % z)
 	check(mission.dylan != null and mission.guard != null, "Dylan et le gardien de la casse existent")
@@ -236,11 +236,11 @@ func _run() -> void:
 	check(mission.result == "lose" and mission.medal == "bronze", "moteur cassé : Dylan gagne, médaille de bronze (présentée)")
 	check(prog.medal_of("m02_tuning_samedi") == "silver", "la meilleure médaille (argent) est conservée")
 
-	# --- Délai de 21 h ---------------------------------------------------------------------------------------------------------------------------
+	# --- Délai de 22 h ---------------------------------------------------------------------------------------------------------------------------
 	mission.step = "assembly"
-	world.day_night.hour = 21.2
+	world.day_night.hour = 22.2
 	await frames(3)
-	check(mission.step == "failed", "21 h passées avant le drag : samedi soir raté")
+	check(mission.step == "failed", "22 h passées avant le drag : samedi soir raté")
 
 	var sfx = root.get_node("Sfx")
 	check(sfx.counts.get("chime", 0) >= 3 and sfx.counts.get("thud", 0) >= 1 and sfx.counts.get("radio_blip", 0) >= 1 and sfx.counts.get("klaxon", 0) >= 1, "sons : carillons, raté, radar et départ (%s)" % str(sfx.counts))

@@ -30,8 +30,8 @@ const COUNTDOWN := 3.0
 const BOOST_TIME := 3.0
 const BOOST_MIN_RATIO := 0.55                                # turbo avant 55 % de la vitesse max : moteur cassé
 const RACE_TIMEOUT := 60.0
-const START_HOUR := 15.0
-const DRAG_HOUR := 20.9               # heure du drag (crépuscule avancé, avant l'échéance de 21 h)
+const START_HOUR := 18.5            # le samedi soir commence au coucher du soleil : la nuit tombe pendant la mission
+const DRAG_HOUR := 21.9               # heure du drag : en pleine nuit, phares et piste éclairés (échéance : 22 h)
 const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
@@ -44,7 +44,7 @@ var required_parts := 3
 var jury_max := 10
 var penalty_per_fail := 1
 var drag_length := 400.0
-var deadline_hour := 21.0
+var deadline_hour := 22.0
 var rewards := {}
 
 # État répliqué.
@@ -871,7 +871,8 @@ func _physics_process(delta: float) -> void:
 			budget = budget_base + get_node("/root/Progress").money()
 			if day_night:
 				day_night.hour = START_HOUR
-			_log("Samedi, 15 h. Budget : %d € (400 € + vos gains précédents). Trouvez %d pièces avant 21 h !" % [budget, required_parts])
+				day_night.minutes_per_second = (deadline_hour - START_HOUR) * 60.0 / 720.0      # le temps de jeu reste d'environ douze minutes
+			_log("Samedi, 18 h 30. Budget : %d € (400 € + vos gains précédents). Trouvez %d pièces avant 22 h !" % [budget, required_parts])
 			_mark()
 		return
 	if step in ["done", "failed"]:
@@ -891,7 +892,7 @@ func _physics_process(delta: float) -> void:
 		_tick_race(delta)
 	if day_night and day_night.hour >= deadline_hour and step in ["parts", "assembly", "test_drive"]:
 		step = "failed"
-		_log("Il est 21 h : le samedi soir est fini, la Fusée reste au garage.")
+		_log("Il est 22 h : le samedi soir est fini, la Fusée reste au garage.")
 		_mark()
 	_sync_t += delta
 	if _sync_t >= SYNC_PERIOD and (_dirty or step == "drag" or step == "assembly"):
@@ -1061,7 +1062,7 @@ func hour_text() -> String:
 func objective() -> String:
 	match step:
 		"parts":
-			return "Trouvez %d pièces avant 21 h : la casse (furtif, gratuit), l'annonce (marchandage), Auto Bling 27 (cher) ou la cour de Dylan (volé). Puis direction le garage de Kévin." % required_parts
+			return "Trouvez %d pièces avant 22 h : la casse (furtif, gratuit), l'annonce (marchandage), Auto Bling 27 (cher) ou la cour de Dylan (volé). Puis direction le garage de Kévin." % required_parts
 		"assembly":
 			return "Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d)." % [mini(assembly_idx + 1, assembly_total), assembly_total]
 		"test_drive":
@@ -1102,7 +1103,7 @@ func hud_lines() -> PackedStringArray:
 	var owned: PackedStringArray = []
 	for p in parts:
 		owned.append(PART_NAMES[p])
-	lines.append("Heure : %s (avant 21 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
+	lines.append("Heure : %s (avant 22 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
 	if menu != "":
 		lines.append("Menu :")
 		for i in menu_options.size():
@@ -1148,7 +1149,7 @@ func hud_gauges() -> Array:
 	var out := []
 	var h := day_night.hour if day_night else START_HOUR
 	if step in ["parts", "assembly", "test_drive"]:
-		out.append(gauge("heure", "Avant 21 h", (deadline_hour - h) / (deadline_hour - START_HOUR), C_GOAL, hour_text(), {"low_is_bad": true}))
+		out.append(gauge("heure", "Avant 22 h", (deadline_hour - h) / (deadline_hour - START_HOUR), C_GOAL, hour_text(), {"low_is_bad": true}))
 	if step == "parts":
 		out.append(gauge("pieces", "Pièces", float(parts.size()) / float(maxi(required_parts, 1)), C_OK, "%d / %d  ·  %d €" % [parts.size(), required_parts, budget]))
 	if step == "assembly":
