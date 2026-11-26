@@ -72,6 +72,7 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = hull_size.y * 0.5 + 0.02             # le dessous de la boîte est à 2 cm du sol : les roues (bas à y = 0) posent sur la route, elles ne s'y enfoncent plus
 	add_child(shape)
+	collision_mask |= SoloSolids.extra()          # en solo, la camionnette heurte aussi les voitures et passants de décor
 	_build_visual()
 	if _body_visual:
 		_exhaust = ExhaustFx.attach(_body_visual, exhaust_pos)
@@ -133,6 +134,7 @@ func unpack_input(a: PackedFloat32Array) -> Dictionary:
 
 ## Pas de conduite déterministe. move.y < 0 = avant (même convention que la marche).
 func simulate(inp: Dictionary, delta: float) -> void:
+	collision_mask = 1 | SoloSolids.extra()          # le mode n'est pas encore connu quand la camionnette naît : on le relit à chaque pas
 	var mv: Vector2 = inp.move if not hold else Vector2.ZERO
 	var throttle := -mv.y
 	var steer := mv.x

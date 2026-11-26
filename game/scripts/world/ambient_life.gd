@@ -261,6 +261,7 @@ func _spawn_ped(f: Vector2) -> void:
 	m.pose_override = {"speed": float(ped.speed)}
 	m.name = "Passant%d" % ped.id
 	add_child(m)
+	SoloSolids.attach_capsule(m)
 	ped.node = m
 	peds.append(ped)
 	_place_ped(ped)
@@ -384,6 +385,7 @@ func _spawn_car(f: Vector2) -> void:
 	body.rotation.y = PI                      # le gabarit a l'avant en +Z ; ici l'avant est -Z comme les véhicules du jeu
 	holder.add_child(body)
 	ExhaustFx.attach(holder, Vector3(0.55, 0.3, 2.1), Vector3(0, 0.25, 1))
+	SoloSolids.attach_box(holder, Vector3(1.9, 1.35, 4.2))      # en solo, une voiture de décor est un obstacle
 	add_child(holder)
 	car.node = holder
 	cars.append(car)

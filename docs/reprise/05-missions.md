@@ -89,3 +89,7 @@ D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introdu
 - **m01** : le stand du Comité est après le barrage, sur l'avenue du Bosc-Tenney (`gis/fiction.py`, patché à la main dans `poi.json`) : plus de demi-tour. Checkpoints répartis sur tout le trajet (`GATE_AT`), chevrons jaunes peints sur la route (`GUIDE_STEP`, `GUIDE_AHEAD`).
 - Sons : `step_ok` (petit jingle d'étape : checkpoints, barrière qui se lève) ; `MissionScripted._watch_end` joue `jingle_win` / `jingle_fail` pour les missions bonus, m17 et m21.
 - Décor : `tools/plan_vegetation.py --filtrer` retire du plan de végétation les rochers et clôtures sur la voie ferrée, la gare, l'étang et les lieux de mission ; les sentiers (largeur ≤ 3 m) épousent la pente (`add_ribbon`), les routes ont un talus (`_add_banks`) : plus de chemins en surplomb (mairie).
+
+### Histoire en solo : figurants solides (`SoloSolids`)
+
+L'histoire se joue uniquement en solo : voitures et passants de décor (`AmbientLife`) et PNJ de mission (`MissionGeneric` : guard, pest, runner, npc, ally) ont un corps `AnimatableBody3D` sur la couche 8 (`game/scripts/core/solo_solids.gd`), vue par les joueurs humains et les véhicules (`SoloSolids.extra()`) uniquement quand `Net.mode == SOLO`. Hors solo rien ne change. Les compagnons IA restent non bloquants (couche 4). Les audits de mur (masque 1) ne voient pas cette couche. `qa/integration/solidity_audit.gd` vérifie murs, objets et figurants.

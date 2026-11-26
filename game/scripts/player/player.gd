@@ -77,7 +77,7 @@ func _ready() -> void:
 	is_ai = peer_id < 0
 	# Décor (couche 1) + mobilier de rue (couche 2) pour les humains ; les compagnons IA et les véhicules passent à travers le mobilier
 	# (les trottoirs sont trop étroits pour qu'un compagnon contourne un banc sans se coincer).
-	collision_mask = 1 if is_ai else (1 | 2)
+	collision_mask = 1 if is_ai else (1 | 2 | SoloSolids.extra())      # en solo, les voitures et passants de décor et les PNJ de mission sont solides (couche 8)
 	if is_ai:
 		collision_layer = 4          # les compagnons ne sont jamais un obstacle (ni pour le joueur, ni pour la camionnette) : ils guident, ils ne bloquent pas la route
 	controller = 0 if is_ai else peer_id
@@ -295,7 +295,7 @@ func _physics_process(delta: float) -> void:
 	if flying != _was_flying:
 		_was_flying = flying
 		_shape.disabled = flying
-		collision_mask = 0 if flying else (1 if is_ai else (1 | 2))
+		collision_mask = 0 if flying else (1 if is_ai else (1 | 2 | SoloSolids.extra()))
 		if not flying:
 			velocity = Vector3.ZERO
 		if camera_rig:

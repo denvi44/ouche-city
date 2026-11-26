@@ -1888,7 +1888,12 @@ func _refresh_visuals(delta: float) -> void:
 			n.position = target
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
+			if str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
+				SoloSolids.attach_capsule(n)          # en solo, un PNJ ne se traverse pas
 		n.visible = str(e.st) in ["on", "hurt", "posed"]
+		var sb := n.get_node_or_null("Solide") as CollisionObject3D
+		if sb != null:
+			sb.collision_layer = SoloSolids.LAYER if n.visible else 0
 		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
 		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
 		if str(e.k) == "cow":

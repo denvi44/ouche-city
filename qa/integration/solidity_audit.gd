@@ -166,6 +166,32 @@ func _run() -> void:
 	for k in bad:
 		print("   sans collision : ", k, " x", bad[k])
 	check(bad.is_empty(), "tout objet haut recouvre un corps de collision")
+	# (3) Solo : voitures et passants de décor sont solides, le joueur et la camionnette les voient.
+	var amb = world.find_child("VieAmbiante", true, false)
+	for i in 240:
+		await physics_frame
+	var cars: Array = world.find_children("Voiture*", "Node3D", true, false)
+	var peds: Array = world.find_children("Passant*", "Node3D", true, false)
+	var cars_ok := 0
+	for c in cars:
+		if c.get_node_or_null("Solide") != null:
+			cars_ok += 1
+	var peds_ok := 0
+	for pd in peds:
+		if pd.get_node_or_null("Solide") != null:
+			peds_ok += 1
+	print("voitures de décor : ", cars.size(), " solides : ", cars_ok, " ; passants : ", peds.size(), " solides : ", peds_ok)
+	check(cars_ok == cars.size() and peds_ok == peds.size(), "voitures et passants de décor ont un corps solide en solo")
+	var pl = world.players_root.get_node("1")
+	check((pl.collision_mask & SoloSolids.LAYER) != 0, "le joueur voit la couche des figurants solides")
+	if world.van != null:
+		check((world.van.collision_mask & SoloSolids.LAYER) != 0, "la camionnette voit la couche des figurants solides")
+	if cars.size() > 0:
+		var cp := (cars[0] as Node3D).global_position + Vector3(0, 0.9, 0)
+		var pq := PhysicsPointQueryParameters3D.new()
+		pq.position = cp
+		pq.collision_mask = SoloSolids.LAYER
+		check(not space.intersect_point(pq, 1).is_empty(), "un point au centre d'une voiture de décor touche son corps solide")
 	print("--- solidity_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails else 0)
 
