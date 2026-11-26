@@ -15,36 +15,36 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 | Mémé Odette | 40 | Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme. |
 | Dylan | 24 | Dylan : rival, jeune, fanfaron, exubérant, ricaneur. |
 | Josette | 23 | Josette : commerçante, femme mûre, exubérante, bavarde. |
-| Vous | 20 |  |
+| Vous | 20 | Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission). |
 | La Cindy | 20 | La Cindy : jeune femme (~25 ans), exubérante, séductrice et espiègle. |
 | L'Inspectrice | 16 | Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide. |
 | Gendarme | 13 | Gendarme : moustache, autorité bonhomme, un peu lent. |
-| Le speaker du stade | 13 |  |
-| Judith | 13 |  |
-| Le maire | 11 |  |
+| Le speaker du stade | 13 | Speaker du stade : voix de stade, emphatique, micro un peu saturé. |
+| Judith | 13 | Judith : caissière, femme jeune ou mûre, vive, ironique, blasée avec tendresse. |
+| Le maire | 11 | Le maire : homme mûr, solennel et dépassé, ton d'élu de village. |
 | Un Parisien | 9 | Même voix que Parisien. |
 | Un Breton | 8 | Breton : exubérant, accent breton léger (taquin). |
 | Tonton Gégé | 7 | Même voix que Gégé. |
 | Inspectrice Hautefeuille | 4 | Même voix que l'Inspectrice. |
 | Parisien | 4 | Parisien : nerveux, citadin, un peu condescendant malgré lui. |
-| Marguerite | 4 |  |
-| Mémé Josette | 4 |  |
-| Un vendeur de quinoa | 4 |  |
-| Mme Hubert | 4 |  |
+| Marguerite | 4 | Marguerite : une vache. Pas de parole : seulement « Meuh. » (effet sonore ou voix très sobre). |
+| Mémé Josette | 4 | Mémé Josette : vieille dame, voix tremblante, enthousiaste. |
+| Un vendeur de quinoa | 4 | Vendeur de quinoa : citadin bio, ton calme et un peu snob, qui perd ses certitudes. |
+| Mme Hubert | 4 | Mme Hubert : dame bavarde, voix aiguë, intarissable sur sa hanche. |
 | Breton | 3 | Même voix que Un Breton. |
-| Le gendarme | 3 |  |
+| Le gendarme | 3 | Même voix que Gendarme. |
 | Une Parisienne | 3 | Même voix que Parisienne. |
-| Le maître-nageur | 3 |  |
+| Le maître-nageur | 3 | Maître-nageur : jeune homme sportif, sifflet, ton de surveillant poli mais ferme. |
 | Parisienne | 2 | Parisienne : citadine, nerveuse, polie. |
-| Client pressé | 2 |  |
-| Client | 2 |  |
-| Garde-barrière | 2 |  |
-| L'arbitre | 2 |  |
-| Père Bernard | 1 |  |
-| Lemoine | 1 |  |
-| Lebrun | 1 |  |
-| Joueur du Picogny | 1 |  |
-| Le soigneur | 1 |  |
+| Client pressé | 2 | Client pressé : adulte stressé, voix agacée qui monte. |
+| Client | 2 | Client : voix de l'autre côté d'une porte, étouffée. |
+| Garde-barrière | 2 | Garde-barrière : homme moustachu, voix qui crie pour chasser les oies. |
+| L'arbitre | 2 | Arbitre : voix autoritaire et sifflet, mais dépassée. |
+| Père Bernard | 1 | Père Bernard : paysan âgé, bourru, vendeur madré. |
+| Lemoine | 1 | Adjudant Lemoine : gendarme de la gendarmerie du village, autoritaire et excédé. |
+| Lebrun | 1 | Lebrun : commerçant ou employé du Panier de Frouch, poli, conciliant. |
+| Joueur du Picogny | 1 | Joueur du Picogny FC : sportif, voix lancée, ton de vestiaire. |
+| Le soigneur | 1 | Soigneur : voix paisible, un peu perdue. |
 
 ## M01 — Le Calva de Tonton Gégé
 

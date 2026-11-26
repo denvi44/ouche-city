@@ -175,6 +175,139 @@ def export_textes(titres):
         w.writerow(["mission", "type", "source", "locuteur", "texte"])
         w.writerows(out)
     print(f"{len(out)} textes hors dialogues -> textes_jeu.md / .csv")
+    return out
+
+
+HEROS = {"gege": "Tonton Gégé", "kevin": "Kévin", "ginette": "Ginette", "odette": "Mémé Odette", "cindy": "La Cindy", "kevin_radio": "Kévin Radio"}
+
+VOIX.update({
+    "Vous": "Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission).",
+    "Le speaker du stade": "Speaker du stade : voix de stade, emphatique, micro un peu saturé.",
+    "Le gendarme": "Même voix que Gendarme.",
+    "Marguerite": "Marguerite : une vache. Pas de parole : seulement « Meuh. » (effet sonore ou voix très sobre).",
+    "Le maire": "Le maire : homme mûr, solennel et dépassé, ton d'élu de village.",
+    "Judith": "Judith : caissière, femme jeune ou mûre, vive, ironique, blasée avec tendresse.",
+    "Le maître-nageur": "Maître-nageur : jeune homme sportif, sifflet, ton de surveillant poli mais ferme.",
+    "Mémé Josette": "Mémé Josette : vieille dame, voix tremblante, enthousiaste.",
+    "Un vendeur de quinoa": "Vendeur de quinoa : citadin bio, ton calme et un peu snob, qui perd ses certitudes.",
+    "Père Bernard": "Père Bernard : paysan âgé, bourru, vendeur madré.",
+    "Lemoine": "Adjudant Lemoine : gendarme de la gendarmerie du village, autoritaire et excédé.",
+    "Lebrun": "Lebrun : commerçant ou employé du Panier de Frouch, poli, conciliant.",
+    "Client pressé": "Client pressé : adulte stressé, voix agacée qui monte.",
+    "Client": "Client : voix de l'autre côté d'une porte, étouffée.",
+    "Mme Hubert": "Mme Hubert : dame bavarde, voix aiguë, intarissable sur sa hanche.",
+    "Garde-barrière": "Garde-barrière : homme moustachu, voix qui crie pour chasser les oies.",
+    "Joueur du Picogny": "Joueur du Picogny FC : sportif, voix lancée, ton de vestiaire.",
+    "Le soigneur": "Soigneur : voix paisible, un peu perdue.",
+    "L'arbitre": "Arbitre : voix autoritaire et sifflet, mais dépassée.",
+})
+
+PRONONCIATION = [
+    ("Frouch", "Village fictif de l'Eure : prononcer « frouch » (ou comme écrit), le « ou » long, « ch » de « chat »."),
+    ("Frouch City", "À dire à la française : « Frouch Cité » est une blague, « Frouch Citi » à l'anglaise ; choisir UNE prononciation et la garder."),
+    ("Calva", "Calvados, eau-de-vie de pomme : « calva »."),
+    ("Chouchen", "Hydromel breton : « chou-chenn »."),
+    ("Bosc-Tenney", "Avenue du Bosc-Tenney : « Bosc » comme « bosque », « Tenney » à la française (« Tè-né »)."),
+    ("Pommiers", "Radio Pommiers : « pomm-iers » (comme des pommiers)."),
+    ("Hautefeuille", "Inspectrice Hautefeuille : « Ote-feuille », le h est muet."),
+    ("Clos Fleuri", "Quartier rival : « Clo Fleuri » (le s est muet)."),
+    ("Picogny", "Picogny FC (club de foot) : « Pi-co-gni »."),
+    ("Odette", "Mémé Odette : « O-dette »."),
+    ("Kévin", "Kévin : à la française, accent sur la dernière syllabe."),
+    ("Dylan", "Dylan : à la française (« Di-lan »)."),
+]
+
+CONSIGNES = """# Frouch City — dossier de doublage complet
+
+Ce fichier regroupe **tout le texte parlé et écrit du jeu** (cinématiques, dialogues en jeu, radio, journal, consignes, textes de mission) pour un doublage par IA vocale, avec les consignes de jeu et de production.
+Il est généré automatiquement par `tools/export_dialogues.py` (ne pas l'éditer à la main : modifier les sources `narrative/` et `missions/`, puis relancer le script). Les mêmes données sont en CSV : `dialogues.csv`, `textes_jeu.csv`.
+
+## 1. Consignes pour l'IA vocale
+
+### Le projet
+- **Frouch City** : jeu d'action-aventure en cel-shading dans un village normand (Eure) fictif. Humour « Normandie profonde » : **tendre, jamais méprisant**. Tout est fictif (personnages, commerces, marques).
+- L'histoire se joue **uniquement en solo**. Fil rouge : l'inspectrice Hautefeuille évalue le village pour le Label « Village Enchanté » ; chaque mission est une épreuve involontaire.
+- Langue : **français de France**, avec une couleur normande légère (pas de patois caricatural, pas d'accent forcé sauf indication). Les Bretons ont un accent breton léger et taquin.
+
+### Interprétation
+- Jouer **vivant et comique** : le texte est écrit pour l'oral, les phrases courtes sont des chutes. Ne pas lire à plat.
+- Les personnages sont des **caricatures affectueuses** : exagérer l'intention (colère, panique, gourmandise), jamais la moquerie.
+- Garder **la même voix** pour un personnage dans toutes les missions (voir les fiches, section 2). Les noms multiples d'un même personnage (« Gégé » / « Tonton Gégé », « Parisien » / « Un Parisien »…) = **la même voix**.
+- Le joueur (« **Vous** ») prend la **voix du héros de la mission** (indiqué dans l'en-tête de chaque mission, ex. « Héros : Tonton Gégé »).
+- Les répliques `Kévin Radio` sont des **annonces de radio locale** : ton d'animateur, énergie constante, légère compression radio possible en post-production.
+- Les cris, rires et bruitages écrits (« HONK ! », « CLAC ! », « Meuh. ») sont des **effets** : ne pas les dire sauf si la réplique les contient dans le texte parlé. Les onomatopées notées entre crochets `[ ]` après une réplique sont des **effets sonores séparés** (affichés à l'écran), à ne pas inclure dans l'enregistrement.
+
+### Ce qu'il faut doubler (priorités)
+1. **Cinématiques** et **dialogues en jeu** : toutes les répliques, une par fichier audio.
+2. **Messages radio** (type « message radio ») : voix de Kévin Radio.
+3. **Répliques dans le texte** (phrases entre « » précédées d'un nom) : voix du personnage nommé.
+4. Le **journal de mission**, les **consignes** et les **champs de mission** sont du texte d'interface : à ne doubler **que** pour un narrateur (optionnel, voix neutre et chaleureuse). Ils sont fournis en annexe pour référence.
+
+### Règles de texte
+- Les `%d`, `%s`, `%.1f` sont des valeurs insérées par le jeu (nombres, noms) : **ne pas les lire telles quelles**. Pour un doublage, soit ne pas doubler la ligne, soit la réécrire avec un exemple (ex. « douze bouteilles »).
+- Le texte est déjà en orthographe finale : le lire tel quel. Garder les points de suspension et les points d'exclamation comme indications d'intonation.
+- Un `/` dans un texte de l'annexe marque un saut de ligne.
+
+### Production et nommage des fichiers
+- Un fichier audio **par réplique**, nommé par l'**identifiant** fourni (colonne « id ») : ex. `m01_intro_01.wav`, `m01_barrage_bluff_ok_plan2.wav`, `m01_radio_03.wav`.
+- Format conseillé : WAV 48 kHz mono 16 bits (ou 24 bits), sans musique ni bruit ; **niveau homogène** entre personnages ; 0,2 s de silence au début et 0,4 s à la fin.
+- Durée : les cinématiques durent 3 à 8 s par plan : une réplique ne doit pas dépasser la durée du plan (voir le débit conseillé : 3 à 4 mots par seconde).
+- Fournir une **seconde prise** pour les répliques de plus de 20 mots ou de ton très marqué.
+
+## 2. Personnages et voix
+"""
+
+
+def export_complet(titres, par_mission, compte, textes):
+    md = [CONSIGNES, "| Personnage | Répliques | Voix |", "| --- | ---: | --- |"]
+    for who, n in sorted(compte.items(), key=lambda kv: -kv[1]):
+        md.append(f"| {who} | {n} | {VOIX.get(who, 'voix secondaire, à définir selon le rôle')} |")
+    md += ["", "## 3. Prononciation (à valider)", "", "| Mot | Prononciation |", "| --- | --- |"]
+    for mot, ph in PRONONCIATION:
+        md.append(f"| {mot} | {ph} |")
+    md += ["", "## 4. Sommaire", ""]
+    for m in sorted(par_mission):
+        md.append(f"- [{m.upper()} — {titres.get(m, '')}](#{m}--{re.sub(r'[^a-z0-9]+', '-', titres.get(m, '').lower()).strip('-')})")
+    md += ["", "## 5. Répliques par mission", ""]
+    heros = {}
+    for f in sorted(glob.glob(str(ROOT / "missions/m*.json"))):
+        heros[Path(f).name[:3]] = json.load(open(f, encoding="utf-8")).get("hero", "")
+    for m in sorted(par_mission):
+        md += [f"### {m.upper()} — {titres.get(m, '')}", "", f"Héros (voix de « Vous ») : **{HEROS.get(heros.get(m, ''), '?')}**", ""]
+        cine = par_mission[m]["cine"]
+        if cine:
+            md += ["#### Cinématiques", "", "| id | Moment | Locuteur | Texte |", "| --- | --- | --- | --- |"]
+            for cid, when, i, who, text, ono in cine:
+                md.append(f"| `{cid}_plan{i}` | {when} | **{who}** | {text.replace('|', '/')}" + (f" _[{ono}]_" if ono else "") + " |")
+            md.append("")
+        yarn = par_mission[m]["yarn"]
+        if yarn:
+            md += ["#### Dialogues en jeu", "", "| id | Scène | Locuteur | Texte |", "| --- | --- | --- | --- |"]
+            for node, who, text, lid, ono in yarn:
+                md.append(f"| `{lid or node}` | {node} | **{who}** | {text.replace('|', '/')}" + (f" _[{ono}]_" if ono else "") + " |")
+            md.append("")
+        radio = [r for r in textes if r[0] == m and r[1] == "message radio"]
+        repl = [r for r in textes if r[0] == m and r[1] == "réplique dans le texte"]
+        if radio or repl:
+            md += ["#### Radio et répliques dans les textes de mission", "", "| id | Type | Locuteur | Texte |", "| --- | --- | --- | --- |"]
+            for k, r in enumerate(radio, 1):
+                md.append(f"| `{m}_radio_{k:02d}` | message radio | **Kévin Radio** | {r[4].replace('|', '/')} |")
+            for k, r in enumerate(repl, 1):
+                md.append(f"| `{m}_replique_{k:02d}` | réplique dans le texte | **{r[3]}** | {r[4].replace('|', '/')} |")
+            md.append("")
+    md += ["## 6. Annexe — textes d'interface (référence, non doublés par défaut)", "",
+           "Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s` = valeurs insérées par le jeu.", ""]
+    par = {}
+    for r in textes:
+        if r[1] not in ("message radio", "réplique dans le texte"):
+            par.setdefault(r[0], []).append(r)
+    for m in sorted(par):
+        md += [f"### {m.upper() if m != 'générique' else 'Commun'} — {titres.get(m, '')}", ""]
+        for r in par[m]:
+            md.append(f"- _{r[1]}_ : {r[4]}")
+        md.append("")
+    (OUT / "doublage_complet.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("doublage_complet.md :", len(md), "lignes")
 
 
 def main():
@@ -240,7 +373,8 @@ def main():
         w.writerow(["mission", "source", "reference", "locuteur", "texte", "onomatopee"])
         w.writerows(rows)
     print(f"{len(rows)} répliques, {len(compte)} locuteurs, {len(par_mission)} missions -> {OUT}")
-    export_textes(titres)
+    textes = export_textes(titres)
+    export_complet(titres, par_mission, compte, textes)
 
 
 if __name__ == "__main__":
