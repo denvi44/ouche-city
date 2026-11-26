@@ -270,6 +270,7 @@ def detail(monde, sortie, rng, mare_poi):
                     pose(monde, sortie, "pomme", x + rng.uniform(-1.8, 1.8), z + rng.uniform(-1.8, 1.8), rng, (0.55, 0.85))
 
 
+RETIRES = {"roche", "caillou"}          # rochers et gros cailloux : mal placés sur la carte, retirés du plan (voir `--filtrer`)
 GROS = {"roche", "caillou", "arbre", "buisson", "cloture", "pieu", "pierre"}     # encombrants : tenus à l'écart des lieux de mission
 
 
@@ -309,6 +310,10 @@ def filtrer_lieux(plan: dict, pois: list) -> int:
     retires = 0
     for tile in plan["tiles"].values():
         for cat, lst in tile.items():
+            if cat in RETIRES:
+                retires += len(lst)
+                tile[cat] = []
+                continue
             zone = pg if cat in GROS else pt
             gardes = [e for e in lst if not zone.contains(Point(e[0], e[1])) and not (cat in GROS and pt.contains(Point(e[0], e[1])))]
             retires += len(lst) - len(gardes)

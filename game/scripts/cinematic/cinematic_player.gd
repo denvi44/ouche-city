@@ -128,18 +128,22 @@ const CLOSE_SPLIT := 0.4
 
 ## Gros plan sur celui qui parle : visage plein cadre, trois quarts, léger travelling avant. `cam0` : caméra du début du plan. Null pendant la
 ## partie « plan d'ensemble » (un plan lointain montre d'abord le lieu, puis se resserre sur l'orateur).
-static func closeup_state(u: float, spot: Vector3, cam0: Vector3) -> Variant:
+static func closeup_state(u: float, spot: Vector3, cam0: Vector3, variant := 0) -> Variant:
 	var d := Vector2(cam0.x - spot.x, cam0.z - spot.z)
 	var split := CLOSE_SPLIT if d.length() > CLOSE_FAR else 0.0
 	if u < split:
 		return null
 	var k := smooth((u - split) / maxf(1.0 - split, 0.01))
 	d = d.normalized() if d.length() > 0.5 else Vector2(0.0, 1.0)
-	var side := Vector2(-d.y, d.x)
+	var lat := Vector2(-d.y, d.x)
+	# Cadrage : le visage tombe au tiers de l'image (pas pile au centre), vu de trois quarts ; d'un plan à l'autre le côté alterne (champ / contrechamp),
+	# la caméra monte ou descend un peu, et pousse lentement vers l'orateur.
+	var s := 1.0 if variant % 2 == 0 else -1.0
 	var head := spot + Vector3(0, 1.6, 0)
-	var dist := lerpf(2.6, 1.9, k)
-	var cam := head + Vector3(d.x, 0.0, d.y) * dist + Vector3(side.x, 0.05, side.y) * 0.4
-	return {"cam": cam, "look": head + Vector3(0, -0.04, 0), "fov": 36.0}
+	var dist := lerpf(2.4, 1.9, k)
+	var cam := head + Vector3(d.x, 0.0, d.y) * dist + Vector3(lat.x, 0.0, lat.y) * (-0.75 * s) + Vector3(0, 0.14 * s, 0)
+	var look := head + Vector3(lat.x, 0.0, lat.y) * (0.45 * s) + Vector3(0, -0.04, 0)
+	return {"cam": cam, "look": look, "fov": 36.0}
 
 
 static func smooth(u: float) -> float:
@@ -396,9 +400,9 @@ func _apply(u: float) -> void:
 	if st == null:
 		return
 	if _actors.size() > 0 and is_instance_valid(_actors[0]):
-		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3))
+		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot)
 		if cu != null:
-			var head: Vector3 = cu.look
+			var head: Vector3 = (_actors[0] as Node3D).global_position + Vector3(0, 1.6, 0)      # le rayon part du visage, pas du point visé (décalé au tiers)
 			var hit := _cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, cu.cam))
 			if not hit.is_empty():                 # un mur ou une camionnette entre le visage et la caméra : on la rapproche (jamais à l'intérieur)
 				var dist: float = maxf(head.distance_to(hit.position) - 0.25, 0.9)
