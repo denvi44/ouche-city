@@ -310,6 +310,106 @@ def export_complet(titres, par_mission, compte, textes):
     print("doublage_complet.md :", len(md), "lignes")
 
 
+# --- Blocs de 30 secondes maximum (les IA vocales ne prennent pas de longs textes) -----------------------------------------------------------------------------
+MOTS_PAR_SEC = 2.6        # débit moyen d'une diction expressive en français (≈ 155 mots/min)
+PAUSE_REPLIQUE = 0.4      # silence entre deux répliques (s)
+BLOC_MAX = 30.0
+
+
+def duree(texte: str) -> float:
+    return len(re.findall(r"\w[\w'’-]*", texte)) / MOTS_PAR_SEC + PAUSE_REPLIQUE
+
+
+def lignes_voix(par_mission, textes):
+    """Toutes les répliques à doubler, dans l'ordre de jeu : (mission, scène, id, locuteur, texte). Les textes à valeurs insérées (%d, %s) sont écartés."""
+    out, ecartees = [], 0
+    for m in sorted(par_mission):
+        for cid, when, i, who, text, ono in par_mission[m]["cine"]:
+            out.append((m, cid, f"{cid}_plan{i}", who, text))
+        for node, who, text, lid, ono in par_mission[m]["yarn"]:
+            out.append((m, node, lid or node, who, text))
+        radio = [r for r in textes if r[0] == m and r[1] == "message radio"]
+        repl = [r for r in textes if r[0] == m and r[1] == "réplique dans le texte"]
+        for k, r in enumerate(radio, 1):
+            if "%" in r[4]:
+                ecartees += 1
+                continue
+            out.append((m, "radio", f"{m}_radio_{k:02d}", "Kévin Radio", r[4]))
+        for k, r in enumerate(repl, 1):
+            if "%" in r[4]:
+                ecartees += 1
+                continue
+            out.append((m, "répliques", f"{m}_replique_{k:02d}", r[3], r[4]))
+    return out, ecartees
+
+
+def export_blocs(titres, lignes, ecartees):
+    import shutil
+    dossier = OUT / "blocs"
+    if dossier.exists():
+        shutil.rmtree(dossier)
+    dossier.mkdir(parents=True)
+    blocs = []                      # [(num_global, mission, [lignes], durée)]
+    for m in sorted({l[0] for l in lignes}):
+        cur, d = [], 0.0
+        ls = [x for x in lignes if x[0] == m]
+        scenes = []                         # scènes consécutives : une scène courte n'est jamais coupée entre deux blocs
+        for l in ls:
+            if scenes and scenes[-1][0] == l[1]:
+                scenes[-1][1].append(l)
+            else:
+                scenes.append((l[1], [l]))
+        for _, sl in scenes:
+            ds = sum(duree(x[4]) for x in sl)
+            if ds <= BLOC_MAX:
+                if cur and d + ds > BLOC_MAX:
+                    blocs.append((m, cur, d))
+                    cur, d = [], 0.0
+                cur += sl
+                d += ds
+            else:                           # scène plus longue que 30 s : on la coupe entre deux répliques
+                for x in sl:
+                    dl = duree(x[4])
+                    if cur and d + dl > BLOC_MAX:
+                        blocs.append((m, cur, d))
+                        cur, d = [], 0.0
+                    cur.append(x)
+                    d += dl
+        if cur:
+            blocs.append((m, cur, d))
+    md = ["# Frouch City — doublage en blocs de 30 secondes maximum", "",
+          f"{sum(len(b[1]) for b in blocs)} répliques découpées en **{len(blocs)} blocs** de 30 s au plus (durée estimée : {MOTS_PAR_SEC} mots/s + {PAUSE_REPLIQUE} s entre répliques ; vérifier à l'écoute). Une réplique n'est jamais coupée en deux ; un bloc ne mélange jamais deux missions.",
+          "Chaque bloc donne le **texte à coller** dans l'IA (locuteur : texte) et la liste des **identifiants** de fichiers audio. Les mêmes blocs sont aussi en fichiers `.txt` séparés dans `docs/doublage/blocs/` (un fichier = un bloc).",
+          f"Écartées ({ecartees}) : les messages dont le texte contient une valeur insérée par le jeu (`%d`, `%s`). Voir `doublage_complet.md` pour les consignes de voix, la prononciation et les textes d'interface.", ""]
+    idx = [("bloc", "mission", "duree_estimee_s", "id", "locuteur", "texte")]
+    par_m = {}
+    for m, cur, d in blocs:
+        par_m.setdefault(m, []).append((cur, d))
+    for m in sorted(par_m):
+        md += [f"## {m.upper()} — {titres.get(m, '')}", ""]
+        for k, (cur, d) in enumerate(par_m[m], 1):
+            bid = f"{m.upper()}-{k:02d}"
+            scenes = []
+            for l in cur:
+                if l[1] not in scenes:
+                    scenes.append(l[1])
+            nb_mots = sum(len(re.findall(r"\w+", l[4])) for l in cur)
+            md += [f"### Bloc {bid} — ≈ {d:.0f} s, {nb_mots} mots", "", f"Scènes : {', '.join(scenes)}", "", "```text"]
+            txt = []
+            for l in cur:
+                md.append(f"{l[3]} : {l[4]}")
+                txt.append(f"{l[3]} : {l[4]}")
+                idx.append((bid, m, f"{d:.1f}", l[2], l[3], l[4]))
+            md += ["```", "", "Identifiants : " + ", ".join(f"`{l[2]}` ({l[3]})" for l in cur), ""]
+            (dossier / f"{bid}.txt").write_text("\n".join(txt) + "\n", encoding="utf-8")
+    (OUT / "doublage_blocs_30s.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    with open(OUT / "doublage_blocs_30s.csv", "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerows(idx)
+    shutil.make_archive(str(OUT / "blocs_30s"), "zip", dossier)
+    longues = [l for b in blocs for l in b[1] if duree(l[4]) > BLOC_MAX]
+    print(f"{len(blocs)} blocs de 30 s max ({len(longues)} réplique(s) seule(s) > 30 s), {ecartees} écartées -> doublage_blocs_30s.md, blocs/, blocs_30s.zip")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     titres = {}
@@ -375,6 +475,8 @@ def main():
     print(f"{len(rows)} répliques, {len(compte)} locuteurs, {len(par_mission)} missions -> {OUT}")
     textes = export_textes(titres)
     export_complet(titres, par_mission, compte, textes)
+    lignes, ecartees = lignes_voix(par_mission, textes)
+    export_blocs(titres, lignes, ecartees)
 
 
 if __name__ == "__main__":
