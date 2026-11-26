@@ -1,0 +1,646 @@
+mission,type,source,locuteur,texte
+générique,journal de mission,mission_generic.gd,,%s a franchi la ligne !
+générique,journal de mission,mission_generic.gd,,%s livré (%d/%d).
+générique,journal de mission,mission_generic.gd,,%s monte dans le tracteur.
+générique,journal de mission,mission_generic.gd,,Décollage en formation de guerre aérienne !
+générique,journal de mission,mission_generic.gd,,L'usine se met à couler… %d %%
+générique,journal de mission,mission_generic.gd,,Le temps est écoulé.
+générique,journal de mission,mission_generic.gd,,Mission accomplie : %d erreur(s).
+générique,journal de mission,mission_generic.gd,,Pas assez au rythme.
+générique,journal de mission,mission_generic.gd,,Plus de fientes : l'usine tient encore debout.
+générique,journal de mission,mission_generic.gd,,Plus de munitions.
+générique,journal de mission,mission_generic.gd,,Raté…
+générique,journal de mission,mission_generic.gd,,Retournez à la fronde : c'est le soutien-gorge rose qui lance les pastèques !
+générique,journal de mission,mission_generic.gd,,Trop d'erreurs : la mission est ratée.
+générique,journal de mission,mission_generic.gd,,Trop de passages : la mission est ratée.
+générique,journal de mission,mission_generic.gd,,Vous franchissez la ligne en %s position sur %d !
+m01,carton de cinématique (subtitle),m01_bridge,,Chapitre 2 · Tuning du samedi soir
+m01,carton de cinématique (subtitle),m01_intro,,Samedi · 17 h 00 · Frouch
+m01,carton de cinématique (title),m01_bridge,,À suivre…
+m01,carton de cinématique (title),m01_intro,,Le Calva de Tonton Gégé
+m01,consigne (objectif),mission_m01.gd,,"Barrage de gendarmes ! %s. Décision dans %d s, sinon Ginette s'en charge."
+m01,consigne (objectif),mission_m01.gd,,"Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Suivez les chevrons jaunes : les checkpoints dans l'ordre (%d/%d passés), puis le barrage du Bosc-Tenney ; le stand du Comité est juste derrière."
+m01,consigne (objectif),mission_m01.gd,,Dernier checkpoint passé : le barrage de l'avenue du Bosc-Tenney est droit devant. Doucement !
+m01,consigne (objectif),mission_m01.gd,,Le barrage : on discute avec le gendarme…
+m01,consigne (objectif),mission_m01.gd,,"Le barrage est ouvert. Le stand du Comité des fêtes est juste après, sur la même avenue : déchargez les bouteilles."
+m01,consigne (objectif),mission_m01.gd,,Mission accomplie.
+m01,consigne (objectif),mission_m01.gd,,Mission échouée.
+m01,consigne (objectif),mission_m01.gd,,"Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d."
+m01,message radio,mission_m01.gd,Kévin Radio,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
+m01,message radio,mission_m01.gd,Kévin Radio,"Dernier checkpoint ! Le barrage est devant vous, doucement."
+m01,message radio,mission_m01.gd,Kévin Radio,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
+m01,message radio,mission_m01.gd,Kévin Radio,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
+m01,message radio,mission_m01.gd,Kévin Radio,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
+m01,message radio,mission_m01.gd,Kévin Radio,Plus que trois minutes avant la fin de la foire !
+m01,message radio,mission_m01.gd,Kévin Radio,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
+m01,message radio,mission_m01.gd,Kévin Radio,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
+m01,message radio,mission_m01.gd,Kévin Radio,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
+m01,message radio,mission_m01.gd,Kévin Radio,Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.
+m01,message radio,mission_m01.gd,Kévin Radio,Vous passez à contresens : refaites le checkpoint %d dans le bon sens !
+m01,journal de mission,mission_m01.gd,,%s prend une caisse (%s).
+m01,journal de mission,mission_m01.gd,,Aïe ! %d bouteille%s cassée%s (choc à %d km/h).
+m01,journal de mission,mission_m01.gd,,Barrage ! [1] Bluffer · [2] Contourner (+%d s) · [3] Diversion de Kévin. Décidez vite.
+m01,journal de mission,mission_m01.gd,,C'est parti : %d bouteilles de calva à livrer à la foire !
+m01,journal de mission,mission_m01.gd,,Caisse chargée : %d bouteilles à bord.
+m01,journal de mission,mission_m01.gd,,Checkpoint %d/%d franchi.
+m01,journal de mission,mission_m01.gd,,Dernier checkpoint passé : le barrage est droit devant.
+m01,journal de mission,mission_m01.gd,,"Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser."
+m01,journal de mission,mission_m01.gd,,Détour par les chemins de terre : +%d s au compteur.
+m01,journal de mission,mission_m01.gd,,"Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »"
+m01,journal de mission,mission_m01.gd,,Kévin Radio : 
+m01,journal de mission,mission_m01.gd,,Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !
+m01,journal de mission,mission_m01.gd,,Le tracteur tourne dans un champ : la route est libre.
+m01,journal de mission,mission_m01.gd,,Les vaches ont dégagé la route. Bonne continuation !
+m01,journal de mission,mission_m01.gd,,Livré ! %d bouteilles au stand du Comité des fêtes. Médaille : %s. +%d €.
+m01,journal de mission,mission_m01.gd,,"Nid-de-poule : vous passez doucement, rien de cassé."
+m01,journal de mission,mission_m01.gd,,Nid-de-poule à %d km/h : %d bouteille%s de moins !
+m01,journal de mission,mission_m01.gd,,Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.
+m01,journal de mission,mission_m01.gd,,Personne ne dit rien : Ginette prend la parole.
+m01,journal de mission,mission_m01.gd,,Personne ne dit rien : on contourne par les chemins.
+m01,journal de mission,mission_m01.gd,,Pouet pouet !
+m01,journal de mission,mission_m01.gd,,Raté ! Le gendarme « goûte pour vérifier » : %d bouteilles saisies.
+m01,journal de mission,mission_m01.gd,,Tout est chargé. Cap sur le barrage de l'avenue du Bosc-Tenney !
+m01,journal de mission,mission_m01.gd,,"Un tracteur s'engage sur la route, devant vous. Doublez prudemment… ou prenez votre mal en patience."
+m01,journal de mission,mission_m01.gd,,"Vous tentez le bluff, sans Ginette pour amadouer le gendarme…"
+m01,journal de mission,mission_m01.gd,,Ça passe : le gendarme lève la barrière en souriant.
+m01,réplique dans le texte,mission_m01.gd,Ginette,"Bonjour mon p'tit gars, c'est pour la bonne cause !"
+m02,carton de cinématique (subtitle),m02_bridge,,Chapitre 3 · Battle de sono
+m02,carton de cinématique (subtitle),m02_intro,,Samedi · 19 h 00 · le garage de Kévin
+m02,carton de cinématique (title),m02_bridge,,À suivre…
+m02,carton de cinématique (title),m02_intro,,Tuning du samedi soir
+m02,consigne (objectif),mission_m02.gd,,400 m ! Turbo [Maj] quand le moteur est lancé (%s).
+m02,consigne (objectif),mission_m02.gd,,"Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 60 km/h !"
+m02,consigne (objectif),mission_m02.gd,,"Jury passé (%d/%d). Rendez-vous sur la ligne de départ du drag : E pour lancer. Turbo : Maj (une seule fois, moteur lancé !)."
+m02,consigne (objectif),mission_m02.gd,,Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d).
+m02,consigne (objectif),mission_m02.gd,,Prêt ? %d…
+m02,consigne (objectif),mission_m02.gd,,Samedi soir raté.
+m02,consigne (objectif),mission_m02.gd,,Samedi soir terminé.
+m02,consigne (objectif),mission_m02.gd,,"Trouvez %d pièces avant 22 h : la casse (furtif, gratuit), l'annonce (marchandage), Auto Bling 27 (cher) ou la cour de Dylan (volé). Puis direction le garage de Kévin."
+m02,journal de mission,mission_m02.gd,,%d…
+m02,journal de mission,mission_m02.gd,,%s : « Tope là ! » Pot d'échappement acheté %d €.
+m02,journal de mission,mission_m02.gd,,%s embarque les néons de Dylan ! Recherché niveau 1 : la gendarmerie rôde. Dylan reconnaîtra ses pièces.
+m02,journal de mission,mission_m02.gd,,%s fouille la casse en silence…
+m02,journal de mission,mission_m02.gd,,%s monté%s : %s.
+m02,journal de mission,mission_m02.gd,,%s n'a pas de quoi offrir %d €.
+m02,journal de mission,mission_m02.gd,,Achat chez Auto Bling 27 : %s pour %d €.
+m02,journal de mission,mission_m02.gd,,Bingo : un jeu de jantes presque neuves dans la casse ! Personne ne vous a vu.
+m02,journal de mission,mission_m02.gd,,FLASH ! %d km/h au radar : amende de %d €.
+m02,journal de mission,mission_m02.gd,,"Il est 22 h : le samedi soir est fini, la Fusée reste au garage."
+m02,journal de mission,mission_m02.gd,,Kévin déroule le cric : %d pièces à monter. Appuyez quand le curseur est dans la zone verte !
+m02,journal de mission,mission_m02.gd,,"La Fusée est prête ! Essai routier : passez tous les points de contrôle, et levez le pied devant le radar."
+m02,journal de mission,mission_m02.gd,,La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.
+m02,journal de mission,mission_m02.gd,,La gendarmerie vous a oublié (recherché : 0).
+m02,journal de mission,mission_m02.gd,,"Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s"
+m02,journal de mission,mission_m02.gd,,"Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)"
+m02,journal de mission,mission_m02.gd,,Les moteurs rugissent ! Départ dans 3…
+m02,journal de mission,mission_m02.gd,,PARTEZ !
+m02,journal de mission,mission_m02.gd,,Perdu : Dylan passe en premier. Mais la Fusée a été présentée !
+m02,journal de mission,mission_m02.gd,,"Place au drag : rendez-vous sur la ligne de départ, 400 m contre Dylan. Un seul turbo, à lancer quand le moteur est lancé !"
+m02,journal de mission,mission_m02.gd,,Point de contrôle %d/%d franchi.
+m02,journal de mission,mission_m02.gd,,Raté ! %s monté de travers (−%d point au jury).
+m02,journal de mission,mission_m02.gd,,"Samedi, 18 h 30. Budget : %d € (400 € + vos gains précédents). Trouvez %d pièces avant 22 h !"
+m02,journal de mission,mission_m02.gd,,TURBO ! Accrochez-vous !
+m02,journal de mission,mission_m02.gd,,TURBO TROP TÔT ! Le moteur a surchauffé : plus que %d km/h.
+m02,journal de mission,mission_m02.gd,,"Trop cher : %s coûte %d €, il vous reste %d €."
+m02,journal de mission,mission_m02.gd,,"VICTOIRE ! Vous passez la ligne en %.1f s, Dylan est derrière."
+m02,journal de mission,mission_m02.gd,,Vous avez déjà : %s.
+m02,réplique dans le texte,mission_m02.gd,Le père Bernard,"Pour ce prix-là, je le garde !"
+m03,carton de cinématique (subtitle),m03_bridge,,Chapitre 4 · Le méchoui de la Saint-Jean
+m03,carton de cinématique (subtitle),m03_intro,,Dimanche · 14 h 00 · lotissement des Pommiers
+m03,carton de cinématique (title),m03_bridge,,À suivre…
+m03,carton de cinématique (title),m03_intro,,Battle de sono
+m03,consigne (objectif),mission_m03.gd,,"Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (Retour au menu, puis Continuer)."
+m03,consigne (objectif),mission_m03.gd,,Battle perdue.
+m03,consigne (objectif),mission_m03.gd,,"Les gendarmes sont là : répondez (touches 1 à 3), %d s !"
+m03,consigne (objectif),mission_m03.gd,,Manche %d terminée. Prochaine manche dans %d s.
+m03,consigne (objectif),mission_m03.gd,,Manche %d — allez à la sono (marqueur « Votre sono ») et préparez-vous : appuyez sur la flèche qui arrive (← ↓ ↑ →) quand elle touche la ligne. Début dans %d…
+m03,consigne (objectif),mission_m03.gd,,Manche %d — montez sur la scène (marqueur « Votre sono ») : le rythme démarre dès que vous y êtes. Flèches ← ↓ ↑ → pour jouer.
+m03,consigne (objectif),mission_m03.gd,,Rassemblez le matériel avant la nuit (%s) : %s.
+m03,consigne (objectif),mission_m03.gd,,"Restez près de la sono et appuyez sur la flèche du clavier (← ↓ ↑ →) qui touche la ligne, à chaque coup de grosse caisse.%s"
+m03,journal de mission,mission_m03.gd,,%s déjoue le sabotage !
+m03,journal de mission,mission_m03.gd,,%s prend %s.
+m03,journal de mission,mission_m03.gd,,"Barbecue : les gendarmes se resservent de merguez, la nuisance retombe."
+m03,journal de mission,mission_m03.gd,,Ginette tient les portes : +%d points d'ambiance.
+m03,journal de mission,mission_m03.gd,,Le Clos Fleuri est accusé à tort : les gendarmes filent chez eux.
+m03,journal de mission,mission_m03.gd,,"Le Clos Fleuri l'emporte : demain, il faudra faire plus fort."
+m03,journal de mission,mission_m03.gd,,Le son est coupé : rebranchez la rallonge !
+m03,journal de mission,mission_m03.gd,,"Lemoine, le voisin, débarque : Ginette le retient à la porte."
+m03,journal de mission,mission_m03.gd,,"Lemoine, le voisin, débarque en robe de chambre (+8 % de nuisance)."
+m03,journal de mission,mission_m03.gd,,Les gendarmes arrivent (nuisance %d %%) !
+m03,journal de mission,mission_m03.gd,,Les gendarmes n'ont pas eu de réponse : ils notent le tapage (+10 %).
+m03,journal de mission,mission_m03.gd,,Manche %d : %s (%d à %d).
+m03,journal de mission,mission_m03.gd,,Manche %d/%d.
+m03,journal de mission,mission_m03.gd,,Merguez pour tout le monde : la foule applaudit (+3 points).
+m03,journal de mission,mission_m03.gd,,Montez sur la scène (repère « Votre sono ») : le rythme démarre dès que vous y êtes.
+m03,journal de mission,mission_m03.gd,,Personne ne vous croit : « C'est bien chez vous que ça fait du bruit ! »
+m03,journal de mission,mission_m03.gd,,Sabotage réussi : %s
+m03,journal de mission,mission_m03.gd,,"Samedi soir. Rassemblez le caisson, la rallonge et le groupe électrogène : 5 minutes !"
+m03,journal de mission,mission_m03.gd,,Sur scène : le rythme démarre !
+m03,journal de mission,mission_m03.gd,,Tout le matériel est là : la sono des Pommiers est montée. À vous la première manche !
+m03,journal de mission,mission_m03.gd,,VICTOIRE ! Le Clos Fleuri range ses enceintes. %s
+m03,réplique dans le texte,mission_m03.gd,Personne,C'est bien chez vous que ça fait du bruit !
+m04,carton de cinématique (subtitle),m04_bridge,,Chapitre 5 · Les vaches sont de sortie
+m04,carton de cinématique (subtitle),m04_intro,,Lundi · 18 h 00 · la place de la fête
+m04,carton de cinématique (title),m04_bridge,,À suivre…
+m04,carton de cinématique (title),m04_intro,,Le méchoui de la Saint-Jean
+m04,consigne (objectif),mission_m04.gd,,Allumez le bûcher de la Saint-Jean (près de la lueur rouge).
+m04,consigne (objectif),mission_m04.gd,,Fête ratée.
+m04,consigne (objectif),mission_m04.gd,,Fête terminée.
+m04,consigne (objectif),mission_m04.gd,,Rapportez le matériel du méchoui (%s) : %s.
+m04,consigne (objectif),mission_m04.gd,,"Servez les huit assiettes (%s) : prenez-les au foyer, portez-les aux tables."
+m04,consigne (objectif),mission_m04.gd,,"Tenez le feu dans la zone ▒ en attisant (E répété) : trop froid, ça ne cuit pas ; trop chaud, ça brûle. Chassez les chiens !"
+m04,journal de mission,mission_m04.gd,,%s allume le bûcher : le feu d'artifice éclate !
+m04,journal de mission,mission_m04.gd,,%s chasse le chien !
+m04,journal de mission,mission_m04.gd,,%s prend %s.
+m04,journal de mission,mission_m04.gd,,%s prend une assiette de méchoui.
+m04,journal de mission,mission_m04.gd,,%s sert la table %d.
+m04,journal de mission,mission_m04.gd,,Kévin chasse le chien !
+m04,journal de mission,mission_m04.gd,,"L'agneau est doré ! Huit assiettes à servir aux quatre tables, vite !"
+m04,journal de mission,mission_m04.gd,,Satisfaction du village : %d %%. Le Comité des fêtes fera mieux l'an prochain.
+m04,journal de mission,mission_m04.gd,,Satisfaction du village : %d %%. Médaille : %s.
+m04,journal de mission,mission_m04.gd,,"Tout est là : la broche est montée, le charbon rougeoie. Attisez, il faut tenir le feu !"
+m04,journal de mission,mission_m04.gd,,Un chien errant flaire le méchoui !
+m04,journal de mission,mission_m04.gd,,Un chien file avec un gigot ! (%d/%d perdus)
+m04,journal de mission,mission_m04.gd,,"Veille de la Saint-Jean. Rapportez l'agneau, la broche et le charbon : 4 minutes !"
+m04,mission (summary),m04_mechoui_saint_jean.json,,"Le Comité des fêtes compte sur vous : un agneau à la broche pour huit convives, le feu de la Saint-Jean à allumer, et des chiens du quartier qui ont flairé la bonne affaire."
+m05,carton de cinématique (subtitle),m05_bridge,,Chapitre 6 · Les courses de 8 h
+m05,carton de cinématique (subtitle),m05_intro,,Mardi · 4 h 00 · la ferme de Mémé Odette
+m05,carton de cinématique (title),m05_bridge,,À suivre…
+m05,carton de cinématique (title),m05_intro,,Les vaches sont de sortie
+m05,consigne (objectif),mission_m05.gd,,Les vaches courent toujours.
+m05,consigne (objectif),mission_m05.gd,,Les vaches sont rentrées.
+m05,consigne (objectif),mission_m05.gd,,"Rabattez les vaches dans l'enclos : elles fuient les gens, placez-vous derrière elles. Sifflez (E) pour les pousser de loin."
+m05,consigne (objectif),mission_m05.gd,,Toutes les vaches sont dedans : fermez la barrière de l'enclos !
+m05,journal de mission,mission_m05.gd,,%d vache(s) sur %d à l'abri : %s.
+m05,journal de mission,mission_m05.gd,,%s est dans l'enclos ! (%d/%d)
+m05,journal de mission,mission_m05.gd,,%s ferme la barrière.
+m05,journal de mission,mission_m05.gd,,Le laitier arrive : le temps est écoulé.
+m05,journal de mission,mission_m05.gd,,Les huit vaches sont rentrées ! Fermez la barrière avant qu'elles ne changent d'avis.
+m05,journal de mission,mission_m05.gd,,Quatre heures du matin : la barrière de Mémé Odette est restée ouverte ! Rabattez les huit vaches dans l'enclos.
+m05,journal de mission,mission_m05.gd,,Seulement %d vache(s) sur %d : Mémé Odette ira chercher les autres en pantoufles.
+m05,mission (summary),m05_vaches_en_goguette.json,,"Au petit matin, la barrière de Mémé Odette est restée ouverte : huit vaches normandes se promènent dans le pré. Il faut les rabattre dans l'enclos avant que le laitier ne passe."
+m06,carton de cinématique (subtitle),m06_bridge,,Chapitre 7 · Le jus de pomme de Tonton Gégé
+m06,carton de cinématique (subtitle),m06_intro,,Mardi · 8 h 00 · Le Panier de Frouch
+m06,carton de cinématique (title),m06_bridge,,À suivre…
+m06,carton de cinématique (title),m06_intro,,Les courses de 8 h
+m06,consigne (objectif),mission_m06.gd,,"Comptez la monnaie : E quand le curseur est dans la zone ▒. Prenez votre temps (la file, un peu moins)."
+m06,consigne (objectif),mission_m06.gd,,Courses ratées.
+m06,consigne (objectif),mission_m06.gd,,Courses terminées.
+m06,consigne (objectif),mission_m06.gd,,"Le cabas est plein : passez en caisse (à droite, caisse 2)."
+m06,consigne (objectif),mission_m06.gd,,Liste de courses : %s.
+m06,consigne (objectif),mission_m06.gd,,Sortez du magasin : la porte automatique vous attend.
+m06,journal de mission,mission_m06.gd,,"%s : « Après vous, je vous en prie ! » La file s'écoule."
+m06,journal de mission,mission_m06.gd,,%s lit l'étiquette : « Sans conservateurs… »
+m06,journal de mission,mission_m06.gd,,"Caisse 2 : Josette vous sourit. Il vous faut 17,43 € en petite monnaie."
+m06,journal de mission,mission_m06.gd,,Dans le cabas : %s (%d/%d).
+m06,journal de mission,mission_m06.gd,,"Huit heures. Le Panier de Frouch ouvre ses portes. Six articles sur la liste, deux kilomètres à l'heure : prenez votre temps."
+m06,journal de mission,mission_m06.gd,,Il est %s quand vous sortez : le magasin a fermé pour la pause de midi.
+m06,journal de mission,mission_m06.gd,,"Mme Hubert : « Ah, mais c'est vous ! Je vous raconte pour ma hanche… »"
+m06,journal de mission,mission_m06.gd,,Payé ! Josette tamponne le ticket. Dirigez-vous vers la sortie.
+m06,journal de mission,mission_m06.gd,,"Pièce %d/%d : « Voilà, voilà. »"
+m06,journal de mission,mission_m06.gd,,"Sortie du magasin à %s : %s. %d incident(s), %d « Après vous »."
+m06,journal de mission,mission_m06.gd,,"Un client : « Dites donc, vous allez bouger ?! » (incident %d/%d, +%d s)"
+m06,journal de mission,mission_m06.gd,,"« Ah non, pas cette pièce-là… » Elle fouille encore dans son porte-monnaie (+%d s)."
+m06,journal de mission,mission_m06.gd,,"« Bon, faut que j'y aille ! » Mme Hubert est vexée pour trois minutes."
+m06,mission (summary),m06_courses_de_8h.json,,"Huit heures, ouverture du Panier de Frouch. Vous avez six articles sur votre liste, un cabas à roulettes et toute la patience du monde. Les autres clients, eux, ont un train à prendre. Vous avancez à 2 à l'heure : la file derrière vous aussi."
+m06,réplique dans le texte,mission_m06.gd,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
+m06,réplique dans le texte,mission_m06.gd,Pièce,"Voilà, voilà."
+m06,réplique dans le texte,mission_m06.gd,Un,"Dites donc, vous allez bouger ?!"
+m07,carton de cinématique (subtitle),m07_bridge,,Chapitre 8 · Les oies font grève
+m07,carton de cinématique (subtitle),m07_intro,,Mercredi · 16 h 00 · la fête de la pomme
+m07,carton de cinématique (title),m07_bridge,,À suivre…
+m07,carton de cinématique (title),m07_intro,,Le jus de pomme de Tonton Gégé
+m07,consigne (objectif),mission_m07.gd,,Accident.
+m07,consigne (objectif),mission_m07.gd,,Courez aux toilettes publiques (flèche) avant l'accident ! Serrez (E) si ça devient trop dur.
+m07,consigne (objectif),mission_m07.gd,,Soulagement.
+m07,consigne (objectif),mission_m07.gd,,"Trop de monde aux toilettes publiques : rentrez chez vous (flèche : la maison, là-bas) avant l'accident. Courez, serrez (E)."
+m07,journal de mission,mission_m07.gd,,%s n'a pas tenu. PRRRRRT ! On fera comme si de rien n'était (le voisin a tout vu).
+m07,journal de mission,mission_m07.gd,,"%s ouvre la porte, fonce, et… AAAAAH. Sauvé !"
+m07,journal de mission,mission_m07.gd,,Chez vous avec %d %% de pression : %s.
+m07,journal de mission,mission_m07.gd,,"Fête de la pomme, seize heures. Le jus de Gégé était « un peu vif » : ça gargouille. Vite, aux toilettes publiques, juste là-bas !"
+m07,journal de mission,mission_m07.gd,,Ginette : « J'ai la clé ! » Elle ouvre la porte à la volée.
+m07,journal de mission,mission_m07.gd,,"Kévin occupe Mme Hubert : « Dites donc, ma tante, vous avez vu mon fanion ? » Vous passez."
+m07,journal de mission,mission_m07.gd,,"La clé était sous le pot de fleurs, évidemment. La porte s'ouvre !"
+m07,journal de mission,mission_m07.gd,,Le chien du portail aboie : sursaut ! (+%d %%)
+m07,journal de mission,mission_m07.gd,,"Le temps est écoulé : la nuit tombe sur la fête de la pomme, et sur vos bonnes résolutions. PRRRT."
+m07,journal de mission,mission_m07.gd,,Les muscles lâchent ! Impossible de serrer pendant %d s.
+m07,journal de mission,mission_m07.gd,,"Mme Hubert : « Ah, mais c'est vous ! Je vous raconte pour ma hanche… »"
+m07,journal de mission,mission_m07.gd,,"Soulagé aux toilettes publiques : médaille de bronze, mais la dignité est sauve."
+m07,journal de mission,mission_m07.gd,,"Toilettes publiques : « Occupé ! » Il y a encore la queue, tout le village a bu le même jus…"
+m07,journal de mission,mission_m07.gd,,"Toujours trop de monde, la queue n'avance pas : il va falloir rentrer chez vous, vite !"
+m07,journal de mission,mission_m07.gd,,"« Bon, faut que j'y aille ! » Mme Hubert est vexée."
+m07,mission (summary),m07_jus_de_pomme.json,,"Fête de la pomme, seize heures. Le jus « maison » de Tonton Gégé était un peu vif : ça gargouille, ça se tord. D'abord, courez aux toilettes publiques… où il y a trop de monde et encore la queue. Alors, seulement alors, il faut rentrer chez vous, tout là-bas, au bout de la rue. Courez, serrez, négociez avec Mme Hubert, et ne vous faites surtout pas dessus."
+m07,réplique dans le texte,mission_m07.gd,Ginette,J'ai la clé !
+m07,réplique dans le texte,mission_m07.gd,Kévin,"Dites donc, ma tante, vous avez vu mon fanion ?"
+m07,réplique dans le texte,mission_m07.gd,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
+m07,réplique dans le texte,mission_m07.gd,Toilettes,Occupé !
+m08,carton de cinématique (subtitle),m08_epilogue,,Fin de la première saison · merci à tout le village
+m08,carton de cinématique (subtitle),m08_intro,,Vendredi · 17 h 00 · la mare de Mémé Odette
+m08,carton de cinématique (title),m08_epilogue,,Frouch City
+m08,carton de cinématique (title),m08_intro,,Les oies font grève
+m08,consigne (objectif),mission_m08.gd,,"Le train arrive : installez les oies sur la voie, devant lui !"
+m08,consigne (objectif),mission_m08.gd,,Le train est arrêté : gardez au moins %d oies sur la voie pendant %d s. Criez pour les rassurer et pour faire reculer le garde-barrière !
+m08,consigne (objectif),mission_m08.gd,,Le train est arrêté : les Parisiens descendent.
+m08,consigne (objectif),mission_m08.gd,,Le train est passé.
+m08,consigne (objectif),mission_m08.gd,,"Vous êtes l'oie meneuse : criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée."
+m08,journal de mission,mission_m08.gd,,"Le Train des Vacances de 17 h 42 approche ! Les oies sur la voie, vite !"
+m08,journal de mission,mission_m08.gd,,"Le train est bloqué ! %s Les Parisiens descendent, sortent leurs téléphones et… se laissent attendrir."
+m08,journal de mission,mission_m08.gd,,Le train s'arrête devant les oies ! Tenez la voie pendant %d secondes.
+m08,journal de mission,mission_m08.gd,,Trop peu d'oies pour impressionner le train : il repartira dès qu'on aura le dos tourné.
+m08,journal de mission,mission_m08.gd,,Trop peu d'oies sur la voie : le train redémarre !
+m08,journal de mission,mission_m08.gd,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Rassemblez la basse-cour d'un « HONK ! » et barrez la voie !"
+m08,journal de mission,mission_m08.gd,,"« HONK ! » : le garde-barrière a sursauté, il bat en retraite."
+m08,mission (summary),m08_oies_en_greve.json,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos."
+m09,carton de cinématique (subtitle),m09_epilogue,,Le village tient bon · à suivre
+m09,carton de cinématique (subtitle),m09_intro,,Pluie · beurre salé · camembert
+m09,carton de cinématique (title),m09_epilogue,,Frouch City
+m09,carton de cinématique (title),m09_intro,,Le siège des Bretons
+m09,consigne (objectif),mission_m09.gd,,Feu ! Regardez la fumée verte faire fuir les Bretons.
+m09,consigne (objectif),mission_m09.gd,,Le village est englouti sous le beurre salé.
+m09,consigne (objectif),mission_m09.gd,,Les Bretons sont repartis sous la pluie. Frouch est sauvée.
+m09,consigne (objectif),mission_m09.gd,,Portez votre camembert à la catapulte (marqueur) et chargez-le (E) : %d sur %d.
+m09,consigne (objectif),mission_m09.gd,,"Prenez un camembert à un étal (E), portez-le à la catapulte, chargez-le : %d sur %d. Fuyez les flaques de beurre !"
+m09,journal de mission,mission_m09.gd,,%s prend un camembert.
+m09,journal de mission,mission_m09.gd,,Camembert chargé : %d sur %d.
+m09,journal de mission,mission_m09.gd,,Dix camemberts à bord : FEU !
+m09,journal de mission,mission_m09.gd,,"Il pleut des Bretons en ciré jaune, et du beurre salé sur les façades ! Dix camemberts dans la catapulte, vite."
+m09,journal de mission,mission_m09.gd,,Le village est englouti sous le beurre salé : il faudra tout nettoyer au savon noir.
+m09,journal de mission,mission_m09.gd,,"Les Bretons s'enfuient sous la pluie, dans la fumée verte : %s."
+m09,mission (summary),m09_siege_des_bretons.json,,"Sous la pluie, des Bretons en ciré jaune débarquent et lancent du beurre salé sur les façades du village. Il faut remplir la catapulte de la Saint-Camembert avec dix camemberts avant que le village ne soit englouti, puis tirer : la fumée verte fera le reste."
+m10,carton de cinématique (subtitle),m10_intro,,"coulants, mais pas trop"
+m10,carton de cinématique (title),m10_intro,,La foire aux fromages
+m10,mission (deliver/label),m10_foire_aux_fromages.json,,Plateau du jury
+m10,mission (done_text),m10_foire_aux_fromages.json,,Mission accomplie : La foire aux fromages.
+m10,mission (failed_text),m10_foire_aux_fromages.json,,Mission ratée : La foire aux fromages.
+m10,mission (intro_log),m10_foire_aux_fromages.json,,Le jury ouvre dans quatre minutes. Gare à l'espion en ciré jaune.
+m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°1
+m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°2
+m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°3
+m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°4
+m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°5
+m10,mission (pests/hit_text),m10_foire_aux_fromages.json,,L'espion goûte un camembert « pour vérifier » !
+m10,mission (pests/label),m10_foire_aux_fromages.json,,Espion breton
+m10,mission (pests/repel_text),m10_foire_aux_fromages.json,,"L'espion repart, vexé, avec un peu de croûte."
+m10,mission (points/at/label),m10_foire_aux_fromages.json,,Jury de la foire
+m10,mission (summary),m10_foire_aux_fromages.json,,"La foire ouvre à 14 h et la fromagerie est en panne de froid : rapatrier cinq camemberts jusqu'au stand du jury sans les laisser couler, pendant qu'un espion breton veut les « goûter pour vérifier »."
+m10,mission (text),m10_foire_aux_fromages.json,,"Présentez-vous devant le jury, assis sous l'auvent"
+m10,mission (text),m10_foire_aux_fromages.json,,Rapportez les camemberts au stand du jury avant qu'ils ne coulent
+m11,carton de cinématique (subtitle),m11_intro,,à 8 à l'heure
+m11,carton de cinématique (title),m11_intro,,Course de tracteurs
+m11,mission (done_text),m11_course_de_tracteurs.json,,Mission accomplie : Course de tracteurs.
+m11,mission (failed_text),m11_course_de_tracteurs.json,,Mission ratée : Course de tracteurs.
+m11,mission (intro_log),m11_course_de_tracteurs.json,,"Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule."
+m11,mission (pests/hit_text),m11_course_de_tracteurs.json,,Une poule écrasée ! L'Inspectrice grimace.
+m11,mission (pests/label),m11_course_de_tracteurs.json,,Poule de Ginette
+m11,mission (pests/repel_text),m11_course_de_tracteurs.json,,"La poule s'écarte, outrée."
+m11,mission (points/at/label),m11_course_de_tracteurs.json,,Porte n°1
+m11,mission (points/at/label),m11_course_de_tracteurs.json,,Porte n°2
+m11,mission (points/at/label),m11_course_de_tracteurs.json,,Porte n°3
+m11,mission (race/rivals/label),m11_course_de_tracteurs.json,,Dylan (turbo à purin)
+m11,mission (race/rivals/label),m11_course_de_tracteurs.json,,M. Lepommier
+m11,mission (summary),m11_course_de_tracteurs.json,,"Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule."
+m11,mission (text),m11_course_de_tracteurs.json,,Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres
+m11,mission (vehicle/label),m11_course_de_tracteurs.json,,Tracteur de la foire
+m12,carton de cinématique (subtitle),m12_intro,,chut
+m12,carton de cinématique (title),m12_intro,,L'Inspectrice débarque
+m12,mission (done_text),m12_inspectrice_debarque.json,,Mission accomplie : L'Inspectrice débarque.
+m12,mission (failed_text),m12_inspectrice_debarque.json,,Mission ratée : L'Inspectrice débarque.
+m12,mission (guards/label),m12_inspectrice_debarque.json,,Adjoint de l'Inspectrice
+m12,mission (intro_log),m12_inspectrice_debarque.json,,Elle arrive par la rue. Cachez tout ce qui sent le calva ou la plume.
+m12,mission (items/act),m12_inspectrice_debarque.json,,Alambic planqué sous une bâche.
+m12,mission (items/act),m12_inspectrice_debarque.json,,Fût déplacé « pour le nettoyage ».
+m12,mission (items/act),m12_inspectrice_debarque.json,,L'oie est partie bouder dans le jardin.
+m12,mission (items/act),m12_inspectrice_debarque.json,,Oie rangée derrière le comptoir.
+m12,mission (items/label),m12_inspectrice_debarque.json,,Alambic de Gégé
+m12,mission (items/label),m12_inspectrice_debarque.json,,Fût de calva
+m12,mission (items/label),m12_inspectrice_debarque.json,,Oie dans la cuisine
+m12,mission (items/label),m12_inspectrice_debarque.json,,Oie dans le café
+m12,mission (summary),m12_inspectrice_debarque.json,,"L'Inspectrice Hautefeuille visite Frouch. Il faut lui faire visiter le village sans qu'elle voie l'alambic clandestin de Gégé ni les oies dans la cuisine du café : on cache tout, puis on la conduit à la mairie."
+m12,mission (text),m12_inspectrice_debarque.json,,Cachez l'alambic et les oies sans que l'Inspectrice vous voie
+m13,carton de cinématique (subtitle),m13_intro,,douce et lumineuse
+m13,carton de cinématique (title),m13_intro,,La nuit des lanternes
+m13,mission (done_text),m13_nuit_des_lanternes.json,,Mission accomplie : La nuit des lanternes.
+m13,mission (failed_text),m13_nuit_des_lanternes.json,,Mission ratée : La nuit des lanternes.
+m13,mission (intro_log),m13_nuit_des_lanternes.json,,La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Elle était déjà tiède. Étrange.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,"Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Une empreinte de bottes de mémé.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Une trace de graisse de cuisine sur le verre.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Ça sent le calva. Évidemment.
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de l'église
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de la cave
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de la mairie
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du Comité
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du pressoir
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du stand
+m13,mission (summary),m13_nuit_des_lanternes.json,,"Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?"
+m13,mission (text),m13_nuit_des_lanternes.json,,Allumez les six lanternes du village
+m13,mission (text),m13_nuit_des_lanternes.json,,Feu d'artifice : lancez les fusées au tempo (E)
+m13,mission (text),m13_nuit_des_lanternes.json,,Montez sur la colline du bûcher
+m14,carton de cinématique (subtitle),m14_intro,,discrètement
+m14,carton de cinématique (title),m14_intro,,Le tir de slip
+m14,mission (done_text),m14_tir_de_slip.json,,Mission accomplie : Le tir de slip.
+m14,mission (failed_text),m14_tir_de_slip.json,,Mission ratée : Le tir de slip.
+m14,mission (guards/label),m14_tir_de_slip.json,,Témoin n°1
+m14,mission (guards/label),m14_tir_de_slip.json,,Témoin n°2
+m14,mission (intro_log),m14_tir_de_slip.json,,Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos.
+m14,mission (items/act),m14_tir_de_slip.json,,"Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"
+m14,mission (items/act),m14_tir_de_slip.json,,"Josette : « OUILLE ! » Petit bond, grand sourire."
+m14,mission (items/act),m14_tir_de_slip.json,,Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti.
+m14,mission (items/act),m14_tir_de_slip.json,,"Mme Hubert : « OUILLE ! » Elle a reconnu Kévin, elle rira plus tard."
+m14,mission (items/act),m14_tir_de_slip.json,,Père Bernard : « OUILLE ! » (il en rira ce soir).
+m14,mission (items/label),m14_tir_de_slip.json,,Le gendarme
+m14,mission (items/label),m14_tir_de_slip.json,,Mme Hubert
+m14,mission (items/label),m14_tir_de_slip.json,,Père Bernard
+m14,mission (items/label),m14_tir_de_slip.json,,Tonton Gégé
+m14,mission (summary),m14_tir_de_slip.json,,"La kermesse bat son plein. Kévin a parié avec Dylan qu'il pouvait « remonter » le slip de cinq personnes sans se faire repérer. Slapstick pur : un « OUILLE ! », un petit bond, et tout le monde finit par en rire au repas du soir."
+m14,mission (text),m14_tir_de_slip.json,,Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)
+m14,réplique dans le texte,m14_tir_de_slip.json,Gégé,OUILLE !
+m14,réplique dans le texte,m14_tir_de_slip.json,Puis,"Bien joué, mon grand."
+m14,réplique dans le texte,m14_tir_de_slip.json,Josette,OUILLE !
+m14,réplique dans le texte,m14_tir_de_slip.json,Le gendarme,OUILLE !
+m14,réplique dans le texte,m14_tir_de_slip.json,Mme Hubert,OUILLE !
+m14,réplique dans le texte,m14_tir_de_slip.json,Père Bernard,OUILLE !
+m15,carton de cinématique (subtitle),m15_intro,,discrétion garantie
+m15,carton de cinématique (title),m15_intro,,Splinter Tuning
+m15,mission (deliver/label),m15_splinter_tuning.json,,Garage de Kévin
+m15,mission (done_text),m15_splinter_tuning.json,,Mission accomplie : Splinter Tuning.
+m15,mission (failed_text),m15_splinter_tuning.json,,Mission ratée : Splinter Tuning.
+m15,mission (guards/label),m15_splinter_tuning.json,,Dylan (en robe de chambre)
+m15,mission (guards/label),m15_splinter_tuning.json,,Le chien (a des opinions)
+m15,mission (guards/label),m15_splinter_tuning.json,,Voisin insomniaque
+m15,mission (intro_log),m15_splinter_tuning.json,,"Quatre pièces dans la cour de Dylan. Le chien a des opinions, le voisin ne dort pas."
+m15,mission (items/label),m15_splinter_tuning.json,,Jantes chromées
+m15,mission (items/label),m15_splinter_tuning.json,,Néons de caisse
+m15,mission (items/label),m15_splinter_tuning.json,,Pot d'échappement
+m15,mission (summary),m15_splinter_tuning.json,,"La Cindy sortira avec celui qui aura la plus belle voiture. Dylan vient de monter un kit complet : l'équipe prépare un casse de nuit, quatre pièces à récupérer dans sa cour surveillée, puis à planquer au garage de Kévin."
+m15,mission (text),m15_splinter_tuning.json,,Récupérez les quatre pièces dans la cour de Dylan et planquez-les au garage de Kévin
+m16,carton de cinématique (subtitle),m16_intro,,la vache de Kévin
+m16,carton de cinématique (title),m16_intro,,Dylan veut ses pièces
+m16,mission (done_text),m16_dylan_veut_ses_pieces.json,,Mission accomplie : Dylan veut ses pièces.
+m16,mission (failed_text),m16_dylan_veut_ses_pieces.json,,Mission ratée : Dylan veut ses pièces.
+m16,mission (intro_log),m16_dylan_veut_ses_pieces.json,,Marguerite est en position sur le tracteur-remorque. Une seule touche pour lever la queue : E.
+m16,mission (pests/label),m16_dylan_veut_ses_pieces.json,,Voleur de Dylan
+m16,mission (pests/repel_text),m16_dylan_veut_ses_pieces.json,,Marguerite a parlé : le voleur fuit en se bouchant le nez !
+m16,mission (summary),m16_dylan_veut_ses_pieces.json,,"Dylan a compris qui a vidé sa cour. Avec deux copains, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme."
+m16,mission (target/label),m16_dylan_veut_ses_pieces.json,,Garage de Kévin
+m16,mission (text),m16_dylan_veut_ses_pieces.json,,Repoussez les voleurs de Dylan avant qu'ils n'atteignent le garage
+m16,mission (text),m16_dylan_veut_ses_pieces.json,,Salve finale de Marguerite : levez la queue au tempo (E)
+m17,carton de cinématique (subtitle),m17_intro,,Mi-temps explosive
+m17,carton de cinématique (title),m17_intro,,Le Picogny FC
+m17,consigne (objectif),mission_m17.gd,,Le Picogny a gagné.
+m17,consigne (objectif),mission_m17.gd,,Le match est renversé.
+m17,consigne (objectif),mission_m17.gd,,"Mi-temps : faites des allers-retours entre les trois fûts et le comptoir. Servez le breuvage commandé aux joueurs rouge et noir, pas à l'AS Frouch ni à l'arbitre !"
+m17,consigne (objectif),mission_m17.gd,,Seconde mi-temps…
+m17,journal de mission,mission_m17.gd,,"%s : « Moi, c'est du %s ! »"
+m17,journal de mission,mission_m17.gd,,%s a bu. Il a l'air content… pour l'instant.
+m17,journal de mission,mission_m17.gd,,%s repart sans avoir bu.
+m17,journal de mission,mission_m17.gd,,"AS Frouch %d, Picogny FC %d : le Picogny tient bon."
+m17,journal de mission,mission_m17.gd,,"AS Frouch %d, Picogny FC %d : le match est renversé !"
+m17,journal de mission,mission_m17.gd,,Carton %s pour Gégé !
+m17,journal de mission,mission_m17.gd,,Gobelet rempli au fût de %s.
+m17,journal de mission,mission_m17.gd,,Il vous faut un gobelet : courez au fût de %s !
+m17,journal de mission,mission_m17.gd,,Le soigneur du Picogny distribue les gobelets : le breuvage monte de 15 %.
+m17,journal de mission,mission_m17.gd,,"Mi-temps ! Vous êtes au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !"
+m17,journal de mission,mission_m17.gd,,Oups : %s est de chez nous !
+m17,journal de mission,mission_m17.gd,,Reprise ! Le breuvage fait son effet…
+m17,mission (summary),m17_picogny_fc.json,,"L'AS Frouch est menée 2-0 à la mi-temps. Tonton Gégé a une idée : servir son fameux breuvage aux joueurs du Picogny FC. Vous tenez le comptoir de la buvette et faites des allers-retours jusqu'aux trois fûts (prunes, calva, sucre) pour servir à chaque client le breuvage qu'il commande. Rouge et noir seulement ! Plus les trois breuvages sont servis, plus la seconde mi-temps change."
+m18,carton de cinématique (subtitle),m18_intro,,"douze mois, douze mémés"
+m18,carton de cinématique (title),m18_intro,,Miss Patelin 2027
+m18,mission (done_text),m18_miss_patelin_2027.json,,Mission accomplie : Miss Patelin 2027.
+m18,mission (failed_text),m18_miss_patelin_2027.json,,Mission ratée : Miss Patelin 2027.
+m18,mission (intro_log),m18_miss_patelin_2027.json,,"Douze dames, douze mois, un seul photographe. Chacune a ses exigences."
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Août pose avec une poule. La poule a l'air consentante.
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Avril pose devant les surgelés : « Ça fait vacances. »
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Décembre en bonnet de Noël et maillot à pois. Flash !
+m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Janvier : « Pose du phoque sur la serviette. Flash ! »
+m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Juin : « Faites-moi un petit air de dignité. » C'est fait.
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Mai a apporté son propre transat. Flash !
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Octobre : « Quel est mon bon profil ? » Les deux.
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Septembre pose à côté des WC : « Pas de commentaire. »
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Août
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Avril
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Décembre
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Février
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Janvier
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Juillet
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Juin
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Mai
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Mars
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Novembre
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Octobre
+m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Septembre
+m18,mission (pests/hit_text),m18_miss_patelin_2027.json,,Dylan s'est mis dans le cadre en faisant les cornes !
+m18,mission (pests/label),m18_miss_patelin_2027.json,,Photobomb de Dylan
+m18,mission (pests/repel_text),m18_miss_patelin_2027.json,,Dylan est sorti du cadre.
+m18,mission (summary),m18_miss_patelin_2027.json,,"Pour financer le toit de l'église, le comité des fêtes sort son calendrier de charité : douze dames du village, une par mois, dans des poses de plage rétro. Le joueur est le photographe : il retrouve les douze Miss et prend la photo du mois. Elles mènent la danse, et l'équipe est dépassée."
+m18,mission (text),m18_miss_patelin_2027.json,,Retrouvez les douze Miss du village et prenez la photo du mois
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Avril,Ça fait vacances.
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Février,"Mon bonnet de bain à fleurs, il est parfait ?"
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Janvier,Pose du phoque sur la serviette. Flash !
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Juin,Faites-moi un petit air de dignité.
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Mars,On ne voit pas assez ma fierté.
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Novembre,Il fait frisquet pour les maillots.
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Octobre,Quel est mon bon profil ?
+m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Septembre,Pas de commentaire.
+m19,carton de cinématique (subtitle),m19_intro,,sauve qui peut
+m19,carton de cinématique (title),m19_intro,,Top à la vachette
+m19,mission (done_text),m19_top_a_la_vachette.json,,Mission accomplie : Top à la vachette.
+m19,mission (failed_text),m19_top_a_la_vachette.json,,Mission ratée : Top à la vachette.
+m19,mission (intro_log),m19_top_a_la_vachette.json,,Titine est lâchée ! Le drapeau rouge est au café.
+m19,mission (pests/hit_text),m19_top_a_la_vachette.json,,Titine vous a bousculé : tables et chaises volent !
+m19,mission (pests/repel_text),m19_top_a_la_vachette.json,,"Le drapeau rouge a détourné Titine, qui renâcle."
+m19,mission (points/at/label),m19_top_a_la_vachette.json,,Café de la place
+m19,mission (points/at/label),m19_top_a_la_vachette.json,,Enclos d'Odette
+m19,mission (points/at/label),m19_top_a_la_vachette.json,,Rue du pré
+m19,mission (summary),m19_top_a_la_vachette.json,,"Titine, énervée par l'orage, traverse le village en détruisant tout. Le maire a une idée : la ramener au pré avec le drapeau rouge de la tradition locale. Il faut aller le chercher au café de la place, puis courir pour sauver sa peau jusqu'à l'enclos d'Odette."
+m19,mission (text),m19_top_a_la_vachette.json,,Courez jusqu'à l'enclos d'Odette ! Agitez le drapeau (E) quand Titine approche
+m19,mission (text),m19_top_a_la_vachette.json,,Récupérez le drapeau rouge au café de la place
+m20,carton de cinématique (subtitle),m20_intro,,Les Experts de Frouch
+m20,carton de cinématique (title),m20_intro,,C'est pas mon soutif !
+m20,mission (done_text),m20_cest_pas_mon_soutif.json,,Mission accomplie : C'est pas mon soutif !.
+m20,mission (failed_text),m20_cest_pas_mon_soutif.json,,Mission ratée : C'est pas mon soutif !.
+m20,mission (intro_log),m20_cest_pas_mon_soutif.json,,"Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,"Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,Josette : « J'ai vu quelque chose de rose. Et fier. »
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,"Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue.
+m20,mission (items/act),m20_cest_pas_mon_soutif.json,,Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti.
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Gégé (suspect n°1)
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Kévin (suspect n°2)
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Le fil à linge du lavoir
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Mémé Josette
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Ticket de caisse
+m20,mission (items/label),m20_cest_pas_mon_soutif.json,,Une botte de paille
+m20,mission (points/at/label),m20_cest_pas_mon_soutif.json,,La révélation
+m20,mission (summary),m20_cest_pas_mon_soutif.json,,"Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié."
+m20,mission (text),m20_cest_pas_mon_soutif.json,,Interrogez les habitants et examinez les indices (six au total)
+m20,mission (text),m20_cest_pas_mon_soutif.json,,Rendez-vous à la mairie pour la révélation
+m20,mission (text),m20_cest_pas_mon_soutif.json,,"Révélation : lunettes au ralenti, tempo dramatique (E)"
+m20,réplique dans le texte,m20_cest_pas_mon_soutif.json,Gégé,"Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy."
+m20,réplique dans le texte,m20_cest_pas_mon_soutif.json,Josette,J'ai vu quelque chose de rose. Et fier.
+m20,réplique dans le texte,m20_cest_pas_mon_soutif.json,Kévin,J'étais en train de réparer ma Fusée. Avec un fer à repasser.
+m21,carton de cinématique (subtitle),m21_intro,,le chouchen contre-attaque
+m21,carton de cinématique (title),m21_intro,,Kenavo again !
+m21,consigne (objectif),mission_m21.gd,,Le calva reste la boisson officielle.
+m21,consigne (objectif),mission_m21.gd,,Le chouchen l'emporte.
+m21,consigne (objectif),mission_m21.gd,,"Servez plus de supporters que le barman breton : gobelet de calva au fût, puis au comptoir. Premier servi, premier converti !"
+m21,journal de mission,mission_m21.gd,,"Calva %d, chouchen %d : %s"
+m21,journal de mission,mission_m21.gd,,Calva servi ! (%d – %d)
+m21,journal de mission,mission_m21.gd,,"Deux barmans, deux fûts : calva pour vous, chouchen pour le Breton. Les supporters boivent ce qu'on leur tend : soyez plus rapide que lui !"
+m21,journal de mission,mission_m21.gd,,Gobelet de calva rempli.
+m21,journal de mission,mission_m21.gd,,Il vous faut un gobelet : courez au fût de calva !
+m21,journal de mission,mission_m21.gd,,Le Breton sert un supporter : chouchen ! (%d – %d)
+m21,journal de mission,mission_m21.gd,,Un supporter repart sans avoir bu (trop lents tous les deux).
+m21,mission (done_text),m21_kenavo_again.json,,Mission accomplie : Kenavo again !.
+m21,mission (failed_text),m21_kenavo_again.json,,Mission ratée : Kenavo again !.
+m21,mission (intro_log),m21_kenavo_again.json,,"Le chouchen est en face, le calva est chez vous. Servez les supporters un par un."
+m21,mission (pests/repel_text),m21_kenavo_again.json,,Un supporter converti au calva !
+m21,mission (summary),m21_kenavo_again.json,,"Les Bretons reviennent avec une maquette gonflable du Mont-Saint-Michel. Pendant la Coupe des régions, ils veulent remplacer le calva des buvettes par du chouchen. La buvette du stade a désormais deux barmans : Gégé sert du calva, un Breton sert du chouchen. Les supporters ne choisissent pas : ils boivent ce qu'on leur tend en premier. Celui qui en sert le plus gagne la saison."
+m21,mission (target/label),m21_kenavo_again.json,,Buvette de Gégé
+m21,mission (text),m21_kenavo_again.json,,Servez les supporters avant qu'ils n'aillent chez les Bretons
+m22,carton de cinématique (subtitle),m22_intro,,la Cindy contre-attaque
+m22,carton de cinématique (title),m22_intro,,Pastèque en piqué
+m22,mission (deliver/at/label),m22_pasteque_en_pique.json,,La fronde géante
+m22,mission (done_text),m22_pasteque_en_pique.json,,Mission accomplie : Pastèque en piqué.
+m22,mission (failed_text),m22_pasteque_en_pique.json,,Mission ratée : Pastèque en piqué.
+m22,mission (hit_text),m22_pasteque_en_pique.json,,Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.
+m22,mission (intro_log),m22_pasteque_en_pique.json,,"La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."
+m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°1
+m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°2
+m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°3
+m22,mission (label),m22_pasteque_en_pique.json,,Voiture de Dylan
+m22,mission (summary),m22_pasteque_en_pique.json,,"La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus."
+m22,mission (text),m22_pasteque_en_pique.json,,Rapportez trois pastèques à la fronde géante
+m22,mission (text),m22_pasteque_en_pique.json,,À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)
+m23,carton de cinématique (subtitle),m23_intro,,"aire de pique-nique, aire de panique"
+m23,carton de cinématique (title),m23_intro,,Les sangliers contre-attaquent
+m23,mission (catch_text),m23_sangliers_contre_attaquent.json,,Un Parigot hurle et lâche son sandwich !
+m23,mission (done_text),m23_sangliers_contre_attaquent.json,,Mission accomplie : Les sangliers contre-attaquent.
+m23,mission (failed_text),m23_sangliers_contre_attaquent.json,,Mission ratée : Les sangliers contre-attaquent.
+m23,mission (intro_log),m23_sangliers_contre_attaquent.json,,"Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent."
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot au col roulé
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot au sandwich
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot aux chaussures de ville
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parisienne au chapeau
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parisienne au thermos
+m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Touriste photographe
+m23,mission (summary),m23_sangliers_contre_attaquent.json,,"Trois cars de touristes parisiens déferlent sur l'aire de repos, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : effrayer les touristes et abîmer leur pique-nique. Mission en inversion : le joueur est le sanglier meneur. Personne n'est blessé, on les fait hurler et perdre leur déjeuner."
+m23,mission (text),m23_sangliers_contre_attaquent.json,,Chargez les Parigots pour les faire fuir (six au total)
+m24,carton de cinématique (subtitle),m24_intro,,"Judith est à la caisse, Judith voit tout"
+m24,carton de cinématique (title),m24_intro,,Ta mère la caissière
+m24,mission (done_text),m24_ta_mere_la_caissiere.json,,Mission accomplie : Ta mère la caissière.
+m24,mission (failed_text),m24_ta_mere_la_caissiere.json,,Mission ratée : Ta mère la caissière.
+m24,mission (intro_log),m24_ta_mere_la_caissiere.json,,"Samedi de rush. Un article toutes les huit secondes… non, toutes les 0,8."
+m24,mission (pests/label),m24_ta_mere_la_caissiere.json,,Voleur maladroit
+m24,mission (pests/repel_text),m24_ta_mere_la_caissiere.json,,"Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
+m24,mission (summary),m24_ta_mere_la_caissiere.json,,"Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, elle doit scanner, ensacher, encaisser, et alerter la gendarmerie dès qu'elle voit un vol. Les voleurs sont maladroits, mal cachés, et presque tous des habitués du village. Personne n'est blessé."
+m24,mission (target/label),m24_ta_mere_la_caissiere.json,,Sortie du magasin
+m24,mission (text),m24_ta_mere_la_caissiere.json,,Caisse 3 : scannez les articles au rythme (E)
+m24,mission (text),m24_ta_mere_la_caissiere.json,,Repérez les voleurs et alertez la gendarmerie avant qu'ils ne sortent
+m24,réplique dans le texte,m24_ta_mere_la_caissiere.json,Alerte,"Rangez ça, jeune homme."
+m25,carton de cinématique (subtitle),m25_intro,,plouf garanti
+m25,carton de cinématique (title),m25_intro,,Savonnette les Bains
+m25,mission (done_text),m25_savonnette_les_bains.json,,Mission accomplie : Savonnette les Bains.
+m25,mission (failed_text),m25_savonnette_les_bains.json,,Mission ratée : Savonnette les Bains.
+m25,mission (points/at/label),m25_savonnette_les_bains.json,,Dernier virage
+m25,mission (points/at/label),m25_savonnette_les_bains.json,,Virage 1
+m25,mission (points/at/label),m25_savonnette_les_bains.json,,Virage 2
+m25,mission (points/at/label),m25_savonnette_les_bains.json,,Étang des Bains
+m25,mission (summary),m25_savonnette_les_bains.json,,"La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la rue des Fontaines, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche."
+m25,mission (text),m25_savonnette_les_bains.json,,Dévalez la rue des Fontaines jusqu'à l'étang
+m25,mission (text),m25_savonnette_les_bains.json,,"Poussez la caisse au départ, en rythme (E)"
+m26,carton de cinématique (subtitle),m26_intro,,serviettes en danger
+m26,carton de cinématique (title),m26_intro,,Frouch Beach
+m26,mission (deliver/label),m26_frouch_beach.json,,La poubelle
+m26,mission (done_text),m26_frouch_beach.json,,Mission accomplie : Frouch Beach.
+m26,mission (failed_text),m26_frouch_beach.json,,Mission ratée : Frouch Beach.
+m26,mission (guards/label),m26_frouch_beach.json,,Baigneur qui revient
+m26,mission (guards/label),m26_frouch_beach.json,,Parisienne à lunettes
+m26,mission (intro_log),m26_frouch_beach.json,,"Dès qu'un baigneur file à l'eau, la serviette est à vous. Évitez ceux qui reviennent."
+m26,mission (items/label),m26_frouch_beach.json,,Serviette bleue
+m26,mission (items/label),m26_frouch_beach.json,,Serviette en peluche
+m26,mission (items/label),m26_frouch_beach.json,,Serviette rayée
+m26,mission (items/label),m26_frouch_beach.json,,Serviette à fleurs
+m26,mission (items/label),m26_frouch_beach.json,,Serviette à rayures
+m26,mission (summary),m26_frouch_beach.json,,"L'été, des cars de Parisiens envahissent la plage du lac. Tonton Gégé estime que la plage, c'est comme la cave : ça ne se partage pas. Dès qu'un Parigot va se baigner, on pique sa serviette et on la jette à la poubelle. Tout le monde est poli, personne n'est blessé, et la plage se vide."
+m26,mission (text),m26_frouch_beach.json,,Jetez cinq serviettes à la poubelle sans vous faire voir des baigneurs
+m27,carton de cinématique (subtitle),m27_intro,,"on mixe, on esquive"
+m27,carton de cinématique (title),m27_intro,,DJ Musette
+m27,mission (done_text),m27_dj_musette.json,,Mission accomplie : DJ Musette.
+m27,mission (failed_text),m27_dj_musette.json,,Mission ratée : DJ Musette.
+m27,mission (intro_log),m27_dj_musette.json,,"Les mamies arrivent : « c'est trop fort », « mets Dalida », « où sont mes lunettes ? »."
+m27,mission (pests/hit_text),m27_dj_musette.json,,Une mamie vous parle de ses lunettes pendant le mix !
+m27,mission (pests/label),m27_dj_musette.json,,Mamie aux doléances
+m27,mission (summary),m27_dj_musette.json,,"C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice."
+m27,mission (text),m27_dj_musette.json,,Feu d'artifice : lancez les fusées sur le temps fort (E)
+m27,mission (text),m27_dj_musette.json,,Mixez au tempo (E) et évitez les mamies qui vous suivent
+m27,réplique dans le texte,m27_dj_musette.json,Les,c'est trop fort
+m28,carton de cinématique (subtitle),m28_intro,,"le quinoa, c'est pas la vie"
+m28,carton de cinématique (title),m28_intro,,Kikinoa Clash
+m28,mission (done_text),m28_kikinoa_clash.json,,Mission accomplie : Kikinoa Clash.
+m28,mission (failed_text),m28_kikinoa_clash.json,,Mission ratée : Kikinoa Clash.
+m28,mission (intro_log),m28_kikinoa_clash.json,,"Quinoa Power, Graines & Co, Bol Éthique : trois food-trucks. Kenavo, l'oppresseur !"
+m28,mission (pests/label),m28_kikinoa_clash.json,,Food-truck Bol Éthique
+m28,mission (pests/label),m28_kikinoa_clash.json,,Food-truck Quinoa Power
+m28,mission (pests/repel_text),m28_kikinoa_clash.json,,Galette ! Le food-truck repart converti au sarrasin.
+m28,mission (pests/repel_text),m28_kikinoa_clash.json,,Galette ! Un bol éthique devient une crêpe.
+m28,mission (summary),m28_kikinoa_clash.json,,"Un convoi de food-trucks parisiens se pose sur la place du marché pour initier le village au quinoa. Alerte générale ! Les Bretons, remontés depuis la mission 21, viennent prêter main-forte : Bretons et Normands font front commun. On gêne, on dévie, on convertit à la galette. Aucune violence."
+m28,mission (target/label),m28_kikinoa_clash.json,,Place du marché
+m28,mission (text),m28_kikinoa_clash.json,,Première vague : repoussez les food-trucks à la galette avant qu'ils n'atteignent le marché
+m28,mission (text),m28_kikinoa_clash.json,,Seconde vague : Bretons et Normands font front commun
+m29,carton de cinématique (subtitle),m29_intro,,vieilli en profondeur
+m29,carton de cinématique (title),m29_intro,,La cave de la carrière
+m29,mission (deliver/label),m29_cave_de_la_carriere.json,,Cave d'affinage
+m29,mission (done_text),m29_cave_de_la_carriere.json,,Mission accomplie : La cave de la carrière.
+m29,mission (failed_text),m29_cave_de_la_carriere.json,,Mission ratée : La cave de la carrière.
+m29,mission (guards/label),m29_cave_de_la_carriere.json,,Contrôleur Dupont
+m29,mission (guards/label),m29_cave_de_la_carriere.json,,Contrôleuse Martin
+m29,mission (intro_log),m29_cave_de_la_carriere.json,,"Deux contrôleurs patrouillent dans la cour. Le fût est au fond, près des alambics : cône rouge au sol, évitez-le."
+m29,mission (intro_log),m29_cave_de_la_carriere.json,,"Ils ont suivi le parfum jusqu'à la carrière. Un jus de pomme chacun, et ils repartent."
+m29,mission (items/act),m29_cave_de_la_carriere.json,,Le fût de 1987 sur l'épaule : trente litres de patience.
+m29,mission (items/label),m29_cave_de_la_carriere.json,,Fût de 1987
+m29,mission (pests/hit_text),m29_cave_de_la_carriere.json,,"Le contrôleur renifle le fût : « Ça sent la pomme, monsieur. »"
+m29,mission (pests/label),m29_cave_de_la_carriere.json,,Contrôleur curieux
+m29,mission (pests/label),m29_cave_de_la_carriere.json,,Contrôleur flaireur
+m29,mission (pests/repel_text),m29_cave_de_la_carriere.json,,"Un verre de jus de pomme : le contrôleur repart, rassuré."
+m29,mission (pests/repel_text),m29_cave_de_la_carriere.json,,Une tournée de jus de pomme : le contrôleur fait demi-tour.
+m29,mission (summary),m29_cave_de_la_carriere.json,,"L'Inspectrice contrôle la distillerie Pommier & Fils demain à l'aube. Le plus vieux fût de calva (1987) ne doit pas s'y trouver : Gégé le sort de la cour sous le nez des contrôleurs, le convoie à pied à travers le village jusqu'à la carrière de pierres du Bocage, et le cache dans la cave d'affinage, au fond. Les contrôleurs suivent le parfum."
+m29,mission (text),m29_cave_de_la_carriere.json,,L'Inspectrice goûte : trinquez au tempo pour la rassurer (E)
+m29,mission (text),m29_cave_de_la_carriere.json,,L'Inspectrice monte à la carrière : arrêtez ses contrôleurs avant la cave
+m29,mission (text),m29_cave_de_la_carriere.json,,"Sortez le fût de 1987 de la distillerie sans croiser les contrôleurs, puis roulez-le jusqu'à la cave de la carrière"
+m29,réplique dans le texte,m29_cave_de_la_carriere.json,Le contrôleur renifle le fût,"Ça sent la pomme, monsieur."
+m30,carton de cinématique (subtitle),m30_intro,,le siège des oies
+m30,carton de cinématique (title),m30_intro,,Assaut Poul(allié)
+m30,mission (allies/label),m30_assaut_poul_allie.json,,Poule alliée
+m30,mission (at/label),m30_assaut_poul_allie.json,,Piste d'envol
+m30,mission (decor/label),m30_assaut_poul_allie.json,,Mémé Odette
+m30,mission (done_text),m30_assaut_poul_allie.json,,Mission accomplie : Assaut Poul(allié).
+m30,mission (failed_text),m30_assaut_poul_allie.json,,Mission ratée : Assaut Poul(allié).
+m30,mission (intro_log),m30_assaut_poul_allie.json,,Les camemberts sont autour du stand. Un vigile rôde : un HONK (E) le fait reculer.
+m30,mission (intro_log),m30_assaut_poul_allie.json,,Six salves de fientes. Quatre poules alliées montent à l'assaut du ruban : chacune compte pour deux impacts.
+m30,mission (intro_log),m30_assaut_poul_allie.json,,"Toute l'escadrille derrière vous : à la piste, puis E pour décoller. Ensuite, gauche et droite pour virer, avant et arrière pour la vitesse."
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°1
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°2
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°3
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°4
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°5
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°6
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°7
+m30,mission (items/label),m30_assaut_poul_allie.json,,Camembert n°8
+m30,mission (pests/hit_text),m30_assaut_poul_allie.json,,Un vigile vous chasse du pré à coups de sac plastique !
+m30,mission (pests/label),m30_assaut_poul_allie.json,,Vigile de VITEFRINGUE
+m30,mission (pests/repel_text),m30_assaut_poul_allie.json,,"HONK ! Le vigile s'enfuit, son badge de travers."
+m30,mission (points/at/label),m30_assaut_poul_allie.json,,Admirer l'usine fondre
+m30,mission (summary),m30_assaut_poul_allie.json,,"Le nouveau maire inaugure VITEFRINGUE, une usine de fast fashion, sur le pré de Mémé Odette. Les oies avalent du camembert, décollent en formation de guerre aérienne et larguent une pluie de fientes qui fait fondre l'usine, pendant que des poules alliées donnent l'assaut au sol."
+m30,mission (target/label),m30_assaut_poul_allie.json,,Usine VITEFRINGUE
+m30,mission (text),m30_assaut_poul_allie.json,,Mangez du camembert : les fientes en seront plus corrosives
+m30,mission (text),m30_assaut_poul_allie.json,,Posez-vous devant le maire et admirez l'usine qui fond
+m30,mission (text),m30_assaut_poul_allie.json,,Rejoignez la piste d'envol et décollez en formation de guerre aérienne
+m30,mission (text),m30_assaut_poul_allie.json,,Survolez l'usine et larguez les fientes (E) : une pluie de fientes la fera fondre
