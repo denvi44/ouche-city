@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m13_failed",
   "mission": "m13",
   "when": "failed",
@@ -7,22 +7,22 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
-          16.0,
+          -14.0,
           9.0,
-          0.0
+          18.0
         ]
       },
       "look": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
           0.0,
-          3.0,
+          3,
           0.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "Ginette",
         "text": "Les lanternes sont éteintes. On les rallumera demain."
@@ -31,22 +31,22 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
           16.0,
           9.0,
-          0.0
+          14.0
         ]
       },
       "look": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
           0.0,
-          3.0,
+          3,
           0.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "Mémé Odette",
         "text": "Demain, c'est très bien aussi."

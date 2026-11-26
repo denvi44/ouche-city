@@ -297,6 +297,8 @@ def zones_lieux(pois: list) -> tuple[list, list]:
         elif p.get("prop") == "pond":
             tous.append(Point(x, z).buffer(8.5))
             gros.append(Point(x, z).buffer(12.0))
+        elif p.get("prop") == "colline":
+            gros.append(Point(x, z).buffer(p.get("radius", 40.0) + 6.0))      # la colline des lanternes reste dégagée
         elif p.get("step") or p.get("prop"):
             gros.append(Point(x, z).buffer(p.get("radius", 4.0) * 0.5 + 2.5))
     return gros, tous

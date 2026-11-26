@@ -101,6 +101,14 @@ var airborne := false
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
 ## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
+## Finesse des maillages : 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
+static var detail_level := 1
+
+
+static func _seg(n: int) -> int:
+	return n * detail_level
+
+
 static func make(shirt: Color, trousers: Color = Color(0.2, 0.22, 0.3), hat: Color = Color(0.15, 0.17, 0.25), style: Dictionary = {}) -> CharacterModel:
 	var m := CharacterModel.new()
 	m.name = "Modele"
@@ -130,6 +138,29 @@ func _mat(color: Color, outline := true) -> ShaderMaterial:
 	return mat
 
 
+## Matériau à carreaux (toon + carreaux) : fond `color`, bandes `color2`.
+func _plaid_mat(color: Color, color2: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.set_shader_parameter("couleur", color)
+	mat.set_shader_parameter("couleur2", color2)
+	mat.set_shader_parameter("carreaux", 0.075)
+	mat.set_shader_parameter("rim_force", 0.15)
+	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	return mat
+
+
+## Style « plaid » : la veste (tronc et manches de la couleur `shirt`) passe en carreaux.
+func _plaidify(shirt: Color, color2: Color) -> void:
+	var pm := _plaid_mat(shirt, color2)
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).mesh
+		if m is PrimitiveMesh and (m as PrimitiveMesh).material is ShaderMaterial:
+			var c = ((m as PrimitiveMesh).material as ShaderMaterial).get_shader_parameter("couleur")
+			if c is Color and (c as Color).is_equal_approx(shirt):
+				(m as PrimitiveMesh).material = pm
+
+
 func _mesh(parent: Node3D, mesh: PrimitiveMesh, color: Color, pos: Vector3, scale := Vector3.ONE, outline := true) -> MeshInstance3D:
 	mesh.material = _mat(color, outline)
 	var mi := MeshInstance3D.new()
@@ -148,8 +179,8 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			var sm := SphereMesh.new()
 			sm.radius = size.x
 			sm.height = size.x * 2.0
-			sm.radial_segments = 8
-			sm.rings = 4
+			sm.radial_segments = _seg(8)
+			sm.rings = _seg(4)
 			mesh = sm
 			var mi0 := _mesh(parent, mesh, color, pos, Vector3(1, size.y / maxf(size.x, 0.0001), size.z / maxf(size.x, 0.0001)), outline)
 			mi0.rotation = rot
@@ -160,14 +191,14 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			cm.top_radius = size.x
 			cm.bottom_radius = size.z if size.z > 0.0 else size.x
 			cm.height = size.y
-			cm.radial_segments = 10
-			cm.rings = 1
+			cm.radial_segments = _seg(10)
+			cm.rings = _seg(1)
 			mesh = cm
 		"torus":
 			var tm := TorusMesh.new()
 			tm.inner_radius = size.x
 			tm.outer_radius = size.y
-			tm.rings = 12
+			tm.rings = _seg(12)
 			tm.ring_segments = 6
 			mesh = tm
 		_:
@@ -188,8 +219,8 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var thigh := CapsuleMesh.new()
 	thigh.radius = 0.135
 	thigh.height = THIGH
-	thigh.radial_segments = 8
-	thigh.rings = 2
+	thigh.radial_segments = _seg(8)
+	thigh.rings = _seg(2)
 	_mesh(hip, thigh, color, Vector3(0, -THIGH * 0.5, 0))
 	var knee := Node3D.new()
 	knee.position = Vector3(0, -THIGH, 0)
@@ -198,8 +229,8 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var shin := CapsuleMesh.new()
 	shin.radius = 0.125
 	shin.height = SHIN
-	shin.radial_segments = 8
-	shin.rings = 2
+	shin.radial_segments = _seg(8)
+	shin.rings = _seg(2)
 	_mesh(knee, shin, color, Vector3(0, -SHIN * 0.5, 0))
 	var ankle := Node3D.new()
 	ankle.position = Vector3(0, -SHIN, 0)
@@ -208,8 +239,8 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var foot := SphereMesh.new()
 	foot.radius = 0.14
 	foot.height = 0.28
-	foot.radial_segments = 8
-	foot.rings = 4
+	foot.radial_segments = _seg(8)
+	foot.rings = _seg(4)
 	_mesh(ankle, foot, shoe, Vector3(0, -0.01, -0.07), Vector3(1.18, 0.82, 1.95))                 # basket épaisse (style « street »)
 	_d(ankle, "sphere", Vector3(0.1, 0.07, 0.1), shoe.lightened(0.35), Vector3(0, 0.02, -0.19))  # bout renforcé
 	_d(ankle, "box", Vector3(0.235, 0.02, 0.07), shoe.lightened(0.45), Vector3(0, 0.01, -0.01))   # lacets
@@ -225,8 +256,8 @@ func _arm(parent: Node3D, pivot: Vector3, color: Color, skin: Color, cuff: Color
 	var up := CapsuleMesh.new()
 	up.radius = 0.085
 	up.height = UPPER_ARM
-	up.radial_segments = 8
-	up.rings = 2
+	up.radial_segments = _seg(8)
+	up.rings = _seg(2)
 	_mesh(sh, up, color, Vector3(0, -UPPER_ARM * 0.5, 0))
 	var elbow := Node3D.new()
 	elbow.position = Vector3(0, -UPPER_ARM, 0)
@@ -235,8 +266,8 @@ func _arm(parent: Node3D, pivot: Vector3, color: Color, skin: Color, cuff: Color
 	var fore := CapsuleMesh.new()
 	fore.radius = 0.075
 	fore.height = FOREARM
-	fore.radial_segments = 8
-	fore.rings = 2
+	fore.radial_segments = _seg(8)
+	fore.rings = _seg(2)
 	_mesh(elbow, fore, color, Vector3(0, -FOREARM * 0.5, 0))
 	_d(elbow, "cyl", Vector3(0.085, 0.07, 0.085), cuff, Vector3(0, -FOREARM + 0.06, 0), Vector3.ZERO, true)
 	_mesh(elbow, _ball(0.115), skin, Vector3(0, -FOREARM - 0.04, 0))
@@ -249,8 +280,8 @@ func _ball(r: float) -> SphereMesh:
 	var m := SphereMesh.new()
 	m.radius = r
 	m.height = r * 2.0
-	m.radial_segments = 8
-	m.rings = 4
+	m.radial_segments = _seg(8)
+	m.rings = _seg(4)
 	return m
 
 
@@ -277,8 +308,8 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	var body := CapsuleMesh.new()
 	body.radius = 0.25
 	body.height = 0.84
-	body.radial_segments = 10
-	body.rings = 3
+	body.radial_segments = _seg(10)
+	body.rings = _seg(3)
 	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
 	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
 	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
@@ -303,18 +334,20 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	var skull := SphereMesh.new()
 	skull.radius = 0.2
 	skull.height = 0.4
-	skull.radial_segments = 12
-	skull.rings = 6
+	skull.radial_segments = _seg(12)
+	skull.rings = _seg(6)
 	_mesh(_head, skull, skin, Vector3.ZERO)
 	var nose := SphereMesh.new()
 	nose.radius = 0.05
 	nose.height = 0.1
-	nose.radial_segments = 6
-	nose.rings = 3
+	nose.radial_segments = _seg(6)
+	nose.rings = _seg(3)
 	_mesh(_head, nose, Color(0.93, 0.65, 0.55), Vector3(0, -0.01, -0.2))
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
 	_dress(shirt, trousers)
+	if _style.get("plaid") is Color:
+		_plaidify(shirt, _style.plaid)
 	if bool(_style.get("feminine", false)):
 		_feminine(shirt, skin)
 	_last_pos = global_position if is_inside_tree() else Vector3.ZERO
@@ -332,7 +365,7 @@ func _face(skin: Color) -> void:
 	_d(_head, "box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), Vector3(0, -0.085, -0.185))
 	if hs != "bald":
 		# Calotte de cheveux, légèrement en arrière du front.
-		_d(_head, "sphere", Vector3(0.205, 0.17, 0.205), hair, Vector3(0, 0.055, 0.025))
+		_d(_head, "sphere", Vector3(0.214, 0.175, 0.214), hair, Vector3(0, 0.06, 0.028))      # rayon 0,214 > crâne 0,2 : plus de surfaces confondues
 		if hs == "bun":
 			_d(_head, "sphere", Vector3(0.09, 0.09, 0.09), hair, Vector3(0, 0.2, 0.1))
 		elif hs == "long":
@@ -383,14 +416,10 @@ func _headgear(kind: String, color: Color) -> void:
 			_d(_head, "box", Vector3(0.2, 0.02, 0.1), Color(0.1, 0.1, 0.12), Vector3(0, 0.165, -0.2), Vector3(0.12, 0, 0))
 			_d(_head, "sphere", Vector3(0.03, 0.03, 0.01), Color(0.95, 0.8, 0.25), Vector3(0, 0.21, -0.21))
 		_:
-			var beret := CylinderMesh.new()
-			beret.top_radius = 0.2
-			beret.bottom_radius = 0.24
-			beret.height = 0.09
-			beret.radial_segments = 12
-			var bi := _mesh(_head, beret, color, Vector3(0.03, 0.19, 0.0))
-			bi.rotation.z = -0.12
-			_d(_head, "sphere", Vector3(0.02, 0.02, 0.02), color.darkened(0.25), Vector3(0.03, 0.245, 0.0))   # la queue du béret
+			# Béret : un dôme aplati qui coiffe le crâne (l'ancien disque plat flottait au-dessus de la tête), légèrement de travers.
+			var bd := _d(_head, "sphere", Vector3(0.238, 0.115, 0.238), color, Vector3(0.025, 0.145, 0.0), Vector3.ZERO, true)
+			bd.rotation.z = -0.12
+			_d(_head, "sphere", Vector3(0.02, 0.02, 0.02), color.darkened(0.25), Vector3(0.03, 0.262, 0.0))   # la queue du béret
 
 
 ## Vêtements : col, boutons, poches, ceinture à boucle, gilet, tablier, foulard.
@@ -403,14 +432,20 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
 	for sx in [-1.0, 1.0]:
 		_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
+	var tsh = _style.get("tshirt")
+	if tsh is Color:
+		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
+		_d(_torso, "sphere", Vector3(0.28, 0.25, 0.25), tsh, Vector3(0, 0.07, -0.12), Vector3.ZERO, true)           # le ventre sort de la veste ouverte du bas
+		_d(_torso, "sphere", Vector3(0.2, 0.05, 0.1), _style.get("skin", SKIN), Vector3(0, -0.07, -0.27))        # ourlet du T-shirt qui remonte : un croissant de peau
+		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
 	var vest = _style.get("vest")
 	if vest is Color:
 		# Gilet : une coque autour du torse (sans les épaules), ouverte devant sur une bande de chemise.
 		var shell := CapsuleMesh.new()
 		shell.radius = 0.262
 		shell.height = 0.56
-		shell.radial_segments = 10
-		shell.rings = 3
+		shell.radial_segments = _seg(10)
+		shell.rings = _seg(3)
 		_mesh(_torso, shell, vest, Vector3(0, 0.22, 0), Vector3(1.0, 1.0, 0.79))
 		detail_parts += 1
 		_d(_torso, "box", Vector3(0.07, 0.5, 0.02), shirt.lightened(0.15), Vector3(0, 0.24, -0.208))
@@ -419,14 +454,14 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	var apron = _style.get("apron")
 	if apron is Color:
 		_d(_torso, "box", Vector3(0.36, 0.6, 0.025), apron, Vector3(0, 0.2, -0.205), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.26, 0.2, 0.025), apron, Vector3(0, 0.62, -0.2))
+		_d(_torso, "box", Vector3(0.26, 0.17, 0.025), apron, Vector3(0, 0.55, -0.2))      # bavette : s'arrête sous le menton
 		_d(_torso, "box", Vector3(0.28, 0.12, 0.03), apron.darkened(0.1), Vector3(0, 0.05, -0.21))
-		for sx in [-1.0, 1.0]:
-			_d(_torso, "box", Vector3(0.04, 0.3, 0.02), apron.darkened(0.15), Vector3(sx * 0.12, 0.8, -0.14), Vector3(0, 0, sx * -0.4))
+		for sx in [-1.0, 1.0]:      # bretelles : courtes, sous le menton (elles montaient dans le visage)
+			_d(_torso, "box", Vector3(0.04, 0.16, 0.02), apron.darkened(0.15), Vector3(sx * 0.11, 0.66, -0.175), Vector3(0, 0, sx * -0.25))
 	var sc = _style.get("scarf")
 	if sc is Color:
-		_d(_torso, "torus", Vector3(0.12, 0.19, 0.0), sc, Vector3(0, 0.78, 0.0), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.1, 0.3, 0.03), sc, Vector3(0.08, 0.62, -0.2))
+		_d(_torso, "torus", Vector3(0.1, 0.17, 0.0), sc, Vector3(0, 0.69, 0.0), Vector3.ZERO, true)      # autour du cou, sous le menton (le tore coupait la tête)
+		_d(_torso, "box", Vector3(0.09, 0.24, 0.03), sc, Vector3(0.09, 0.53, -0.235))                    # bout qui pend, DEVANT le tablier (même plan avant : les deux se mélangeaient)
 
 
 ## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,

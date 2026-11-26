@@ -110,6 +110,30 @@ func flatten_basins(rings: Array) -> void:
 		_apply_basin(b)
 
 
+## Vraies collines : le relief des tuiles est relevé en dôme lisse (smoothstep : pente nulle au pied et au sommet, ~30° au plus) autour de chaque centre.
+## Comme `height_at` lit ce relief, tout (sol, collision, arbres, objets de mission, caméra) suit la colline ; à appeler avant la construction des tuiles.
+func raise_hills(hills: Array) -> void:
+	for h in hills:
+		var c: Vector2 = h.c
+		var rad: float = h.r
+		for key in grids:
+			var g: Dictionary = grids[key]
+			var res: int = g.res
+			var step: float = float(g.size) / float(res - 1)
+			var o: Vector2 = g.origin
+			if o.x > c.x + rad or o.y > c.y + rad or o.x + float(g.size) < c.x - rad or o.y + float(g.size) < c.y - rad:
+				continue
+			var hs: Array = g.heights
+			for j in res:
+				for i in res:
+					var q := Vector2(o.x + float(i) * step, o.y + float(j) * step)
+					var d := q.distance_to(c)
+					if d >= rad:
+						continue
+					var s := 1.0 - d / rad
+					hs[j * res + i] = float(hs[j * res + i]) + float(h.h) * s * s * (3.0 - 2.0 * s)
+
+
 func _apply_basin(b: Dictionary) -> void:
 	var ring: PackedVector2Array = b.ring
 	var level: float = b.level
@@ -2098,6 +2122,12 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				basins.append(ring)
 	prof("lecture des tuiles")
 	flatten_basins(basins)
+	if poi0 is Dictionary:
+		var hills: Array = []
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "colline":
+				hills.append({"c": Vector2(float(p.position[0]), float(p.position[1])), "r": float(p.get("radius", 40.0)), "h": float(p.get("height", 12.0))})
+		raise_hills(hills)
 	prof("aplanissement des plans d'eau")
 	_index_rings(tiles)
 	prof("index des contours")

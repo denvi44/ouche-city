@@ -946,6 +946,20 @@ def lieux_mission08(tuiles: dict, taille: float, normaliser, spawn, utilises: se
     return out
 
 
+LABELS_M13 = {"colline_lanternes": "La colline des lanternes"}
+
+
+def lieux_colline_m13(tuiles: dict, taille: float) -> list[dict]:
+    """La colline des lanternes (mission 13) : site fixe en pleine campagne (100 m des maisons, 140 m des routes, aucun autre lieu à 95 m), choisi sur la carte ;
+    Godot relève le relief (CityBuilder.raise_hills) : rayon du pied 40 m, sommet 15 m au-dessus du terrain."""
+    x, z = 1580.0, 1190.0
+    p = _poi2("colline_lanternes", "mission_target", LABELS_M13["colline_lanternes"], x, z, 0.0, taille, None, prop="colline", radius=40.0)
+    p.pop("step", None)
+    p["height"] = 15.0
+    p["missions"] = ["m13_nuit_des_lanternes"]
+    return [p]
+
+
 # --- Voie ferrée courbe : elle longe le stade au lieu de s'arrêter en plein pré -----------------------------------------------------
 VOIE_GARDE_STADE = 100.0       # m entre l'axe de la voie et le centre du stade (le socle du stade s'arrête à ~68 m)
 VOIE_RAYON = 80.0              # m : rayon de la courbe (un autorail de 17,6 m par caisse s'y inscrit à moins d'un demi-mètre des rails)

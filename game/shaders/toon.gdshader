@@ -24,17 +24,30 @@ uniform float rim_largeur : hint_range(0.0, 1.0) = 0.3;
 uniform float reflet_force : hint_range(0.0, 1.0) = 0.0;
 uniform float reflet_taille : hint_range(0.0, 0.2) = 0.05;
 
+// Carreaux (veste à carreaux de Gégé) : 0 = uni ; sinon taille d'un carreau (m, repère local) et seconde couleur. Trois tons : fond, bande, croisement.
+uniform float carreaux : hint_range(0.0, 0.3) = 0.0;
+uniform vec4 couleur2 : source_color = vec4(0.1, 0.07, 0.06, 1.0);
+varying vec3 lpos;
+
 // Balancement au vent (0 = aucun : tout le décor sauf les feuillages).
 uniform float vent : hint_range(0.0, 2.0) = 0.0;
 
 void vertex() {
+	lpos = VERTEX;
 	if (vent > 0.0) {
 		VERTEX += vent_deplacement(VERTEX, MODEL_MATRIX[3].xyz, vent, TIME);
 	}
 }
 
 void fragment() {
-	ALBEDO = couleur.rgb;
+	vec3 c = couleur.rgb;
+	if (carreaux > 0.0) {
+		float u = atan(lpos.x, lpos.z) * 0.25 / carreaux;          // autour du corps (rayon ~0,25 m)
+		float v = lpos.y / carreaux;
+		float bande = step(0.5, fract(u)) + step(0.5, fract(v));   // 0 fond, 1 bande, 2 croisement
+		c = mix(couleur.rgb, couleur2.rgb, bande * 0.5);
+	}
+	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

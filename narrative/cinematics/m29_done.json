@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 1.0,
   "id": "m29_done",
   "mission": "m29",
   "when": "done",
@@ -9,20 +9,20 @@
       "cam": {
         "at": "carriere_pierres",
         "off": [
-          -44,
-          14,
-          20
+          -44.0,
+          14.0,
+          20.0
         ]
       },
       "look": {
         "at": "carriere_pierres",
         "off": [
-          24,
-          3,
-          -6
+          24.0,
+          3.0,
+          -6.0
         ]
       },
-      "fov": 55,
+      "fov": 55.0,
       "caption": {
         "who": "L'Inspectrice",
         "text": "Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."
@@ -33,20 +33,20 @@
       "cam": {
         "at": "carriere_pierres",
         "off": [
-          6,
-          8,
-          34
+          37.9,
+          9.0,
+          2.0
         ]
       },
       "look": {
         "at": "carriere_pierres",
         "off": [
-          24,
-          3,
-          -6
+          24.0,
+          3.0,
+          -6.0
         ]
       },
-      "fov": 55,
+      "fov": 55.0,
       "caption": {
         "who": "Gégé",
         "text": "Trente-sept ans de patience. Et une bonne cave."

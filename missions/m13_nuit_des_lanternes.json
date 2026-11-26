@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
+  "summary": "Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
   "roles": [
     "allumeur",
     "artificier"
@@ -81,17 +81,17 @@
       {
         "id": "lanternes",
         "kind": "collect",
-        "text": "Allumez les six lanternes du village",
+        "text": "Allumez les six lanternes des champs",
         "items": [
           {
             "at": {
-              "poi": "eglise",
+              "poi": "colline_lanternes",
               "off": [
-                17.9,
-                8.1
+                41.9,
+                53.6
               ]
             },
-            "label": "Lanterne de l'église",
+            "label": "Lanterne du sentier",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
@@ -99,27 +99,27 @@
           },
           {
             "at": {
-              "poi": "mairie",
+              "poi": "colline_lanternes",
               "off": [
-                10.0,
-                -10.0
+                -33.4,
+                39.8
               ]
             },
-            "label": "Lanterne de la mairie",
+            "label": "Lanterne du champ de blé",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
-            "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre."
+            "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici."
           },
           {
             "at": {
-              "poi": "cave_gege",
+              "poi": "colline_lanternes",
               "off": [
-                -15.2,
-                7.0
+                -43.1,
+                -29.1
               ]
             },
-            "label": "Lanterne de la cave",
+            "label": "Lanterne du pré",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
@@ -127,41 +127,41 @@
           },
           {
             "at": {
-              "poi": "fete_pomme",
+              "poi": "colline_lanternes",
               "off": [
-                8.0,
-                -2.0
+                38.0,
+                -56.4
               ]
             },
-            "label": "Lanterne du pressoir",
+            "label": "Lanterne du verger",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
-            "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé."
+            "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là."
           },
           {
             "at": {
-              "poi": "comite_fetes",
+              "poi": "colline_lanternes",
               "off": [
-                8.8,
-                7.2
+                55.9,
+                3.9
               ]
             },
-            "label": "Lanterne du Comité",
+            "label": "Lanterne de la haie",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
-            "act": "Lanterne allumée. Une empreinte de bottes de mémé."
+            "act": "Lanterne allumée. Une empreinte de bottes de mémé, très loin du village."
           },
           {
             "at": {
-              "poi": "stand_comite",
+              "poi": "colline_lanternes",
               "off": [
-                -4.0,
-                6.0
+                0.0,
+                24.0
               ]
             },
-            "label": "Lanterne du stand",
+            "label": "Lanterne du flanc de colline",
             "k": "item",
             "shape": "lanterne",
             "col": "#ffcf5a",
@@ -175,18 +175,18 @@
       {
         "id": "colline",
         "kind": "goto",
-        "text": "Montez sur la colline du bûcher",
+        "text": "Montez au sommet de la colline",
         "points": [
           {
             "at": {
-              "poi": "bucher",
+              "poi": "colline_lanternes",
               "off": [
-                2.8,
-                7.2
+                0.0,
+                0.0
               ],
-              "label": "Colline"
+              "label": "Sommet de la colline"
             },
-            "label": "Colline"
+            "label": "Sommet de la colline"
           }
         ],
         "time": 120,
@@ -201,10 +201,10 @@
         "window": 0.45,
         "need_frac": 0.5,
         "at": {
-          "poi": "bucher",
+          "poi": "colline_lanternes",
           "off": [
-            2.8,
-            7.2
+            0.0,
+            0.0
           ]
         },
         "verb": "Lancer"

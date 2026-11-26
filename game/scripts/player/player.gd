@@ -19,8 +19,8 @@ const PALETTE := [Color(0.85, 0.3, 0.25), Color(0.25, 0.5, 0.8), Color(0.95, 0.7
 
 ## Tenues des compagnons IA (identifiants négatifs) : identiques sur tous les pairs.
 const OUTFITS := {
-	-1: {"nom": "Tonton Gégé (IA)", "shirt": Color(0.72, 0.52, 0.3), "trousers": Color(0.3, 0.38, 0.55), "hat": Color(0.6, 0.5, 0.35), "role": "arrimeur",
-		"style": {"hair": Color(0.78, 0.78, 0.75), "moustache": Color(0.8, 0.8, 0.77), "vest": Color(0.4, 0.3, 0.2), "belt": Color(0.3, 0.2, 0.12)}},
+	-1: {"nom": "Tonton Gégé (IA)", "shirt": Color(0.72, 0.2, 0.15), "trousers": Color(0.3, 0.38, 0.55), "hat": Color(0.6, 0.5, 0.35), "role": "arrimeur",
+		"style": {"hair": Color(0.78, 0.78, 0.75), "moustache": Color(0.8, 0.8, 0.77), "plaid": Color(0.11, 0.07, 0.06), "tshirt": Color(0.97, 0.97, 0.95), "belt": Color(0.3, 0.2, 0.12)}},      # veste à carreaux rouge et noir, T-shirt blanc, gros ventre
 	-2: {"nom": "Ginette (IA)", "shirt": Color(0.78, 0.35, 0.5), "trousers": Color(0.35, 0.3, 0.38), "hat": Color(0.85, 0.75, 0.82), "role": "negociatrice",
 		"style": {"hair": Color(0.88, 0.88, 0.92), "hair_style": "bun", "glasses": true, "headgear": "none", "apron": Color(0.95, 0.9, 0.7), "scarf": Color(0.85, 0.5, 0.6)}},
 	-3: {"nom": "Kévin Radio (IA)", "shirt": Color(0.3, 0.62, 0.62), "trousers": Color(0.22, 0.24, 0.32), "hat": Color(0.18, 0.2, 0.28), "role": "guetteur",

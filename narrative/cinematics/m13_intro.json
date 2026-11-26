@@ -33,15 +33,15 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
-          16.0,
+          14.0,
           9.0,
-          0.0
+          16.0
         ]
       },
       "look": {
-        "at": "bucher",
+        "at": "colline_lanternes",
         "off": [
           0.0,
           2.0,
@@ -57,19 +57,19 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "mairie",
+        "at": "colline_lanternes",
         "off": [
-          -0.8,
-          13.0,
-          21.4
+          -12.0,
+          9.0,
+          14.0
         ]
       },
       "look": {
-        "at": "mairie",
+        "at": "colline_lanternes",
         "off": [
-          -6.9,
+          0.0,
           3.0,
-          4.0
+          0.0
         ]
       },
       "fov": 55.0,

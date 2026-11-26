@@ -927,13 +927,28 @@ func _refresh_lamps(_delta: float) -> void:
 			n.add_child(lv)
 			var light := OmniLight3D.new()
 			light.name = "Lumiere"
-			light.position = Vector3(0, 1.5, 0)
+			light.position = Vector3(0, 2.5, 0)          # à hauteur du verre (la lanterne mesure ~2,6 m) : elle éclaire le sol tout autour
 			light.light_color = Color(1.0, 0.78, 0.42)
-			light.omni_range = 13.0
-			light.omni_attenuation = 1.4
+			light.omni_range = 34.0                      # lanternes dans les champs, loin des maisons : elles doivent vraiment éclairer la nuit
+			light.omni_attenuation = 1.1
 			light.shadow_enabled = false
 			light.light_energy = 0.0
 			n.add_child(light)
+			var halo := MeshInstance3D.new()             # halo chaud autour du verre, visible de loin
+			halo.name = "Halo"
+			var hs := SphereMesh.new()
+			hs.radius = 0.75
+			hs.height = 1.5
+			var hm := StandardMaterial3D.new()
+			hm.albedo_color = Color(1.0, 0.8, 0.42, 0.3)
+			hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			hm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			hs.material = hm
+			halo.mesh = hs
+			halo.position = Vector3(0, 2.45, 0)
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.add_child(halo)
 			var sparks := CPUParticles3D.new()               # étincelles de l'allumage
 			sparks.name = "Etincelles"
 			sparks.position = Vector3(0, 1.55, 0)
@@ -965,7 +980,10 @@ func _refresh_lamps(_delta: float) -> void:
 		var ramp := smoothstep(0.0, 1.2, age)                                   # la flamme prend
 		var flash := 2.8 * exp(-age * 2.4) if age < 2.5 else 0.0                # éclair d'allumage, qui retombe
 		var flicker := 1.0 + 0.07 * sin(t * 9.0 + float(id)) + 0.04 * sin(t * 23.0 + float(id) * 2.0)
-		(n.get_node("Lumiere") as OmniLight3D).light_energy = (3.6 * ramp + flash * 2.0) * flicker
+		(n.get_node("Lumiere") as OmniLight3D).light_energy = (8.5 * ramp + flash * 3.0) * flicker
+		var halo_n := n.get_node_or_null("Halo") as Node3D
+		if halo_n != null:
+			halo_n.scale = Vector3.ONE * (0.4 + 0.6 * ramp) * (1.0 + 0.05 * sin(t * 7.0 + float(id)))
 
 
 # --- Le tir de slip (mission 14) : la victime gémit, saute sur place, et un gros plan accompagne le tirage ----------------------------------------

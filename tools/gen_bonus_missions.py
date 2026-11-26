@@ -451,7 +451,7 @@ def pt_champ(t, lat):
 
 def at_xy(q, label=None):
     """Lieu {poi, off} d'un point du monde, rattaché au lieu le plus proche (sans recalage : le champ est libre)."""
-    pid = min(POIS, key=lambda i: math.dist(POIS[i]["position"], q))
+    pid = min((i for i in POIS if i != "colline_lanternes"), key=lambda i: math.dist(POIS[i]["position"], q))      # la colline est réservée à la mission 13
     px, pz = POIS[pid]["position"]
     out = {"poi": pid, "off": [round(q[0] - px, 1), round(q[1] - pz, 1)]}
     if label:
@@ -530,25 +530,25 @@ add(key="m12", slug="inspectrice_debarque", title="L'Inspectrice débarque", sub
 
 add(key="m13", slug="nuit_des_lanternes", title="La nuit des lanternes", sub="douce et lumineuse", hero="ginette",
     hour={"from": 18.9, "to": 21.9, "span": 420.0},          # la mission commence au crépuscule ; la nuit tombe pendant qu'on allume les lanternes
-    summary="Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
+    summary="Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
     roles=["allumeur", "artificier"], spawn=at("eglise", 0, 12), medals={"gold": {"mistakes": 0, "time": 0.85}, "silver": {"mistakes": 3}, "bronze": {"win": True}}, max_mistakes=9,
     stages=[
-        collect("lanternes", "Allumez les six lanternes du village", [
-            {"at": at("eglise", 12, 0), "label": "Lanterne de l'église", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Elle était déjà tiède. Étrange."},
-            {"at": at("mairie", 10, -10), "label": "Lanterne de la mairie", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre."},
-            {"at": at("cave_gege", -10, 4), "label": "Lanterne de la cave", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Ça sent le calva. Évidemment."},
-            {"at": at("fete_pomme", 8, -8), "label": "Lanterne du pressoir", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé."},
-            {"at": at("comite_fetes", 6, 10), "label": "Lanterne du Comité", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une empreinte de bottes de mémé."},
-            {"at": at("stand_comite", -6, 6), "label": "Lanterne du stand", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."}], 420, verb="Allumer",
+        collect("lanternes", "Allumez les six lanternes des champs", [
+            {"at": at("colline_lanternes", 41.9, 53.6), "label": "Lanterne du sentier", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Elle était déjà tiède. Étrange."},
+            {"at": at("colline_lanternes", -33.4, 39.8), "label": "Lanterne du champ de blé", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici."},
+            {"at": at("colline_lanternes", -43.1, -29.1), "label": "Lanterne du pré", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Ça sent le calva. Évidemment."},
+            {"at": at("colline_lanternes", 38.0, -56.4), "label": "Lanterne du verger", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là."},
+            {"at": at("colline_lanternes", 55.9, 3.9), "label": "Lanterne de la haie", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. Une empreinte de bottes de mémé, très loin du village."},
+            {"at": at("colline_lanternes", 0.0, 24.0), "label": "Lanterne du flanc de colline", "k": "item", "shape": "lanterne", "col": "#ffcf5a", "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."}], 420, verb="Allumer",
             log="La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède."),
-        goto("colline", "Montez sur la colline du bûcher", [at("bucher", 0, 10, "Colline")], 120),
-        rhythm("feu", "Feu d'artifice : lancez les fusées au tempo (E)", 10, 1.3, at("bucher", 0, 10), window=0.45, need_frac=0.5, verb="Lancer"),
+        goto("colline", "Montez au sommet de la colline", [at("colline_lanternes", 0, 0, "Sommet de la colline")], 120),
+        rhythm("feu", "Feu d'artifice : lancez les fusées au tempo (E)", 10, 1.3, at("colline_lanternes", 0, 0), window=0.45, need_frac=0.5, verb="Lancer"),
     ],
     intro=[("eglise", (-14, 6, 18), (0, 3, 0), "Ginette", "Ce soir, on lâche les lanternes. Doucement. Joliment. Sans Gégé."),
-           ("bucher", (14, 6, 16), (0, 2, 0), "Mémé Odette", "On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant."),
-           ("mairie", (-12, 6, 14), (0, 3, 0), "Ginette", "Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement.")],
-    done=[("bucher", (-14, 6, 18), (0, 8, 0), "Mémé Odette", "Que c'est beau. Et je n'ai allumé qu'une seule lanterne en avance."), ("bucher", (16, 5, 14), (0, 8, 0), "Ginette", "Fin de saison. Bonne nuit, Frouch.")],
-    failed=[("bucher", (-14, 6, 18), (0, 3, 0), "Ginette", "Les lanternes sont éteintes. On les rallumera demain."), ("bucher", (16, 5, 14), (0, 3, 0), "Mémé Odette", "Demain, c'est très bien aussi.")],
+           ("colline_lanternes", (14, 6, 16), (0, 2, 0), "Mémé Odette", "On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant."),
+           ("colline_lanternes", (-12, 6, 14), (0, 3, 0), "Ginette", "Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement.")],
+    done=[("colline_lanternes", (-14, 6, 18), (0, 3, 0), "Mémé Odette", "Que c'est beau. Et je n'ai allumé qu'une seule lanterne en avance."), ("colline_lanternes", (16, 5, 14), (0, 3, 0), "Ginette", "Fin de saison. Bonne nuit, Frouch.")],
+    failed=[("colline_lanternes", (-14, 6, 18), (0, 3, 0), "Ginette", "Les lanternes sont éteintes. On les rallumera demain."), ("colline_lanternes", (16, 5, 14), (0, 3, 0), "Mémé Odette", "Demain, c'est très bien aussi.")],
     lines={"intro": [("Ginette", "Ce soir, on est calmes. Pas de calva, pas de cris."), ("Gégé", "Je ne dis rien, mais je pense très fort.")],
            "lanternes": [("Ginette", "Six lanternes à allumer. Et une qui l'était déjà. Ça m'intrigue.")], "colline": [("Ginette", "Montons sur la colline. On verra toutes les lumières.")],
            "feu": [("Kévin Radio", "Feu d'artifice dans trois, deux, un. Au rythme !")],

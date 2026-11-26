@@ -2333,6 +2333,24 @@
    ],
    "facing": 0.0,
    "prop": "stade"
+  },
+  {
+   "id": "colline_lanternes",
+   "kind": "mission_target",
+   "label": "La colline des lanternes",
+   "position": [
+    1580.0,
+    1190.0
+   ],
+   "tile": "6_4",
+   "radius": 40.0,
+   "height": 15.0,
+   "source": "design",
+   "missions": [
+    "m13_nuit_des_lanternes"
+   ],
+   "prop": "colline",
+   "facing": 0.0
   }
  ]
 }

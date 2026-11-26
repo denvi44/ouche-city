@@ -514,6 +514,7 @@ def main(argv=None) -> int:
     deja_pris |= {p["building"] for p in fictifs if p.get("building")}
     fictifs += fiction.lieux_mission07(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
     fictifs += fiction.lieux_mission08(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
+    fictifs += fiction.lieux_colline_m13(tuiles, emp.taille_tuile_m)
     deja_pris |= {p["building"] for p in fictifs if p.get("building")}
     fictifs += fiction.lieux_mission09(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
     if CARRIERE:

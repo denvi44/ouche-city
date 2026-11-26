@@ -81,6 +81,13 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 
 ## Marionnette d'un locuteur : la tenue du personnage s'il est connu (Gégé, Ginette…), sinon des couleurs tirées de son nom.
 static func make_actor(who: String) -> CharacterModel:
+	CharacterModel.detail_level = 2          # gros plans : maillages deux fois plus fins
+	var m: CharacterModel = _make_actor_model(who)
+	CharacterModel.detail_level = 1
+	return m
+
+
+static func _make_actor_model(who: String) -> CharacterModel:
 	var m: CharacterModel
 	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
 		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "glasses": true, "scarf": Color(0.85, 0.2, 0.3)})
