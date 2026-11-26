@@ -93,3 +93,5 @@ D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introdu
 ### Histoire en solo : figurants solides (`SoloSolids`)
 
 L'histoire se joue uniquement en solo : voitures et passants de décor (`AmbientLife`) et PNJ de mission (`MissionGeneric` : guard, pest, runner, npc, ally) ont un corps `AnimatableBody3D` sur la couche 8 (`game/scripts/core/solo_solids.gd`), vue par les joueurs humains et les véhicules (`SoloSolids.extra()`) uniquement quand `Net.mode == SOLO`. Hors solo rien ne change. Les compagnons IA restent non bloquants (couche 4). Les audits de mur (masque 1) ne voient pas cette couche. `qa/integration/solidity_audit.gd` vérifie murs, objets et figurants.
+
+- **Compagnons** : par défaut (option « compagnons qui aident » désactivée) ils ne suivent jamais le joueur : chacun naît et reste à son poste de mission (`CompanionBrain.post_name`, `_stay_at_post`) ; en solo ils sont solides (couche 8). `qa/screenshots/capture_cinematiques_toutes.gd` rejoue toutes les cinématiques et enregistre un plan par image (`--only=m01,m05`, `--scale=6`).

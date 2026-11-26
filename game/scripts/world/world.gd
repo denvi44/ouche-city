@@ -196,6 +196,9 @@ func _spawn_companions() -> void:
 		var pos := find_free_spawn(spawn_point + Vector3(cos(angle) * 3.0, 0.0, sin(angle) * 3.0))
 		var c := _spawn(id, Player.OUTFITS[id].nom, pos)
 		c.brain = CompanionBrain.new(c, mission, nav, roles[id])
+		var post: String = c.brain.post_name()
+		if post != "" and mission.spot(post) != Vector3.ZERO:          # il naît à son poste, pas autour du joueur
+			c.global_position = find_free_spawn(mission.spot(post))
 		k += 1
 
 

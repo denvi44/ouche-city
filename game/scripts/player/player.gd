@@ -79,7 +79,7 @@ func _ready() -> void:
 	# (les trottoirs sont trop étroits pour qu'un compagnon contourne un banc sans se coincer).
 	collision_mask = 1 if is_ai else (1 | 2 | SoloSolids.extra())      # en solo, les voitures et passants de décor et les PNJ de mission sont solides (couche 8)
 	if is_ai:
-		collision_layer = 4          # les compagnons ne sont jamais un obstacle (ni pour le joueur, ni pour la camionnette) : ils guident, ils ne bloquent pas la route
+		collision_layer = 4 | SoloSolids.extra()          # en solo les compagnons sont solides (couche 8 : joueur et camionnette les contournent) ; ils restent à leur poste et ne suivent pas le joueur
 	controller = 0 if is_ai else peer_id
 	_shape = CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

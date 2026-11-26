@@ -75,7 +75,7 @@ func think(delta: float) -> Dictionary:
 		status = "attend"
 		return idle()
 	if not mission.companions_help():
-		return _guide(delta)             # solo par défaut : les compagnons guident, ils ne font pas les tâches du joueur
+		return _stay_at_post(delta)      # par défaut les compagnons ne suivent JAMAIS le joueur : chacun reste à son poste, ils ne font pas les tâches
 	match role:
 		"negociatrice":
 			return _hold("ginette", "se poste au barrage", "négocie avec le gendarme", delta)
@@ -374,6 +374,38 @@ const ID_KEVIN_BRAIN := -4
 
 func _human_node() -> Node3D:
 	return mission.actor(mission.local_peer())
+
+
+## Nom du poste (`mission.spot`) où se tient un compagnon qui ne suit pas le joueur ; "" : il reste où il est.
+func post_name() -> String:
+	match role:
+		"negociatrice": return "ginette"
+		"diversion": return "hubert" if mission is MissionM07 else "kevin"
+		"guetteur": return "watch" if mission is MissionM05 else ("" if mission is MissionM09 else "radio")
+		"mecano": return "garage_kevin"
+		"ambianceur": return "meet_gege"
+		"electricien": return "groupe"
+		"videur": return "videur"
+		"saboteur": return "clos"
+		"cuisinier": return "grill"
+		"gardien": return "garde"
+		"serveur": return "pass"
+		"rabatteuse": return "pond"
+		"sentinelle": return "hut_side"
+		"ferme_file": return "line_side"
+		"portier": return "porte"
+		"file": return "wc"
+		"barriere": return "gate"
+	return ""
+
+
+## Mode par défaut : il rejoint son poste et y reste (face à l'objectif de la mission) ; jamais derrière le joueur.
+func _stay_at_post(delta: float) -> Dictionary:
+	var name := post_name()
+	if name == "" or mission.spot(name) == Vector3.ZERO:
+		status = "attend"
+		return idle()
+	return _hold(name, "rejoint son poste", "attend à son poste", delta)
 
 
 func _guide_slot() -> int:
