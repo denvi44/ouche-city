@@ -435,6 +435,7 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	var tsh = _style.get("tshirt")
 	if tsh is Color:
 		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
+		_d(_torso, "sphere", Vector3(0.2, 0.34, 0.1), tsh, Vector3(0, 0.38, -0.16), Vector3.ZERO, true)            # le T-shirt monte jusqu'au col, entre les pans de la veste ouverte
 		_d(_torso, "sphere", Vector3(0.28, 0.25, 0.25), tsh, Vector3(0, 0.07, -0.12), Vector3.ZERO, true)           # le ventre sort de la veste ouverte du bas
 		_d(_torso, "sphere", Vector3(0.2, 0.05, 0.1), _style.get("skin", SKIN), Vector3(0, -0.07, -0.27))        # ourlet du T-shirt qui remonte : un croissant de peau
 		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
