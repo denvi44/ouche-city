@@ -335,7 +335,7 @@ func _spawn_actors(shot: Dictionary) -> void:
 		_last_who = ""
 		return
 	var host := get_parent()
-	var p: Vector3 = spot
+	var p: Vector3 = _free_spot(spot)
 	var to_cam := Vector2(a.x - p.x, a.z - p.z)
 	var speaker := make_actor(who)
 	speaker.talk = 1.0
@@ -347,11 +347,43 @@ func _spawn_actors(shot: Dictionary) -> void:
 		var side := Vector2(-to_cam.y, to_cam.x).normalized() * 1.5
 		var listener := make_actor(_last_who)
 		host.add_child(listener)
-		listener.global_position = Vector3(p.x + side.x, p.y, p.z + side.y)
+		listener.global_position = _free_spot(Vector3(p.x + side.x, p.y, p.z + side.y))
 		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
 		_actors.append(listener)
 	_last_who = who
 	_last_spot = p
+
+
+## Emplacement libre le plus proche de `want` (spirale de 0,6 m) : un orateur ne se tient jamais DANS une camionnette, une barrière, un stand ou un mur (les objets
+## et bâtiments solides comptent ; les joueurs, masqués pendant la scène, non).
+func _free_spot(want: Vector3) -> Vector3:
+	var host := get_parent()
+	if host == null or not host.has_method("find_free_spawn") or host.get("builder") == null:
+		return want
+	var space: PhysicsDirectSpaceState3D = host.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.5
+	cap.height = 1.75
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 0xFFFFF
+	var ex: Array[RID] = []
+	var pr = host.get("players_root")
+	if pr != null:
+		for b in (pr as Node).get_children():
+			if b is CollisionObject3D:
+				ex.append((b as CollisionObject3D).get_rid())
+	q.exclude = ex
+	for ring in range(0, 9):
+		var count := maxi(1, ring * 8)
+		for k in count:
+			var ang := TAU * float(k) / float(count)
+			var c := Vector3(want.x + cos(ang) * float(ring) * 0.6, 0.0, want.z + sin(ang) * float(ring) * 0.6)
+			c.y = maxf(float(host.builder.height_at(c.x, c.z)), want.y - 0.6)
+			q.transform = Transform3D(Basis(), c + Vector3(0, 1.15, 0))
+			if space.intersect_shape(q, 1).is_empty():
+				return c
+	return want
 
 
 func _apply(u: float) -> void:

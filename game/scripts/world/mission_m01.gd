@@ -84,6 +84,7 @@ var test_roll := -1.0
 var _spots := {}                # emplacements d'attente des compagnons (calculés à la demande)
 var _barrier_body: StaticBody3D
 var _barrier_bar: Node3D
+var _bar_target := 0.0                   # angle visé de la lisse (rad)
 var _radio_flags := {}
 
 # Aléas de route.
@@ -1065,7 +1066,7 @@ func _refresh_nodes() -> void:
 			_barrier_body.add_to_group("blocks_traffic")      # les voitures ambiantes ne traversent pas la barrière fermée
 	if _barrier_bar:
 		var raise_now := open or (step == "opening" and (CinematicPlayer.shot_index >= 2 or not CinematicPlayer.active))
-		_barrier_bar.position.y = 3.2 if raise_now else 1.0       # la barre se relève
+		_bar_target = 1.4 if raise_now else 0.0                  # la lisse bascule de ~80° autour de son plot (voir _process)
 	for id in _crate_nodes:
 		var n: Node3D = _crate_nodes[id]
 		var c: Dictionary = crates[id]
@@ -1124,6 +1125,8 @@ func _audio_events() -> void:
 
 func _process(_delta: float) -> void:
 	_update_guide()
+	if _barrier_bar:
+		_barrier_bar.rotation.z = move_toward(_barrier_bar.rotation.z, _bar_target, _delta * 1.1)
 	_audio_events()
 	if step == "opening":
 		_refresh_nodes()          # la barre se lève au dernier plan de la scène

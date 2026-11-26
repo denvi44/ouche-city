@@ -1571,9 +1571,14 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			for sx in [-3.0, 3.0]:
 				_box(root, Vector3(0.3, 1.1, 0.3), Vector3(sx, 0.55, 0), Color(0.95, 0.95, 0.95))
 				_box(root, Vector3(0.32, 0.3, 0.32), Vector3(sx, 0.9, 0), Color(0.85, 0.2, 0.18))
-			_box(root, Vector3(6.2, 0.25, 0.12), Vector3(0, 1.0, 0), Color(0.85, 0.2, 0.18)).name = "Barre"
-			_box(root, Vector3(1.0, 0.25, 0.14), Vector3(-1.5, 1.0, 0), Color(0.97, 0.97, 0.97))
-			_box(root, Vector3(1.0, 0.25, 0.14), Vector3(1.5, 1.0, 0), Color(0.97, 0.97, 0.97))
+			# Une seule lisse rouge et blanche, articulée sur le plot de gauche : elle se lève en basculant de ce côté (comme une vraie barrière),
+			# tous les tronçons restent solidaires (avant, la barre rouge montait et les morceaux blancs restaient en bas).
+			var arm := Node3D.new()
+			arm.name = "Barre"
+			arm.position = Vector3(-2.85, 1.0, 0)
+			for i in 6:
+				_box(arm, Vector3(0.95, 0.25, 0.12), Vector3(0.475 + float(i) * 0.95, 0, 0), Color(0.85, 0.2, 0.18) if i % 2 == 0 else Color(0.97, 0.97, 0.97))
+			root.add_child(arm)
 			# Collision réelle : la camionnette doit s'arrêter (ou casser des bouteilles).
 			var body := StaticBody3D.new()
 			body.name = "Collision"
