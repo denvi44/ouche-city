@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m11_done",
+  "mission": "m11",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          222.8,
+          4.0,
+          101.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          246.8,
+          1.6,
+          119.9
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "L'Inspectrice",
+        "text": "Un sans-faute. Je le dirai à Dylan avec tact."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          206.8,
+          4.0,
+          137.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          222.8,
+          1.8,
+          116.7
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Dylan",
+        "text": "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner."
+      }
+    }
+  ]
+}

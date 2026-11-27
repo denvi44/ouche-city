@@ -11,7 +11,12 @@ var _objective: Label
 var _gauge_box: VBoxContainer
 var _gauges := {}                   # id -> HudWidgets.GaugeBar
 var _status: Label
+var _status_chip: Control
+const JOURNAL_LINES := 2          # lignes de journal visibles à l'écran (le reste est dans la pause)
 var _minimap: HudWidgets.Minimap
+var _map_places = null            # lieux de la mission pour la grande carte (calculés à la première ouverture)
+var _bigmap: HudWidgets.BigMap
+var _rhythm: HudWidgets.RhythmTrack
 var _markers: HudWidgets.MarkerLayer
 var _prompt: PanelContainer
 var _key: Label
@@ -20,6 +25,7 @@ var _speed_box: PanelContainer
 var _speed: Label
 var _hint: Label
 var _result: Label
+var _next: Label
 var _captions: Label
 var _dialogue: Label
 var _dialogue_until := 0.0
@@ -32,7 +38,7 @@ func _ready() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = ThemeUtil.make_theme()
+	root.theme = ThemeUtil.make_material_theme()          # même thème que le menu principal : Bebas Neue, barres penchées, noir translucide et crème
 	add_child(root)
 	_info = Label.new()
 	_info.position = Vector2(24, 18)
@@ -42,6 +48,7 @@ func _ready() -> void:
 	root.add_child(_info)
 	var osm := Label.new()
 	osm.text = map_credit(CityBuilder.load_manifest())
+	osm.visible = osm.text != ""
 	osm.add_theme_font_size_override("font_size", int(18 * Settings.text_scale))
 	osm.add_theme_color_override("font_color", ThemeUtil.CREAM)
 	osm.add_theme_color_override("font_outline_color", ThemeUtil.INK)
@@ -80,34 +87,48 @@ func _panel_style(bg: Color, border := ThemeUtil.INK, radius := 12, width := 3) 
 
 func _build_mission(root: Control) -> void:
 	var ts: float = Settings.text_scale
-	# Carte de mission (haut gauche) : titre, consigne, jauges graphiques, journal.
+	# Carte de mission (haut gauche), dans le style du menu principal : un titre sur étiquette rouge pomme, la consigne sur une barre noire translucide,
+	# des jauges fines, et au plus deux lignes de journal. (Beaucoup moins de texte qu'avant : le détail est dans la pause.)
 	_card = PanelContainer.new()
 	_card.position = Vector2(20, 58)
-	_card.add_theme_stylebox_override("panel", _panel_style(Color(0.2, 0.15, 0.12, 0.82), ThemeUtil.CREAM, 14, 2))
+	_card.theme_type_variation = &"Card"
 	root.add_child(_card)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.custom_minimum_size = Vector2(480 * ts, 0)
+	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size = Vector2(500 * ts, 0)
 	_card.add_child(box)
+	var tag := PanelContainer.new()
+	tag.theme_type_variation = &"Tag"
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(tag)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", int(28 * ts))
-	_title.add_theme_color_override("font_color", Color(0.98, 0.8, 0.3))
-	box.add_child(_title)
+	_title.add_theme_font_size_override("font_size", int(32 * ts))
+	_title.add_theme_color_override("font_color", Color(1, 1, 1))
+	_title.add_theme_constant_override("outline_size", 0)
+	tag.add_child(_title)
+	var obj_bar := PanelContainer.new()
+	obj_bar.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_BLACK, 6, 14))
+	box.add_child(obj_bar)
 	_objective = Label.new()
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.custom_minimum_size = Vector2(470 * ts, 0)
-	_objective.add_theme_font_size_override("font_size", int(19 * ts))
-	_objective.add_theme_color_override("font_color", ThemeUtil.CREAM)
-	box.add_child(_objective)
+	_objective.add_theme_font_size_override("font_size", int(26 * ts))
+	_objective.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+	_objective.add_theme_constant_override("outline_size", 0)
+	obj_bar.add_child(_objective)
 	_gauge_box = VBoxContainer.new()
-	_gauge_box.add_theme_constant_override("separation", 4)
+	_gauge_box.add_theme_constant_override("separation", 2)
 	box.add_child(_gauge_box)
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Chip"
+	box.add_child(chip)
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(470 * ts, 0)
-	_status.add_theme_font_size_override("font_size", int(16 * ts))
-	_status.add_theme_color_override("font_color", Color(0.9, 0.86, 0.76))
-	box.add_child(_status)
+	_status.theme_type_variation = &"ChipLabel"
+	_status.add_theme_font_size_override("font_size", int(20 * ts))
+	chip.add_child(_status)
+	_status_chip = chip
 	_mission_label = _status
 	# Minicarte (haut droite) et balises d'objectif sur l'écran.
 	_minimap = HudWidgets.Minimap.new()
@@ -115,12 +136,36 @@ func _build_mission(root: Control) -> void:
 	_minimap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_minimap.position += Vector2(-18, 18)
 	root.add_child(_minimap)
+	var map_hint := Label.new()            # rappel de la touche de la grande carte, sous la minicarte (la touche suit le remappage)
+	var bindings = load("res://scripts/core/input_bindings.gd")
+	var map_key: String = bindings.key_text(bindings.key_of("map_toggle"))
+	map_hint.text = "%s · grande carte" % map_key
+	map_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	map_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_hint.position += Vector2(-18, 18 + 214)
+	map_hint.add_theme_font_size_override("font_size", 15)
+	map_hint.add_theme_color_override("font_color", HudWidgets.CREAM)
+	map_hint.add_theme_color_override("font_outline_color", HudWidgets.INK)
+	map_hint.add_theme_constant_override("outline_size", 5)
+	root.add_child(map_hint)
+	_bigmap = HudWidgets.BigMap.new()
+	_bigmap.key_label = map_key
+	var wb = get_parent().get("builder") if get_parent() else null
+	_bigmap.island = (wb as CityBuilder).bounds.grow(CityBuilder.SHORE_GROW) if wb else Rect2()
+	root.add_child(_bigmap)
+	_rhythm = HudWidgets.RhythmTrack.new()
+	_rhythm.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_rhythm.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_rhythm.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_rhythm.position += Vector2(-380, -250)
+	_rhythm.visible = false
+	root.add_child(_rhythm)
 	_markers = HudWidgets.MarkerLayer.new()
 	root.add_child(_markers)
 	root.move_child(_markers, 0)
 	# Bulle d'action (bas centre) : touche + consigne.
 	_prompt = PanelContainer.new()
-	_prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.97, 0.93, 0.82, 0.94), ThemeUtil.INK, 22, 3))
+	_prompt.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_LIGHT, 8, 18))
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -131,21 +176,23 @@ func _build_mission(root: Control) -> void:
 	hb.add_theme_constant_override("separation", 12)
 	_prompt.add_child(hb)
 	var cap := PanelContainer.new()
-	cap.add_theme_stylebox_override("panel", _panel_style(ThemeUtil.INK, ThemeUtil.INK, 8, 2))
+	cap.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.APPLE, 2, 12))
 	hb.add_child(cap)
 	_key = Label.new()
-	_key.add_theme_font_size_override("font_size", int(26 * ts))
-	_key.add_theme_color_override("font_color", ThemeUtil.CREAM)
+	_key.add_theme_font_size_override("font_size", int(30 * ts))
+	_key.add_theme_color_override("font_color", Color(1, 1, 1))
+	_key.add_theme_constant_override("outline_size", 0)
 	cap.add_child(_key)
 	_prompt_text = Label.new()
-	_prompt_text.add_theme_font_size_override("font_size", int(22 * ts))
+	_prompt_text.add_theme_font_size_override("font_size", int(28 * ts))
 	_prompt_text.add_theme_color_override("font_color", ThemeUtil.INK)
+	_prompt_text.add_theme_constant_override("outline_size", 0)
 	_prompt_text.custom_minimum_size = Vector2(0, 0)
 	hb.add_child(_prompt_text)
 	_hint = _prompt_text
 	# Compteur de vitesse (bas droite, au volant).
 	_speed_box = PanelContainer.new()
-	_speed_box.add_theme_stylebox_override("panel", _panel_style(Color(0.2, 0.15, 0.12, 0.85), ThemeUtil.CREAM, 18, 2))
+	_speed_box.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_BLACK, 8, 18))
 	_speed_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_speed_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_speed_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -153,7 +200,7 @@ func _build_mission(root: Control) -> void:
 	_speed_box.visible = false
 	root.add_child(_speed_box)
 	_speed = Label.new()
-	_speed.add_theme_font_size_override("font_size", int(30 * ts))
+	_speed.add_theme_font_size_override("font_size", int(34 * ts))
 	_speed.add_theme_color_override("font_color", ThemeUtil.CREAM)
 	_speed_box.add_child(_speed)
 	_result = Label.new()
@@ -163,6 +210,13 @@ func _build_mission(root: Control) -> void:
 	_result.position.y += 140
 	_outlined(_result, 54)
 	root.add_child(_result)
+	_next = Label.new()
+	_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_next.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_next.position.y += 230
+	_outlined(_next, 30)
+	root.add_child(_next)
 
 
 ## Sous-titres sonores : toute information importante transmise par le son a un équivalent écrit.
@@ -171,7 +225,7 @@ func _build_captions(root: Control) -> void:
 	_captions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_captions.position += Vector2(24, -24)
-	_outlined(_captions, 24)
+	_outlined(_captions, 30)           # Bebas Neue est plus petite à corps égal : on grossit pour garder des sous-titres lisibles
 	root.add_child(_captions)
 
 
@@ -185,7 +239,7 @@ func _build_dialogue(root: Control) -> void:
 	_dialogue.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_dialogue.position.y -= 150
-	_outlined(_dialogue, 28)
+	_outlined(_dialogue, 36)
 	root.add_child(_dialogue)
 
 
@@ -223,15 +277,13 @@ static func mission_text(m: MissionBase) -> String:
 	return "\n".join(m.hud_lines())
 
 
-## Mention obligatoire des sources de la carte, d'après le manifeste du cartographe.
+## Crédit de la carte affiché en jeu : seulement OpenStreetMap quand le manifeste le déclare (ODbL). La carte du jeu est celle d'un village de fiction : plus de mention IGN à l'écran
+## (la source de départ reste consignée dans `LICENSES/ATTRIBUTIONS.md`). Chaîne vide = pas de crédit.
 static func map_credit(manifest: Dictionary) -> String:
-	var parts: PackedStringArray = []
 	for a in manifest.get("attribution", []):
 		if "OpenStreetMap" in a:
-			parts.append("© contributeurs OpenStreetMap")
-		elif "IGN" in a:
-			parts.append("Source : IGN")
-	return "Carte : " + (" · ".join(parts) if not parts.is_empty() else "© contributeurs OpenStreetMap")
+			return "Carte : © contributeurs OpenStreetMap"
+	return ""
 
 
 func _build_pause(root: Control) -> void:
@@ -240,6 +292,9 @@ func _build_pause(root: Control) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(center)
 	_pause = PanelContainer.new()
+	_pause.theme = ThemeUtil.make_material_theme()          # menus en barres (même style que l'écran titre)
+	_pause.theme.default_font_size = int(26 * Settings.text_scale)
+	_pause.theme_type_variation = &"MenuPanel"
 	_pause.visible = false
 	center.add_child(_pause)
 	var box := VBoxContainer.new()
@@ -255,7 +310,7 @@ func _build_pause(root: Control) -> void:
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
 	# Réglages audio : volumes par bus et sous-titres sonores.
-	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique (radio)", "volume_music"], ["Ambiance", "volume_ambience"]]:
+	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique", "volume_music"], ["Ambiance", "volume_ambience"]]:
 		var row := HBoxContainer.new()
 		var lab := Label.new()
 		lab.text = spec[0]
@@ -280,13 +335,13 @@ func _build_pause(root: Control) -> void:
 		Settings.onomatopees = on
 		Settings.save_settings())
 	box.add_child(ono)
-	var bub := CheckButton.new()
-	bub.text = "Bulles de dialogue au-dessus des personnages"
-	bub.button_pressed = Settings.speech_bubbles
-	bub.toggled.connect(func(on: bool):
-		Settings.speech_bubbles = on
+	var voi := CheckButton.new()
+	voi.text = "Voix des personnages (marmonnements)"
+	voi.button_pressed = Settings.voices
+	voi.toggled.connect(func(on: bool):
+		Settings.voices = on
 		Settings.save_settings())
-	box.add_child(bub)
+	box.add_child(voi)
 	var sub := CheckButton.new()
 	sub.text = "Sous-titres sonores"
 	sub.button_pressed = Settings.subtitles
@@ -301,8 +356,16 @@ func _build_pause(root: Control) -> void:
 		Settings.cinematics = on
 		Settings.save_settings())
 	box.add_child(cin)
+	var pace := Button.new()
+	var pace_names := {1.0: "rapides", 1.6: "lents", 2.4: "très lents"}
+	pace.text = "Dialogues : %s" % pace_names.get(snappedf(Settings.dialogue_pace, 0.1), "lents")
+	pace.pressed.connect(func():
+		Settings.dialogue_pace = 2.4 if Settings.dialogue_pace < 1.3 else (1.0 if Settings.dialogue_pace > 2.0 else 1.6)
+		pace.text = "Dialogues : %s" % pace_names[Settings.dialogue_pace]
+		Settings.save_settings())
+	box.add_child(pace)
 	var help := CheckButton.new()
-	help.text = "Les compagnons font les tâches à ma place (sinon : ils guident)"
+	help.text = "Compagnons IA qui me suivent et font les tâches à ma place (sinon : aucun)"
 	help.button_pressed = Settings.companions_help
 	help.toggled.connect(func(on: bool):
 		Settings.companions_help = on
@@ -337,9 +400,55 @@ func _build_pause(root: Control) -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	box.add_child(quit)
+	ThemeUtil.align_bars(box)
+
+
+## Fin de mission en solo : mission suivante (victoire) ou nouvel essai (échec), sans repasser par le menu.
+func _next_key(mission: MissionBase) -> String:
+	if Net.mode != Net.Mode.SOLO or CinematicPlayer.active or not (str(mission.step) in ["done", "failed"]):
+		return ""
+	var key := str(get_parent().get("mission_key"))
+	if str(mission.step) == "failed":
+		return key
+	var next := "m%02d" % (int(key.substr(1)) + 1)
+	return next if (int(next.substr(1)) <= 9 or MissionRegistry.has(next)) else ""
+
+
+func _next_hint(mission: MissionBase) -> String:
+	var k := _next_key(mission)
+	if k == "":
+		return ""
+	return "[Entrée] Rejouer la mission" if k == str(get_parent().get("mission_key")) else "[Entrée] Mission suivante (mission %d)" % int(k.substr(1))
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		var m := get_parent().get("mission") as MissionBase
+		var k := _next_key(m) if m else ""
+		if k != "":
+			get_viewport().set_input_as_handled()
+			Net.go_to_mission(k)
+			return
+	if event.is_action_pressed("map_toggle"):
+		_bigmap.visible = not _bigmap.visible
+		_bigmap.reset_view()
+		# La souris se libère pour pointer les icônes et glisser la carte ; elle est reprise à la fermeture.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _bigmap.visible else Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+		return
+	if _bigmap.visible:
+		if event is InputEventMouseMotion:
+			if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+				_bigmap.pan_by(event.relative)
+			else:
+				_bigmap.queue_redraw()                # l'infobulle des icônes suit le pointeur
+			get_viewport().set_input_as_handled()
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_bigmap.zoom_by(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8)
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed and event.keycode in [KEY_PLUS, KEY_KP_ADD, KEY_EQUAL, KEY_MINUS, KEY_KP_SUBTRACT]:
+			_bigmap.zoom_by(1.25 if event.keycode in [KEY_PLUS, KEY_KP_ADD, KEY_EQUAL] else 0.8)
+			get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause"):
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -369,18 +478,37 @@ func _process(_delta: float) -> void:
 		_title.text = str(lines[0]) if lines.size() > 0 else ""
 		_objective.text = str(lines[1]) if lines.size() > 1 else ""
 		_update_gauges(gauges)
-		_status.text = "\n".join(status_lines(lines, not gauges.is_empty()))
-		_status.visible = _status.text != ""
+		var journal := status_lines(lines, not gauges.is_empty())
+		_status.text = "\n".join(journal_view(journal))
+		_status_chip.visible = _status.text != ""
 		_card.visible = true
 		var markers := mission.focus_markers()
 		_markers.markers = markers
 		_markers.text_scale = Settings.text_scale
 		_markers.queue_redraw()
 		_minimap.markers = markers
+		var rv: Dictionary = mission.rhythm_view() if mission.has_method("rhythm_view") else {}
+		_rhythm.view = rv
+		_rhythm.text_scale = Settings.text_scale
+		_rhythm.visible = not rv.is_empty()
+		_rhythm.queue_redraw()
+		_bigmap.markers = markers
+		if _bigmap.visible and _map_places == null:           # calculés à la première ouverture de la carte, une seule fois
+			var places := mission.map_places()
+			if places.is_empty():
+				var wd := get_parent()
+				places = MapData.mission_places(wd.mission_full_id() if wd.has_method("mission_full_id") else "")
+			_map_places = places
+			_bigmap.places = places
+		_bigmap.mission_mode = mission.step != "done"          # mission terminée : la carte rend tous les lieux de la ville, ceux de la mission disparaissent
 		if me:
 			_minimap.player_pos = Vector2(me.global_position.x, me.global_position.z)
 			_minimap.player_yaw = me.facing
+			_bigmap.player_pos = _minimap.player_pos
+			_bigmap.player_yaw = me.facing
 		_minimap.queue_redraw()
+		if _bigmap.visible and Engine.get_process_frames() % 6 == 0:          # la carte est riche : 10 redessins par seconde suffisent (le pointeur et le zoom redessinent aussitôt)
+			_bigmap.queue_redraw()
 		_prompt.visible = false
 		_speed_box.visible = false
 		if me:
@@ -392,12 +520,32 @@ func _process(_delta: float) -> void:
 				_prompt_text.text = str(r.label)
 			if me.is_driving() and me.vehicle:
 				_speed_box.visible = true
-				_speed.text = "%d km/h   ·   [R] Radio %s" % [int(me.vehicle.speed_kmh()), "♪" if Sfx.radio_on else "(éteinte)"]
+				_speed.text = "%d km/h" % int(me.vehicle.speed_kmh())
 		_result.text = mission.result_text()
+		_next.text = _next_hint(mission)
 	_captions.text = caption_text(_caption_lines, Time.get_ticks_msec() / 1000.0) if Settings.subtitles else ""
 	if _dialogue and Time.get_ticks_msec() / 1000.0 > _dialogue_until:
 		_dialogue.text = ""
-	_info.text = "Rue Sainte-Foy · %02d h %02d · %s · %d joueur(s)" % [int(h), int(fmod(h, 1.0) * 60), mode_txt, maxi(Net.players.size(), 1)]
+	var scene := get_tree().current_scene
+	var hid: int = int(scene.get("hero_id")) if scene != null and scene.get("hero_id") != null else 0
+	var hero_txt := ("Vous êtes " + Heroes.name_of(hid) + " · ") if hid != 0 else ""
+	_info.text = "Rue Sainte-Foy · %02d h %02d · %s%s · %d joueur(s)" % [int(h), int(fmod(h, 1.0) * 60), hero_txt, mode_txt, maxi(Net.players.size(), 1)]
+
+
+## Ce qui s'affiche vraiment : un menu ouvert (« Menu… » et ses « [n] … ») reste entier, sinon on ne voit que sa dernière option et l'on ne sait
+## pas quoi choisir ; le reste du journal se limite aux dernières lignes (fonction pure, testée).
+static func journal_view(journal: PackedStringArray) -> PackedStringArray:
+	var menu := PackedStringArray()
+	var rest := PackedStringArray()
+	for l in journal:
+		if l.begins_with("Menu") or l.begins_with("  ["):
+			menu.append(l)
+		else:
+			rest.append(l)
+	var keep := maxi(JOURNAL_LINES - (1 if not menu.is_empty() else 0), 0)
+	var out := menu.duplicate()
+	out.append_array(rest.slice(maxi(rest.size() - keep, 0)))
+	return out
 
 
 ## Lignes d'état affichées sous les jauges : le journal et les compagnons (« • … ») et les menus ; les lignes de chiffres sont

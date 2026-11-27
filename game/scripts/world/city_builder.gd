@@ -8,6 +8,12 @@ const CITY_DIR := "res://assets/city"
 const MAT_DIR := "res://assets/materials/"
 
 const Y_VEGETATION := 0.03
+# Littoral : l'île s'arrête à SHORE_GROW mètres des tuiles (mur invisible, plage), le relief y plonge sous la mer.
+const SHORE_START := 60.0
+const SHORE_END := 260.0
+const SHORE_GROW := 200.0
+const SEA_DEPTH := 6.0
+const SEA_EXTENT := 4000.0
 const Y_TROTTOIR := 0.07
 const Y_ROUTE := 0.1
 ## Pas maximal (m) des rubans de route et de trottoir : le ruban suit le relief tous les 2 m (sans cela, une longue arête reste plane et l'herbe affleure au travers).
@@ -38,6 +44,8 @@ var grids := {}
 var bounds := Rect2()   # emprise couverte par les tuiles (repère local x, z)
 ## Routes carrossables (pour la vie ambiante) : [{"pts": PackedVector2Array, "width": float, "kind": String, "len": float}]
 var road_lines: Array = []
+var clear_lanes: Array = []
+var clear_circles: Array = []           # Vector3(x, z, rayon) : aucun arbre ni sous-bois (stade communal)                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
 ## Contours des bâtiments (PackedVector2Array) : la vie ambiante n'y place personne.
 var building_rings: Array = []
 ## Index spatial des bâtiments (cellules de 12 m -> contours) : sert aux trottoirs « jusqu'au mur ».
@@ -58,29 +66,132 @@ static func load_manifest(dir: String = CITY_DIR) -> Dictionary:
 
 
 ## Enregistre la grille de relief d'une tuile (à faire pour toutes les tuiles avant de construire).
+var _grid_size := 0.0
+var _grid_cells := {}
+
+
 func register_tile(data: Dictionary) -> void:
 	var size := float(data.size)
 	var origin := Vector2(float(data.origin[0]), float(data.origin[1]))
 	var g: Dictionary = data.get("ground", {})
 	var res := int(g.get("resolution", 2))
 	var heights: Array = g.get("heights", [0.0, 0.0, 0.0, 0.0])
-	grids["%d_%d" % [int(data.tile.x), int(data.tile.y)]] = {"origin": origin, "size": size, "res": res, "heights": heights}
+	var grid := {"origin": origin, "size": size, "res": res, "heights": heights}
+	grids["%d_%d" % [int(data.tile.x), int(data.tile.y)]] = grid
+	_grid_size = size
+	_grid_cells[Vector2i(int(data.tile.x), int(data.tile.y))] = grid          # accès par entiers : `height_at` est appelée des millions de fois au chargement
 	var r := Rect2(origin, Vector2(size, size))
 	bounds = r if bounds.size == Vector2.ZERO else bounds.merge(r)
+
+
+## Plans d'eau : le relief est aplani sous chaque étang ou lac (un niveau d'eau unique, un lit creux, des berges qui remontent en pente douce), sinon l'eau,
+## dessinée à plat sur un versant, ressemblait à un mur bleu ou flottait au-dessus de la pente.
+var water_basins: Array = []              # {"ring": PackedVector2Array, "level": float}
+const WATER_DEPTH := 0.35                 # profondeur du lit sous le niveau de l'eau
+const WATER_BLEND := 12.0                 # m : largeur de la berge qui raccorde le lit au relief d'origine
+
+
+func flatten_basins(rings: Array) -> void:
+	water_basins.clear()
+	for ring: PackedVector2Array in rings:
+		if ring.size() < 3:
+			continue
+		var c := Vector2.ZERO
+		for p in ring:
+			c += p
+		c /= float(ring.size())
+		var shore: Array = []
+		for p in ring:
+			var out := (p - c).normalized() * 8.0
+			shore.append(height_at(p.x + out.x, p.y + out.y))
+		shore.sort()
+		water_basins.append({"ring": ring, "level": float(shore[int(shore.size() * 0.25)]) - 0.3})
+	for b in water_basins:
+		_apply_basin(b)
+
+
+## Vraies collines : le relief des tuiles est relevé en dôme lisse (smoothstep : pente nulle au pied et au sommet, ~30° au plus) autour de chaque centre.
+## Comme `height_at` lit ce relief, tout (sol, collision, arbres, objets de mission, caméra) suit la colline ; à appeler avant la construction des tuiles.
+func raise_hills(hills: Array) -> void:
+	for h in hills:
+		var c: Vector2 = h.c
+		var rad: float = h.r
+		for key in grids:
+			var g: Dictionary = grids[key]
+			var res: int = g.res
+			var step: float = float(g.size) / float(res - 1)
+			var o: Vector2 = g.origin
+			if o.x > c.x + rad or o.y > c.y + rad or o.x + float(g.size) < c.x - rad or o.y + float(g.size) < c.y - rad:
+				continue
+			var hs: Array = g.heights
+			for j in res:
+				for i in res:
+					var q := Vector2(o.x + float(i) * step, o.y + float(j) * step)
+					var d := q.distance_to(c)
+					if d >= rad:
+						continue
+					var s := 1.0 - d / rad
+					hs[j * res + i] = float(hs[j * res + i]) + float(h.h) * s * s * (3.0 - 2.0 * s)
+
+
+func _apply_basin(b: Dictionary) -> void:
+	var ring: PackedVector2Array = b.ring
+	var level: float = b.level
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in ring:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	lo -= Vector2(WATER_BLEND, WATER_BLEND)
+	hi += Vector2(WATER_BLEND, WATER_BLEND)
+	for key in grids:
+		var g: Dictionary = grids[key]
+		var res: int = g.res
+		var step: float = float(g.size) / float(res - 1)
+		var o: Vector2 = g.origin
+		if o.x > hi.x or o.y > hi.y or o.x + float(g.size) < lo.x or o.y + float(g.size) < lo.y:
+			continue
+		var hs: Array = g.heights
+		var i0 := maxi(int(floor((lo.x - o.x) / step)), 0)
+		var i1 := mini(int(ceil((hi.x - o.x) / step)), res - 1)
+		var j0 := maxi(int(floor((lo.y - o.y) / step)), 0)
+		var j1 := mini(int(ceil((hi.y - o.y) / step)), res - 1)
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var q := Vector2(o.x + float(i) * step, o.y + float(j) * step)
+				var idx := j * res + i
+				if Geometry2D.is_point_in_polygon(q, ring):
+					hs[idx] = level - WATER_DEPTH
+					continue
+				var d := INF
+				for k in ring.size():
+					d = minf(d, Geometry2D.get_closest_point_to_segment(q, ring[k], ring[(k + 1) % ring.size()]).distance_to(q))
+				if d < WATER_BLEND:
+					var t := d / WATER_BLEND
+					t = t * t * (3.0 - 2.0 * t)
+					hs[idx] = lerpf(level - 0.1, float(hs[idx]), t)
+
+
+## Niveau d'eau du plan d'eau dont le contour a ce premier sommet (-INF s'il n'y en a pas).
+func water_level_of(first: Vector2) -> float:
+	for b in water_basins:
+		if (b.ring as PackedVector2Array)[0].distance_to(first) < 0.05:
+			return float(b.level)
+	return -INF
 
 
 ## Hauteur du sol (m, relative à l'altitude de référence) en tout point.
 ## Hors des tuiles, le relief du bord le plus proche est prolongé.
 func height_at(x: float, z: float) -> float:
-	if grids.is_empty():
+	if _grid_cells.is_empty():
 		return 0.0
-	var p := Vector2(clampf(x, bounds.position.x, bounds.end.x - 0.001), clampf(z, bounds.position.y, bounds.end.y - 0.001))
-	var any_g: Dictionary = grids.values()[0]
-	var size: float = any_g.size
-	var key := "%d_%d" % [int(floor(p.x / size)), int(floor(p.y / size))]
-	if not grids.has(key):
+	var px := clampf(x, bounds.position.x, bounds.end.x - 0.001)
+	var pz := clampf(z, bounds.position.y, bounds.end.y - 0.001)
+	var size := _grid_size
+	var g: Variant = _grid_cells.get(Vector2i(int(floor(px / size)), int(floor(pz / size))))
+	if g == null:
 		return 0.0
-	var g: Dictionary = grids[key]
+	var p := Vector2(px, pz)
 	var res: int = g.res
 	var step: float = size / (res - 1)
 	var gx := clampf((p.x - g.origin.x) / step, 0.0, res - 1.001)
@@ -96,8 +207,9 @@ func height_at(x: float, z: float) -> float:
 
 
 ## Maillage de sol en grille régulière (tuile ou « tablier » autour de la ville).
-func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, skip: Rect2 = Rect2()) -> void:
+func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, skip: Rect2 = Rect2(), hfun := Callable()) -> void:
 	var st := _tool(mat)
+	var hf: Callable = hfun if hfun.is_valid() else height_at
 	var nx := int(ceil(size.x / step))
 	var nz := int(ceil(size.y / step))
 	for j in nz:
@@ -106,15 +218,42 @@ func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, s
 			var c := a + Vector2(step, step)
 			if skip.size != Vector2.ZERO and skip.encloses(Rect2(a, Vector2(step, step))):
 				continue
-			var p00 := Vector3(a.x, height_at(a.x, a.y), a.y)
-			var p10 := Vector3(c.x, height_at(c.x, a.y), a.y)
-			var p11 := Vector3(c.x, height_at(c.x, c.y), c.y)
-			var p01 := Vector3(a.x, height_at(a.x, c.y), c.y)
+			var p00 := Vector3(a.x, hf.call(a.x, a.y), a.y)
+			var p10 := Vector3(c.x, hf.call(c.x, a.y), a.y)
+			var p11 := Vector3(c.x, hf.call(c.x, c.y), c.y)
+			var p01 := Vector3(a.x, hf.call(a.x, c.y), c.y)
 			for tri in [[p00, p10, p11], [p00, p11, p01]]:
 				var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
 				if n.y < 0.0:
 					n = -n
 				_tri(st, tri[0], tri[1], tri[2], n, Vector2(tri[0].x, tri[0].z), Vector2(tri[1].x, tri[1].z), Vector2(tri[2].x, tri[2].z))
+
+
+## Disque d'eau (mare des oies) au shader d'eau : 6 anneaux × 36 secteurs pour que les vaguelettes aient des sommets à déplacer. Posé à y = 0 (l'appelant le met au niveau voulu).
+func water_disc(radius: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(material("eau"))
+	var rings := 6
+	var segs := 36
+	for ri in rings:
+		var r0 := radius * float(ri) / float(rings)
+		var r1 := radius * float(ri + 1) / float(rings)
+		for si in segs:
+			var a0 := TAU * float(si) / float(segs)
+			var a1 := TAU * float(si + 1) / float(segs)
+			var p00 := Vector3(cos(a0) * r0, 0.0, sin(a0) * r0)
+			var p01 := Vector3(cos(a1) * r0, 0.0, sin(a1) * r0)
+			var p10 := Vector3(cos(a0) * r1, 0.0, sin(a0) * r1)
+			var p11 := Vector3(cos(a1) * r1, 0.0, sin(a1) * r1)
+			for v in [p00, p10, p11, p00, p11, p01]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var mi := MeshInstance3D.new()
+	mi.name = "Eau"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 func material(name: String) -> Material:
@@ -367,6 +506,46 @@ func _add_polygon(st: SurfaceTool, poly: PackedVector2Array, height: Callable, u
 		_tri(st, a, b, c, n, p0, p1, p2)
 
 
+## Comme `_add_polygon`, mais chaque triangle est subdivisé jusqu'à des arêtes de `maxlen` m : la surface épouse le relief (un grand triangle ne dépend que de la hauteur
+## de ses trois sommets, il traversait donc le terrain, cachait l'eau et faisait des plaques d'herbe sombres qui se chevauchaient).
+func _add_polygon_draped(st: SurfaceTool, poly: PackedVector2Array, height: Callable, maxlen := 6.0) -> void:
+	var idx := Geometry2D.triangulate_polygon(poly)
+	if idx.is_empty():
+		idx = Geometry2D.triangulate_delaunay(poly)
+	for t in range(0, idx.size() - 2, 3):
+		_draped_tri(st, poly[idx[t]], poly[idx[t + 1]], poly[idx[t + 2]], height, maxlen, 0)
+
+
+func _draped_tri(st: SurfaceTool, p0: Vector2, p1: Vector2, p2: Vector2, height: Callable, maxlen: float, depth: int) -> void:
+	var l01 := p0.distance_to(p1)
+	var l12 := p1.distance_to(p2)
+	var l20 := p2.distance_to(p0)
+	var longest := maxf(l01, maxf(l12, l20))
+	if longest > maxlen and depth < 8:
+		if longest == l01:
+			var m := (p0 + p1) * 0.5
+			_draped_tri(st, p0, m, p2, height, maxlen, depth + 1)
+			_draped_tri(st, m, p1, p2, height, maxlen, depth + 1)
+		elif longest == l12:
+			var m := (p1 + p2) * 0.5
+			_draped_tri(st, p0, p1, m, height, maxlen, depth + 1)
+			_draped_tri(st, p0, m, p2, height, maxlen, depth + 1)
+		else:
+			var m := (p2 + p0) * 0.5
+			_draped_tri(st, p0, p1, m, height, maxlen, depth + 1)
+			_draped_tri(st, m, p1, p2, height, maxlen, depth + 1)
+		return
+	var a := Vector3(p0.x, height.call(p0), p0.y)
+	var b := Vector3(p1.x, height.call(p1), p1.y)
+	var c := Vector3(p2.x, height.call(p2), p2.y)
+	var n := (b - a).cross(c - a).normalized()
+	if n.y < 0.0:
+		n = -n
+	if n == Vector3.ZERO:
+		return
+	_tri(st, a, b, c, n, p0, p1, p2)
+
+
 ## Clocher carré surmonté d'une flèche, à l'extrémité ouest du faîtage.
 func _add_church_tower(ring: PackedVector2Array, m: Dictionary, h: float, ground: float) -> void:
 	var axis: Vector2 = m.axis
@@ -427,6 +606,30 @@ func rung_height(center: Vector2, perp: Vector2, half: float) -> float:
 	return h
 
 
+## Décalage vertical (m) d'une chaussée selon son importance : à un carrefour, la plus grande route passe au-dessus (sinon les deux surfaces, quasi confondues,
+## se disputent les pixels et leurs marquages « clignotent »).
+static func road_rank_offset(kind: String) -> float:
+	return {"primary": 0.05, "secondary": 0.04, "tertiary": 0.03, "residential": 0.02, "unclassified": 0.01, "living_street": 0.01}.get(kind, 0.0)
+
+
+## Altitude de la surface de la chaussée au point `p` (x, z) : celle du ruban dessiné (et non celle du terrain) ; `fallback` hors route.
+func road_surface_y(p: Vector2, fallback: float) -> float:
+	var best := 2.5
+	var res := fallback
+	for r in road_lines:
+		if str(r.kind) in ["footway", "track", "pedestrian", "steps"]:
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in range(pts.size() - 1):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1])
+			var d := q.distance_to(p)
+			if d < best and d < float(r.width) * 0.5 + 1.0:
+				best = d
+				var seg := (pts[i + 1] - pts[i]).normalized()
+				res = rung_height(q, Vector2(-seg.y, seg.x), float(r.width) * 0.5 + float(r.get("sw", 0.0))) + Y_ROUTE + road_rank_offset(str(r.kind))
+	return res
+
+
 func add_ribbon(points_in: PackedVector2Array, width: float, y: float, mat: String, cross_width := -1.0) -> void:
 	if points_in.size() < 2:
 		return
@@ -461,13 +664,55 @@ func add_ribbon(points_in: PackedVector2Array, width: float, y: float, mat: Stri
 		var r0 := Vector3(right[i].x, base[i] + y, right[i].y)
 		var r1 := Vector3(right[i + 1].x, base[i + 1] + y, right[i + 1].y)
 		var l1 := Vector3(left[i + 1].x, base[i + 1] + y, left[i + 1].y)
+		if width <= 3.0:          # sentier : il épouse la pente, côté par côté (à hauteur unique, il surplombait le versant de plus d'un mètre)
+			l0.y = height_at(l0.x, l0.z) + y
+			r0.y = height_at(r0.x, r0.z) + y
+			r1.y = height_at(r1.x, r1.z) + y
+			l1.y = height_at(l1.x, l1.z) + y
 		_quad(st, l0, r0, r1, l1, Vector3.UP,
 			Vector2(0, v), Vector2(width, v), Vector2(width, v + seg_len), Vector2(0, v + seg_len))
 		v += seg_len
-	_cur_color = Color.WHITE
+	if width > 3.0:
+		_add_banks(points, left, right, base, y)
+	_cur_color = Color(0.0, 0.0, 0.0, 1.0)       # pastilles : largeur 0 = aucun marquage (leurs UV sont des coordonnées du monde)
 	# Pastilles aux extrémités pour masquer les jonctions.
 	for p in [points[0], points[points.size() - 1]]:
 		_add_disc(st, p, half, y)
+	_cur_color = Color.WHITE
+
+
+## Talus sous les bords d'un ruban : la chaussée est posée à la hauteur du point le plus haut de sa largeur, donc sur un versant elle surplombait
+## le terrain (chemin « flottant » à la mairie). Un talus d'herbe descend du bord jusqu'au sol, pente d'environ 40° au plus.
+func _add_banks(points: PackedVector2Array, left: PackedVector2Array, right: PackedVector2Array, base: PackedFloat32Array, y: float) -> void:
+	var edges := [left, right]
+	var sides: Array = []
+	var any := false
+	for s in 2:
+		var arr := []
+		for i in points.size():
+			var e: Vector2 = (edges[s] as PackedVector2Array)[i]
+			var ey := base[i] + y
+			var gap := ey - height_at(e.x, e.y)
+			var out := (e - points[i]).normalized()
+			var d := clampf(gap * 1.3, 0.0, 5.0) if gap > 0.05 else 0.0
+			var q := e + out * d
+			var hq := minf(height_at(q.x, q.y) - 0.02, ey) if d > 0.0 else minf(height_at(e.x, e.y) - 0.02, ey)
+			arr.append([Vector3(e.x, ey, e.y), Vector3(q.x, hq, q.y)])
+			if gap > 0.15:
+				any = true
+		sides.append(arr)
+	if not any:
+		return
+	_cur_color = Color.WHITE
+	var st := _tool("vert_bocage")
+	for s in 2:
+		for i in points.size() - 1:
+			var a: Array = sides[s][i]
+			var b: Array = sides[s][i + 1]
+			if (a[0] as Vector3).y - (a[1] as Vector3).y < 0.02 and (b[0] as Vector3).y - (b[1] as Vector3).y < 0.02:
+				continue
+			_quad(st, a[0], a[1], b[1], b[0], Vector3.UP, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
+			_quad(st, a[0], b[0], b[1], a[1], Vector3.UP, Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0))
 
 
 func _add_disc(st: SurfaceTool, c: Vector2, r: float, y: float, segments: int = 10) -> void:
@@ -520,7 +765,7 @@ func _gap_to_building(edge: Vector2, dir: Vector2, max_gap: float) -> float:
 	return -1.0
 
 
-## Dallage entre le trottoir et la façade quand un bâtiment borde la rue à moins de 4 m : plus de bande d'herbe entre la chaussée et les murs.
+## Dallage entre le trottoir et la façade quand un bâtiment borde la rue à moins de 6,5 m : plus de bande d'herbe entre la chaussée et les murs.
 func _add_verge(pts_in: PackedVector2Array, half_total: float) -> void:
 	if _ring_grid.is_empty() or pts_in.size() < 2:
 		return
@@ -540,7 +785,7 @@ func _add_verge(pts_in: PackedVector2Array, half_total: float) -> void:
 				dir = dir.normalized()
 				var perp := Vector2(-dir.y, dir.x) * float(side)
 				var edge: Vector2 = pts[i] + perp * (half_total - 0.1)
-				var gap := _gap_to_building(edge, perp, 4.0)
+				var gap := _gap_to_building(edge, perp, 6.5)
 				if gap > 0.25:
 					inner.append(edge)
 					outer.append(edge + perp * (gap + 0.05))
@@ -567,12 +812,17 @@ func add_road(r: Dictionary) -> void:
 	var mat: String = SURFACE_MAT.get(r.get("surface", "asphalt"), "route")
 	if r.kind in ["footway", "pedestrian"] and mat == "route":
 		mat = "paves"
-	add_ribbon(pts, w, Y_ROUTE, mat, w + 2.0 * sw)
+	add_ribbon(pts, w, Y_ROUTE + road_rank_offset(str(r.kind)), mat, w + 2.0 * sw)
 
 
 func add_vegetation(v: Dictionary) -> void:
 	var poly := to_ring(v.polygon)
-	_add_polygon(_tool(VEG_MAT.get(v.kind, "vert_bocage")), poly, func(p): return height_at(p.x, p.y) + Y_VEGETATION, Vector3.ZERO)
+	if str(v.kind) == "water":
+		var lvl := water_level_of(poly[0])
+		if lvl > -INF:        # eau à plat au niveau du bassin (et non plaquée sur la pente)
+			_add_polygon(_tool(VEG_MAT.get("water", "eau")), poly, func(_p): return lvl + 0.02, Vector3.ZERO)
+			return
+	_add_polygon_draped(_tool(VEG_MAT.get(v.kind, "vert_bocage")), poly, func(p): return height_at(p.x, p.y) + Y_VEGETATION)
 
 
 ## Centres des enseignes : les lampadaires s'en écartent (renseigné par `build_city`).
@@ -617,6 +867,7 @@ func build_tile(data: Dictionary) -> Node3D:
 		hi.mesh = hull_mesh
 		hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(hi)
+	_add_footprint_prisms(root, data.buildings)
 	var size := float(data.size)
 	add_ground_grid(Vector2(float(data.origin[0]), float(data.origin[1])), Vector2(size, size), size / float(maxi(int(data.ground.resolution) - 1, 1)), "sol")
 	var terrain := _commit()
@@ -638,8 +889,14 @@ func build_tile(data: Dictionary) -> Node3D:
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gi)
 	if data.get("trees", []).size() > 0:
-		root.add_child(_build_trees(data.trees))
+		root.add_child(_build_trees(data.trees, data.get("roads", [])))
+		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
+	if PackVegetation.available():          # herbes, pierres, haies, clôtures et décor de marais des packs privés (absents du build public : on garde alors la végétation d'origine)
+		var veg := Node3D.new()
+		veg.name = "VegetationPacks"
+		PackVegetation.add_to_tile(veg, "%d_%d" % [int(data.tile.x), int(data.tile.y)], height_at, func(x: float, z: float) -> bool: return _in_clear_circle(Vector2(x, z)))
+		root.add_child(veg)
 	return root
 
 
@@ -653,12 +910,79 @@ func _add_collision(body: StaticBody3D, mesh: ArrayMesh) -> void:
 	body.add_child(shape)
 
 
-## Tablier de terrain autour de la ville (relief du bord prolongé), avec collisions.
+## Bâtiment « plein » : en plus des murs (maillage), le contour du bâtiment est extrudé en solide convexe (par morceaux). Les murs seuls laissaient des
+## trous (cabanes à toit plat, face est de la mairie…) par où le joueur entrait ; un bâtiment plein ne se traverse plus par aucun côté.
+func _add_footprint_prisms(tile_root: Node3D, buildings: Array) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Prismes"          # corps à part : les audits de caméra l'ignorent (une caméra de cinématique peut survoler un bâtiment)
+	tile_root.add_child(body)
+	for b in buildings:
+		var ring := to_ring(b.footprint)
+		if ring.size() < 3:
+			continue
+		var lo := INF
+		var hi := -INF
+		for v in ring:
+			var y := height_at(v.x, v.y)
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+		var top := maxf(lo + float(b.height) * 0.9, hi + 2.2)      # sous l'égout côté aval, au moins une tête au-dessus du sol côté amont : pas de volume fantôme au-dessus des toits
+		var inset := Geometry2D.offset_polygon(ring, -0.1)
+		var poly: PackedVector2Array = inset[0] if inset.size() > 0 else ring
+		var pieces: Array = Geometry2D.decompose_polygon_in_convex(poly)
+		if pieces.is_empty():
+			pieces = [poly]          # contour tordu que la décomposition refuse : l'enveloppe convexe vaut mieux qu'un trou
+		for piece in pieces:
+			var pts := PackedVector3Array()
+			for v in piece:
+				pts.append(Vector3(v.x, lo - 0.3, v.y))
+				pts.append(Vector3(v.x, top, v.y))
+			var shape := ConvexPolygonShape3D.new()
+			shape.points = pts
+			var cs := CollisionShape3D.new()
+			cs.shape = shape
+			body.add_child(cs)
+
+
+## Niveau de la mer : juste sous le point le plus bas du pourtour des tuiles (aucune terre du bord n'est noyée).
+var _sea_y := NAN
+
+
+func sea_level() -> float:
+	if not is_nan(_sea_y):
+		return _sea_y
+	var low := INF
+	var step := 50.0
+	for t in range(0, int(bounds.size.x / step) + 1):
+		var x := bounds.position.x + t * step
+		low = minf(low, minf(height_at(x, bounds.position.y), height_at(x, bounds.end.y)))
+	for t in range(0, int(bounds.size.y / step) + 1):
+		var z := bounds.position.y + t * step
+		low = minf(low, minf(height_at(bounds.position.x, z), height_at(bounds.end.x, z)))
+	_sea_y = low - 0.5
+	return _sea_y
+
+
+## Distance (m) à l'emprise des tuiles ; 0 à l'intérieur.
+func outside_distance(x: float, z: float) -> float:
+	var dx := maxf(maxf(bounds.position.x - x, x - bounds.end.x), 0.0)
+	var dz := maxf(maxf(bounds.position.y - z, z - bounds.end.y), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+
+## Relief du tablier : celui du bord prolongé, qui plonge en plage puis sous la mer entre SHORE_START et SHORE_END.
+func apron_height(x: float, z: float) -> float:
+	var t := smoothstep(SHORE_START, SHORE_END, outside_distance(x, z))
+	return lerpf(height_at(x, z), sea_level() - SEA_DEPTH, t)
+
+
+## Tablier de terrain autour de la ville, avec collisions : le village est une île (plage, mer, murs invisibles, routes barrées).
 func build_apron(margin: float = 400.0, step: float = 25.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Tablier"
+	_sea_y = NAN
 	var origin := bounds.position - Vector2(margin, margin)
-	add_ground_grid(origin, bounds.size + Vector2(margin, margin) * 2.0, step, "sol", bounds)
+	add_ground_grid(origin, bounds.size + Vector2(margin, margin) * 2.0, step, "sol", bounds, apron_height)
 	var mesh := _commit()
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -667,7 +991,121 @@ func build_apron(margin: float = 400.0, step: float = 25.0) -> Node3D:
 	var body := StaticBody3D.new()
 	_add_collision(body, mesh)
 	root.add_child(body)
+	root.add_child(_build_sea())
+	root.add_child(_build_shore_walls())
 	return root
+
+
+## Mer : quatre grands rectangles autour des tuiles, au niveau de la mer (le relief de l'île les recouvre).
+func _build_sea() -> Node3D:
+	var sea := Node3D.new()
+	sea.name = "Mer"
+	var y := sea_level()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.2, 0.5, 0.72)
+	mat.roughness = 0.3
+	mat.emission_enabled = true
+	mat.emission = Color(0.05, 0.15, 0.25)
+	var e := SEA_EXTENT
+	var rects := [
+		Rect2(bounds.position.x - e, bounds.position.y - e, bounds.size.x + 2.0 * e, e),
+		Rect2(bounds.position.x - e, bounds.end.y, bounds.size.x + 2.0 * e, e),
+		Rect2(bounds.position.x - e, bounds.position.y, e, bounds.size.y),
+		Rect2(bounds.end.x, bounds.position.y, e, bounds.size.y),
+	]
+	for r in rects:
+		var q := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = r.size
+		q.mesh = pm
+		q.material_override = mat
+		q.position = Vector3(r.get_center().x, y, r.get_center().y)
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sea.add_child(q)
+	return sea
+
+
+## Murs invisibles à SHORE_GROW mètres des tuiles : on ne marche ni ne roule jusqu'à la mer, on ne tombe plus dans le vide.
+func _build_shore_walls() -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "MursDuLittoral"
+	var g := SHORE_GROW
+	var r := bounds.grow(g)
+	var y := sea_level()
+	var t := 6.0
+	var h := 400.0
+	var specs := [
+		[Vector3(r.get_center().x, y, r.position.y - t * 0.5), Vector3(r.size.x + 2.0 * t, h, t)],
+		[Vector3(r.get_center().x, y, r.end.y + t * 0.5), Vector3(r.size.x + 2.0 * t, h, t)],
+		[Vector3(r.position.x - t * 0.5, y, r.get_center().y), Vector3(t, h, r.size.y)],
+		[Vector3(r.end.x + t * 0.5, y, r.get_center().y), Vector3(t, h, r.size.y)],
+	]
+	for sp in specs:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sp[1]
+		cs.shape = bs
+		cs.position = sp[0]
+		body.add_child(cs)
+	return body
+
+
+## Une barrière rouge et blanche en travers de chaque route qui sort des tuiles : « fin de route », on ne roule pas vers le vide.
+func _build_road_barriers() -> Node3D:
+	var root := Node3D.new()
+	root.name = "BarrieresDeFinDeRoute"
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.85, 0.15, 0.12)
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.95, 0.95, 0.92)
+	for rl in road_lines:
+		var pts: PackedVector2Array = rl.pts
+		if pts.size() < 2:
+			continue
+		for end_i in [0, pts.size() - 1]:
+			var p: Vector2 = pts[end_i]
+			if outside_distance(p.x, p.y) > 0.0 or _edge_gap(p) > 14.0:
+				continue
+			var q: Vector2 = pts[1] if end_i == 0 else pts[pts.size() - 2]
+			var dir := (p - q).normalized()
+			var wd := maxf(float(rl.get("width", 6.0)), 4.0) + 1.0
+			var yaw := atan2(dir.x, dir.y)
+			var at := Vector3(p.x, height_at(p.x, p.y), p.y)
+			var holder := Node3D.new()
+			holder.position = at
+			holder.rotation.y = yaw
+			var n := 6
+			for i in n:
+				var m := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(wd / n, 0.3, 0.12)
+				m.mesh = bm
+				m.material_override = red if i % 2 == 0 else white
+				m.position = Vector3(-wd * 0.5 + (i + 0.5) * wd / n, 1.0, 0.0)
+				holder.add_child(m)
+			for sx in [-wd * 0.5, wd * 0.5]:
+				var post := MeshInstance3D.new()
+				var pmz := BoxMesh.new()
+				pmz.size = Vector3(0.12, 1.2, 0.12)
+				post.mesh = pmz
+				post.material_override = white
+				post.position = Vector3(sx, 0.6, 0.0)
+				holder.add_child(post)
+			var sb := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(wd, 1.6, 0.4)
+			cs.shape = bs
+			cs.position = Vector3(0, 0.8, 0)
+			sb.add_child(cs)
+			holder.add_child(sb)
+			root.add_child(holder)
+	return root
+
+
+## Distance d'un point à l'intérieur des tuiles jusqu'au bord de l'emprise.
+func _edge_gap(p: Vector2) -> float:
+	return minf(minf(p.x - bounds.position.x, bounds.end.x - p.x), minf(p.y - bounds.position.y, bounds.end.y - p.y))
 
 
 func _commit() -> ArrayMesh:
@@ -683,12 +1121,106 @@ func _commit() -> ArrayMesh:
 	return mesh
 
 
-func _build_trees(points: Array) -> Node3D:
+## Sous-bois : buissons, touffes d'herbe et fleurs sauvages au pied des arbres (jamais sur la chaussée), un MultiMesh par sorte, masqué au-delà de 150 m.
+func _build_undergrowth(points: Array, roads: Array) -> Node3D:
+	var roadway := _roadway_index(roads)
+	var root := Node3D.new()
+	root.name = "SousBois"
+	var kits := ["bush", "grass_tuft", "flowers_red", "flowers_yellow", "flowers_white"]
+	var groups := {}
+	for k in kits:
+		groups[k] = []
+	for p in points:
+		if _in_clear_circle(Vector2(float(p[0]), float(p[1]))):
+			continue
+		for j in 2:                           # jusqu'à deux végétaux au pied de chaque arbre
+			var h := _hash01("%s~%s~%d" % [p[0], p[1], j])
+			if h > 0.85:
+				continue                      # tous les arbres n'ont pas leur sous-bois : il reste irrégulier
+			var a := _hash01("%s^%s^%d" % [p[1], p[0], j]) * TAU
+			var r := 1.8 + _hash01("%s*%s*%d" % [p[0], p[1], j]) * 2.2
+			var q := Vector2(float(p[0]) + cos(a) * r, float(p[1]) + sin(a) * r)
+			if _on_roadway(q, roadway):
+				continue
+			var kind: String = kits[int(h * 30.0) % kits.size()] if h < 0.55 else "grass_tuft"
+			var sc := (1.5 if kind == "bush" else 2.4) + _hash01("%s#%s#%d" % [p[0], p[1], j]) * 0.9
+			groups[kind].append(Transform3D(Basis(Vector3.UP, a * 3.0) * Basis.from_scale(Vector3.ONE * sc), Vector3(q.x, height_at(q.x, q.y) - 0.03, q.y)))
+	for kind in kits:
+		var xfs: Array = groups[kind]
+		if xfs.is_empty():
+			continue
+		var centre := Vector3.ZERO
+		for xf: Transform3D in xfs:
+			centre += xf.origin
+		centre /= float(xfs.size())
+		var rebased := []
+		for xf: Transform3D in xfs:
+			rebased.append(Transform3D(xf.basis, xf.origin - centre))
+		var holder := Node3D.new()
+		holder.name = "SousBois_" + kind
+		holder.position = centre              # la distance de visibilité se mesure à l'origine du nœud
+		root.add_child(holder)
+		StreetFurniture._multimesh(holder, kind, StreetFurniture.kit(kind), rebased, false)       # sans contour : à cette taille il noircirait tout
+		for c in holder.get_children():
+			if c is GeometryInstance3D:
+				(c as GeometryInstance3D).visibility_range_end = 150.0
+				(c as GeometryInstance3D).visibility_range_end_margin = 20.0
+				(c as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	return root
+
+
+const ROADWAY_CELL := 16.0
+
+
+## Index spatial des chaussées d'une tuile : chaque tronçon est rangé dans toutes les cases de 16 m que sa bande (demi-largeur + trottoir + 0,8 m) touche,
+## si bien qu'`_on_roadway` n'examine que les tronçons voisins du point (avant : tous les tronçons de la tuile, pour chacun des milliers d'arbres).
+func _roadway_index(roads: Array) -> Dictionary:
+	var cells := {}
+	for r in roads:
+		if str(r.get("kind", "")) in ["footway", "pedestrian", "steps", "path", "cycleway"]:
+			continue
+		var pts: Array = r.points
+		var lim := float(r.get("width", 4.0)) * 0.5 + float(r.get("sidewalk", 0.0)) + 0.8
+		for i in range(pts.size() - 1):
+			var a := Vector2(pts[i][0], pts[i][1])
+			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+			var lo := Vector2(minf(a.x, b.x) - lim, minf(a.y, b.y) - lim)
+			var hi := Vector2(maxf(a.x, b.x) + lim, maxf(a.y, b.y) + lim)
+			var seg := [a, b, lim]
+			for cx in range(int(floor(lo.x / ROADWAY_CELL)), int(floor(hi.x / ROADWAY_CELL)) + 1):
+				for cz in range(int(floor(lo.y / ROADWAY_CELL)), int(floor(hi.y / ROADWAY_CELL)) + 1):
+					var key := Vector2i(cx, cz)
+					if not cells.has(key):
+						cells[key] = []
+					cells[key].append(seg)
+	return cells
+
+
+func _on_roadway(p: Vector2, index: Dictionary) -> bool:
+	var key := Vector2i(int(floor(p.x / ROADWAY_CELL)), int(floor(p.y / ROADWAY_CELL)))
+	if not index.has(key):
+		return false
+	for seg in index[key]:
+		if Geometry2D.get_closest_point_to_segment(p, seg[0], seg[1]).distance_to(p) < float(seg[2]):
+			return true
+	return false
+
+
+func _build_trees(points: Array, roads := []) -> Node3D:
+	var roadway := _roadway_index(roads)
 	var root := Node3D.new()
 	root.name = "Arbres"
 	# Quatre espèces (0 chêne, 1 pin, 2 pommier, 3 peuplier), un MultiMesh par espèce et par tuile, masqué au-delà de 420 m.
 	var kits := ["tree_oak", "tree_pine", "tree_apple", "tree_poplar"]
 	var groups := [[], [], [], []]
+	var trunk := CylinderShape3D.new()        # on ne traverse plus un tronc (on les contourne, véhicules compris)
+	trunk.radius = 0.35
+	trunk.height = 3.0
+	var trunks := StaticBody3D.new()
+	trunks.name = "Troncs"
+	trunks.collision_layer = StreetFurniture.LAYER_FURNITURE      # comme le mobilier : les piétons les heurtent, pas les véhicules ni les compagnons
+	trunks.collision_mask = 0
+	root.add_child(trunks)
 	for p in points:
 		var sp := clampi(int(p[2]) if p.size() > 2 else 0, 0, 3)
 		var h1 := _hash01("%s_%s" % [p[0], p[1]])
@@ -696,28 +1228,79 @@ func _build_trees(points: Array) -> Node3D:
 		var sc := 0.82 + h1 * 0.5
 		var x := float(p[0])
 		var z := float(p[1])
+		var in_lane := false
+		for ln in clear_lanes:
+			if Geometry2D.get_closest_point_to_segment(Vector2(x, z), ln[0], ln[1]).distance_to(Vector2(x, z)) < 5.0:
+				in_lane = true
+		if in_lane or _in_clear_circle(Vector2(x, z)):
+			continue
+		if _on_roadway(Vector2(x, z), roadway):
+			continue          # arbre planté sur la chaussée ou le trottoir (données ouvertes) : retiré, sinon les voitures le traversaient
 		groups[sp].append(Transform3D(Basis(Vector3.UP, h2 * TAU) * Basis.from_scale(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 0.05, z)))
+		var tc := CollisionShape3D.new()
+		tc.shape = trunk
+		tc.position = Vector3(x, height_at(x, z) + 1.5, z)
+		trunks.add_child(tc)
 	for sp in 4:
 		if groups[sp].is_empty():
 			continue
-		# La distance de visibilité se mesure à l'origine du nœud : on le place au centre du groupe et on recale les transformations.
-		var centre := Vector3.ZERO
-		for xf: Transform3D in groups[sp]:
-			centre += xf.origin
-		centre /= float(groups[sp].size())
-		var rebased := []
-		for xf: Transform3D in groups[sp]:
-			rebased.append(Transform3D(xf.basis, xf.origin - centre))
+		# Cellules de 70 m, chacune avec sa distance de visibilité (260 m) : seuls les arbres proches sont dessinés (ombres comprises).
 		var holder := Node3D.new()
 		holder.name = "Arbres_%d" % sp
-		holder.position = centre
 		root.add_child(holder)
-		StreetFurniture._multimesh(holder, "Arbre_%d" % sp, StreetFurniture.kit(kits[sp]), rebased)
-		for c in holder.get_children():
-			if c is GeometryInstance3D:
-				(c as GeometryInstance3D).visibility_range_end = 420.0
-				(c as GeometryInstance3D).visibility_range_end_margin = 40.0
-				(c as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		StreetFurniture._multimesh_cells(holder, "Arbre_%d" % sp, StreetFurniture.kit(kits[sp]), groups[sp], 70.0, 260.0)
+	return root
+
+
+func _in_clear_circle(p: Vector2) -> bool:
+	for c: Vector3 in clear_circles:
+		if p.distance_to(Vector2(c.x, c.y)) < c.z:
+			return true
+	return false
+
+
+## Stade municipal (POI portant `prop: stade`) : terrain de foot, tribune, buvette et toilettes sèches, nivelés sur un socle (le terrain est en pente douce).
+## Toujours présent (c'est un équipement du village) ; la mission 17 y place ses joueurs et son service à la buvette.
+const STADE_BUVETTE := Vector3(40.0, 0.0, 47.0)        # repères locaux du stade (centre du terrain, +X le long du terrain, +Z côté tribune)
+const STADE_TOILETTES := Vector3(58.0, 0.0, 47.0)
+
+
+func build_stadium(pois: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Stades"
+	for p in pois:
+		if str(p.get("prop", "")) != "stade":
+			continue
+		var x := float(p.position[0])
+		var z := float(p.position[1])
+		var n := Node3D.new()
+		n.name = "Stade_" + str(p.id)
+		n.position = Vector3(x, height_at(x, z), z)
+		n.rotation.y = float(p.get("facing", 0.0))
+		n.set_meta("poi", p)
+		n.add_child(PropKit.stade().build())
+		var bu := PropKit.buvette().build()
+		bu.name = "Buvette"
+		bu.position = STADE_BUVETTE
+		n.add_child(bu)
+		var wc := PropKit.toilettes_seches().build()
+		wc.name = "Toilettes"
+		wc.position = STADE_TOILETTES
+		n.add_child(wc)
+		# Collisions : tribune, comptoir de la buvette, cabines (le reste se traverse).
+		var body := StaticBody3D.new()
+		body.name = "Collisions"
+		for spec in [[Vector3(34.0, 3.0, 6.0), Vector3(0, 1.5, 38.0 + 3.0 + 2.5)], [Vector3(13.6, 1.4, 1.1), STADE_BUVETTE + Vector3(0, 0.9, 1.4)],
+				[Vector3(13.4, 3.0, 0.4), STADE_BUVETTE + Vector3(0, 1.5, -4.7)], [Vector3(0.3, 3.0, 6.6), STADE_BUVETTE + Vector3(-6.9, 1.5, -1.4)], [Vector3(0.3, 3.0, 6.6), STADE_BUVETTE + Vector3(6.9, 1.5, -1.4)], [Vector3(4.8, 2.3, 1.4), STADE_TOILETTES + Vector3(0, 1.15, 0)]]:
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = spec[0]
+			cs.shape = bs
+			cs.position = spec[1]
+			body.add_child(cs)
+		n.add_child(body)
+		_seat_on_slope(n, 70.0, Color(0.38, 0.58, 0.28))        # socle de la couleur de l'herbe : le stade se fond dans le pré
+		root.add_child(n)
 	return root
 
 
@@ -770,7 +1353,7 @@ func build_landmarks(pois: Array) -> Node3D:
 
 
 ## Carrière de pierres (prop `carriere`) : clôture orange sur le bord (sauf à la rampe), panneaux « DANGER », et au fond une pelleteuse,
-## un camion-benne, un concasseur à tapis, des tas de gravier, des blocs, une cabane de chantier et une mare. Repère : +Z = vers la rampe.
+## un camion-benne, un concasseur à tapis, des tas de gravier, des blocs et une cabane de chantier. Repère : +Z = vers la rampe.
 func _add_carriere(root: Node3D) -> void:
 	var poi: Dictionary = root.get_meta("poi", {})
 	var R := float(poi.get("radius", 62.0))
@@ -811,6 +1394,8 @@ func _add_carriere(root: Node3D) -> void:
 		b.position = Vector3(lp2.x, height_at(wp2.x, wp2.z) - root.position.y, lp2.z)
 		b.rotation.y = a2
 		root.add_child(b)
+		var bsz := 0.8 + 0.5 * float(i % 3)
+		_solid_box(b, Vector3(1.8, 1.8, 1.6) * bsz * 0.9, Vector3(0.2, 0.9, 0.0) * bsz)      # un rocher se contourne
 	# Sol de roche : maillage de 5 m posé sur le relief creusé (gradins et fond), en gravier clair.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -837,10 +1422,6 @@ func _add_carriere(root: Node3D) -> void:
 	rock.mesh = st.commit()
 	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rock)
-	var lake := PropKit.new().add_cyl(6.5, 6.5, 0.12, Vector3(0, 0.06, 0), Color(0.3, 0.55, 0.72), Vector3.ZERO, 16).build()
-	var lw := root.position + basis * Vector3(-18, 0, 12)
-	lake.position = Vector3(-18, height_at(lw.x, lw.z) - root.position.y + 0.02, 12)
-	root.add_child(lake)
 	var label := Label3D.new()
 	label.text = "CARRIÈRE — ENTRÉE INTERDITE"
 	label.font_size = 56
@@ -850,6 +1431,33 @@ func _add_carriere(root: Node3D) -> void:
 	label.position = Vector3(0, 10.0, R * 0.9)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	root.add_child(label)
+
+
+## Point du mur (contour `ring`) le plus proche de `at`, décalé de 7 cm vers l'extérieur, et cap de l'enseigne (+Z vers la rue) ; {} s'il n'y a pas de contour
+## ou si le mur est à plus de `max_dist` m. Fonction pure (testée).
+static func snap_to_wall(at: Vector2, ring: PackedVector2Array, max_dist: float) -> Dictionary:
+	if ring.size() < 3:
+		return {}
+	var best := INF
+	var bc := at
+	var bn := Vector2.ZERO
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		if a.distance_to(b) < 0.5:
+			continue
+		var c := Geometry2D.get_closest_point_to_segment(at, a, b)
+		var d := c.distance_to(at)
+		if d < best:
+			best = d
+			bc = c
+			var t := (b - a).normalized()
+			bn = Vector2(-t.y, t.x)
+			if Geometry2D.is_point_in_polygon(c + bn * 0.3, ring):
+				bn = -bn
+	if best > max_dist:
+		return {}
+	return {"pos": bc + bn * 0.07, "yaw": atan2(bn.x, bn.y), "dist": best}
 
 
 ## Enseignes des lieux fictifs (POI v2 portant `building` et `facing`) : panneau crème bordé
@@ -875,19 +1483,30 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 		var label_text: String = p.label
 		var x := float(p.position[0])
 		var z := float(p.position[1])
+		var yaw := float(p.facing)
+		# L'enseigne se colle au mur du bâtiment le plus proche : le point du POI n'est pas toujours sur la façade, le panneau flottait alors dans le vide.
+		var snap := snap_to_wall(Vector2(x, z), rings_by_id.get(str(p.building), PackedVector2Array()), 30.0)
+		if not snap.is_empty():
+			x = (snap.pos as Vector2).x
+			z = (snap.pos as Vector2).y
+			yaw = float(snap.yaw)
 		var sign := Node3D.new()
 		sign.name = "Enseigne_" + str(p.id)
 		sign.position = Vector3(x, height_at(x, z) + 3.0, z)
-		sign.rotation.y = float(p.facing)
-		var width := clampf(label_text.length() * 0.16 + 0.4, 1.4, 5.5)
+		sign.rotation.y = yaw
+		# Enseigne à taille humaine : jamais plus de 3,2 m de large (elle recouvrait des façades entières) ; un nom long passe sur deux lignes au lieu de s'étirer.
+		var one_line := label_text.length() * 0.13 + 0.4
+		var lines := 1 if one_line <= 3.2 else 2
+		var width := clampf(one_line if lines == 1 else minf(label_text.length() * 0.07 + 0.6, 3.2), 1.2, 3.2)
+		var height := 0.42 if lines == 1 else 0.7
 		var frame := BoxMesh.new()
-		frame.size = Vector3(width + 0.12, 0.62, 0.06)
+		frame.size = Vector3(width + 0.1, height + 0.1, 0.05)
 		frame.material = material("tronc")
 		var fi := MeshInstance3D.new()
 		fi.mesh = frame
 		sign.add_child(fi)
 		var board := BoxMesh.new()
-		board.size = Vector3(width, 0.5, 0.08)
+		board.size = Vector3(width, height, 0.07)
 		board.material = board_mat
 		var bi := MeshInstance3D.new()
 		bi.mesh = board
@@ -896,14 +1515,19 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 		var label := Label3D.new()
 		label.text = label_text
 		label.font_size = 64
-		label.pixel_size = 0.0045
+		label.pixel_size = 0.0034
 		label.modulate = Color(0.27, 0.18, 0.12)
 		label.outline_size = 0
-		label.position.z = 0.06
-		label.width = width / label.pixel_size
-		label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		if label_text.length() * 0.16 + 0.4 > width:
-			label.pixel_size = 0.0045 * width / (label_text.length() * 0.16 + 0.4)
+		label.position.z = 0.055
+		label.width = (width - 0.12) / label.pixel_size
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if lines > 1 else TextServer.AUTOWRAP_OFF
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# Le texte tient dans la planche : on réduit la taille d'un pixel si, même sur deux lignes, il dépasse.
+		var sz := ThemeDB.fallback_font.get_multiline_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, label.width if lines > 1 else -1.0, label.font_size)
+		var fit := minf((width - 0.12) / maxf(sz.x * label.pixel_size, 0.01), (height - 0.08) / maxf(sz.y * label.pixel_size, 0.01))
+		if fit < 1.0:
+			label.pixel_size *= fit
+			label.width = (width - 0.12) / label.pixel_size
 		sign.add_child(label)
 		root.add_child(sign)
 	return root
@@ -938,6 +1562,19 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, rot_y: floa
 	return mi
 
 
+## Collision pleine (boîte) posée sur un décor : couche 1, comme les murs (les piétons et les véhicules la heurtent).
+func _solid_box(parent: Node3D, size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Solide"
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.position = pos
+	body.add_child(cs)
+	parent.add_child(body)
+
+
 func _add_prop(root: Node3D, prop: String) -> void:
 	match prop:
 		"van":
@@ -958,9 +1595,14 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			for sx in [-3.0, 3.0]:
 				_box(root, Vector3(0.3, 1.1, 0.3), Vector3(sx, 0.55, 0), Color(0.95, 0.95, 0.95))
 				_box(root, Vector3(0.32, 0.3, 0.32), Vector3(sx, 0.9, 0), Color(0.85, 0.2, 0.18))
-			_box(root, Vector3(6.2, 0.25, 0.12), Vector3(0, 1.0, 0), Color(0.85, 0.2, 0.18)).name = "Barre"
-			_box(root, Vector3(1.0, 0.25, 0.14), Vector3(-1.5, 1.0, 0), Color(0.97, 0.97, 0.97))
-			_box(root, Vector3(1.0, 0.25, 0.14), Vector3(1.5, 1.0, 0), Color(0.97, 0.97, 0.97))
+			# Une seule lisse rouge et blanche, articulée sur le plot de gauche : elle se lève en basculant de ce côté (comme une vraie barrière),
+			# tous les tronçons restent solidaires (avant, la barre rouge montait et les morceaux blancs restaient en bas).
+			var arm := Node3D.new()
+			arm.name = "Barre"
+			arm.position = Vector3(-2.85, 1.0, 0)
+			for i in 6:
+				_box(arm, Vector3(0.95, 0.25, 0.12), Vector3(0.475 + float(i) * 0.95, 0, 0), Color(0.85, 0.2, 0.18) if i % 2 == 0 else Color(0.97, 0.97, 0.97))
+			root.add_child(arm)
 			# Collision réelle : la camionnette doit s'arrêter (ou casser des bouteilles).
 			var body := StaticBody3D.new()
 			body.name = "Collision"
@@ -974,6 +1616,7 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"stand":
 			# Stand de foire : comptoir, quatre poteaux, toit rayé.
 			_box(root, Vector3(3.6, 1.0, 1.2), Vector3(0, 0.5, 0), Color(0.62, 0.42, 0.28))
+			_solid_box(root, Vector3(3.6, 1.0, 1.2), Vector3(0, 0.5, 0))      # le comptoir se contourne, il ne se traverse pas
 			for sx in [-1.7, 1.7]:
 				_box(root, Vector3(0.12, 2.6, 0.12), Vector3(sx, 1.3, -0.5), Color(0.38, 0.26, 0.18))
 				_box(root, Vector3(0.12, 2.6, 0.12), Vector3(sx, 1.3, 0.5), Color(0.38, 0.26, 0.18))
@@ -996,6 +1639,17 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			root.add_child(PropKit.pyre().build())
 		"pen":
 			root.add_child(PropKit.pen(6.0).build())
+			var fb := StaticBody3D.new()        # la clôture arrête aussi le joueur (l'entrée de 4,4 m reste libre)
+			fb.name = "Collision"
+			for cs in [[Vector3(12.2, 1.2, 0.3), Vector3(0, 0.6, -6.0)], [Vector3(0.3, 1.2, 12.2), Vector3(-6.0, 0.6, 0)], [Vector3(0.3, 1.2, 12.2), Vector3(6.0, 0.6, 0)],
+					[Vector3(3.8, 1.2, 0.3), Vector3(-4.1, 0.6, 6.0)], [Vector3(3.8, 1.2, 0.3), Vector3(4.1, 0.6, 6.0)]]:
+				var fs := CollisionShape3D.new()
+				var fx := BoxShape3D.new()
+				fx.size = cs[0]
+				fs.shape = fx
+				fs.position = cs[1]
+				fb.add_child(fs)
+			root.add_child(fb)
 		"pressoir":
 			root.add_child(PropKit.cider_press().build())
 			var flags2 := PropKit.bunting(5.0).build()
@@ -1017,6 +1671,19 @@ func _add_prop(root: Node3D, prop: String) -> void:
 				_box(hp, Vector3(0.4, 0.4, 0.05), Vector3(0, -0.45, 0.56), Color(0.9, 0.85, 0.7))
 			_box(root, Vector3(1.8, 0.9, 0.8), Vector3(0, 0.85, 0.4), Color(0.85, 0.25, 0.3))
 			_box(root, Vector3(1.4, 0.06, 0.5), Vector3(0, 1.33, 0.4), Color(0.2, 0.9, 0.9)).name = "Pupitre"
+			# Une marche devant l'estrade et de vraies collisions : on monte sur la scène (marches ≤ 35 cm), on ne la traverse plus.
+			_box(root, Vector3(3.2, 0.2, 0.6), Vector3(0, 0.1, 2.1), Color(0.45, 0.32, 0.23))
+			var sbody := StaticBody3D.new()
+			sbody.name = "Collision"
+			for cs in [[Vector3(7.0, 0.4, 3.6), Vector3(0, 0.2, 0)], [Vector3(3.2, 0.2, 0.6), Vector3(0, 0.1, 2.1)],
+					[Vector3(1.2, 2.0, 1.1), Vector3(-2.7, 1.4, -0.4)], [Vector3(1.2, 2.0, 1.1), Vector3(2.7, 1.4, -0.4)], [Vector3(1.8, 0.9, 0.8), Vector3(0, 0.85, 0.4)]]:
+				var shp := CollisionShape3D.new()
+				var bx := BoxShape3D.new()
+				bx.size = cs[0]
+				shp.shape = bx
+				shp.position = cs[1]
+				sbody.add_child(shp)
+			root.add_child(sbody)
 			for i in 7:
 				_box(root, Vector3(0.3, 0.3, 0.3), Vector3(-3.0 + i, 3.2, -0.6), [Color(0.95, 0.75, 0.2), Color(0.85, 0.25, 0.2), Color(0.3, 0.7, 0.9)][i % 3])
 		"junkyard":
@@ -1047,6 +1714,23 @@ func _add_prop(root: Node3D, prop: String) -> void:
 				ti.position = Vector3(2.4, 0.14 + k * 0.3, 1.0)
 				root.add_child(ti)
 			_box(root, Vector3(0.9, 0.6, 0.5), Vector3(3.5, 0.3, 1.4), Color(0.75, 0.2, 0.18))
+		"catapult":
+			# Catapulte de la Saint-Camembert : châssis fixe + bras mobile (« Bras », piloté par la mission 9) ; collision pleine.
+			root.add_child(PropKit.catapult().build())
+			var arm := PropKit.catapult_arm().build()
+			arm.name = "Bras"
+			arm.position = PropKit.CATAPULT_PIVOT
+			arm.rotation.x = deg_to_rad(-30.0)
+			root.add_child(arm)
+			var kbody := StaticBody3D.new()
+			kbody.name = "Collision"
+			var kshape := CollisionShape3D.new()
+			var kbox := BoxShape3D.new()
+			kbox.size = Vector3(2.8, 1.4, 4.6)
+			kshape.shape = kbox
+			kshape.position.y = 0.7
+			kbody.add_child(kshape)
+			root.add_child(kbody)
 		"coop":
 			var coop := PropKit.coop().build()
 			coop.position = Vector3(2.8, 0, 0.3)   # sur le côté de la façade : le point d'enlèvement des caisses reste dégagé
@@ -1065,6 +1749,10 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"pond":
 			var pond := PropKit.goose_pond().build()
 			root.add_child(pond)
+			var pond_water := water_disc(7.5)
+			pond_water.position.y = 0.08
+			root.add_child(pond_water)
+			root.position.y += WATER_DEPTH - 0.05          # le lit de l'étang est creusé de WATER_DEPTH : le disque d'eau affleure au niveau voulu
 		"gare":
 			_add_gare(root)
 		"fumier":
@@ -1077,6 +1765,14 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			root.add_child(hi)
 
 
+## Tracé de la voie ferrée d'un POI `rail` (points x, z de la queue à la tête), vide s'il n'y en a pas (voie droite d'après `length` et `facing`).
+static func rail_track(poi: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in poi.get("track", []):
+		out.append(Vector2(float(p[0]), float(p[1])))
+	return out
+
+
 ## Voie ferrée de la mission 08 : traverses, rails et ballast tous les mètres sur toute la longueur du POI (cap de la voie = +Z local),
 ## posés sur le relief ; croix de Saint-André au passage à niveau et maisonnette du garde-barrière.
 func _add_rail(root: Node3D) -> void:
@@ -1084,17 +1780,36 @@ func _add_rail(root: Node3D) -> void:
 	var length := float(poi.get("length", 360.0))
 	var basis := Basis(Vector3.UP, root.rotation.y)
 	var xfs := []
-	var z := -length / 2.0
-	while z <= length / 2.0:
-		var w0 := root.position + basis * Vector3(0, 0, z - 1.0)
-		var w1 := root.position + basis * Vector3(0, 0, z + 1.0)
-		var wm := root.position + basis * Vector3(0, 0, z)
-		var y0 := height_at(w0.x, w0.z)
-		var y1 := height_at(w1.x, w1.z)
-		var ym := height_at(wm.x, wm.z)
-		var pitch := -atan2(y1 - y0, 2.0)
-		xfs.append(Transform3D(Basis.from_euler(Vector3(pitch, 0, 0)), Vector3(0, ym - root.position.y + 0.02, z)))
-		z += 1.0
+	var track := rail_track(poi)
+	if track.size() >= 2:
+		# Voie courbe : une traverse par mètre le long du tracé, posée sur le relief et tournée dans le sens de la voie (repère local du POI).
+		var inv := Transform3D(basis, root.position).affine_inverse()
+		var total := 0.0
+		for i in range(track.size() - 1):
+			total += track[i].distance_to(track[i + 1])
+		var s := 0.0
+		while s <= total:
+			var sm := AmbientLife.sample(track, s)
+			var p: Vector2 = sm[0]
+			var dir: Vector2 = sm[1]
+			var y0 := height_at(p.x - dir.x, p.y - dir.y)
+			var y1 := height_at(p.x + dir.x, p.y + dir.y)
+			var ym := height_at(p.x, p.y)
+			var world := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)) * Basis.from_euler(Vector3(-atan2(y1 - y0, 2.0), 0, 0)), Vector3(p.x, ym + 0.02, p.y))
+			xfs.append(inv * world)
+			s += 1.0
+	else:
+		var z := -length / 2.0
+		while z <= length / 2.0:
+			var w0 := root.position + basis * Vector3(0, 0, z - 1.0)
+			var w1 := root.position + basis * Vector3(0, 0, z + 1.0)
+			var wm := root.position + basis * Vector3(0, 0, z)
+			var y0 := height_at(w0.x, w0.z)
+			var y1 := height_at(w1.x, w1.z)
+			var ym := height_at(wm.x, wm.z)
+			var pitch := -atan2(y1 - y0, 2.0)
+			xfs.append(Transform3D(Basis.from_euler(Vector3(pitch, 0, 0)), Vector3(0, ym - root.position.y + 0.02, z)))
+			z += 1.0
 	StreetFurniture._multimesh(root, "Voie", StreetFurniture.kit("rail_tie"), xfs)
 	root.add_child(PropKit.crossing_signs().build())
 	var hut := PropKit.gate_hut().build()
@@ -1234,11 +1949,11 @@ func _add_strip(root: Node3D) -> void:
 
 
 ## Décors posés au sol d'un seul point : rayon de leur emprise (m). Sur une pente l'amont serait enterré : on les soulève (voir `_seat_on_slope`).
-const LIFT_PROPS := {"fete": 5.5, "stage": 4.5, "pyre": 3.0, "pressoir": 2.5, "wc": 1.8, "stand": 3.0}
+const LIFT_PROPS := {"fete": 5.5, "stage": 4.5, "catapult": 4.0, "pyre": 3.0, "pressoir": 2.5, "wc": 1.8, "stand": 3.0}
 
 
 ## Soulève `n` à la plus haute altitude du terrain sous son emprise (rayon `radius`) et lui donne un socle de terre pour combler le vide en aval.
-func _seat_on_slope(n: Node3D, radius: float) -> void:
+func _seat_on_slope(n: Node3D, radius: float, color := Color(0.55, 0.47, 0.34)) -> void:
 	var hc := height_at(n.position.x, n.position.z)
 	var hmax := hc
 	var hmin := hc
@@ -1253,17 +1968,42 @@ func _seat_on_slope(n: Node3D, radius: float) -> void:
 		return
 	n.position.y += lift
 	n.set_meta("lift", lift)
-	# Socle : cylindre de terre sous le décor, qui plonge jusqu'au point le plus bas de l'emprise.
-	var depth := (hmax - hmin) + 0.5
-	# (un parallélépipède, pas un cylindre : les faisceaux de lieux sont des cylindres et le système de focus les masque)
-	var box := BoxMesh.new()
-	box.size = Vector3(radius * 1.8, depth, radius * 1.8)
-	box.material = _toon(Color(0.55, 0.47, 0.34))
+	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(color)))
+
+
+## Socle de terre solide en tronc de pyramide (pentes à ~20° : on y monte à pied, et les compagnons IA ne s'y coincent plus ; à 30° ils se calaient contre le flanc). Sommet à y = 0.02, il plonge de `depth` m.
+## (ni cylindre ni boîte : les faisceaux de lieux sont des cylindres que le système de focus masque)
+static func make_plinth(half_top: float, depth: float, mat: Material) -> Node3D:
+	var hb := half_top + depth / tan(deg_to_rad(20.0))
+	var top := 0.02
+	var bot := top - depth
+	var c := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var q := func(a: Vector3, b: Vector3, cc: Vector3, d: Vector3):
+		for v in [a, b, cc, a, cc, d]:
+			st.add_vertex(v)
+	var t: Array = c.map(func(v): return Vector3(v.x * half_top, top, v.z * half_top))
+	var u: Array = c.map(func(v): return Vector3(v.x * hb, bot, v.z * hb))
+	q.call(t[0], t[1], t[2], t[3])
+	for i in 4:
+		var j := (i + 1) % 4
+		q.call(t[i], u[i], u[j], t[j])
+	st.generate_normals()
+	st.set_material(mat)
+	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
 	mi.name = "Socle"
-	mi.mesh = box
-	mi.position.y = -depth * 0.5 + 0.02
-	n.add_child(mi)
+	mi.mesh = mesh
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = PackedVector3Array(t + u)
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	return mi
 
 
 func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
@@ -1320,14 +2060,43 @@ func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 
 
 ## Construit toute la ville listée dans le manifeste. Renvoie le nœud racine.
+## Profilage du chargement : `FROUCH_PROFIL=1` imprime la durée de chaque phase (aucun effet sinon).
+static var _prof_t := 0
+
+
+static func prof(label: String) -> void:
+	if not OS.has_environment("FROUCH_PROFIL"):
+		return
+	var now := Time.get_ticks_msec()
+	if _prof_t != 0:
+		print("[profil] %6d ms  %s" % [now - _prof_t, label])
+	_prof_t = now
+
+
 func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
+	prof("(départ)")
 	var root := Node3D.new()
 	root.name = "Ville"
 	var manifest := load_manifest(dir)
 	var poi0 = read_json(dir.path_join("poi.json"))
 	sign_spots = []
 	landmark_buildings = {}
+	clear_lanes = []
+	clear_circles = []
 	if poi0 is Dictionary:
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "stade":
+				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), 100.0))
+		var lane := {}
+		for p in poi0.get("pois", []):
+			if p.id in ["drag_depart", "drag_arrivee"]:
+				lane[p.id] = Vector2(float(p.position[0]), float(p.position[1]))
+		if lane.size() == 2:
+			clear_lanes.append([lane.drag_depart, lane.drag_arrivee])
+		for p in poi0.get("pois", []):                 # voie ferrée : pas d'arbre sur le tracé
+			var trk := rail_track(p)
+			for i in range(trk.size() - 1):
+				clear_lanes.append([trk[i], trk[i + 1]])
 		for p in poi0.get("pois", []):
 			if p.has("facility") and p.has("building"):
 				landmark_buildings[str(p.building)] = p
@@ -1339,11 +2108,35 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		if data is Dictionary:
 			register_tile(data)
 			tiles.append(data)
+	var basins: Array = []
+	for data in tiles:
+		for v in data.vegetation:
+			if str(v.kind) == "water":
+				basins.append(to_ring(v.polygon))
+	if poi0 is Dictionary:
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "pond":                  # l'étang des oies : un disque de 12 m : la grille de relief fait 5 m, il faut un lit nettement plus large que le disque d eau (7,5 m)
+				var ring := PackedVector2Array()
+				for k in 24:
+					ring.append(Vector2(float(p.position[0]), float(p.position[1])) + Vector2.from_angle(TAU * float(k) / 24.0) * 12.0)
+				basins.append(ring)
+	prof("lecture des tuiles")
+	flatten_basins(basins)
+	if poi0 is Dictionary:
+		var hills: Array = []
+		for p in poi0.get("pois", []):
+			if str(p.get("prop", "")) == "colline":
+				hills.append({"c": Vector2(float(p.position[0]), float(p.position[1])), "r": float(p.get("radius", 40.0)), "h": float(p.get("height", 12.0))})
+		raise_hills(hills)
+	prof("aplanissement des plans d'eau")
 	_index_rings(tiles)
+	prof("index des contours")
 	for data in tiles:
 		root.add_child(build_tile(data))
+		prof("tuile %s" % str(data.tile.x) + "_" + str(data.tile.y))
 	if not tiles.is_empty():
 		root.add_child(build_apron())
+	prof("tablier (fond lointain)")
 	var poi = read_json(dir.path_join("poi.json"))
 	if poi is Dictionary:
 		# Contours de bâtiments et chaussées : le mobilier de commerce ne se pose ni dans un mur ni sur la route.
@@ -1368,9 +2161,17 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				var ln := 0.0
 				for k in range(pl.size() - 1):
 					ln += pl[k].distance_to(pl[k + 1])
-				road_lines.append({"pts": pl, "width": float(rd.get("width", 5.0)), "kind": str(rd.kind), "len": ln})
+				road_lines.append({"pts": pl, "width": float(rd.get("width", 5.0)), "kind": str(rd.kind), "len": ln, "sw": float(rd.get("sidewalk", 0.0))})
+		root.add_child(_build_road_barriers())
+		prof("barrières de route")
 		root.add_child(build_signs(poi.get("pois", []), ring_by_id))
+		prof("enseignes")
+		root.add_child(build_stadium(poi.get("pois", [])))
+		prof("stade")
 		root.add_child(build_landmarks(poi.get("pois", [])))
+		prof("monuments")
 		root.add_child(StreetFurniture.build_shops(poi.get("pois", []), height_at, all_rings, all_roads))
+		prof("mobilier des commerces")
 		root.add_child(build_mission_markers(poi.get("pois", []), mission_id))
+		prof("marqueurs de mission")
 	return root

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m10_done",
+  "mission": "m10",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "Cœur coulant, croûte fleurie : première place pour Gégé !"
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je ne le dis pas souvent, mais là, j'ai mérité ma tartine."
+      }
+    }
+  ]
+}

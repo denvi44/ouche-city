@@ -146,6 +146,11 @@ func _run() -> void:
 	var door: Vector3 = mission._front_point("door", 1.0)
 	place(door)
 	await frames(5)
+	check(mission.resolve(1, player.global_position).kind == "clench" and not mission.victims[1].wc, "tant qu'on n'est pas passé aux toilettes publiques, la porte de chez soi n'est pas l'objectif")
+	check("toilettes publiques" in mission.objective().to_lower() and mission.hud_markers()[0].label.begins_with("Toilettes publiques"), "objectif et flèche : d'abord les toilettes publiques")
+	mission.victims[1].wc = true
+	await frames(3)
+	check("chez vous" in mission.objective().to_lower() and mission.hud_markers()[0].label.begins_with("Chez vous"), "ensuite : l'objectif et la flèche passent à la maison")
 	check(mission.resolve(1, player.global_position).kind == "search", "porte fermée à clé : fouiller le pot de fleurs")
 	mission.interact(1)
 	check(mission.victims[1].fz == "search" and mission.cap_for(1) == 0.0, "recherche : vitesse nulle")
@@ -161,18 +166,20 @@ func _run() -> void:
 	world.queue_free()
 	await frames(5)
 
-	# --- Toilettes publiques (bronze) -----------------------------------------------------------------------------------------------------------------
+	# --- Toilettes publiques : trop de monde, la queue ne bouge pas, puis direction la maison -----------------------------------------------------------------
 	check(await boot(), "second monde")
-	mission.victims[1].p = 0.8
+	mission.victims[1].p = 0.3
 	mission._spasm_t = 9999.0
+	check(not mission.victims[1].wc, "au départ : les toilettes publiques ne sont pas encore passées")
+	for i in 5:
+		check(world.find_child("File_%d" % i, true, false) != null, "la file : client %d" % i)
 	place(mission.spot("wc"))
 	await frames(5)
-	check(mission.resolve(1, player.global_position).kind == "queue", "toilettes publiques : faire la queue")
-	mission.interact(1)
-	check(mission.victims[1].fz == "queue" and mission.cap_for(1) == 0.0, "la file : on ne bouge plus")
+	check(mission.victims[1].fz == "queue" and mission.cap_for(1) == 0.0, "arrivée aux toilettes publiques : on est rangé dans la file, on ne bouge plus")
+	check(mission.resolve(1, player.global_position).label.begins_with("Trop de monde"), "le libellé dit : trop de monde")
 	await frames(int(60.0 * (M7.QUEUE_TIME + 1.5)))
-	check(mission.step == "done" and mission.result == "wc" and mission.medal == "bronze", "soulagé au public : médaille de bronze")
-	check(mission.best_pressure < 0.8, "la pression est retombée (%d %%)" % int(mission.best_pressure * 100.0))
+	check(mission.step == "run" and mission.victims[1].fz == "" and mission.victims[1].wc, "la queue ne bouge pas : on repart, la mission continue")
+	check(mission.victims[1].p >= 0.3, "la pression n'est pas retombée (le jus n'a rien trouvé)")
 	world.queue_free()
 	await frames(5)
 

@@ -1,0 +1,141 @@
+{
+  "id": "m27_dj_musette",
+  "title": "DJ Musette",
+  "hero": "kevin_radio",
+  "requires": [
+    "m26_frouch_beach"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.",
+  "roles": [
+    "dj",
+    "artificier"
+  ],
+  "companions": {
+    "dj": "gege",
+    "artificier": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "mix",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "feu",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "place_fete",
+      "off": [
+        0.0,
+        8.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "mix",
+        "kind": "rhythm",
+        "text": "Mixez au tempo (E) et évitez les mamies qui vous suivent",
+        "beats": 24,
+        "period": 0.75,
+        "window": 0.32,
+        "need_frac": 0.6,
+        "at": {
+          "poi": "place_fete",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "verb": "Mixer",
+        "pests": [
+          {
+            "label": "Mamie aux doléances",
+            "from": {
+              "poi": "place_fete",
+              "off": [
+                -25.0,
+                14.0
+              ]
+            },
+            "to": "player",
+            "speed": 1.7,
+            "every": 6,
+            "max": 3,
+            "effect": "mistake",
+            "col": "#c39bd3",
+            "total": 999,
+            "repel": false,
+            "touch": 1.5,
+            "hit_text": "Une mamie vous parle de ses lunettes pendant le mix !"
+          }
+        ],
+        "intro_log": "Les mamies arrivent : « c'est trop fort », « mets Dalida », « où sont mes lunettes ? »."
+      },
+      {
+        "id": "feu",
+        "kind": "rhythm",
+        "text": "Feu d'artifice : lancez les fusées sur le temps fort (E)",
+        "beats": 10,
+        "period": 1.0,
+        "window": 0.4,
+        "need_frac": 0.5,
+        "at": {
+          "poi": "place_fete",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "verb": "Lancer"
+      }
+    ],
+    "max_mistakes": 6,
+    "hour": {
+      "from": 20.0,
+      "to": 23.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : DJ Musette.",
+    "failed_text": "Mission ratée : DJ Musette."
+  }
+}

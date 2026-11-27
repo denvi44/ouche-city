@@ -41,7 +41,7 @@ const ITEM_ROUTES := {
 	"baguette": [Vector2(10.5, 3.5), Vector2(10.5, -6.6)],
 	"camembert": [Vector2(-10.5, 3.5), Vector2(-10.5, -6.6)],
 	"lait": [Vector2(-10.5, 3.5), Vector2(-10.5, -6.6)],
-	"cidre": [Vector2(-10.5, 3.5), Vector2(-10.5, -3.0)],
+	"cidre": [Vector2(-10.5, 3.5), Vector2(-10.5, 0.25), Vector2(-10.5, -3.0)],
 	"palets": [Vector2(-10.5, 3.5), Vector2(-10.5, 0.25)],
 	"litiere": [],
 }
@@ -189,16 +189,6 @@ func _build_visuals() -> void:
 	w.add_child(_hubert)
 	_hubert.global_position = to_world(CHAT_SPOT + Vector2(1.0, 0))
 	_hubert.rotation.y = facing - PI / 2.0
-	var label := Label3D.new()
-	label.text = "Mme Hubert"
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.add_to_group("etiquettes")
-	label.set_meta("prio", 4)
-	label.position.y = 2.4
-	label.font_size = 40
-	label.pixel_size = 0.004
-	label.outline_size = 10
-	_hubert.add_child(label)
 
 
 func companion_roles() -> Dictionary:
@@ -670,9 +660,9 @@ func _audio_events() -> void:
 		if now.step == "exit":
 			Sfx.play("beep")
 		elif now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 

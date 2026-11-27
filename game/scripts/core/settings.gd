@@ -9,10 +9,10 @@ var invert_y: bool = false
 ## Échelle des textes de l'interface (accessibilité : 1.0 à 2.0).
 var text_scale: float = 1.0
 var subtitles: bool = true
+## Voix des personnages (marmonnements pendant les répliques et les cinématiques).
+var voices: bool = true
 ## Onomatopées en bulles (POUET !, BOUM !…) au-dessus des sons : équivalent visuel des bruitages (accessibilité).
 var onomatopees: bool = true
-## Bulles de dialogue au-dessus des personnages (les sous-titres du bas restent affichés).
-var speech_bubbles: bool = true
 ## Volumes (0 à 1) : général, effets, musique (radio), ambiance.
 var volume_master: float = 0.9
 var volume_sfx: float = 1.0
@@ -26,6 +26,8 @@ var cinematics: bool = true
 var companions_help: bool = false
 ## Vie ambiante : passants et voitures qui circulent (décor, non solides). Désactivable pour les petites configurations.
 var ambient_life: bool = true
+## Multiplicateur de durée des dialogues et des plans de cinématique (1.0 = rapide, 1.6 = confortable, 2.4 = très lent).
+var dialogue_pace: float = 1.6
 
 
 func _ready() -> void:
@@ -42,8 +44,8 @@ func load_settings() -> void:
 	invert_y = cfg.get_value("controles", "inverser_y", invert_y)
 	text_scale = clampf(cfg.get_value("accessibilite", "taille_texte", text_scale), 1.0, 2.0)
 	subtitles = cfg.get_value("accessibilite", "sous_titres", subtitles)
+	voices = cfg.get_value("accessibilite", "voix", voices)
 	onomatopees = cfg.get_value("accessibilite", "onomatopees", onomatopees)
-	speech_bubbles = cfg.get_value("accessibilite", "bulles", speech_bubbles)
 	volume_master = clampf(cfg.get_value("audio", "general", volume_master), 0.0, 1.0)
 	volume_sfx = clampf(cfg.get_value("audio", "effets", volume_sfx), 0.0, 1.0)
 	volume_music = clampf(cfg.get_value("audio", "musique", volume_music), 0.0, 1.0)
@@ -52,6 +54,7 @@ func load_settings() -> void:
 	cinematics = cfg.get_value("jeu", "cinematiques", cinematics)
 	companions_help = cfg.get_value("jeu", "compagnons_aident", companions_help)
 	ambient_life = cfg.get_value("jeu", "vie_ambiante", ambient_life)
+	dialogue_pace = clampf(cfg.get_value("jeu", "rythme_dialogues", dialogue_pace), 1.0, 3.0)
 
 
 func save_settings() -> void:
@@ -61,8 +64,8 @@ func save_settings() -> void:
 	cfg.set_value("controles", "inverser_y", invert_y)
 	cfg.set_value("accessibilite", "taille_texte", text_scale)
 	cfg.set_value("accessibilite", "sous_titres", subtitles)
+	cfg.set_value("accessibilite", "voix", voices)
 	cfg.set_value("accessibilite", "onomatopees", onomatopees)
-	cfg.set_value("accessibilite", "bulles", speech_bubbles)
 	cfg.set_value("audio", "general", volume_master)
 	cfg.set_value("audio", "effets", volume_sfx)
 	cfg.set_value("audio", "musique", volume_music)
@@ -71,4 +74,5 @@ func save_settings() -> void:
 	cfg.set_value("jeu", "cinematiques", cinematics)
 	cfg.set_value("jeu", "compagnons_aident", companions_help)
 	cfg.set_value("jeu", "vie_ambiante", ambient_life)
+	cfg.set_value("jeu", "rythme_dialogues", dialogue_pace)
 	cfg.save(PATH)

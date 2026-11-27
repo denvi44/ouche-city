@@ -1,0 +1,38 @@
+// Frouch Beach — dialogues de la mission 26 (générés par tools/gen_bonus_missions.py).
+title: m26_intro
+---
+Gégé: La plage, c'est une cave sans toit. Je défends mon territoire. #line:m26_intro_01
+Un Parisien: Je vais piquer une tête. Mes affaires ne risquent rien. #line:m26_intro_02
+===
+title: m26_serviettes
+---
+Kévin Radio: Cinq serviettes, trois surveillants. Cônes de vision rouges au sol. #line:m26_serviettes_01
+===
+title: m26_oups
+---
+Le maître-nageur: Hé, monsieur ! #line:m26_oups_01
+===
+title: m26_repel
+---
+Gégé: Je range. #line:m26_repel_01
+===
+title: m26_item
+---
+Gégé: Une de moins. #line:m26_item_01
+===
+title: m26_catch
+---
+Gégé: Voilà. #line:m26_catch_01
+===
+title: m26_hit
+---
+Gégé: Voilà. #line:m26_hit_01
+===
+title: m26_done
+---
+Un Parisien: Où est ma serviette ? Tant pis, je rentre. #line:m26_done_01
+===
+title: m26_failed
+---
+Le maître-nageur: Monsieur, on ne vole pas les serviettes. #line:m26_failed_01
+===

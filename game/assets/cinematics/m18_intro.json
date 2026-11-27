@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m18_intro",
+  "mission": "m18",
+  "when": "intro",
+  "title": "Miss Patelin 2027",
+  "subtitle": "douze mois, douze mémés",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          16.0,
+          9.0,
+          -2.0
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "Pour le toit de l'église, on sort un calendrier. Douze dames, douze mois, un maillot à pois chacune."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          18.1,
+          9.0,
+          -5.4
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je suis le photographe. J'ai un appareil, un cadre et une mission."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          16.0,
+          9.0,
+          -2.0
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          1.5,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "Dans le plus grand respect de notre dignité. Et de nos maillots."
+      }
+    }
+  ]
+}

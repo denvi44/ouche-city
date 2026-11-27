@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m19_failed",
+  "mission": "m19",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -10.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Le maire",
+        "text": "Titine a gagné. La place est à refaire. Les tables aussi."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je crois que j'ai perdu une chaussure."
+      }
+    }
+  ]
+}

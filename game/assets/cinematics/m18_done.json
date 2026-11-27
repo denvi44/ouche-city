@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m18_done",
+  "mission": "m18",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "eglise",
+        "off": [
+          22.0,
+          9.0,
+          10.4
+        ]
+      },
+      "look": {
+        "at": "eglise",
+        "off": [
+          6.0,
+          3.0,
+          10.4
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "Le calendrier est prêt. Le toit de l'église est sauvé !"
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "eglise",
+        "off": [
+          22.0,
+          9.0,
+          10.4
+        ]
+      },
+      "look": {
+        "at": "eglise",
+        "off": [
+          6.0,
+          3.0,
+          10.4
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "Et dire qu'on me trouvait trop timide."
+      }
+    }
+  ]
+}

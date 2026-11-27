@@ -93,7 +93,7 @@ func _run() -> void:
 	var yaw0: float = van.rotation.y
 	van.forced_input = {"move": Vector2(1, -1), "jump": false}
 	await frames(60)
-	check(van.rotation.y < yaw0 - 0.05, "braquage à droite : le lacet diminue")
+	check(angle_difference(yaw0, van.rotation.y) < -0.05, "braquage à droite : le lacet diminue (%.2f -> %.2f, vitesse %.1f)" % [yaw0, van.rotation.y, van.speed])
 	van.forced_input = {"move": Vector2(0, 0), "jump": true}
 	await frames(120)
 	check(absf(van.speed) < 0.5, "frein à main : arrêt")
@@ -232,8 +232,36 @@ func _run() -> void:
 	# --- Barrage : choix d'équipe (sans compagnons : ni Ginette ni Kévin sur place) ---------------------
 	var barrier = world.city.get_node_or_null("LieuxDeMission/Lieu_barrage_bosc_tenney/Collision")
 	check(barrier != null and barrier.collision_layer == 1, "la barrière du barrage est solide")
+	# --- Checkpoints d'approche : ordre et sens imposés, sinon le barrage ne se déclenche pas ---------------
+	check(mission.gates.size() == 3 and mission.gate_idx == 0, "trois checkpoints d'approche, aucun franchi")
+	mission.step = "road"
+	place(van, mission.zones.barrage + Vector3(0, 0.6, 0) + van.forward() * -6.0)
+	van.speed = 0.0
+	await frames(10)
+	check(mission.step == "road", "arrivée au barrage sans les checkpoints : le barrage ne se déclenche pas")
+	var g0: Vector2 = mission.gates[0]
+	var gd: Vector2 = mission.gate_dirs[0]
+	place(van, Vector3(g0.x, van.global_position.y, g0.y))
+	van.rotation.y = atan2(-gd.x, -gd.y) + PI              # à contresens
+	await frames(5)
+	check(mission.gate_idx == 0, "checkpoint 1 pris à contresens : refusé")
+	van.rotation.y = atan2(-gd.x, -gd.y)
+	await frames(5)
+	check(mission.gate_idx == 1, "checkpoint 1 franchi dans le bon sens")
+	var g2: Vector2 = mission.gates[2]
+	place(van, Vector3(g2.x, van.global_position.y, g2.y))
+	await frames(5)
+	check(mission.gate_idx == 1, "checkpoint 3 avant le 2 : ignoré (ordre imposé)")
+	for gi in [1, 2]:
+		var gp: Vector2 = mission.gates[gi]
+		var gdir: Vector2 = mission.gate_dirs[gi]
+		place(van, Vector3(gp.x, van.global_position.y, gp.y))
+		van.rotation.y = atan2(-gdir.x, -gdir.y)
+		await frames(5)
+	check(mission.gate_idx == 3, "les trois checkpoints franchis dans l'ordre")
 	var to_barrage := func():
 		mission.step = "road"
+		mission.gate_idx = mission.gates.size()
 		mission.barrier_open = false
 		place(van, mission.zones.barrage + Vector3(0, 0.6, 0) + van.forward() * -6.0)
 		van.speed = 0.0
@@ -247,23 +275,26 @@ func _run() -> void:
 	check(mission.objective().contains("Bluffer") and mission.objective().contains("Diversion"), "consigne : les trois options sont affichées")
 	var t0: float = mission.elapsed
 	mission.choose("detour")
+	check(mission.step == "opening" and mission.outcome == "detour" and barrier.collision_layer == 1, "détour : la scène du barrage commence, la barrière reste fermée")
+	await frames(40)
 	check(mission.step == "fair" and mission.elapsed - t0 >= 44.9 and mission.cargo == cargo0, "détour : +45 s, cargaison intacte")
-	await frames(2)
-	check(barrier.collision_layer == 0, "barrière ouverte une fois le barrage franchi")
+	check(barrier.collision_layer == 0, "barrière ouverte à la fin de la scène")
 	# 2. Bluff raté, sans Ginette : le gendarme saisit 3 bouteilles.
 	to_barrage.call()
 	await frames(10)
 	check(barrier.collision_layer == 1, "barrière refermée au nouveau passage")
 	mission.test_roll = 0.99
 	mission.choose("bluff")
-	check(mission.step == "fair" and mission.cargo == cargo0 - 3, "bluff raté : 3 bouteilles saisies (%d → %d)" % [cargo0, mission.cargo])
+	await frames(40)
+	check(mission.outcome == "bluff_fail" and mission.step == "fair" and mission.cargo == cargo0 - 3, "bluff raté : 3 bouteilles saisies (%d → %d)" % [cargo0, mission.cargo])
 	# 3. Bluff réussi (tirage chanceux) : rien de perdu.
 	var cargo1: int = mission.cargo
 	to_barrage.call()
 	await frames(10)
 	mission.test_roll = 0.05
 	mission.choose("bluff")
-	check(mission.step == "fair" and mission.cargo == cargo1, "bluff réussi : cargaison intacte")
+	await frames(40)
+	check(mission.outcome == "bluff_ok" and mission.step == "fair" and mission.cargo == cargo1, "bluff réussi : cargaison intacte")
 	mission.test_roll = -1.0
 	# 4. Diversion sans Kévin : échec, +20 s, on reste au barrage.
 	to_barrage.call()
@@ -274,7 +305,7 @@ func _run() -> void:
 	# 5. Personne ne tranche : sans Ginette, on contourne automatiquement.
 	mission.checkpoint_left = 0.01
 	t0 = mission.elapsed
-	await frames(10)
+	await frames(50)
 	check(mission.step == "fair" and mission.elapsed - t0 >= 44.9, "délai écoulé sans Ginette : contournement automatique")
 	# 6. Ordres invalides ignorés.
 	mission.choose("detour")
@@ -325,9 +356,9 @@ func _run() -> void:
 	check(sfx.counts.get("thud", 0) >= 2, "son : chocs de nids-de-poule (%d)" % sfx.counts.get("thud", 0))
 	check(sfx.counts.get("glass", 0) >= 1, "son : verre brisé (%d)" % sfx.counts.get("glass", 0))
 	check(sfx.counts.get("klaxon", 0) >= 1, "son : klaxon (%d)" % sfx.counts.get("klaxon", 0))
-	check(sfx.counts.get("fail", 0) >= 1, "son : échec quand moins de 12 bouteilles arrivent")
-	check(sfx.counts.get("fanfare", 0) >= 1, "son : fanfare à la médaille")
-	check("[Klaxon]" in heard_captions and "[Verre brisé]" in heard_captions and "[Fanfare de victoire]" in heard_captions, "sous-titres sonores émis : %s" % str(heard_captions.size()))
+	check(sfx.counts.get("jingle_fail", 0) >= 1, "son : jingle d'échec quand moins de 12 bouteilles arrivent")
+	check(sfx.counts.get("jingle_win", 0) >= 1, "son : jingle de victoire à la médaille")
+	check("[Klaxon]" in heard_captions and "[Verre brisé]" in heard_captions and "[Jingle : mission réussie]" in heard_captions, "sous-titres sonores émis : %s" % str(heard_captions.size()))
 
 	print("[m01] %s" % ("ÉCHEC : %d vérification(s)" % fails if fails > 0 else "toutes les vérifications passent"))
 	quit(1 if fails > 0 else 0)

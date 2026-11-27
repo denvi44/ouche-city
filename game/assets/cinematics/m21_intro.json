@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m21_intro",
+  "mission": "m21",
+  "when": "intro",
+  "title": "Kenavo again !",
+  "subtitle": "le chouchen contre-attaque",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          -8.4,
+          9.0,
+          22.5
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0.0,
+          4,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Un Breton",
+        "text": "Kenavo, les Normands ! On remplace le calva par du chouchen, c'est vote du public."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          9.5,
+          9.0,
+          22.1
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0.0,
+          4,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Le public ne va pas être d'accord. Je vais le convaincre."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          -3.4,
+          9.0,
+          23.8
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0.0,
+          4,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "Mesdames et messieurs, la buvette du stade ouvre ses portes. Que le meilleur breuvage gagne."
+      }
+    }
+  ]
+}

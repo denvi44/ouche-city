@@ -4,6 +4,8 @@ extends RefCounted
 ## Les calculs (couleurs, projections, bords) sont des fonctions statiques pures, testées sans scène.
 
 const INK := Color(0.12, 0.09, 0.08)
+const BAR_FONT_PATH := "res://assets/fonts/BebasNeue-Regular.ttf"      # même police que le menu principal
+const TRACK_COLOR := Color(0.05, 0.045, 0.055, 0.78)                     # même noir translucide que les barres du menu
 const CREAM := Color(0.97, 0.93, 0.82)
 const OK := Color(0.4, 0.75, 0.4)
 const WARN := Color(0.95, 0.75, 0.2)
@@ -74,7 +76,7 @@ class GaugeBar:
 	func set_spec(s: Dictionary, text_scale: float) -> void:
 		spec = s
 		scale_font = text_scale
-		custom_minimum_size = Vector2(440, 40 * text_scale + 6)
+		custom_minimum_size = Vector2(440, 46 * text_scale + 6)
 		queue_redraw()
 
 	func _process(delta: float) -> void:
@@ -85,10 +87,10 @@ class GaugeBar:
 	func _draw() -> void:
 		if spec.is_empty():
 			return
-		var font := ThemeDB.fallback_font
-		var fs := int(16 * scale_font)
+		var font: Font = load(BAR_FONT_PATH) if ResourceLoader.exists(BAR_FONT_PATH) else ThemeDB.fallback_font
+		var fs := int(22 * scale_font)
 		var w := size.x
-		var bar_h := 16.0 * scale_font
+		var bar_h := 12.0 * scale_font
 		var y0 := size.y - bar_h - 2.0
 		var jitter := Vector2(sin(_t * 70.0) * 1.5, 0) if spec.get("shake", false) else Vector2.ZERO
 		# Libellé et valeur.
@@ -98,8 +100,7 @@ class GaugeBar:
 			draw_string(font, Vector2(w * 0.38, y0 - 6) + jitter, txt, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.62, fs, CREAM)
 		# Piste.
 		var track := Rect2(Vector2(0, y0) + jitter, Vector2(w, bar_h))
-		draw_rect(track.grow(2.0), INK)
-		draw_rect(track, Color(0.25, 0.22, 0.2))
+		draw_rect(track, TRACK_COLOR)                     # piste : même noir translucide que les barres du menu, sans cadre épais
 		# Plage à viser (verte) ou à éviter (rouge si « danger »).
 		if spec.has("zone"):
 			var zs := HudWidgets.zone_span(spec.zone, w)
@@ -200,6 +201,275 @@ class Minimap:
 		draw_arc(c, r, 0.0, TAU, 48, HudWidgets.INK, 3.0)
 		# Nord.
 		draw_string(ThemeDB.fallback_font, c + Vector2(-5, -r + 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.INK)
+
+
+# --- Grande carte (touche C) -------------------------------------------------------------------------------------------------------------------
+
+class BigMap:
+	extends Control
+	## Carte plein cadre (touche C par défaut) : toute l'île, avec bâtiments, eau, forêts et lieux d'intérêt en icônes (mairie, supermarché, gare, stade, garage…).
+	## Molette ou + / − : zoom ; glisser : déplacer la carte ; au zoom, elle suit le joueur tant qu'on ne la déplace pas.
+	const ZOOM_MAX := 12.0
+	var player_pos := Vector2.ZERO
+	var player_yaw := 0.0
+	var markers: Array = []
+	var island := Rect2()          # emprise terrestre (repère du jeu, x/z)
+	var zoom := 1.0
+	var key_label := "C"           # touche de la carte (suit le remappage et la disposition du clavier)
+	var follow := true             # centrée sur le joueur (zoom > 1) tant qu'on n'a pas glissé la carte
+	var mission_mode := false      # mission en cours : seuls ses lieux sont mis en évidence ; une fois terminée, la carte montre tous les lieux de la ville
+	var places: Array = []         # lieux de la mission : [{label, icon, pos: Vector2}]
+	var view_center := Vector2.ZERO
+	var _k := 1.0                  # px par mètre au dernier dessin
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		clip_contents = true
+		visible = false
+
+	func zoom_by(factor: float) -> void:
+		zoom = clampf(zoom * factor, 1.0, ZOOM_MAX)
+		queue_redraw()
+
+	func reset_view() -> void:
+		zoom = 1.0
+		follow = true
+		queue_redraw()
+
+	## Glissement de la carte de `delta_px` pixels (la vue cesse de suivre le joueur).
+	func pan_by(delta_px: Vector2) -> void:
+		if zoom <= 1.01:
+			return
+		view_center = _centre_world() - delta_px / maxf(_k, 0.0001)
+		follow = false
+		queue_redraw()
+
+	func _centre_world() -> Vector2:
+		if zoom <= 1.01:
+			return island.get_center()
+		return player_pos if follow else view_center
+
+	## Échelle (px par mètre) qui fait tenir toute l'île dans le cadre à zoom 1.
+	static func fit_scale(view: Vector2, extent: Vector2) -> float:
+		if extent.x <= 0.0 or extent.y <= 0.0:
+			return 1.0
+		return minf(view.x / extent.x, view.y / extent.y)
+
+	func _draw() -> void:
+		MapData.ensure_loaded()
+		if island.size == Vector2.ZERO:
+			island = MapData.island
+		var view := size
+		draw_rect(Rect2(Vector2.ZERO, view), Color(0.05, 0.06, 0.09, 0.82))
+		var pad := 48.0
+		var frame := Rect2(Vector2(pad, pad), view - Vector2(pad, pad) * 2.0)
+		var ext := island.size if island.size != Vector2.ZERO else Vector2(4000, 4000)
+		var k := fit_scale(frame.size, ext) * zoom
+		_k = k
+		var centre_world := _centre_world()
+		var c := frame.get_center()
+		draw_rect(frame, Color(0.11, 0.2, 0.34))                 # mer : tout ce qui n'est pas l'île
+		var a := HudWidgets.to_map(island.position, centre_world, k, c)
+		var b := HudWidgets.to_map(island.end, centre_world, k, c)
+		var land := Rect2(a, b - a)
+		draw_rect(land.grow(6.0), Color(0.93, 0.88, 0.7))        # plage
+		draw_rect(land, Color(0.2, 0.24, 0.33))                  # terre : ardoise, comme la minicarte
+		# Zone du monde visible (pour ne dessiner que ce qui est à l'écran).
+		var wmin := centre_world - (c - frame.position) / k
+		var wview := Rect2(wmin, frame.size / k).grow(20.0)
+		for layer in [[MapData.forest, Color(0.22, 0.34, 0.27)], [MapData.water, Color(0.24, 0.45, 0.68)]]:
+			for v in layer[0]:
+				var ring: PackedVector2Array = v.ring
+				var tri: PackedInt32Array = v.tri
+				for i in range(0, tri.size(), 3):
+					draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([layer[1], layer[1], layer[1]]), PackedVector2Array())
+		var bcol := Color(0.36, 0.39, 0.5)
+		for bd in MapData.buildings:
+			var box: Rect2 = bd.box
+			if not wview.intersects(box):
+				continue
+			if box.size.x * k < 3.0 and box.size.y * k < 3.0:
+				var q := HudWidgets.to_map(box.get_center(), centre_world, k, c)
+				draw_rect(Rect2(q - Vector2(1.2, 1.2), Vector2(2.4, 2.4)), bcol)
+				continue
+			var ring: PackedVector2Array = bd.ring
+			var tri: PackedInt32Array = bd.tri
+			for i in range(0, tri.size(), 3):
+				draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([bcol, bcol, bcol]), PackedVector2Array())
+		Minimap.load_roads()
+		var shore := PackedVector2Array([land.position, Vector2(land.end.x, land.position.y), land.end, Vector2(land.position.x, land.end.y)])
+		var layers := [["residential", 5.0, Color(0.93, 0.88, 0.76)], ["major", 8.0, Color(1.0, 0.97, 0.88)], ["small", 2.5, Color(0.7, 0.68, 0.62)]]
+		for layer in [0, 1]:
+			for road in Minimap._roads:
+				var pts: PackedVector2Array = road.pts
+				var poly := PackedVector2Array()
+				for p in pts:
+					poly.append(HudWidgets.to_map(p, centre_world, k, c))
+				var kind: String = road.kind
+				var big := kind in ["secondary", "primary", "tertiary"]
+				var spec: Array = layers[1] if big else (layers[0] if kind == "residential" else layers[2])
+				var wd := maxf(1.2, float(spec[1]) * 0.45 * minf(zoom, 3.0))
+				var col: Color = spec[2] if layer == 1 else HudWidgets.INK
+				# Hors de l'île il n'y a ni village ni route jouable : on coupe les tracés au rivage.
+				for piece in Geometry2D.intersect_polyline_with_polygon(poly, shore):
+					draw_polyline(piece, col, wd + (0.0 if layer == 1 else 2.0), true)
+		# Lieux d'intérêt : icônes (les commerces n'apparaissent qu'en zoomant) ; les édifices majeurs d'abord, et un nom qui chevaucherait un autre n'est pas écrit.
+		var font := ThemeDB.fallback_font
+		var mouse := get_local_mouse_position()
+		var hover := ""
+		var hover_at := Vector2.ZERO
+		var taken: Array[Rect2] = []
+		var ordered: Array = []
+		if mission_mode:
+			# Mission en cours : uniquement ses lieux, tous nommés, entourés d'un halo (les lieux de la ville réapparaissent une fois la mission terminée).
+			for p in places:
+				ordered.append({"label": p.label, "icon": p.icon if p.icon != "" else "objectif", "pos": p.pos, "hl": true})
+		else:
+			for p in MapData.pois:
+				if p.icon in MapData.MAJOR:
+					ordered.append(p)
+			for p in MapData.pois:
+				if not (p.icon in MapData.MAJOR) and zoom >= 3.0:
+					ordered.append(p)
+		for p in ordered:
+			var hl: bool = p.get("hl", false)
+			var major: bool = hl or p.icon in MapData.MAJOR
+			var mp := HudWidgets.to_map(p.pos, centre_world, k, c)
+			if not frame.grow(-8.0).has_point(mp) or not land.has_point(mp):
+				continue
+			var rad := 14.0 if hl else (12.0 if major else 9.0)
+			if hl:
+				var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 260.0)
+				draw_arc(mp, rad + 7.0 + 3.0 * pulse, 0.0, TAU, 28, Color(1.0, 0.85, 0.2, 0.9), 3.0)
+			MapIcons.draw(self, p.icon, mp, rad)
+			taken.append(Rect2(mp - Vector2(rad, rad), Vector2(rad, rad) * 2.0))
+			if hl or (major and zoom >= 1.8) or zoom >= 6.0:
+				var name := str(p.label) if p.label != "" else str(MapData.ICON_NAME.get(p.icon, ""))
+				var tw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				var lr := Rect2(mp + Vector2(rad + 4.0, -9.0), Vector2(tw + 4.0, 18.0))
+				var free := frame.grow(-4.0).encloses(lr)
+				for t in taken:
+					if t.intersects(lr):
+						free = false
+						break
+				if free:
+					draw_string_outline(font, mp + Vector2(rad + 5.0, 5.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, HudWidgets.INK)
+					draw_string(font, mp + Vector2(rad + 5.0, 5.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, HudWidgets.CREAM)
+					taken.append(lr)
+			if mouse.distance_to(mp) < rad + 4.0:
+				hover = str(p.label)
+				hover_at = mp
+		for m in markers:
+			var mp := HudWidgets.to_map(Vector2(m.pos.x, m.pos.z), centre_world, k, c)
+			if frame.has_point(mp):
+				draw_circle(mp, 9.0, HudWidgets.INK)
+				draw_circle(mp, 6.5, m.color)
+		var pp := HudWidgets.to_map(player_pos, centre_world, k, c)
+		var f := Vector2(-sin(player_yaw), -cos(player_yaw))
+		var sd := Vector2(-f.y, f.x)
+		draw_colored_polygon(PackedVector2Array([pp + f * 15.0, pp - f * 10.0 + sd * 10.0, pp - f * 4.0, pp - f * 10.0 - sd * 10.0]), HudWidgets.INK)
+		draw_colored_polygon(PackedVector2Array([pp + f * 11.0, pp - f * 7.0 + sd * 7.0, pp - f * 3.0, pp - f * 7.0 - sd * 7.0]), Color(0.3, 0.55, 0.95))
+		if hover != "":
+			var tw := font.get_string_size(hover, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			var box := Rect2(hover_at + Vector2(16, -34), Vector2(tw + 16, 26))
+			draw_rect(box, HudWidgets.INK)
+			draw_rect(box.grow(-2.0), HudWidgets.CREAM)
+			draw_string(font, box.position + Vector2(8, 19), hover, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, HudWidgets.INK)
+		var out_col := Color(0.07, 0.08, 0.11)
+		draw_rect(Rect2(0, 0, view.x, frame.position.y), out_col)
+		draw_rect(Rect2(0, frame.end.y, view.x, view.y - frame.end.y), out_col)
+		draw_rect(Rect2(0, frame.position.y, frame.position.x, frame.size.y), out_col)
+		draw_rect(Rect2(frame.end.x, frame.position.y, view.x - frame.end.x, frame.size.y), out_col)
+		if not mission_mode:
+			_draw_legend(frame, font)
+		draw_rect(frame, HudWidgets.INK, false, 4.0)
+		draw_string(font, frame.position + Vector2(14, 28), "Frouch — lieux de la mission" if mission_mode else "Frouch — la ville", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
+		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "%s : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut" % key_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+
+	## Légende : une ligne par type d'icône présent sur la carte, en bas à droite du cadre.
+	func _draw_legend(frame: Rect2, font: Font) -> void:
+		var present := {}
+		for p in MapData.pois:
+			present[p.icon] = true
+		var rows: Array = []
+		for ic in MapData.MAJOR + ["pharmacie", "commerce", "pain", "cafe", "banque"]:
+			if present.has(ic):
+				rows.append(ic)
+		var cols := 2
+		var per := int(ceil(float(rows.size()) / float(cols)))
+		var cw := 190.0
+		var rh := 24.0
+		var box := Rect2(Vector2(frame.end.x - cw * float(cols) - 20.0, frame.end.y - per * rh - 48.0), Vector2(cw * float(cols) + 10.0, per * rh + 14.0))
+		draw_rect(box, Color(0.05, 0.06, 0.09, 0.78))
+		draw_rect(box, HudWidgets.INK, false, 2.0)
+		for i in rows.size():
+			var cx := i / per
+			var ry := i % per
+			var o := box.position + Vector2(10.0 + float(cx) * cw, 8.0 + float(ry) * rh)
+			MapIcons.draw(self, rows[i], o + Vector2(10, 10), 8.0)
+			draw_string(font, o + Vector2(26, 15), str(MapData.ICON_NAME.get(rows[i], "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.CREAM)
+
+
+# --- Piste de rythme (mission 3) ------------------------------------------------------------------------------------------------------------
+
+class RhythmTrack:
+	extends Control
+	## Les flèches arrivent de la droite vers la ligne de frappe ; on appuie sur la même flèche quand elle la touche.
+	const COLORS := [Color(0.96, 0.42, 0.48), Color(0.35, 0.65, 0.97), Color(0.45, 0.86, 0.52), Color(1.0, 0.8, 0.3)]   # gauche, bas, haut, droite
+	const PX_PER_SEC := 190.0
+	var view := {}
+	var text_scale := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(760, 110)
+		clip_contents = true
+
+	## Abscisse d'un temps (fonction pure, testée) : la ligne de frappe est à `hit_x`.
+	static func x_of(beat_index: int, beat_len: float, t: float, hit_x: float) -> float:
+		return hit_x + (float(beat_index) * beat_len - t) * PX_PER_SEC
+
+	## Triangle pointant dans la direction `d` (0 gauche, 1 bas, 2 haut, 3 droite), centré en `c`, de rayon `r`.
+	static func arrow_points(d: int, c: Vector2, r: float) -> PackedVector2Array:
+		var f := [Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 0)][d] as Vector2
+		var sd := Vector2(-f.y, f.x)
+		return PackedVector2Array([c + f * r, c - f * r * 0.7 + sd * r * 0.85, c - f * r * 0.25, c - f * r * 0.7 - sd * r * 0.85])
+
+	func _draw() -> void:
+		if view.is_empty():
+			return
+		var w := size.x
+		var h := size.y
+		draw_rect(Rect2(0, 0, w, h), Color(0.09, 0.1, 0.16, 0.82))
+		draw_rect(Rect2(0, 0, w, h), HudWidgets.INK, false, 3.0)
+		var hit_x := w * 0.2
+		var cy := h * 0.55
+		var t: float = view.t
+		var bl: float = view.beat
+		var arrows: Array = view.arrows
+		draw_rect(Rect2(hit_x - 26.0, 8.0, 52.0, h - 16.0), Color(1, 1, 1, 0.12))
+		draw_line(Vector2(hit_x, 6.0), Vector2(hit_x, h - 6.0), HudWidgets.CREAM, 3.0)
+		var last: Dictionary = view.last
+		for k in arrows.size():
+			var x := x_of(k, bl, t, hit_x)
+			if x < -30.0 or x > w + 30.0:
+				continue
+			var d: int = arrows[k]
+			var past := x < hit_x - 30.0
+			var done := int(last.get("k", -1)) == k
+			var col: Color = COLORS[d]
+			if past and not done:
+				col.a = 0.35
+			var r := 22.0 if not done else 26.0
+			draw_circle(Vector2(x, cy), r + 3.0, HudWidgets.INK)
+			draw_circle(Vector2(x, cy), r, col.darkened(0.15) if past else col)
+			draw_colored_polygon(arrow_points(d, Vector2(x, cy), r * 0.62), HudWidgets.INK if not past else Color(0, 0, 0, 0.35))
+		var q := str(last.get("q", ""))
+		if q != "":
+			var msg: String = {"perfect": "PARFAIT !", "good": "Bien", "miss": "Raté"}.get(q, "")
+			var col2: Color = {"perfect": Color(1.0, 0.85, 0.3), "good": Color(0.6, 0.9, 0.6), "miss": Color(0.95, 0.5, 0.5)}.get(q, HudWidgets.CREAM)
+			draw_string(ThemeDB.fallback_font, Vector2(hit_x - 60.0, 26.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 120, int(20 * text_scale), col2)
 
 
 # --- Balises à l'écran ----------------------------------------------------------------------------------------------------------------------------

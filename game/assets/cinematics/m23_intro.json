@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m23_intro",
+  "mission": "m23",
+  "when": "intro",
+  "title": "Les sangliers contre-attaquent",
+  "subtitle": "aire de pique-nique, aire de panique",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          -3.1,
+          9.0,
+          22.6
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Un Parisien",
+        "text": "Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Ici, c'est chez les sangliers. Et ils vont le faire savoir."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          -1.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Une Parisienne",
+        "text": "Oh, un petit cochon, c'est mignon… il est gros, non ?"
+      }
+    }
+  ]
+}

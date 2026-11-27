@@ -8,6 +8,9 @@
 //   style : 0 maison, 1 commerce (vitrine + store), 2 église
 // Sortie : rgb = couleur peinte, a = 1 là où quelque chose est peint, 0 sinon (mur nu).
 
+// 0 le jour, 1 en pleine nuit (fixé par DayNight) : les fenêtres s'allument à la tombée de la nuit.
+global uniform float nuit_ville;
+
 float fd_h(float n) {
 	return fract(sin(n * 127.1 + 311.7) * 43758.5453);
 }
@@ -49,6 +52,18 @@ vec4 fd_vitre(float cx, float vy, float y0, float y1, float half_w) {
 	float diag = cx + (vy - cy) * 0.55;
 	if (diag > 0.12 && diag < 0.24) return vec4(reflet, 1.0);
 	return vec4(verre, 1.0);
+}
+
+// Lueur chaude des fenêtres éclairées : une fenêtre sur deux environ, selon sa case dans le mur. `paint` : couleur peinte (le verre est repéré à sa teinte).
+vec3 fd_lueur(vec3 paint, vec2 m, float seed) {
+	if (nuit_ville < 0.05) return vec3(0.0);
+	vec3 verre = fd_srgb(vec3(0.30, 0.40, 0.52));
+	vec3 reflet = fd_srgb(vec3(0.55, 0.68, 0.80));
+	float est_verre = max(step(distance(paint, verre), 0.015), step(distance(paint, reflet), 0.015));
+	vec2 cell = floor(vec2(m.x / 2.8, m.y / 3.0));
+	float h = fract(sin(dot(cell + seed * 97.0, vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 chaud = mix(vec3(1.0, 0.72, 0.32), vec3(1.0, 0.86, 0.55), fract(h * 5.0));
+	return chaud * est_verre * step(0.42, h) * nuit_ville * 1.6;
 }
 
 vec4 facade_paint(vec2 m, vec4 d, int style) {

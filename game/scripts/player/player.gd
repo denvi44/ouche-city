@@ -19,17 +19,24 @@ const PALETTE := [Color(0.85, 0.3, 0.25), Color(0.25, 0.5, 0.8), Color(0.95, 0.7
 
 ## Tenues des compagnons IA (identifiants négatifs) : identiques sur tous les pairs.
 const OUTFITS := {
-	-1: {"nom": "Tonton Gégé (IA)", "shirt": Color(0.72, 0.52, 0.3), "trousers": Color(0.3, 0.38, 0.55), "hat": Color(0.6, 0.5, 0.35), "role": "arrimeur",
-		"style": {"hair": Color(0.78, 0.78, 0.75), "moustache": Color(0.8, 0.8, 0.77), "vest": Color(0.4, 0.3, 0.2), "belt": Color(0.3, 0.2, 0.12)}},
+	-1: {"nom": "Tonton Gégé (IA)", "shirt": Color(0.72, 0.2, 0.15), "trousers": Color(0.3, 0.38, 0.55), "hat": Color(0.6, 0.5, 0.35), "role": "arrimeur",
+		"style": {"hair": Color(0.78, 0.78, 0.75), "moustache": Color(0.8, 0.8, 0.77), "plaid": Color(0.11, 0.07, 0.06), "tshirt": Color(0.97, 0.97, 0.95), "belt": Color(0.3, 0.2, 0.12)}},      # veste à carreaux rouge et noir, T-shirt blanc, gros ventre
 	-2: {"nom": "Ginette (IA)", "shirt": Color(0.78, 0.35, 0.5), "trousers": Color(0.35, 0.3, 0.38), "hat": Color(0.85, 0.75, 0.82), "role": "negociatrice",
 		"style": {"hair": Color(0.88, 0.88, 0.92), "hair_style": "bun", "glasses": true, "headgear": "none", "apron": Color(0.95, 0.9, 0.7), "scarf": Color(0.85, 0.5, 0.6)}},
 	-3: {"nom": "Kévin Radio (IA)", "shirt": Color(0.3, 0.62, 0.62), "trousers": Color(0.22, 0.24, 0.32), "hat": Color(0.18, 0.2, 0.28), "role": "guetteur",
 		"style": {"hair": Color(0.12, 0.1, 0.1), "headgear": "headphones", "glasses": true, "scarf": Color(0.95, 0.8, 0.3)}},
+	-5: {"nom": "Mémé Odette", "shirt": Color(0.45, 0.55, 0.38), "trousers": Color(0.38, 0.3, 0.3), "hat": Color(0.8, 0.72, 0.5), "role": "",
+		"style": {"hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "glasses": true, "headgear": "scarf", "apron": Color(0.95, 0.92, 0.8), "scarf": Color(0.8, 0.45, 0.35)}},
+	-6: {"nom": "La Cindy", "shirt": Color(0.96, 0.36, 0.62), "trousers": Color(0.96, 0.8, 0.66), "hat": Color(0.2, 0.2, 0.25), "role": "",
+		"style": {"hair": Color(0.96, 0.8, 0.42), "hair_style": "long", "headgear": "none", "feminine": true, "skirt": Color(0.24, 0.4, 0.72), "lips": Color(0.86, 0.12, 0.25),
+			"sunglasses": true, "loupe": true, "shoes": Color(0.97, 0.97, 0.97), "belt": Color(0.95, 0.85, 0.4)}},
 	-4: {"nom": "Kévin (IA)", "shirt": Color(0.9, 0.78, 0.25), "trousers": Color(0.25, 0.25, 0.3), "hat": Color(0.78, 0.2, 0.18), "role": "diversion",
 		"style": {"hair": Color(0.45, 0.28, 0.15), "headgear": "cap_back", "beard": Color(0.3, 0.2, 0.12), "belt": Color(0.1, 0.1, 0.12)}},
 }
 
 var peer_id := 1
+## Héros incarné (identifiant négatif d'un personnage, voir Heroes) ; 0 = joueur ordinaire.
+var hero_id := 0
 ## Plafond de vitesse imposé par la mission (m/s) : « 2 à l'heure » aux courses de la mission 06 ; INF = aucun.
 var speed_cap := INF
 ## Compagnon IA : identifiant négatif, simulé par le serveur via son cerveau.
@@ -43,12 +50,21 @@ var vehicle: Vehicle = null
 
 var camera_rig: Node3D
 var model: CharacterModel
+var _gaze_t := 0.0
 ## Apparence : « humain » ou « oie » (mission 08). À fixer avant l'entrée dans l'arbre.
 var avatar := "humain"
 ## Facteur sur les vitesses de marche et de course (l'oie est plus lente qu'un humain).
 var speed_scale := 1.0
 
+## Vol (mission 30, oie) : altitude fixe `fly_y`, cap tenu, virage gauche/droite, avant/arrière = vitesse ; aucune collision. Fixé par la mission (répliqué dans ses données).
+var flying := false
+var fly_y := 0.0
+const FLY_SPEED := 11.0
+const FLY_TURN := 1.25              # rad/s à fond de manette
+const FLY_CLIMB := 5.0              # m/s de montée au décollage
+
 var _shape: CollisionShape3D
+var _was_flying := false
 var _last_yaw := 0.0
 var _bot_t := 0.0
 var _bot_yaw := 0.0
@@ -61,7 +77,9 @@ func _ready() -> void:
 	is_ai = peer_id < 0
 	# Décor (couche 1) + mobilier de rue (couche 2) pour les humains ; les compagnons IA et les véhicules passent à travers le mobilier
 	# (les trottoirs sont trop étroits pour qu'un compagnon contourne un banc sans se coincer).
-	collision_mask = 1 if is_ai else (1 | 2)
+	collision_mask = 1 if is_ai else (1 | 2 | SoloSolids.extra())      # en solo, les voitures et passants de décor et les PNJ de mission sont solides (couche 8)
+	if is_ai:
+		collision_layer = 4 | SoloSolids.extra()          # en solo les compagnons sont solides (couche 8 : joueur et camionnette les contournent) ; ils restent à leur poste et ne suivent pas le joueur
 	controller = 0 if is_ai else peer_id
 	_shape = CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -113,6 +131,9 @@ func _build_visual() -> void:
 	var color: Color = PALETTE[absi(peer_id) % PALETTE.size()]
 	if avatar == "oie":
 		model = GooseModel.make_goose(2 if peer_id == 1 else absi(peer_id) % 2)
+	elif hero_id != 0 and OUTFITS.has(hero_id):
+		var oh: Dictionary = OUTFITS[hero_id]
+		model = CharacterModel.make(oh.shirt, oh.trousers, oh.hat, oh.get("style", {}))
 	elif OUTFITS.has(peer_id):
 		var o: Dictionary = OUTFITS[peer_id]
 		model = CharacterModel.make(o.shirt, o.trousers, o.hat, o.get("style", {}))
@@ -121,22 +142,25 @@ func _build_visual() -> void:
 	visual.add_child(model)
 	if is_local():
 		model.step_taken.connect(func(_side): Sfx.play_at("step", global_position, 0.0, randf_range(0.9, 1.1)))
-	var label := Label3D.new()
-	label.text = display_name
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.add_to_group("etiquettes")
-	label.set_meta("prio", 3)
-	label.position.y = 2.5 if avatar != "oie" else 1.7
-	label.font_size = 48
-	label.outline_size = 12
-	label.pixel_size = 0.004
-	label.no_depth_test = false
-	add_child(label)
+	# Pas de nom au-dessus des personnages (joueur, compagnons, PNJ) ; seuls les autres joueurs humains d'une partie en ligne en gardent un, pour s'y retrouver.
+	if not is_ai and not is_local() and Net.mode != Net.Mode.SOLO:
+		var label := Label3D.new()
+		label.text = display_name
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.add_to_group("etiquettes")
+		label.set_meta("prio", 3)
+		label.position.y = 2.5 if avatar != "oie" else 1.7
+		label.font_size = 48
+		label.outline_size = 12
+		label.pixel_size = 0.004
+		label.no_depth_test = false
+		add_child(label)
 
 
 # --- Entrées ------------------------------------------------------------------------
 
 var _bot_interacted := false
+var _bot_last_ask := -10000
 
 
 ## Bot « conducteur » (QA) : va jusqu'à la camionnette, monte, puis Vehicle conduit tout droit.
@@ -144,8 +168,10 @@ func _bot_drive_input() -> Dictionary:
 	var d := vehicle.global_position - global_position
 	d.y = 0.0
 	if d.length() < 3.2:
-		if not _bot_interacted:
-			_bot_interacted = true
+		# On redemande toutes les 1,5 s tant qu'on n'est pas au volant (la première demande peut arriver avant que le serveur ait créé le joueur).
+		var now := Time.get_ticks_msec()
+		if vehicle.driver != peer_id and now - _bot_last_ask > 1500:
+			_bot_last_ask = now
 			get_tree().current_scene.mission.request_interact()
 		return neutral_input()
 	d = d.normalized()
@@ -207,6 +233,9 @@ func on_input_consumed(inp: Dictionary) -> void:
 
 ## Simulation déterministe d'un pas de mouvement, partagée client/serveur.
 func simulate(inp: Dictionary, delta: float) -> void:
+	if flying:
+		_simulate_flight(inp, delta)
+		return
 	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
 	var dir := Vector3(mv.x, 0.0, mv.y).rotated(Vector3.UP, float(inp.yaw))
 	var speed := (SPRINT_SPEED if inp.sprint else WALK_SPEED) * speed_scale
@@ -228,6 +257,17 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	if global_position.y < void_y:
 		global_position = Vector3(global_position.x, void_respawn_y, global_position.z)
 		velocity = Vector3.ZERO
+
+
+## Un pas de vol : le cap (`facing`) tourne avec gauche/droite (même convention que le véhicule : droite = cap qui diminue), la vitesse varie de ±30 % avec avant/arrière, l'altitude monte vers `fly_y`.
+func _simulate_flight(inp: Dictionary, delta: float) -> void:
+	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
+	facing = wrapf(facing - mv.x * FLY_TURN * delta, -PI, PI)
+	var spd := FLY_SPEED * (1.0 - 0.3 * mv.y)
+	var fwd := Vector3(-sin(facing), 0.0, -cos(facing))
+	var ny := move_toward(global_position.y, fly_y, FLY_CLIMB * delta)
+	velocity = Vector3(fwd.x * spd, (ny - global_position.y) / maxf(delta, 0.0001), fwd.z * spd)
+	global_position += velocity * delta
 
 
 ## Montée de marche : si un obstacle vertical bas (≤ STEP_HEIGHT) bloque la marche, on se hisse dessus.
@@ -252,6 +292,14 @@ func _step_up(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if flying != _was_flying:
+		_was_flying = flying
+		_shape.disabled = flying
+		collision_mask = 0 if flying else (1 if is_ai else (1 | 2 | SoloSolids.extra()))
+		if not flying:
+			velocity = Vector3.ZERO
+		if camera_rig:
+			camera_rig.distance = 7.5 if flying else (3.4 if avatar == "oie" else 4.5)
 	var driving := is_driving()
 	if driving != _was_driving:
 		_was_driving = driving
@@ -273,6 +321,37 @@ func _process(delta: float) -> void:
 		return
 	if model:
 		model.carrying = carrying
-		model.airborne = not is_on_floor() and absf(velocity.y) > 1.0
+		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
+		if model is GooseModel:
+			(model as GooseModel).flying = flying
+	if flying and camera_rig:          # en vol, la caméra reste derrière l'oie, un peu au-dessus
+		camera_rig.yaw = lerp_angle(camera_rig.yaw, facing, clampf(3.0 * delta, 0.0, 1.0))
+		camera_rig.pitch = lerpf(camera_rig.pitch, -0.3, clampf(3.0 * delta, 0.0, 1.0))
 	super._process(delta)
 	visual.rotation.y = lerp_angle(visual.rotation.y, facing, clampf(12.0 * delta, 0.0, 1.0))
+	if is_ai and model:
+		_gaze_t -= delta
+		if _gaze_t <= 0.0:
+			_gaze_t = 0.2
+			model.look_target = _gaze_target()
+
+
+## Regard d'un compagnon IA : le joueur humain le plus proche (à moins de 9 m), sinon le point d'intérêt de la mission, sinon rien.
+func _gaze_target() -> Vector3:
+	var best := INF
+	var out := Vector3.INF
+	var root := get_parent()
+	if root:
+		for other in root.get_children():
+			if other is Player and not (other as Player).is_ai and other != self:
+				var d := global_position.distance_to((other as Player).global_position)
+				if d < 9.0 and d < best:
+					best = d
+					out = (other as Player).global_position + Vector3(0, 1.6, 0)
+	if out == Vector3.INF and root and root.get_parent():
+		var m = root.get_parent().get("mission")
+		if m != null and m.has_method("look_target"):
+			var t: Vector3 = m.look_target()
+			if t != Vector3.ZERO and t.distance_to(global_position) < 30.0:
+				out = t + Vector3(0, 1.5, 0)
+	return out

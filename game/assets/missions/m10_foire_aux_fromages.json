@@ -1,0 +1,235 @@
+{
+  "id": "m10_foire_aux_fromages",
+  "title": "La foire aux fromages",
+  "hero": "gege",
+  "requires": [
+    "m09_siege_des_bretons"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "La foire ouvre à 14 h et la fromagerie est en panne de froid : rapatrier cinq camemberts jusqu'au stand du jury sans les laisser couler, pendant qu'un espion breton veut les « goûter pour vérifier ».",
+  "roles": [
+    "porteur",
+    "guetteur"
+  ],
+  "companions": {
+    "porteur": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "fromages",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "jury",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "stock_fromage_2",
+      "off": [
+        -6.0,
+        4.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "fromages",
+        "kind": "collect",
+        "text": "Rapportez les camemberts au stand du jury avant qu'ils ne coulent",
+        "items": [
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                12.0,
+                0.0
+              ]
+            },
+            "label": "Camembert n°1",
+            "k": "item",
+            "col": "#f1e3a1"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                3.7,
+                11.4
+              ]
+            },
+            "label": "Camembert n°2",
+            "k": "item",
+            "col": "#f1e3a1"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                -9.7,
+                7.1
+              ]
+            },
+            "label": "Camembert n°3",
+            "k": "item",
+            "col": "#f1e3a1"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                -9.7,
+                -7.1
+              ]
+            },
+            "label": "Camembert n°4",
+            "k": "item",
+            "col": "#f1e3a1"
+          },
+          {
+            "at": {
+              "poi": "stock_fromage_2",
+              "off": [
+                5.7,
+                -11.4
+              ]
+            },
+            "label": "Camembert n°5",
+            "k": "item",
+            "col": "#f1e3a1"
+          }
+        ],
+        "time": 340,
+        "verb": "Prendre",
+        "deliver": {
+          "at": {
+            "poi": "place_fete",
+            "off": [
+              18.3,
+              -20.3
+            ]
+          },
+          "label": "Plateau du jury",
+          "what": "Camembert"
+        },
+        "pests": [
+          {
+            "label": "Espion breton",
+            "from": {
+              "poi": "debarquement_bretons",
+              "off": [
+                -10.0,
+                5.0
+              ]
+            },
+            "to": "player",
+            "speed": 2.1,
+            "every": 18,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#e8c820",
+            "total": 999,
+            "repel": true,
+            "hit_text": "L'espion goûte un camembert « pour vérifier » !",
+            "repel_text": "L'espion repart, vexé, avec un peu de croûte."
+          }
+        ],
+        "intro_log": "Le jury ouvre dans quatre minutes. Gare à l'espion en ciré jaune."
+      },
+      {
+        "id": "jury",
+        "kind": "goto",
+        "text": "Présentez-vous devant le jury, assis sous l'auvent",
+        "points": [
+          {
+            "at": {
+              "poi": "place_fete",
+              "off": [
+                20.4,
+                -22.0
+              ],
+              "label": "Jury de la foire"
+            },
+            "label": "Jury de la foire"
+          }
+        ],
+        "time": 40,
+        "radius": 1.8
+      }
+    ],
+    "max_mistakes": 4,
+    "decor": [
+      {
+        "kind": "jury",
+        "at": {
+          "poi": "place_fete",
+          "off": [
+            22.0,
+            -20.8
+          ]
+        },
+        "yaw": 52.3,
+        "jures": [
+          {
+            "nom": "Josette",
+            "col": "#c0392b"
+          },
+          {
+            "nom": "Tonton Raymond",
+            "col": "#2e86c1"
+          },
+          {
+            "nom": "Mémé Odette",
+            "col": "#8e44ad"
+          }
+        ],
+        "titre": "FOIRE AUX FROMAGES"
+      }
+    ],
+    "hour": {
+      "from": 14.0,
+      "to": 15.5,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : La foire aux fromages.",
+    "failed_text": "Mission ratée : La foire aux fromages."
+  }
+}

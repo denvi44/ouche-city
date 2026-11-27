@@ -11,7 +11,16 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted((ROOT / "narrative/cinematics").glob("*.json"))
 SCHEMA = json.loads((ROOT / "contracts/cinematic.schema.json").read_text(encoding="utf-8"))
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
-MISSIONS = {f"m0{i}" for i in range(1, 9)}
+MISSIONS = {f"m0{i}" for i in range(1, 10)} | {f"m{i}" for i in range(10, 31)}          # + missions bonus du registre (MissionRegistry)
+
+
+def _lieux_de_jeu(mission):
+    """Missions bonus (pilotées par les données) : les lieux de la mission sont ceux de son bloc gameplay."""
+    f = next(iter((ROOT / "missions").glob(f"{mission}_*.json")), None)
+    if f is None:
+        return set()
+    return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
+DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
 
 
 def load(p):
@@ -40,14 +49,16 @@ def test_histoire_liee_entre_les_missions():
 def test_cinematique_valide(path):
     d = load(path)
     jsonschema.validate(d, SCHEMA)
-    assert d["id"] == path.stem and d["id"] == f"{d['mission']}_{d['when']}"
+    assert d["id"] == path.stem
+    # une scène « opening » (le barrage de la mission 1) porte le nom de son issue : m01_barrage_<issue>
+    assert d["id"] == f"{d['mission']}_{d['when']}" or (d["when"] == "opening" and d["id"].startswith(f"{d['mission']}_barrage_")) or (d["when"] == "scene" and d["id"].startswith(f"{d['mission']}_scene_"))
     assert d["mission"] in MISSIONS
     if d["when"] == "intro":
         assert d.get("title") and d.get("subtitle"), "l'introduction a un carton de titre"
     if d["when"] in ("bridge", "epilogue"):
         assert d.get("title") and d.get("subtitle"), "la scène de liaison a un carton (« À suivre… », chapitre suivant)"
     total = sum(s["dur"] for s in d["shots"])
-    assert total <= {"intro": 24, "epilogue": 24}.get(d["when"], 14), f"trop longue : {total:.1f} s"
+    assert total <= {"intro": 24, "epilogue": 24, "scene": 26}.get(d["when"], 14), f"trop longue : {total:.1f} s"
     assert any("caption" in s for s in d["shots"]), "au moins une légende (accessibilité : rien ne passe que par l'image)"
 
 
@@ -57,9 +68,11 @@ def test_lieux_existent_et_appartiennent_a_la_mission(path):
     for s in d["shots"]:
         refs = [s["cam"], s["look"]] + [s[k] for k in ("cam_to", "look_to") if k in s]
         for r in refs:
-            assert r["at"] in POIS, f"POI inconnu : {r['at']}"
+            assert r["at"] in POIS or r["at"] in DYNAMIQUES, f"POI inconnu : {r['at']}"
             ok_missions = [d["mission"]] + (["m0%d" % (int(d["mission"][1:]) + 1)] if d["when"] == "bridge" else [])   # la liaison peut montrer les lieux de la suite
-            assert any(m.startswith(k) for m in POIS[r["at"]].get("missions", []) for k in ok_missions), f"{r['at']} n'est pas un lieu de {ok_missions}"
+            if r["at"] in DYNAMIQUES:
+                continue
+            assert any(m.startswith(k) for m in POIS[r["at"]].get("missions", []) for k in ok_missions) or r["at"] in _lieux_de_jeu(d["mission"]), f"{r['at']} n'est pas un lieu de {ok_missions}"
         if "cam_to" in s:
             assert s["cam_to"]["at"] == s["cam"]["at"], "le travelling reste autour d'un même lieu"
         # La caméra ne se pose jamais dans le sol et ne regarde pas son propre point.

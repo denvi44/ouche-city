@@ -21,6 +21,9 @@ const CATALOG := {
 	"moo": {"gen": "moo", "caption": "[Meuglement]", "db": -2.0, "bus": "Effets"},
 	"chime": {"gen": "chime", "caption": "", "db": -5.0, "bus": "Effets"},
 	"fail": {"gen": "fail", "caption": "[Échec]", "db": -4.0, "bus": "Effets"},
+	"jingle_win": {"gen": "jingle_win", "caption": "[Jingle : mission réussie]", "db": -3.0, "bus": "Effets"},
+	"step_ok": {"gen": "step_ok", "caption": "[Jingle : étape réussie]", "db": -4.0, "bus": "Effets"},
+	"jingle_fail": {"gen": "jingle_fail", "caption": "[Jingle : mission ratée]", "db": -3.0, "bus": "Effets"},
 	"fanfare": {"gen": "fanfare", "caption": "[Fanfare de victoire]", "db": -4.0, "bus": "Effets"},
 	"step": {"gen": "step", "caption": "", "db": -12.0, "bus": "Effets"},
 	"radio_blip": {"gen": "radio_blip", "caption": "[Radio : Kévin Radio parle]", "db": -6.0, "bus": "Effets"},
@@ -31,6 +34,7 @@ const CATALOG := {
 	"whistle": {"gen": "whistle", "caption": "[Sifflet du berger]", "db": -3.0, "bus": "Effets"},
 	"beep": {"gen": "beep", "caption": "[Bip de caisse]", "db": -6.0, "bus": "Effets"},
 	"coin": {"gen": "coin", "caption": "", "db": -5.0, "bus": "Effets"},
+	"groan": {"gen": "groan", "caption": "[Gémissement de douleur]", "db": -3.0, "bus": "Effets"},
 	"sigh": {"gen": "sigh", "caption": "[Soupir agacé d'un client]", "db": -4.0, "bus": "Effets"},
 	"babble": {"gen": "babble", "caption": "", "db": -12.0, "bus": "Effets"},
 	"gurgle": {"gen": "gurgle", "caption": "[Gargouillis inquiétant]", "db": -3.0, "bus": "Effets"},
@@ -42,13 +46,16 @@ const CATALOG := {
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
-	"klaxon": ["POUET POUET !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
-	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"],
+	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
+	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
-	"sigh": ["PFFFF…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
+	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
 }
-const ONOMA_COOLDOWN := 0.35
+const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
+const ONOMA_GLOBAL_COOLDOWN := 3.0          # s minimum entre deux onomatopées quelles qu'elles soient : elles ne couvrent plus l'écran
+const ONOMA_PRIORITY := ["fail", "glass", "sigh", "fanfare", "thud", "jingle_win", "jingle_fail"]     # événements de jeu importants : ignorent le délai global
+const ONOMA_QUIET := ["radio_blip", "beep", "bell", "sizzle", "crate", "moo", "coin", "bark"]     # sons fréquents ou discrets : pas d'onomatopée (le sous-titre [..] reste)
 const LOOPS := {
 	"engine": {"gen": "engine_loop", "bus": "Effets"},
 	"tractor": {"gen": "tractor_loop", "bus": "Effets"},
@@ -61,17 +68,23 @@ const POOL_3D := 12
 var enabled := true             ## faux en mode headless : on journalise sans jouer
 var played: Array[String] = []  ## derniers sons demandés (tests, sous-titres)
 var counts := {}                ## nombre de fois où chaque son a été demandé (tests)
-var radio_on := false
 var onoma_log: Array[String] = []     ## dernières onomatopées émises (tests)
 var _onoma_t := {}
+var _onoma_last := -100.0
 
 var _cache := {}
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _pool_3d: Array[AudioStreamPlayer3D] = []
-var _music_player: AudioStreamPlayer
-var _music_stream: AudioStreamWAV
-var _music_thread: Thread
-var _music_pending := false
+var _mission_player: AudioStreamPlayer
+## Fondu de la musique de mission : basse pendant les cinématiques (elle démarre dès l'introduction), elle monte quand le jeu reprend la main (et redescend à la cinématique de fin).
+const MUSIC_DB_LOW := -26.0
+const MUSIC_DB_GAME := -9.0
+const MUSIC_UP := 3.5                 ## dB/s à la montée (≈ 5 s de -26 à -9 dB)
+const MUSIC_DOWN := 14.0              ## dB/s à la descente
+var _music_wait := 0.0                ## délai laissé à la cinématique d'introduction pour démarrer avant de monter
+var _music_start_low := false
+var mission_category := ""            ## catégorie de musique d'ambiance en cours (tests)
+var _mission_track := ""
 
 
 func _ready() -> void:
@@ -94,9 +107,6 @@ func _ready() -> void:
 		p.max_distance = 140.0
 		add_child(p)
 		_pool_3d.append(p)
-	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = "Musique"
-	add_child(_music_player)
 	apply_volumes()
 
 
@@ -145,12 +155,13 @@ func _log(name: String, pos: Variant = null) -> void:
 
 ## Émet l'onomatopée d'un son (au plus une fois par 0,35 s et par son), si l'option est active.
 func _onoma(name: String, pos: Variant) -> void:
-	if not ONOMA.has(name) or not Settings.onomatopees:
+	if not ONOMA.has(name) or not Settings.onomatopees or name in ONOMA_QUIET:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(_onoma_t.get(name, -10.0)) < ONOMA_COOLDOWN:
+	if now - float(_onoma_t.get(name, -100.0)) < ONOMA_COOLDOWN or (now - _onoma_last < ONOMA_GLOBAL_COOLDOWN and not name in ONOMA_PRIORITY):
 		return
 	_onoma_t[name] = now
+	_onoma_last = now
 	say_onoma(ONOMA[name][0], pos, ONOMA[name][1])
 
 
@@ -224,50 +235,23 @@ func make_loop(kind: String, volume_db := -8.0) -> AudioStreamPlayer3D:
 	return p
 
 
-# --- Radio Pommiers ---------------------------------------------------------------------------------
-
-## Allume ou éteint la radio de la camionnette (« Valse du Pommier »).
-func set_radio(on: bool) -> void:
-	radio_on = on
-	var tag := "radio_on" if on else "radio_off"
-	counts[tag] = counts.get(tag, 0) + 1
-	played.append(tag)
-	if on and Settings.subtitles:
-		caption.emit("[Radio Pommiers : valse musette]", 3.0)
-	if not enabled:
-		return
-	if on:
-		if _music_stream == null:
-			if not _music_pending:
-				_music_pending = true
-				_music_thread = Thread.new()
-				_music_thread.start(_generate_music)
-		else:
-			_music_player.play()
-	else:
-		_music_player.stop()
-
-
-func _generate_music() -> void:
-	var samples := Synth.music_pommier()
-	_music_ready.call_deferred(samples)
-
-
-func _music_ready(samples: PackedFloat32Array) -> void:
-	_music_thread.wait_to_finish()
-	_music_stream = Synth.to_stream(samples, true)
-	_music_pending = false
-	_music_player.stream = _music_stream
-	_music_player.volume_db = -6.0
-	if radio_on:
-		_music_player.play()
-
-
 ## Playlist de la battle de sono (mission 03) : boucle de 8 s, générée une fois puis gardée.
 const TRACK_CAPTIONS := {"musette_remix": "[Sono : musette remixée]", "techno_foraine": "[Sono : techno foraine]", "tube_ete_2003": "[Sono : tube de l'été 2003]"}
+## Décalage (s) du 1er temps de « Under A Thousand Suns » : on démarre la lecture un peu plus loin pour que les temps tombent sur la grille du jeu.
+const RHYTHM_TRACK_OFFSET := 0.054
 var current_track := ""
 var _track_cache := {}
 var _track_player: AudioStreamPlayer
+
+
+const TRACK_DB_QUIET := -20.0       # décompte et début de manche
+const TRACK_DB_FULL := -4.0         # plein volume pour le rythme
+
+
+## Volume de la musique de manche (dB) : la mission l'ajuste en continu (douce au début, pleine pour le rythme).
+func set_track_db(db: float) -> void:
+	if _track_player:
+		_track_player.volume_db = db
 
 
 func play_track(id: String) -> void:
@@ -282,8 +266,22 @@ func play_track(id: String) -> void:
 	if _track_player == null:
 		_track_player = AudioStreamPlayer.new()
 		_track_player.bus = "Musique"
-		_track_player.volume_db = -4.0
+		_track_player.volume_db = TRACK_DB_QUIET
 		add_child(_track_player)
+	_track_player.volume_db = TRACK_DB_QUIET
+	_apply_mission_pause()
+	# Musique des manches : « m03_rythme » (la même pour toutes les playlists) ou, à défaut, celle de la playlist choisie.
+	var perso: Array = MusicLibrary.tracks("m03_rythme")
+	var shared := not perso.is_empty()
+	if not shared:
+		perso = MusicLibrary.tracks("m03_" + id)
+	if not perso.is_empty():
+		counts["track_perso"] = counts.get("track_perso", 0) + 1
+		var st := MusicLibrary.load_stream(perso[0], true)
+		if st != null:
+			_track_player.stream = st
+			_track_player.play(RHYTHM_TRACK_OFFSET if shared else 0.0)
+			return
 	if not _track_cache.has(id):
 		_track_cache[id] = Synth.to_stream(Synth.track(id), true)
 	_track_player.stream = _track_cache[id]
@@ -292,9 +290,78 @@ func play_track(id: String) -> void:
 
 func stop_track() -> void:
 	current_track = ""
+	_apply_mission_pause()
 	if _track_player:
 		_track_player.stop()
 
 
-func toggle_radio() -> void:
-	set_radio(not radio_on)
+# --- Musique d'ambiance des missions (fichiers livrés avec le jeu) ---------------------------------------------------------------
+
+## Musique d'ambiance d'une mission (ou « titre ») : les fichiers du dossier de la catégorie, en boucle sur la liste.
+func play_mission_music(category: String) -> void:
+	stop_mission_music()
+	var list: Array = MusicLibrary.tracks(category)
+	if list.is_empty():
+		return
+	mission_category = category
+	_music_wait = 2.5
+	_music_start_low = true
+	_mission_track = list[0]
+	counts["musique_" + category] = counts.get("musique_" + category, 0) + 1
+	played.append("musique_" + category)
+	_play_mission_track()
+
+
+func _play_mission_track() -> void:
+	if Settings.subtitles and _mission_track != "":
+		caption.emit("[Musique : %s]" % MusicLibrary.title_of(_mission_track), 3.0)
+	if not enabled or _mission_track == "":
+		return
+	var st := MusicLibrary.load_stream(_mission_track)
+	if st == null:
+		counts["musique_illisible"] = counts.get("musique_illisible", 0) + 1
+		return
+	if _mission_player == null:
+		_mission_player = AudioStreamPlayer.new()
+		_mission_player.bus = "Musique"
+		_mission_player.volume_db = -9.0
+		_mission_player.finished.connect(func():
+			var list: Array = MusicLibrary.tracks(mission_category)
+			if mission_category != "" and not list.is_empty():
+				_mission_track = MusicLibrary.next_after(list, _mission_track)
+				_play_mission_track())
+		add_child(_mission_player)
+	_mission_player.stream = st
+	_mission_player.stream_paused = false
+	if _music_start_low:                  # la musique démarre à bas niveau (cinématique d'introduction) et monte ensuite
+		_mission_player.volume_db = MUSIC_DB_LOW
+		_music_start_low = false
+	_mission_player.play()
+	_apply_mission_pause()
+
+
+## Niveau visé (dB) de la musique de mission : bas pendant une cinématique ou juste après le lancement, normal en jeu.
+static func music_target_db(cinematic: bool, wait: float) -> float:
+	return MUSIC_DB_LOW if (cinematic or wait > 0.0) else MUSIC_DB_GAME
+
+
+func _process(delta: float) -> void:
+	if _mission_player == null or not _mission_player.playing:
+		return
+	_music_wait = maxf(_music_wait - delta, 0.0)
+	var target := music_target_db(CinematicPlayer.active, _music_wait)
+	var cur := _mission_player.volume_db
+	_mission_player.volume_db = move_toward(cur, target, (MUSIC_UP if target > cur else MUSIC_DOWN) * delta)
+
+
+func stop_mission_music() -> void:
+	mission_category = ""
+	_mission_track = ""
+	if _mission_player:
+		_mission_player.stop()
+
+
+## La musique d'ambiance se tait pendant la battle de sono.
+func _apply_mission_pause() -> void:
+	if _mission_player:
+		_mission_player.stream_paused = current_track != ""

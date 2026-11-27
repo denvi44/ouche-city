@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m16_done",
+  "mission": "m16",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "J'abandonne. Ça sent trop fort pour continuer."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "garage_kevin",
+        "off": [
+          12.5,
+          9.0,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "garage_kevin",
+        "off": [
+          -3.5,
+          2.0,
+          2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Marguerite, tu es la meilleure artificière du canton."
+      }
+    }
+  ]
+}

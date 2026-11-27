@@ -1,0 +1,148 @@
+{
+  "id": "m24_ta_mere_la_caissiere",
+  "title": "Ta mère la caissière",
+  "hero": "ginette",
+  "requires": [
+    "m23_sangliers_contre_attaquent"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, elle doit scanner, ensacher, encaisser, et alerter la gendarmerie dès qu'elle voit un vol. Les voleurs sont maladroits, mal cachés, et presque tous des habitués du village. Personne n'est blessé.",
+  "roles": [
+    "caissiere",
+    "vigie"
+  ],
+  "companions": {
+    "caissiere": "gege",
+    "vigie": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "caisse",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "vol",
+      "type": "sabotage_defend",
+      "events": [
+        "defend_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "supermarche",
+      "off": [
+        0.0,
+        8.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "caisse",
+        "kind": "rhythm",
+        "text": "Caisse 3 : scannez les articles au rythme (E)",
+        "beats": 16,
+        "period": 0.8,
+        "window": 0.32,
+        "need_frac": 0.55,
+        "at": {
+          "poi": "supermarche",
+          "off": [
+            0.0,
+            4.0
+          ]
+        },
+        "verb": "Scanner",
+        "intro_log": "Samedi de rush. Un article toutes les huit secondes… non, toutes les 0,8."
+      },
+      {
+        "id": "vol",
+        "kind": "defend",
+        "text": "Repérez les voleurs et alertez la gendarmerie avant qu'ils ne sortent",
+        "target": {
+          "label": "Sortie du magasin",
+          "poi": "supermarche",
+          "off": [
+            0.0,
+            14.0
+          ]
+        },
+        "pests": [
+          {
+            "label": "Voleur maladroit",
+            "from": {
+              "poi": "supermarche",
+              "off": [
+                0.0,
+                -12.0
+              ]
+            },
+            "to": {
+              "poi": "supermarche",
+              "off": [
+                0.0,
+                14.0
+              ]
+            },
+            "speed": 1.6,
+            "every": 8,
+            "max": 3,
+            "effect": "leak",
+            "col": "#8e44ad",
+            "total": 9,
+            "repel": true,
+            "leak_text": "Un voleur est sorti avec un fromage dans la manche !",
+            "repel_text": "Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
+          }
+        ],
+        "need": 6,
+        "time": 110,
+        "max_leaks": 3,
+        "repel_label": "Alerter la gendarmerie",
+        "repel_reach": 4.2
+      }
+    ],
+    "max_mistakes": 5,
+    "hour": {
+      "from": 14.0,
+      "to": 15.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : Ta mère la caissière.",
+    "failed_text": "Mission ratée : Ta mère la caissière."
+  }
+}

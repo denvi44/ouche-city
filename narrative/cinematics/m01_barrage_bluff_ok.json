@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "m01_barrage_bluff_ok",
+  "mission": "m01",
+  "when": "opening",
+  "shots": [
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          7,
+          2.4,
+          13
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gendarme",
+        "text": "Halte ! Contrôle de gendarmerie. Qu'est-ce qu'il y a, là-dedans ?"
+      },
+      "cam_to": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          6,
+          2.2,
+          11
+        ]
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          -4.5,
+          2.0,
+          9.5
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          1.8,
+          1.4,
+          5.5
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "Bonjour mon p'tit gars ! C'est le calva de la foire, pour la bonne cause : l'orphelinat des canards."
+      }
+    },
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          9,
+          2.2,
+          7
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gendarme",
+        "text": "Hum… pour les canards, hein. Allez, passez. Et le bonjour à Gégé !"
+      },
+      "onoma": "CLAC !"
+    }
+  ]
+}

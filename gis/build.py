@@ -25,7 +25,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points
 
-from . import fiction, nivelage, vegetation
+from . import degagement, fiction, nivelage, vegetation
 from .config import GIS_DIR, Emprise, charger
 
 CACHE_OSM = GIS_DIR / "cache" / "osm_conches.json"
@@ -83,6 +83,11 @@ def _hash01(*parts) -> float:
     """Pseudo-aléatoire déterministe dans [0, 1[."""
     h = hashlib.sha1("|".join(map(str, parts)).encode()).hexdigest()
     return int(h[:8], 16) / 0x100000000
+
+
+def nom_fictif(nom: str | None) -> str | None:
+    """Noms de rues : la ville s'appelle simplement « Frouch » (« Guillaume de Conches » -> « Guillaume de Frouch »)."""
+    return nom.replace("Conches-en-Frouch", "Frouch").replace("Conches", "Frouch") if nom else nom
 
 
 def normaliser_nom(nom: str | None) -> str:
@@ -362,7 +367,7 @@ def construire(src: Sources, rep: Repere, relief: Relief, emp: Emprise, toutes: 
                         continue
                     g = g.segmentize(4.0)  # densifié pour épouser le relief
                     tuiles[(tx, ty)]["roads"].append({
-                        "id": f"r_{abs(w['id'])}_{i}", "name": tags.get("name"), "kind": kind,
+                        "id": f"r_{abs(w['id'])}_{i}", "name": nom_fictif(tags.get("name")), "kind": kind,
                         "points": [[_r(x), _r(z)] for x, z in g.coords], "width": _r(width),
                         "sidewalk": SIDEWALK.get(kind, 0.0), "oneway": tags.get("oneway") == "yes",
                         "surface": surface,
@@ -390,6 +395,9 @@ def construire(src: Sources, rep: Repere, relief: Relief, emp: Emprise, toutes: 
             key = (int(x // T), int(z // T))
             if key in garder and zone.contains(Point(x, z)):
                 tuiles[key]["trees"].append([_r(x), _r(z)])
+
+    rognes = degagement.rogner(tuiles, _ring)
+    print("bâtiments rognés hors de la chaussée :", len(rognes))
 
     # Carrière : site libre (ni bâtiment, ni route, ni eau) ; le relief est creusé en même temps que les routes sont nivelées.
     obstacles = [Polygon(b["footprint"]).buffer(10.0) for t in tuiles.values() for b in t["buildings"]]
@@ -427,7 +435,7 @@ def graphe_routier(ways, nodes, attribution) -> dict:
                     graph_nodes[g] = [_r(nodes[g][0]), _r(nodes[g][1])]
                 length = sum(math.dist(poly[i], poly[i + 1]) for i in range(len(poly) - 1))
                 edges.append({"id": f"e_{w['id']}_{len(edges)}", "from": f"n_{start}", "to": f"n_{nid}",
-                              "kind": kind, "name": tags.get("name"), "oneway": tags.get("oneway") == "yes",
+                              "kind": kind, "name": nom_fictif(tags.get("name")), "oneway": tags.get("oneway") == "yes",
                               "lengthM": _r(length), "speedKmh": speed, "width": ROAD_WIDTH[kind],
                               "points": [[_r(x), _r(z)] for x, z in poly]})
                 start, poly = nid, [nodes[nid]]
@@ -506,12 +514,17 @@ def main(argv=None) -> int:
     deja_pris |= {p["building"] for p in fictifs if p.get("building")}
     fictifs += fiction.lieux_mission07(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
     fictifs += fiction.lieux_mission08(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
+    fictifs += fiction.lieux_colline_m13(tuiles, emp.taille_tuile_m)
+    deja_pris |= {p["building"] for p in fictifs if p.get("building")}
+    fictifs += fiction.lieux_mission09(tuiles, emp.taille_tuile_m, normaliser_nom, (poc_centre.x, poc_centre.y), deja_pris)
     if CARRIERE:
         fictifs.append(fiction.poi_carriere(CARRIERE, emp.taille_tuile_m))
+    fictifs += fiction.lieu_stade(emp.taille_tuile_m)
     fictifs += fiction.lieux_publics(tuiles, emp.taille_tuile_m, (poc_centre.x, poc_centre.y), poi["pois"] + fictifs)
     ids_fictifs = {p["id"] for p in fictifs}
     # Les monuments trouvés dans la zone remplacent leurs homologues lointains.
     poi["pois"] = [p for p in poi["pois"] if not (p["id"] == "eglise_lointaine" and "eglise" in ids_fictifs)] + fictifs
+    fiction.courber_voie(poi["pois"])
     deplaces = fiction.degager_decors(poi["pois"], tuiles, emp.taille_tuile_m)
     print("décors de mission déplacés hors des murs et de la chaussée :", deplaces)
     retires = vegetation.nettoyer(tuiles, poi["pois"])

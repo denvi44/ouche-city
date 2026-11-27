@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m17_done",
+  "mission": "m17",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          -26,
+          18,
+          66
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0,
+          3,
+          8
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "Fin du match ! L'AS Frouch renverse le Picogny FC. Personne ne sait pourquoi."
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          40,
+          6,
+          62
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          40,
+          3,
+          48
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Tonton Gégé",
+        "text": "Je ne dis rien. Mais le fût est vide."
+      }
+    }
+  ]
+}

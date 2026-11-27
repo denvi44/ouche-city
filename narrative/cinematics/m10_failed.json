@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m10_failed",
+  "mission": "m10",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "Ce jury est mou, comme les camemberts. Recommençons demain."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Un camembert ne se bouscule pas. J'aurais dû prendre la brouette."
+      }
+    }
+  ]
+}

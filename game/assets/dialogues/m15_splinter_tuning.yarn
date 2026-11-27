@@ -1,0 +1,38 @@
+// Splinter Tuning — dialogues de la mission 15 (générés par tools/gen_bonus_missions.py).
+title: m15_intro
+---
+Kévin: On entre, on prend, on sort. Quatre pièces, chacun son rôle. #line:m15_intro_01
+Gégé: Moi je garde le seau. #line:m15_intro_02
+===
+title: m15_casse
+---
+Kévin Radio: Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre. #line:m15_casse_01
+===
+title: m15_oups
+---
+Dylan: Qui est là ? Je sens une odeur de calva ! #line:m15_oups_01
+===
+title: m15_repel
+---
+Kévin: Chut. #line:m15_repel_01
+===
+title: m15_item
+---
+Kévin: Une pièce. Trois à aller. #line:m15_item_01
+===
+title: m15_catch
+---
+Kévin: Voilà. #line:m15_catch_01
+===
+title: m15_hit
+---
+Kévin: Voilà. #line:m15_hit_01
+===
+title: m15_done
+---
+Kévin: Ma Fusée est prête. La Cindy, tu vas voir. #line:m15_done_01
+===
+title: m15_failed
+---
+Dylan: Le chien vous a vus. Il a des opinions. #line:m15_failed_01
+===

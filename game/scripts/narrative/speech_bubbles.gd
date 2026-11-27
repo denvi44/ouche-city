@@ -6,7 +6,7 @@ extends Node3D
 
 const SPEAKER_NODES := {
 	"Gégé": "-1", "Tonton Gégé": "-1", "Ginette": "-2", "Kévin Radio": "-3", "Kévin": "-4",
-	"Mme Hubert": "MmeHubert", "Gégé du stand": "GegeStand", "Josette": "Josette", "Dylan": "Dylan", "Gendarme": "Gardien", "Marguerite": "Vache_0",
+	"Mme Hubert": "MmeHubert", "Gégé du stand": "GegeStand", "Josette": "Josette", "Dylan": "Dylan", "Gendarme": "Gardien", "Marguerite": "Vache_0", "Breton": "Breton_0",
 }
 const PIXEL := 0.0055
 const MAX_WIDTH_PX := 460
@@ -16,8 +16,13 @@ var _bubbles := {}                   # locuteur -> Node3D
 var shown := 0                       ## bulles de dialogue posées (tests)
 
 
+var _voice: VoicePlayer
+
+
 func _ready() -> void:
 	name = "Bulles"
+	_voice = VoicePlayer.new()
+	add_child(_voice)
 
 
 func bind(player: DialoguePlayer) -> void:
@@ -31,6 +36,11 @@ func speaker_node(speaker: String) -> Node3D:
 		return null
 	var key: String = SPEAKER_NODES.get(speaker, "")
 	var players: Node = world.get("players_root")
+	# Le héros de la mission, c'est le joueur : ses répliques sortent de sa bouche.
+	if key != "" and world.get("hero_id") != null and int(world.get("hero_id")) != 0 and str(int(world.get("hero_id"))) == key and players:
+		var me := players.get_node_or_null("1") as Node3D
+		if me:
+			return me
 	if key != "":
 		if players:
 			var p := players.get_node_or_null(key) as Node3D
@@ -50,17 +60,12 @@ func speaker_node(speaker: String) -> Node3D:
 
 func _on_line(speaker: String, text: String, _id: String, seconds: float, tags: Dictionary) -> void:
 	var node := speaker_node(speaker)
-	var sfx0 := get_node_or_null("/root/Sfx")
-	if sfx0 and DisplayServer.get_name() != "headless":
-		sfx0.play("babble", 0.0, 0.8 + float(speaker.hash() % 40) / 100.0)
+	_voice.speak(speaker, text, seconds)            # marmonnement syllabe par syllabe pendant toute la réplique
 	if tags.has("onoma"):
 		var sfx := get_node_or_null("/root/Sfx")
 		if sfx:
 			sfx.say_onoma(str(tags.onoma), node.global_position if node else null, "loud")
-	var st := get_node_or_null("/root/Settings")
-	if DisplayServer.get_name() == "headless" or (st != null and not bool(st.get("speech_bubbles"))) or node == null:
-		return
-	show_bubble(speaker, text, node, seconds)
+	# Le texte de la réplique n'est plus doublé par une bulle au-dessus du locuteur : il est déjà affiché en bas de l'écran (HUD).
 
 
 func show_bubble(speaker: String, text: String, target: Node3D, seconds: float) -> Node3D:
@@ -68,6 +73,7 @@ func show_bubble(speaker: String, text: String, target: Node3D, seconds: float) 
 		(_bubbles[speaker] as Node3D).queue_free()
 	var root := Node3D.new()
 	root.name = "Bulle_" + speaker
+	root.add_to_group("bulles")
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 36

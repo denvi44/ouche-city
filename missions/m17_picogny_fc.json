@@ -1,0 +1,69 @@
+{
+  "id": "m17_picogny_fc",
+  "title": "Le Picogny FC",
+  "hero": "gege",
+  "requires": [
+    "m09_siege_des_bretons"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "L'AS Frouch est menée 2-0 à la mi-temps. Tonton Gégé a une idée : servir son fameux breuvage aux joueurs du Picogny FC. Vous tenez le comptoir de la buvette et faites des allers-retours jusqu'aux trois fûts (prunes, calva, sucre) pour servir à chaque client le breuvage qu'il commande. Rouge et noir seulement ! Plus les trois breuvages sont servis, plus la seconde mi-temps change.",
+  "roles": [
+    "serveur",
+    "porteur",
+    "guetteur"
+  ],
+  "companions": {
+    "serveur": "gege",
+    "porteur": "kevin",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "service",
+      "type": "event",
+      "events": [
+        "gobelet_rempli",
+        "joueur_servi"
+      ]
+    },
+    {
+      "id": "scene",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "served": 9,
+      "power": 80,
+      "cards": 0,
+      "margin": 3
+    },
+    "silver": {
+      "served": 6
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1,
+      "comite_des_fetes": 1
+    },
+    "unlocks": []
+  }
+}

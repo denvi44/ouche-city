@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m20_intro",
+  "mission": "m20",
+  "when": "intro",
+  "title": "C'est pas mon soutif !",
+  "subtitle": "Les Experts de Frouch",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          16.0,
+          9.0,
+          -2.0
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "La Cindy",
+        "text": "Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          18.1,
+          9.0,
+          -5.4
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "Cindy, ce n'est qu'un soutien-gorge."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          16.0,
+          9.0,
+          -2.0
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "La Cindy",
+        "text": "C'est ce qu'ils veulent nous faire croire."
+      }
+    }
+  ]
+}

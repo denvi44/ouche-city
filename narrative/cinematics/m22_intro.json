@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m22_intro",
+  "mission": "m22",
+  "when": "intro",
+  "title": "Pastèque en piqué",
+  "subtitle": "la Cindy contre-attaque",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          -26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "La Cindy",
+        "text": "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          -26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Une fronde géante, des pastèques et une voiture qui frime. Je commente."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "mairie",
+        "off": [
+          15.0,
+          9.0,
+          -26.0
+        ]
+      },
+      "look": {
+        "at": "mairie",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Dylan",
+        "text": "Je fais juste des allers-retours. Pour mon plaisir."
+      }
+    }
+  ]
+}

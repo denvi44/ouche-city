@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m25_intro",
+  "mission": "m25",
+  "when": "intro",
+  "title": "Savonnette les Bains",
+  "subtitle": "plouf garanti",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          3.4,
+          9.0,
+          18.1
+        ]
+      },
+      "look": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          -1.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "On note la vitesse, le style et l'éclaboussure."
+      }
+    }
+  ]
+}

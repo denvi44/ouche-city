@@ -46,6 +46,9 @@ var _blacklist := {}                # id de caisse -> date (horloge du cerveau) 
 var _rp := 0                         # indice du prochain point d'un parcours fixe (missions 04-06)
 var _rk := ""                        # clé du parcours en cours
 var _stuck_count := 0
+const UNSTICK_AFTER := 9               # blocages successifs avant de redéposer le compagnon sur son but
+const UNSTICK_RANGE := 16.0            # m : en dessous, on le redépose directement sur son but
+const UNSTICK_HOP := 25.0              # m : sinon sur le prochain point de son chemin s'il est à moins de 25 m
 var _escape := Vector2.ZERO
 var _back_t := 0.0                  # > 0 : on recule d'un pas pour se dégager d'un angle de mur
 var _strict := 0.0                  # > 0 : pas de raccourcis, on suit les points du graphe
@@ -68,18 +71,20 @@ func idle() -> Dictionary:
 func think(delta: float) -> Dictionary:
 	_act_cooldown = maxf(_act_cooldown - delta, 0.0)
 	_clock += delta
-	if mission == null or mission.step in ["done", "failed"] or (mission.van == null and not (mission is MissionM03 or mission is MissionM04 or mission is MissionM05 or mission is MissionM06 or mission is MissionM07 or mission is MissionM08)):
+	if mission == null or mission.step in ["done", "failed"] or (mission.van == null and not (mission is MissionM03 or mission is MissionM04 or mission is MissionM05 or mission is MissionM06 or mission is MissionM07 or mission is MissionM08 or mission is MissionM09)):
 		status = "attend"
 		return idle()
 	if not mission.companions_help():
-		return _guide(delta)             # solo par défaut : les compagnons guident, ils ne font pas les tâches du joueur
+		return _stay_at_post(delta)      # par défaut les compagnons ne suivent JAMAIS le joueur : chacun reste à son poste, ils ne font pas les tâches
 	match role:
 		"negociatrice":
 			return _hold("ginette", "se poste au barrage", "négocie avec le gendarme", delta)
 		"diversion" when not (mission is MissionM07):
 			return _hold("kevin", "se planque près du barrage", "est prêt à faire diversion", delta)
+		"guetteur" when mission is MissionM09:
+			return _watch_m09(delta)
 		"guetteur":
-			return _hold("radio", "gagne son poste de guet", "guette depuis la place Carnot", delta)
+			return _hold("radio", "gagne son poste de guet", "guette depuis le stand du Comité", delta)
 		"mecano":
 			return _hold("garage_kevin", "file au garage", "prépare le cric", delta)
 		"ambianceur":
@@ -119,6 +124,8 @@ func think(delta: float) -> Dictionary:
 		"chauffeur":
 			status = "attend au volant, moteur au ralenti"
 			return idle()
+		"porteur", "chargeur":
+			return _siege_m09(delta)
 		"guetteur" when mission is MissionM05:
 			return _hold("watch", "gagne son poste de guet", "guette le troupeau", delta)
 		"barriere":
@@ -189,14 +196,24 @@ func _post_m03(spot_name: String, going: String, there: String, delta: float) ->
 ## Indice du point de parcours le plus proche (hors point d'arrivée) : on reprend le trajet là où l'on est.
 func _nearest_point(pts: Array) -> int:
 	var here := Vector2(body.global_position.x, body.global_position.z)
-	var best := 0
+	var best := -1
 	var bd := INF
+	# Le point le plus proche DONT la ligne droite est dégagée (un rayon de gondole ne compte pas) : sinon un compagnon
+	# qui sort d'une allée peut viser le point d'à côté, de l'autre côté du rayon, et rester collé contre.
 	for i in maxi(pts.size() - 1, 1):
-		var d := here.distance_to(Vector2(pts[i].x, pts[i].z))
-		if d < bd:
+		var pv := Vector2(pts[i].x, pts[i].z)
+		var d := here.distance_to(pv)
+		if d < bd and _clear(here, pv):
 			bd = d
 			best = i
-	return best
+	if best >= 0:
+		return best
+	for i in maxi(pts.size() - 1, 1):
+		var d2 := here.distance_to(Vector2(pts[i].x, pts[i].z))
+		if d2 < bd or best < 0:
+			bd = d2
+			best = i
+	return maxi(best, 0)
 
 
 ## Suit une liste de points monde en ligne droite (parcours dans les allées du supermarché) ; renvoie true à l'arrivée.
@@ -212,6 +229,47 @@ func _follow_points(pts: Array, delta: float) -> Dictionary:
 	var yaw := atan2(-d.x, -d.y)
 	_last_yaw = yaw
 	return {"move": Vector2(0, -1), "yaw": yaw, "jump": false, "sprint": false}
+
+
+## Mission 09, guetteuse : rejoint en ligne droite son poste près de la catapulte (terrain nu, hors du graphe routier), puis regarde les Bretons.
+func _watch_m09(delta: float) -> Dictionary:
+	var target: Vector3 = mission.spot("watch")
+	if target == Vector3.ZERO:
+		status = "attend"
+		return idle()
+	var pos := body.global_position
+	if _horizontal(pos, target) > 1.5:
+		status = "gagne son poste de guet"
+		var inp := _follow_points([target], delta)
+		return inp if not inp.is_empty() else idle()
+	status = "guette les Bretons"
+	var d: Vector3 = mission.look_target() - pos
+	_last_yaw = atan2(-d.x, -d.z)
+	return {"move": Vector2.ZERO, "yaw": _last_yaw, "jump": false, "sprint": false}
+
+
+## Mission 09, porteur / chargeur : navette entre l'étal le plus proche et la catapulte (mode « coéquipiers »).
+func _siege_m09(delta: float) -> Dictionary:
+	var m = mission
+	var me := body.peer_id
+	var pos := body.global_position
+	if m.carriers.has(me):
+		var cat: Vector3 = m.zones.catapult
+		status = "porte un camembert à la catapulte"
+		if _horizontal(pos, cat) < m.NEAR_CATAPULT - 1.0:
+			_try_interact(["load"])
+			return idle()
+		return _walk_to(cat, delta)
+	var i: int = m.nearest_stock(pos)
+	if i < 0:
+		status = "attend"
+		return idle()
+	var st: Vector3 = m.stocks[i]
+	status = "file chercher un camembert à l'étal"
+	if _horizontal(pos, st) < m.NEAR_STOCK - 1.0:
+		_try_interact(["take"])
+		return idle()
+	return _walk_to(st, delta)
 
 
 ## Mission 06, caddie : va chercher ses articles (à 2 à l'heure) en suivant les allées.
@@ -303,76 +361,43 @@ func _herd_m05(delta: float) -> Dictionary:
 	return _walk_to(target, delta)
 
 
-# --- Mode « guide » (solo par défaut) --------------------------------------------------------------------------------------------------
-# Les compagnons accompagnent le joueur sans jamais agir sur la mission : pas d'objet pris, pas de bête rabattue, pas de service.
-# Le premier d'entre eux passe devant, vers la balise d'objectif, et attend le joueur ; les autres restent à proximité.
-const GUIDE_AHEAD := 11.0         # m : le guide marche à cette distance devant le joueur, en direction de la balise
-const GUIDE_WAIT := 20.0          # m : au-delà, le guide s'arrête et attend
-const GUIDE_NEAR := 6.5           # m : les accompagnateurs ne bougent pas tant que le joueur est plus près
-const GUIDE_TELEPORT := 90.0      # m : très loin (le joueur a pris le volant) : le compagnon se retrouve près de lui
-var _hint_t := 0.0
+const ID_KEVIN_BRAIN := -4
 
 
 func _human_node() -> Node3D:
 	return mission.actor(mission.local_peer())
 
 
-func _guide_slot() -> int:
-	# 0 = le guide (le compagnon d'identifiant le plus proche de 0), 1.. = accompagnateurs.
-	var ids: Array = []
-	for c in mission.companions():
-		ids.append(absi((c as Player).peer_id))
-	ids.sort()
-	return maxi(ids.find(absi(body.peer_id)), 0)
+## Nom du poste (`mission.spot`) où se tient un compagnon qui ne suit pas le joueur ; "" : il reste où il est.
+func post_name() -> String:
+	match role:
+		"negociatrice": return "ginette"
+		"diversion": return "hubert" if mission is MissionM07 else "kevin"
+		"guetteur": return "watch" if mission is MissionM05 else ("" if mission is MissionM09 else "radio")
+		"mecano": return "garage_kevin"
+		"ambianceur": return "meet_gege"
+		"electricien": return "groupe"
+		"videur": return "videur"
+		"saboteur": return "clos"
+		"cuisinier": return "grill"
+		"gardien": return "garde"
+		"serveur": return "pass"
+		"rabatteuse": return "pond"
+		"sentinelle": return "hut_side"
+		"ferme_file": return "line_side"
+		"portier": return "porte"
+		"file": return "wc"
+		"barriere": return "gate"
+	return ""
 
 
-func _guide(delta: float) -> Dictionary:
-	var m = mission
-	var hp := _human_node()
-	if hp == null:
+## Mode par défaut : il rejoint son poste et y reste (face à l'objectif de la mission) ; jamais derrière le joueur.
+func _stay_at_post(delta: float) -> Dictionary:
+	var name := post_name()
+	if name == "" or mission.spot(name) == Vector3.ZERO:
 		status = "attend"
 		return idle()
-	var pp := hp.global_position
-	var hv := Vector2(pp.x, pp.z)
-	var here := Vector2(body.global_position.x, body.global_position.z)
-	var d_me := here.distance_to(hv)
-	var slot := _guide_slot()
-	if d_me > GUIDE_TELEPORT:
-		var a := float(slot) * 2.1
-		body.global_position = pp + Vector3(cos(a) * 8.0, 0.5, sin(a) * 8.0)
-		body.velocity = Vector3.ZERO
-		return idle()
-	var marks: Array = m.focus_markers()
-	var goal := Vector3.ZERO
-	var label := ""
-	if not marks.is_empty():
-		goal = marks[0].pos
-		label = str(marks[0].label)
-	var gv := Vector2(goal.x, goal.z)
-	var d_goal := gv.distance_to(hv) if goal != Vector3.ZERO else 0.0
-	# Un petit mot toutes les 45 s tant que le joueur est loin de son but.
-	if d_goal > 14.0:
-		_hint_t += delta
-		if _hint_t > 45.0 and slot == 0:
-			_hint_t = 0.0
-			m.bark("%s_guide" % m.dialogue_prefix(), 45.0)
-	else:
-		_hint_t = 0.0
-	if slot == 0 and goal != Vector3.ZERO and d_goal > 14.0:
-		if d_me > GUIDE_WAIT:
-			status = "t'attend (suis la balise : %s)" % label
-			return _face(hv, here)
-		var dir := (gv - hv).normalized()
-		var ahead := hv + dir * minf(GUIDE_AHEAD, d_goal - 8.0)
-		status = "te montre le chemin : %s" % label
-		return _walk_to(Vector3(ahead.x, pp.y, ahead.y), delta)
-	# Accompagnateur (ou guide arrivé) : reste à proximité, sur une couronne propre à chaque compagnon.
-	status = "reste près de toi"
-	if d_me < GUIDE_NEAR:
-		return _face(hv, here)
-	var ang := float(slot) * 2.1 + 0.6
-	var spot := hv + Vector2(cos(ang), sin(ang)) * 4.0
-	return _walk_to(Vector3(spot.x, pp.y, spot.y), delta)
+	return _hold(name, "rejoint son poste", "attend à son poste", delta)
 
 
 func _face(target: Vector2, here: Vector2) -> Dictionary:
@@ -604,6 +629,17 @@ func _walk_to(target: Vector3, delta: float) -> Dictionary:
 		_jitter = -_jitter
 		_replan_t = 0.0
 		_stuck_count += 1
+		if _stuck_count >= UNSTICK_AFTER:
+			# Coincé de façon répétée (angle de mur, de socle, de relief) : on le redépose sur son but s'il est tout près, sinon sur le prochain sommet de route
+			# (toujours dégagé) ; il continue ensuite normalement. Sans ça, un compagnon pouvait s'acharner contre le même mur jusqu'à la fin de la mission.
+			var drop := Vector2(target.x, target.z)
+			if here.distance_to(drop) >= UNSTICK_RANGE:
+				drop = _path[_wp] if _wp < _path.size() - 1 and here.distance_to(_path[_wp]) < UNSTICK_HOP else nav.closest_vertex(here)
+			body.global_position = Vector3(drop.x, body.global_position.y + 0.6, drop.y)
+			body.velocity = Vector3.ZERO
+			_stuck_count = 0
+			_path = PackedVector2Array()
+			return idle()
 		if _stuck_count % 3 == 0:
 			_back_t = 1.2           # plusieurs blocages de suite : on rejoint le sommet de route le plus proche, tout droit
 			_escape = nav.closest_vertex(here)

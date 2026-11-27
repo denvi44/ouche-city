@@ -3,7 +3,7 @@ extends Node3D
 ## Le même script tourne sur le serveur (dédié ou local) et sur les clients.
 
 const CITY_DIR := "res://assets/city"
-const MISSION_IDS := {"m01": "m01_calva_gege", "m02": "m02_tuning_samedi", "m03": "m03_battle_sono", "m04": "m04_mechoui_saint_jean", "m05": "m05_vaches_en_goguette", "m06": "m06_courses_de_8h", "m07": "m07_jus_de_pomme", "m08": "m08_oies_en_greve"}
+const MISSION_IDS := {"m01": "m01_calva_gege", "m02": "m02_tuning_samedi", "m03": "m03_battle_sono", "m04": "m04_mechoui_saint_jean", "m05": "m05_vaches_en_goguette", "m06": "m06_courses_de_8h", "m07": "m07_jus_de_pomme", "m08": "m08_oies_en_greve", "m09": "m09_siege_des_bretons"}
 const PlayerScript := preload("res://scripts/player/player.gd")
 
 var players_root: Node3D
@@ -16,14 +16,31 @@ var sun: DirectionalLight3D
 var van: Vehicle
 var mission: MissionBase
 var mission_key := "m01"
+## Héros incarné par le joueur de cette mission (0 : aucun) ; voir Heroes.
+var hero_id := 0
+
+
+func _exit_tree() -> void:
+	Sfx.stop_mission_music()
+
+
+func _hide_loading_later() -> void:
+	for i in 40:
+		await get_tree().process_frame
+	Net.hide_loading()
 
 
 func _ready() -> void:
+	_hide_loading_later.call_deferred()          # une fois le monde construit (et quelques images affichées), l'écran de chargement s'efface
 	_build_environment()
 	builder = CityBuilder.new()
 	mission_key = str(Net.arg("mission", Net.mission_id))
-	city = builder.build_city(CITY_DIR, MISSION_IDS.get(mission_key, "m01_calva_gege"))
+	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
+	hero_id = Heroes.hero_of(mission_key)
+	city = builder.build_city(CITY_DIR, mission_full_id())
+	CityBuilder.prof("build_city terminé")
 	add_child(city)
+	CityBuilder.prof("add_child(ville) : arbre + physique")
 	spawn_point = find_spawn(CITY_DIR)
 	spawn_point.y = builder.height_at(spawn_point.x, spawn_point.z) + 1.0
 	# Seuil de chute sous la carte : bien en dessous du point le plus bas du relief (les vallées descendent à −48 m).
@@ -45,7 +62,9 @@ func _ready() -> void:
 	add_child(bubbles)
 	bubbles.bind(dialogues)
 	add_child(OnomaLayer.new())
+	CityBuilder.prof("joueurs, dialogues")
 	_build_van_and_mission()
+	CityBuilder.prof("camionnette + mission")
 	var amb := Ambiance.new()
 	amb.name = "Ambiance"
 	amb.day_night = day_night
@@ -54,6 +73,7 @@ func _ready() -> void:
 			amb.church_pos = Vector3(float(poi.position[0]), builder.height_at(float(poi.position[0]), float(poi.position[1])), float(poi.position[1]))
 			amb.has_church = true
 	add_child(amb)
+	add_child(LampLights.new())
 	if DisplayServer.get_name() != "headless":
 		add_child(preload("res://ui/hud.gd").new())
 	if DisplayServer.get_name() != "headless":
@@ -62,9 +82,11 @@ func _ready() -> void:
 		var life := AmbientLife.new()
 		add_child(life)
 		life.setup(self, builder)
+	CityBuilder.prof("HUD, vie ambiante")
 	var director := CinematicDirector.new()
 	director.name = "Cinematiques"
 	add_child(director)
+	CityBuilder.prof("cinématiques")
 
 	if Net.mode == Net.Mode.NONE:
 		# Scène lancée directement (éditeur, tests, captures) : solo local.
@@ -116,7 +138,7 @@ func _build_van_and_mission() -> void:
 	for p in pois:
 		if p.id == van_id:
 			van_poi = p
-	if not van_poi.is_empty() and not (mission_key in ["m03", "m04", "m05", "m06", "m07", "m08"]):      # ces missions se jouent à pied
+	if not van_poi.is_empty() and not (mission_key in ["m03", "m04", "m05", "m06", "m07", "m08", "m09"] or MissionRegistry.on_foot(mission_key)):      # ces missions se jouent à pied
 		van = Car.new() if mission_key == "m02" else Vehicle.new()
 		van.name = "Fusee" if mission_key == "m02" else "Van"
 		var x := float(van_poi.position[0])
@@ -139,15 +161,19 @@ func _build_van_and_mission() -> void:
 			mission = MissionM07.new()
 		"m08":
 			mission = MissionM08.new()
+		"m09":
+			mission = MissionM09.new()
 		_:
-			mission = MissionM01.new()
+			mission = MissionRegistry.create(mission_key)          # missions bonus (m10 et suivantes)
+			if mission == null:
+				mission = MissionM01.new()
 	mission.name = "Mission"
 	add_child(mission)
 	mission.setup(pois, builder.height_at, van, players_root)
 	# Certaines missions démarrent ailleurs qu'au point d'apparition commun (m08 : près de la mare des oies).
 	var sh: Vector3 = mission.spawn_hint()
 	if sh != Vector3.ZERO:
-		spawn_point = Vector3(sh.x, builder.height_at(sh.x, sh.z) + 1.0, sh.z)
+		spawn_point = Vector3(sh.x, maxf(builder.height_at(sh.x, sh.z), sh.y) + 1.0, sh.z)          # `sh.y` : un décor surélevé (socle du stade) fixe le sol réel
 
 
 ## Compagnons IA : en solo, ils tiennent les rôles que le joueur ne tient pas (conducteur) :
@@ -156,18 +182,23 @@ func _build_van_and_mission() -> void:
 func _spawn_companions() -> void:
 	if Net.mode != Net.Mode.SOLO or Net.arg("no-companions") != null or mission == null:
 		return
+	if not Settings.companions_help:      # pas de compagnons IA qui suivent le joueur (ils n'ont de sens que dans les dialogues de cinématique) ; l'option « compagnons qui aident » les rétablit
+		return
 	var roles: Dictionary = mission.companion_roles()
 	var allowed: PackedStringArray = str(Net.arg("companions", "gege,ginette,radio,kevin")).split(",")
 	var names := {-1: "gege", -2: "ginette", -3: "radio", -4: "kevin"}
 	var nav := RoadNav.load_default()
 	var k := 0
 	for id in roles:
-		if not (names[id] in allowed):
+		if not (names[id] in allowed) or id == hero_id:       # le héros n'a pas de double IA
 			continue
 		var angle := TAU * k / 4.0
 		var pos := find_free_spawn(spawn_point + Vector3(cos(angle) * 3.0, 0.0, sin(angle) * 3.0))
 		var c := _spawn(id, Player.OUTFITS[id].nom, pos)
 		c.brain = CompanionBrain.new(c, mission, nav, roles[id])
+		var post: String = c.brain.post_name()
+		if post != "" and mission.spot(post) != Vector3.ZERO:          # il naît à son poste, pas autour du joueur
+			c.global_position = find_free_spawn(mission.spot(post))
 		k += 1
 
 
@@ -216,12 +247,14 @@ func _unhandled_input(event: InputEvent) -> void:
 						mission.request_choice(MissionM01.OPTIONS[i])
 				else:
 					mission.request_choice(str(i + 1))
+		if mission.has_method("request_arrow"):
+			for d in 4:
+				if event.is_action_pressed(["beat_left", "beat_down", "beat_up", "beat_right"][d]):
+					mission.request_arrow(d)
 		if event.is_action_pressed("sprint") and van and van.driver == multiplayer.get_unique_id():
 			mission.request_boost()
 	if event.is_action_pressed("dialogue_skip") and mission and Net.has_local_player():
 		mission.request_skip()
-	if event.is_action_pressed("radio_toggle") and van and van.driver == multiplayer.get_unique_id():
-		Sfx.toggle_radio()
 	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
 		mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":
@@ -264,6 +297,8 @@ func _build_environment() -> void:
 	var start_hour = Net.arg("hour")
 	day_night.hour = float(start_hour) if start_hour != null else 11.0
 	add_child(day_night)
+	if Fireflies.is_available():
+		add_child(Fireflies.new())
 
 
 ## Point d'apparition : POI « spawn » du cartographe, sinon centre du POC.
@@ -279,6 +314,11 @@ static func find_spawn(dir: String) -> Vector3:
 	return Vector3(0, 1, 0)
 
 
+## Identifiant complet de la mission en cours (« m02_tuning_samedi… »), tel que les POI le listent.
+func mission_full_id() -> String:
+	return MISSION_IDS.get(mission_key, MissionRegistry.mission_id(mission_key) if MissionRegistry.has(mission_key) else "m01_calva_gege")
+
+
 func _spawn(id: int, player_name: String, pos: Vector3) -> Player:
 	if players_root.has_node(str(id)):
 		return players_root.get_node(str(id))
@@ -287,7 +327,10 @@ func _spawn(id: int, player_name: String, pos: Vector3) -> Player:
 	p.display_name = player_name
 	p.position = pos
 	p.vehicle = van
-	p.avatar = "oie" if mission_key == "m08" else "humain"
+	p.avatar = "oie" if (mission_key == "m08" or MissionRegistry.avatar(mission_key) == "oie") else "humain"
+	if id == 1 and hero_id != 0:           # le premier joueur (hôte ou solo) incarne le héros de la mission
+		p.hero_id = hero_id
+		p.display_name = Heroes.name_of(hero_id)
 	players_root.add_child(p)
 	return p
 
@@ -306,7 +349,7 @@ func find_free_spawn(base: Vector3) -> Vector3:
 		for k in count:
 			var a := TAU * k / count
 			var p := Vector3(base.x + cos(a) * ring * 1.2, 0.0, base.z + sin(a) * ring * 1.2)
-			p.y = builder.height_at(p.x, p.z) + 0.15
+			p.y = maxf(builder.height_at(p.x, p.z), base.y - 1.0) + 0.15          # base.y - 1 : sol du point de départ (socle du stade au-dessus du terrain)
 			query.transform = Transform3D(Basis(), p + Vector3(0, 1.1, 0))
 			if space.intersect_shape(query, 1).is_empty() and not _near_player(p) and _open_sky(space, p):
 				return p + Vector3(0, 0.05, 0)
@@ -389,6 +432,8 @@ func _qa_report() -> void:
 		vinfo = "van=%.1f,%.1f,%.1f conducteur=%d etape=%s nids=%d tracteur=%s" % [van.global_position.x, van.global_position.y, van.global_position.z, van.driver, mission.step, mission.potholes.size(), mission.tractor != null]
 	elif van:
 		vinfo = "van=%.1f,%.1f,%.1f conducteur=%d etape=%s nids=0 tracteur=false" % [van.global_position.x, van.global_position.y, van.global_position.z, van.driver, mission.step]
+	elif mission is MissionM09:
+		vinfo = "van=- etape=%s camemberts=%d temps=%d" % [mission.step, mission.loaded, int(mission.time_left)]
 	elif mission is MissionM08:
 		vinfo = "van=- etape=%s oies=%d voie=%d train=%s" % [mission.step, mission.geese.size(), mission.blockers(), mission.train.st]
 	elif mission is MissionM07:

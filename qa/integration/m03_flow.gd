@@ -67,14 +67,9 @@ func play_round(on_beat := true, hook := Callable()) -> void:
 			hook.call(k)
 		if mission.round_state == "play" and k < mission.beats_in(mission.round_idx) and mission.play_t >= k * M3.BEAT:
 			if on_beat:
-				mission.interact(1)
+				mission.press_arrow(1, mission.current_arrow())
 			k += 1
 		await physics_frame
-
-
-func pick(option: String) -> void:
-	mission.choose_for(1, option)
-	await frames(2)
 
 
 func _run() -> void:
@@ -95,7 +90,7 @@ func _run() -> void:
 	check(M3.point_value("perfect", 0, 0, "musette_remix", false) == 3.0 * M3.COUNTER_BONUS, "points : parfait, musette contre un rival « jeunes » = ×1,2")
 	check(M3.point_value("perfect", 0, 0, "techno_foraine", false) == 3.0, "points : même public que le rival = ×1")
 	check(is_equal_approx(M3.point_value("perfect", 0, 1, "tube_ete_2003", false), 2.1), "points : tube de l'été = ×0,7")
-	check(M3.point_value("good", 35, 2, "techno_foraine", false) == 2.0 * 1.2, "points : lâcher de basses doublé, techno contre un rival « anciens »")
+	check(M3.point_value("good", 35, 2, "techno_foraine", false) == 2.0 * 2.0 * 1.2, "points : lâcher de basses doublé, techno contre un rival « anciens »")
 	check(M3.point_value("perfect", 0, 0, "musette_remix", true) == 3.0 * M3.COUNTER_BONUS * 0.5, "points : clé USB = ÷2")
 
 	# --- Matériel ----------------------------------------------------------------------------------------
@@ -109,21 +104,25 @@ func _run() -> void:
 	await frames(3)
 	check(not world.find_child("Objet_caisson", true, false).visible, "le caisson disparaît du décor")
 	await take_all_items()
-	check(mission.step == "round" and mission.round_idx == 0 and mission.round_state == "pick", "matériel complet : manche 1, choix de la playlist")
-	check(mission.menu == "playlist" and mission.menu_options.size() == 3, "menu de playlist à 3 choix")
+	check(mission.step == "round" and mission.round_idx == 0 and mission.round_state == "wait", "matériel complet : manche 1, direction la scène")
+	check(mission.menu == "", "plus de choix de musique : la manche attend simplement le joueur sur scène")
 	place(at_deck())
 
 	# --- Manche 1 : rythme parfait, un temps raté -------------------------------------------------------------
 	var sono_before: int = sfx.counts.get("track_musette_remix", 0)
-	await pick("1")
-	check(mission.round_state == "count" and mission.playlist == "musette_remix", "playlist choisie : compte à rebours")
+	place(mission.zones.camp + Vector3(30.0, 0.8, 30.0))
+	await frames(90)
+	check(mission.round_state == "wait" and mission.playlist == "musette_remix", "musique unique, mais le joueur n'est pas sur scène : on attend")
+	place(at_deck())
+	await frames(4)
+	check(mission.round_state == "count", "sur la scène : le compte à rebours démarre")
 	check(sfx.counts.get("track_musette_remix", 0) > sono_before, "la playlist se lance (journal sonore)")
 	await frames(60 * 3 + 10)
 	check(mission.round_state == "play", "la manche démarre")
-	mission.interact(1)      # presque à t=0 : parfait
+	mission.press_arrow(1, mission.current_arrow())      # presque à t=0 : parfait
 	var _miss_before: int = mission.hits.miss
 	await frames(8)
-	mission.interact(1)      # 8 images plus tard (0,13 s) : trop loin du temps et déjà pris -> raté ou bon
+	mission.press_arrow(1, mission.current_arrow())      # 8 images plus tard (0,13 s) : trop loin du temps et déjà pris -> raté ou bon
 	await play_round(true)
 	check(mission.round_state == "result" and mission.results.size() == 1, "manche 1 jouée")
 	var r1: Dictionary = mission.results[0]
@@ -131,11 +130,10 @@ func _run() -> void:
 	check(mission.hits.perfect >= 28, "au moins 28 temps parfaits (%d)" % mission.hits.perfect)
 	check(mission.nuisance > 0.1 and mission.nuisance < 0.5, "la nuisance monte sans exploser (%.2f)" % mission.nuisance)
 	await frames(60 * 5 + 10)
-	check(mission.round_idx == 1 and mission.round_state == "pick", "manche 2 : choix de la playlist")
+	check(mission.round_idx == 1 and mission.round_state in ["wait", "count"], "manche 2 : enchaîne sans choix de musique")
 
 	# --- Manche 2 : sabotages et gendarmes ----------------------------------------------------------------------
 	place(at_deck())
-	await pick("1")
 	await frames(60 * 3 + 5)
 	var state := {"defended": false, "ignored": false, "police": false}
 	var hook := func(_k):
@@ -165,8 +163,6 @@ func _run() -> void:
 	await frames(60 * 5 + 10)
 	check(mission.round_idx == 2, "manche finale")
 	place(at_deck())
-	await pick("2")
-	check(mission.playlist == "techno_foraine", "playlist techno pour la finale")
 	await frames(60 * 3 + 5)
 	await play_round(true)
 	check(mission.results.size() == 3, "manche finale jouée")
@@ -178,14 +174,14 @@ func _run() -> void:
 	check(prog.mission_state("m03_battle_sono") == "done", "progression : mission 3 terminée")
 	check(prog.is_available("m04_mechoui_saint_jean", ["m03_battle_sono"]), "mission 4 débloquée")
 	check(prog.data.reputation.get("pommiers", 0) >= 1, "réputation Pommiers +1")
-	check(sfx.counts.get("fanfare", 0) >= 1, "fanfare de victoire")
+	check(sfx.counts.get("jingle_win", 0) >= 1, "jingle de victoire")
 	world.queue_free()
 	await frames(5)
 
 	# --- Fin ratée : sono saisie ------------------------------------------------------------------------------------
 	check(await boot(), "second monde")
 	await take_all_items()
-	await pick("2")
+	place(at_deck())
 	await frames(60 * 3 + 5)
 	mission.nuisance = 1.0
 	await frames(30)
@@ -202,8 +198,8 @@ func _run() -> void:
 	await frames(5)
 	check(await boot(), "quatrième monde")
 	await take_all_items()
+	place(at_deck())
 	for r in 3:
-		await pick("1")
 		await frames(60 * 3 + 5)
 		await play_round(false)
 		await frames(60 * 5 + 30)

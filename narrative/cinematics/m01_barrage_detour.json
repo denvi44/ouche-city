@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "m01_barrage_detour",
+  "mission": "m01",
+  "when": "opening",
+  "shots": [
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          5.5,
+          2.0,
+          13
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          3.2,
+          1.4,
+          8.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Tonton Gégé",
+        "text": "Un barrage ? Pas question de s'expliquer. On passe par les chemins de terre !"
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          -4.5,
+          2.0,
+          11
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          -1.8,
+          1.4,
+          6.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Détour par les champs : quarante-cinq secondes de cahots garanties. Bouteilles à vos risques."
+      }
+    },
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          9,
+          2.2,
+          7
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          1.8,
+          1.4,
+          5.5
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "Doucement dans les ornières ! Et la barrière, on la laisse aux gendarmes."
+      }
+    }
+  ]
+}

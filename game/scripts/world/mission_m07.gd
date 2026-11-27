@@ -2,9 +2,10 @@ class_name MissionM07
 extends MissionBase
 ## Mission 07 « Le jus de pomme de Tonton Gégé » (agent 05) : rentrer aux toilettes, de la fête de la pomme à la maison, à temps.
 ##
+## Parcours : d'abord les toilettes publiques (la flèche les montre) : trop de monde, la queue ne bouge pas ; ensuite seulement, direction la maison.
 ## Le jus « maison » de Gégé était un peu vif : la pression monte sans cesse (plus vite en courant, sur les pavés, aux crampes
 ## et aux frayeurs). On peut **serrer** (E : bascule) pour ralentir la montée au prix d'une marche de crabe (2 m/s) et d'une endurance
-## qui s'épuise ; s'arrêter aux toilettes publiques (file d'attente) ; chez soi, la porte est fermée à clé (clé sous le pot de fleurs, ou
+## qui s'épuise ; s'arrêter aux toilettes publiques (file d'attente, étape obligatoire) ; chez soi, la porte est fermée à clé (clé sous le pot de fleurs, ou
 ## Ginette qui l'a). À 100 %, c'est l'accident : mission ratée. Humour tendre : on ne montre rien, on entend un « PRRRT ! » et on rit.
 ## Chaque joueur humain a sa propre pression ; tout l'état vit côté serveur et est répliqué (`_sync`).
 
@@ -27,12 +28,11 @@ const SPASM_PRESSURE := 0.03
 const SPASM_CLENCHED := 0.01
 const SPASM_EVERY := Vector2(9.0, 13.0)
 const DOG_SCARE := 0.05
-const START_PRESSURE := 0.15
+const START_PRESSURE := 0.10                         # un peu moins qu’avant : le détour par les toilettes publiques allonge le trajet (279 m)
 const CHAT_TIME := 6.0
 const CHAT_CUT := 1.5
-const QUEUE_TIME := 15.0
-const QUEUE_TIME_FAST := 7.0                       # quand Kévin Radio garde la file
-const WC_RELIEF := 0.55
+const QUEUE_TIME := 9.0                            # aux toilettes publiques : « trop de monde, il y a encore la queue » (on perd ce temps, puis on rentre)
+const QUEUE_TIME_FAST := 4.5                       # quand Kévin Radio garde la file
 const SEARCH_TIME := 5.0
 const GOLD_PRESSURE := 0.75
 const ID_GEGE := -1
@@ -202,12 +202,12 @@ func _build_visuals() -> void:
 	var dp := route_point(ROUTE_FRACS.dog)
 	dog.position = dp + Vector3(2.0, 0.05, 1.0)
 	w.add_child(dog)
-	for i in 2:
-		var cl := CharacterModel.make([Color(0.3, 0.45, 0.8), Color(0.8, 0.35, 0.3)][i], Color(0.22, 0.24, 0.32), Color(0.2, 0.2, 0.25), Player.default_style(11 + i * 4))
+	for i in 5:
+		var cl := CharacterModel.make([Color(0.3, 0.45, 0.8), Color(0.8, 0.35, 0.3), Color(0.55, 0.7, 0.35), Color(0.85, 0.7, 0.3), Color(0.6, 0.4, 0.65)][i], Color(0.22, 0.24, 0.32), Color(0.2, 0.2, 0.25), Player.default_style(11 + i * 4))
 		cl.name = "File_%d" % i
 		cl.pose_override = {"speed": 0.0}
 		w.add_child(cl)
-		var q := _front_point("wc", 4.0 + float(i) * 1.1)
+		var q := _front_point("wc", 4.0 + float(i) * 1.1) + Vector3(cos(float(facings.wc)), 0, -sin(float(facings.wc))) * (0.5 if i % 2 == 0 else -0.5)
 		cl.global_position = Vector3(q.x, q.y + 0.1, q.z)
 		cl.rotation.y = float(facings.wc) + PI
 	var pot := PropKit.flowerpot().build()
@@ -303,10 +303,8 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	if str(v.fz) == "chat":
 		return {"kind": "cut", "label": "Mme Hubert vous raconte sa hanche (E : couper court, poliment)"}
 	if str(v.fz) != "":
-		return {"kind": "none", "label": {"queue": "Vous faites la queue… (le verrou : OCCUPÉ)", "search": "Vous cherchez la clé sous le pot de fleurs…"}.get(str(v.fz), "…")}
-	if _dist(pos, spot("wc")) < float(NEAR.wc) and step == "run":
-		return {"kind": "queue", "label": "Faire la queue aux toilettes publiques (soulagement certain, mais c'est occupé)"}
-	if _dist(pos, _front_point("door", 1.0)) < float(NEAR.door):
+		return {"kind": "none", "label": {"queue": "Trop de monde : la queue aux toilettes publiques ne bouge pas… (OCCUPÉ)", "search": "Vous cherchez la clé sous le pot de fleurs…"}.get(str(v.fz), "…")}
+	if _dist(pos, _front_point("door", 1.0)) < float(NEAR.door) and bool(v.get("wc", false)):
 		if door_open or at_post(ID_GINETTE, "porte"):
 			return {"kind": "enter", "label": "Entrer chez vous et courir aux toilettes !"}
 		return {"kind": "search", "label": "La porte est fermée à clé : chercher sous le pot de fleurs"}
@@ -336,12 +334,6 @@ func interact(peer: int, allowed: Array = []) -> void:
 			_chat_left = maxf(_chat_left - CHAT_CUT, 0.0)
 			if _chat_left <= 0.0:
 				_end_chat(peer)
-		"queue":
-			v.fz = "queue"
-			v.ft = QUEUE_TIME_FAST if at_post(ID_RADIO, "wc") else QUEUE_TIME
-			v.cl = false
-			_log("%s fait la queue aux toilettes publiques… « Occupé ! » crie une voix." % player.display_name)
-			bark("m07_queue", 20.0)
 		"search":
 			v.fz = "search"
 			v.ft = SEARCH_TIME
@@ -426,9 +418,9 @@ func _physics_process(delta: float) -> void:
 			if day_night:
 				day_night.hour = START_HOUR
 			for pr in humans():
-				victims[pr] = {"p": START_PRESSURE, "st": 1.0, "cl": false, "rel": 0.0, "fz": "", "ft": 0.0, "done": ""}
+				victims[pr] = {"p": START_PRESSURE, "st": 1.0, "cl": false, "rel": 0.0, "fz": "", "ft": 0.0, "done": "", "wc": false}
 			_teleport_to_stand()
-			_log("Fête de la pomme, seize heures. Le jus de Gégé était « un peu vif » : ça gargouille. Les toilettes, c'est chez vous, tout là-bas !")
+			_log("Fête de la pomme, seize heures. Le jus de Gégé était « un peu vif » : ça gargouille. Vite, aux toilettes publiques, juste là-bas !")
 			_mark()
 		return
 	if step in ["done", "failed"]:
@@ -500,11 +492,19 @@ func _tick_events(pr: int, v: Dictionary, node: Player, delta: float) -> void:
 	if fz == "queue":
 		v.ft = float(v.ft) - delta
 		if float(v.ft) <= 0.0:
-			v.p = maxf(float(v.p) - WC_RELIEF, 0.0)
 			v.fz = ""
-			v.done = "wc"
-			_log("Le verrou passe au vert : soulagement.")
-			_check_end()
+			v.wc = true
+			_log("Toujours trop de monde, la queue n'avance pas : il va falloir rentrer chez vous, vite !")
+			bark("m07_wc_full", 20.0)
+			_dirty = true
+		return
+	if not bool(v.get("wc", false)) and fz == "" and _dist(pos, spot("wc")) < float(NEAR.wc):          # arrivée aux toilettes publiques : on se range dans la file (obligatoire)
+		v.fz = "queue"
+		v.ft = QUEUE_TIME_FAST if at_post(ID_RADIO, "wc") else QUEUE_TIME
+		v.cl = false
+		_log("Toilettes publiques : « Occupé ! » Il y a encore la queue, tout le village a bu le même jus…")
+		bark("m07_queue", 20.0)
+		_dirty = true
 		return
 	if fz == "search":
 		v.ft = float(v.ft) - delta
@@ -629,9 +629,9 @@ func _audio_events() -> void:
 		Sfx.play("crate")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare")
+			Sfx.play("jingle_win")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 			if result == "accident":
 				_big_cloud()
 	_snd = now
@@ -689,7 +689,9 @@ func _process(delta: float) -> void:
 func objective() -> String:
 	match step:
 		"run":
-			return "Rentrez chez vous (flèche : la maison, là-bas) avant l'accident. Courez, serrez (E), ou tentez les toilettes publiques."
+			if not bool(victim(local_peer()).get("wc", false)):
+				return "Courez aux toilettes publiques (flèche) avant l'accident ! Serrez (E) si ça devient trop dur."
+			return "Trop de monde aux toilettes publiques : rentrez chez vous (flèche : la maison, là-bas) avant l'accident. Courez, serrez (E)."
 		"done":
 			return "Soulagement."
 		"failed":
@@ -711,7 +713,7 @@ func hud_lines() -> PackedStringArray:
 	var v := victim(me)
 	if step == "run" and not v.is_empty():
 		lines.append("Pression %s %d %%   ·   Endurance %s   ·   %s" % [bar(float(v.p)), int(float(v.p) * 100.0), bar(float(v.st), 10), "SERRÉ" if bool(v.cl) else "relâché"])
-		lines.append("Temps restant : %s   ·   Distance à la maison : %d m" % [MissionBase.format_time(time_left), int(distance_home(me))])
+		lines.append("Temps restant : %s   ·   %s : %d m" % [MissionBase.format_time(time_left), "Toilettes publiques" if not bool(v.get("wc", false)) else "Maison", int(distance_goal(me))])
 	if step in ["done", "failed"]:
 		lines.append("Pression à l'arrivée : %d %%   ·   crampes : %d" % [int(best_pressure * 100.0), spasms])
 	for c in companions():
@@ -724,6 +726,14 @@ func hud_lines() -> PackedStringArray:
 func distance_home(peer: int) -> float:
 	var a := actor(peer)
 	return _dist(a.global_position, zones.get("door", Vector3.ZERO)) if a and zones.has("door") else 0.0
+
+
+## Distance à l'objectif courant : les toilettes publiques d'abord, puis la maison.
+func distance_goal(peer: int) -> float:
+	var a := actor(peer)
+	if a == null or zones.is_empty():
+		return 0.0
+	return _dist(a.global_position, zones.get("wc", Vector3.ZERO) if not bool(victim(peer).get("wc", false)) else zones.get("door", Vector3.ZERO))
 
 
 func companion_status(c: Player) -> String:
@@ -765,6 +775,9 @@ func hud_markers() -> Array:
 	var out := []
 	if step != "run" or zones.is_empty():
 		return out
-	# Un seul but : chez soi (les toilettes publiques, Mme Hubert et le chien se voient dans la rue).
-	out.append(marker(_front_point("door", 1.0), "Chez vous (%d m)" % int(distance_home(local_peer())), C_GOAL))
+	# Un seul but à la fois : les toilettes publiques d'abord (trop de monde), puis chez soi (Mme Hubert et le chien se voient dans la rue).
+	if not bool(victim(local_peer()).get("wc", false)):
+		out.append(marker(_front_point("wc", 1.0), "Toilettes publiques (%d m)" % int(distance_goal(local_peer())), C_GOAL))
+	else:
+		out.append(marker(_front_point("door", 1.0), "Chez vous (%d m)" % int(distance_home(local_peer())), C_GOAL))
 	return out

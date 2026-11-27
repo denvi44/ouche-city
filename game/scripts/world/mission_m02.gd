@@ -15,6 +15,7 @@ const PART_NAMES := {"jantes": "Jantes", "pot": "Pot d'échappement", "neons": "
 const PART_PRICE := {"jantes": 90, "pot": 120, "neons": 70, "caisson": 100, "aileron": 80}
 const NEAR := {"casse": 7.0, "annonce": 4.5, "shop": 4.5, "dylan": 6.0, "garage": 6.0, "car": 4.5, "meet": 9.0, "start": 40.0}
 const HAGGLE := [[0.4, 0.25], [0.6, 0.55], [0.8, 0.9]]     # [part du prix proposée, chance d'accord]
+const HAGGLE_HINT := ["très bas : il va râler", "honnête : ça se discute", "généreux : il dira oui"]
 const GINETTE_BONUS := 0.3                                   # Ginette négocie mieux que quiconque
 const SEARCH_TIME := 6.0
 const SEARCH_COOLDOWN := 8.0
@@ -30,7 +31,8 @@ const COUNTDOWN := 3.0
 const BOOST_TIME := 3.0
 const BOOST_MIN_RATIO := 0.55                                # turbo avant 55 % de la vitesse max : moteur cassé
 const RACE_TIMEOUT := 60.0
-const START_HOUR := 15.0
+const START_HOUR := 18.5            # le samedi soir commence au coucher du soleil : la nuit tombe pendant la mission
+const DRAG_HOUR := 21.9               # heure du drag : en pleine nuit, phares et piste éclairés (échéance : 22 h)
 const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
@@ -43,7 +45,7 @@ var required_parts := 3
 var jury_max := 10
 var penalty_per_fail := 1
 var drag_length := 400.0
-var deadline_hour := 21.0
+var deadline_hour := 22.0
 var rewards := {}
 
 # État répliqué.
@@ -65,6 +67,8 @@ var cp_index := 0
 var cp_total := 0
 var flashed := false
 var td_time := 0.0
+var _strip_lights: Array = []
+var _strip_t := 0.0
 var jury := {}                          # {look, son, presence, total}
 var race_state := "idle"                # idle | countdown | go | finished
 var race_count := 0.0
@@ -91,6 +95,7 @@ var td_par := 0.0
 var _search_peer := 0
 var _search_cd := 0.0
 var _haggle_cd := 0.0
+var _annonce_pot: Node3D          # le pot d'échappement posé sur l'étal du père Bernard (disparaît une fois acheté)
 var _boost_left := 0.0
 var _last_count := 0
 var _spots := {}
@@ -166,6 +171,10 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 		guard.b = c - perp * 9.0 + strip_dir * 4.0
 		guard.position = Vector3(guard.a.x, ground.call(guard.a.x, guard.a.y) + 0.3, guard.a.y)
 	w.add_child.call_deferred(guard)
+	if zones.has("start"):
+		_build_strip_lights(w)
+	if zones.has("annonce"):
+		_build_annonce(w, float(info.annonce_vendeur.get("facing", 0.0)))
 	_activate_deferred.call_deferred()
 	var humans := 1
 	required_parts = 3
@@ -175,6 +184,123 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 func _activate_deferred() -> void:
 	if guard:
 		guard.set_active(true)
+
+
+## L'étal du père Bernard : un tréteau, le pot d'échappement chromé qu'on marchande, et le panneau de l'annonce (prix demandé).
+## Sans ça, le menu de marchandage proposait des pourcentages sans qu'on voie de quoi il s'agissait.
+func _build_annonce(w: Node, facing: float) -> void:
+	var root := Node3D.new()
+	root.name = "EtalAnnonce"
+	var k := PropKit.new()
+	k.add_box(Vector3(1.8, 0.1, 0.8), Vector3(0, 0.85, 0), PropKit.WOOD)
+	for sx in [-0.75, 0.75]:
+		k.add_box(Vector3(0.1, 0.85, 0.7), Vector3(sx, 0.42, 0), PropKit.WOOD_DARK)
+	k.add_cyl(0.05, 0.05, 1.7, Vector3(-1.3, 0.85, 0), PropKit.WOOD_DARK, Vector3.ZERO, 6)      # montant du panneau, bas : la maison a déjà son enseigne plus haut
+	k.add_box(Vector3(1.9, 0.75, 0.06), Vector3(-1.3, 1.75, 0), PropKit.CREAM)
+	k.add_box(Vector3(1.96, 0.06, 0.07), Vector3(-1.3, 2.15, 0), PropKit.RED)
+	root.add_child(k.build())
+	var pot := PropKit.new()      # silencieux chromé posé à plat : corps, cône, embout
+	var chrome := Color(0.78, 0.8, 0.84)
+	pot.add_cyl(0.2, 0.2, 0.9, Vector3(0, 0, 0), chrome, Vector3(0, 0, PI / 2.0), 12)
+	pot.add_cyl(0.07, 0.2, 0.3, Vector3(0.55, 0, 0), chrome.darkened(0.12), Vector3(0, 0, -PI / 2.0), 12)
+	pot.add_cyl(0.09, 0.09, 0.45, Vector3(-0.65, 0, 0), chrome.darkened(0.25), Vector3(0, 0, PI / 2.0), 10)
+	_annonce_pot = pot.build()
+	_annonce_pot.position = Vector3(0.1, 1.17, 0)
+	root.add_child(_annonce_pot)
+	var lab := Label3D.new()
+	lab.text = "POT D'ÉCHAPPEMENT\n%d €\nPère Bernard" % int(PART_PRICE.pot)
+	lab.font_size = 48
+	lab.pixel_size = 0.0034
+	lab.outline_size = 0
+	lab.modulate = Color(0.15, 0.12, 0.1)
+	lab.position = Vector3(-1.3, 1.75, 0.05)
+	lab.double_sided = true
+	root.add_child(lab)
+	var z: Vector3 = zones.annonce
+	var side := Basis(Vector3.UP, facing) * Vector3(0, 0, 1.2)      # un peu devant la maison, face à la rue
+	root.position = Vector3(z.x + side.x, _ground.call(z.x + side.x, z.z + side.z), z.z + side.z)
+	root.rotation.y = facing
+	w.add_child.call_deferred(root)
+
+
+## Piste du drag éclairée (la mission se joue à la nuit tombée) : un lampadaire tous les 50 m en quinconce, portiques de départ et d'arrivée.
+## Les lampes brillent toujours ; les projecteurs ne s'allument que la nuit (voir _process).
+func _build_strip_lights(w: Node) -> void:
+	var root := Node3D.new()
+	root.name = "PisteEclairee"
+	var perp := Vector2(-strip_dir.y, strip_dir.x)
+	var s := Vector2(zones.start.x, zones.start.z)
+	var dir := strip_dir
+	if zones.has("finish"):
+		var f := Vector2(zones.finish.x, zones.finish.z) - s
+		if f.length() > 50.0:
+			dir = f.normalized()
+	var lamp := Color(1.0, 0.92, 0.7)
+	for i in range(0, int(drag_length / 50.0) + 1):
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var p := _roadside(s + dir * 50.0 * float(i), side, perp)
+		var out := (p - (s + dir * 50.0 * float(i))).normalized()      # du bord de route vers l'extérieur
+		var k := PropKit.new()
+		k.add_cyl(0.1, 0.12, 7.0, Vector3(0, 3.5, 0), Color(0.25, 0.26, 0.3), Vector3.ZERO, 8)
+		k.add_box(Vector3(0.9, 0.1, 0.16), Vector3(-0.4, 7.0, 0), Color(0.25, 0.26, 0.3))
+		k.add_box(Vector3(0.8, 0.14, 0.45), Vector3(-0.85, 6.92, 0), lamp, Vector3.ZERO, true)
+		var n := k.build()
+		n.position = Vector3(p.x, _ground.call(p.x, p.y), p.y)
+		n.rotation.y = atan2(-out.y, out.x)       # le bras part vers la piste
+		root.add_child(n)
+		var sl := SpotLight3D.new()
+		sl.position = n.position + Vector3(-out.x * 0.85, 6.8, -out.y * 0.85)
+		sl.rotation.x = -PI / 2.0
+		sl.spot_range = 16.0
+		sl.spot_angle = 62.0
+		sl.light_energy = 2.4
+		sl.light_color = lamp
+		sl.shadow_enabled = false
+		sl.visible = false
+		root.add_child(sl)
+		_strip_lights.append(sl)
+	# Portiques : départ et arrivée, bandeau damier lumineux.
+	for e in [0.0, drag_length]:
+		var c: Vector2 = s + strip_dir * float(e)
+		var g := PropKit.new()
+		var half := 6.0
+		for sd in [-1.0, 1.0]:
+			g.add_cyl(0.14, 0.14, 6.0, Vector3(perp.x * half * sd, 3.0, perp.y * half * sd), Color(0.2, 0.2, 0.24), Vector3.ZERO, 8)
+		var gn := g.build()
+		gn.position = Vector3(c.x, _ground.call(c.x, c.y), c.y)
+		gn.rotation.y = atan2(strip_dir.x, strip_dir.y)
+		var beam := PropKit.new()
+		beam.add_box(Vector3(half * 2.0, 0.5, 0.25), Vector3(0, 6.0, 0), Color(0.95, 0.95, 0.95), Vector3.ZERO, true)
+		for q in 12:
+			if q % 2 == 0:
+				beam.add_box(Vector3(half * 2.0 / 12.0, 0.5, 0.27), Vector3(-half + half * 2.0 / 12.0 * (float(q) + 0.5), 6.0, 0), Color(0.08, 0.08, 0.1))
+		gn.add_child(beam.build())
+		root.add_child(gn)
+	w.add_child.call_deferred(root)
+
+
+## Point en bordure de chaussée (côté `side`) à hauteur de `at` : jamais sur la route, quelle que soit sa largeur ni sa courbure.
+func _roadside(at: Vector2, side: float, fallback_perp: Vector2) -> Vector2:
+	var b = _world_builder()
+	var best := 25.0
+	var res := at + fallback_perp * 9.0 * side
+	if b != null:
+		for r in b.road_lines:
+			var pts: PackedVector2Array = r.pts
+			for k in range(pts.size() - 1):
+				var c := Geometry2D.get_closest_point_to_segment(at, pts[k], pts[k + 1])
+				var d := c.distance_to(at)
+				if d < best and pts[k].distance_to(pts[k + 1]) > 0.01:
+					best = d
+					var t := (pts[k + 1] - pts[k]).normalized()
+					var nrm := Vector2(-t.y, t.x) * side
+					res = c + nrm * (float(r.width) * 0.5 + float(r.sw) + 1.6)
+	return res
+
+
+func _world_builder():
+	var w := get_parent()
+	return w.get("builder") if w else null
 
 
 ## Voie de la grille : -1 = joueur, +1 = Dylan (perpendiculaire à la piste, 2,5 m du centre).
@@ -235,7 +361,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	if step in ["done", "failed"]:
 		return {}
 	if menu != "" and menu_peer == peer:
-		return {"kind": "none", "label": "Choisissez avec les touches 1 à %d" % menu_options.size()}
+		return {"kind": "none", "label": ("Tapez 1, 2 ou 3 : votre offre pour le pot" if menu == "haggle" else "Tapez le numéro de la pièce à acheter (1 à %d)" % menu_options.size())}
 	if van and van.driver == peer:
 		if step == "drag" and race_state == "idle" and _dist(van.global_position, "start") < float(NEAR.start):
 			return {"kind": "start_race", "label": "Se placer sur la grille et lancer le départ"}
@@ -247,7 +373,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 			if _near(pos, "casse") and not sources.casse and _search_cd <= 0.0 and _search_peer == 0:
 				return {"kind": "search", "label": "Fouiller la casse (restez immobile, le gardien rôde)"}
 			if _near(pos, "annonce") and not sources.annonce and _haggle_cd <= 0.0:
-				return {"kind": "haggle", "label": "Marchander les pièces de l'annonce"}
+				return {"kind": "haggle", "label": "Marchander le pot d'échappement du père Bernard (%d €)" % int(PART_PRICE.pot)}
 			if _near(pos, "shop"):
 				return {"kind": "shop", "label": "Acheter des pièces chez Auto Bling 27 (prix +50 %)"}
 			if _near(pos, "dylan") and not sources.cour_dylan:
@@ -363,8 +489,9 @@ func _open_menu(kind: String, peer: int) -> void:
 	menu_peer = peer
 	menu_options = []
 	if kind == "haggle":
-		for h in HAGGLE:
-			menu_options.append("Offrir %d %% du prix (%d €)" % [int(h[0] * 100), int(PART_PRICE.pot * h[0])])
+		for i in HAGGLE.size():
+			var h: Array = HAGGLE[i]
+			menu_options.append("Offrir %d € pour le pot (%d %% de %d €) : %s" % [int(PART_PRICE.pot * h[0]), int(h[0] * 100), int(PART_PRICE.pot), HAGGLE_HINT[i]])
 	else:
 		for part in PARTS:
 			var owned: bool = part in parts
@@ -649,6 +776,8 @@ func _do_jury() -> void:
 	var gege_here := actor(ID_GEGE) != null and Vector2(actor(ID_GEGE).global_position.x - zones.meet.x, actor(ID_GEGE).global_position.z - zones.meet.z).length() < 25.0
 	jury = jury_scores(parts, gege_here, flashed, td_time <= td_par, mini_fails, "dylan_recognizes_parts" in flags, penalty_per_fail, jury_max)
 	step = "drag"
+	if day_night and day_night.hour < DRAG_HOUR:
+		day_night.hour = DRAG_HOUR          # le drag se court à la nuit tombée : phares et piste éclairés
 	_log("Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s" % [jury.look, jury.son, jury.presence, jury.total, jury_max,
 		"  (Dylan a reconnu ses néons : −1)" if "dylan_recognizes_parts" in flags else ""])
 	bark("m02_jury", 30.0)
@@ -784,7 +913,8 @@ func _physics_process(delta: float) -> void:
 			budget = budget_base + get_node("/root/Progress").money()
 			if day_night:
 				day_night.hour = START_HOUR
-			_log("Samedi, 15 h. Budget : %d € (400 € + vos gains précédents). Trouvez %d pièces avant 21 h !" % [budget, required_parts])
+				day_night.minutes_per_second = (deadline_hour - START_HOUR) * 60.0 / 720.0      # le temps de jeu reste d'environ douze minutes
+			_log("Samedi, 18 h 30. Budget : %d € (400 € + vos gains précédents). Trouvez %d pièces avant 22 h !" % [budget, required_parts])
 			_mark()
 		return
 	if step in ["done", "failed"]:
@@ -804,7 +934,7 @@ func _physics_process(delta: float) -> void:
 		_tick_race(delta)
 	if day_night and day_night.hour >= deadline_hour and step in ["parts", "assembly", "test_drive"]:
 		step = "failed"
-		_log("Il est 21 h : le samedi soir est fini, la Fusée reste au garage.")
+		_log("Il est 22 h : le samedi soir est fini, la Fusée reste au garage.")
 		_mark()
 	_sync_t += delta
 	if _sync_t >= SYNC_PERIOD and (_dirty or step == "drag" or step == "assembly"):
@@ -936,13 +1066,22 @@ func _audio_events() -> void:
 		Sfx.play("klaxon")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 
 func _process(delta: float) -> void:
+	if _annonce_pot != null:
+		_annonce_pot.visible = not sources.annonce
+	_strip_t -= delta
+	if _strip_t <= 0.0 and not _strip_lights.is_empty():
+		_strip_t = 0.5
+		var on := Vehicle.night_level() > 0.05
+		for l in _strip_lights:
+			if is_instance_valid(l):
+				(l as Node3D).visible = on
 	_audio_events()
 	if not is_server():
 		if started and step == "assembly":
@@ -967,7 +1106,7 @@ func hour_text() -> String:
 func objective() -> String:
 	match step:
 		"parts":
-			return "Trouvez %d pièces avant 21 h : la casse (furtif, gratuit), l'annonce (marchandage), Auto Bling 27 (cher) ou la cour de Dylan (volé). Puis direction le garage de Kévin." % required_parts
+			return "Trouvez %d pièces avant 22 h : la casse (furtif, gratuit), l'annonce (marchandage), Auto Bling 27 (cher) ou la cour de Dylan (volé). Puis direction le garage de Kévin." % required_parts
 		"assembly":
 			return "Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d)." % [mini(assembly_idx + 1, assembly_total), assembly_total]
 		"test_drive":
@@ -1008,9 +1147,9 @@ func hud_lines() -> PackedStringArray:
 	var owned: PackedStringArray = []
 	for p in parts:
 		owned.append(PART_NAMES[p])
-	lines.append("Heure : %s (avant 21 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
+	lines.append("Heure : %s (avant 22 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
 	if menu != "":
-		lines.append("Menu :")
+		lines.append("Menu : le père Bernard vend un pot d'échappement chromé (%d € affichés). Votre offre ? Tapez 1, 2 ou 3 :" % int(PART_PRICE.pot) if menu == "haggle" else "Menu : Auto Bling 27, tapez le numéro de la pièce à acheter (budget %d €) :" % budget)
 		for i in menu_options.size():
 			lines.append("  [%d] %s" % [i + 1, menu_options[i]])
 	if search_progress >= 0.0:
@@ -1054,7 +1193,7 @@ func hud_gauges() -> Array:
 	var out := []
 	var h := day_night.hour if day_night else START_HOUR
 	if step in ["parts", "assembly", "test_drive"]:
-		out.append(gauge("heure", "Avant 21 h", (deadline_hour - h) / (deadline_hour - START_HOUR), C_GOAL, hour_text(), {"low_is_bad": true}))
+		out.append(gauge("heure", "Avant 22 h", (deadline_hour - h) / (deadline_hour - START_HOUR), C_GOAL, hour_text(), {"low_is_bad": true}))
 	if step == "parts":
 		out.append(gauge("pieces", "Pièces", float(parts.size()) / float(maxi(required_parts, 1)), C_OK, "%d / %d  ·  %d €" % [parts.size(), required_parts, budget]))
 	if step == "assembly":

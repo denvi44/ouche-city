@@ -109,16 +109,14 @@ static func to_stream(samples: PackedFloat32Array, loop := false) -> AudioStream
 
 # --- Effets sonores ---------------------------------------------------------------------------------
 
-## Klaxon : deux notes en tierce (sol4 + si4), deux coups brefs « pouet-pouet ».
+## Klaxon de voiture : un seul coup long et tenu, deux notes en tierce (sol4 + si4), attaque et coupure franches (pas de « pouet » qui évoque une oie).
 static func klaxon() -> PackedFloat32Array:
-	var out := _buf(0.62)
+	var out := _buf(0.7)
 	var t := _square()
 	for i in out.size():
 		var s := float(i) / RATE
-		var gate := 1.0 if (s < 0.22 or (s > 0.3 and s < 0.58)) else 0.0
-		var local := s if s < 0.3 else s - 0.3
 		var v := _lookup(t, 392.0 * s) * 0.5 + _lookup(t, 494.0 * s) * 0.5
-		out[i] = v * gate * _env(local, 0.28, 0.008, 0.04)
+		out[i] = v * _env(s, 0.66, 0.004, 0.02)
 	return normalized(out, 0.8)
 
 
@@ -253,6 +251,61 @@ static func fanfare() -> PackedFloat32Array:
 	return normalized(out, 0.75)
 
 
+## Jingle de mission réussie (3,4 s) : arpège do-mi-sol-do en cuivres, puis accord plein tenu et petite cadence finale.
+static func jingle_win() -> PackedFloat32Array:
+	var out := _buf(3.4)
+	var seq := [[0.0, 261.63, 0.22], [0.2, 329.63, 0.22], [0.4, 392.0, 0.22], [0.6, 523.25, 0.4], [1.05, 392.0, 0.2], [1.25, 523.25, 0.2], [1.45, 659.25, 0.55]]
+	var chord := [261.63, 329.63, 392.0, 523.25, 659.25]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			if ls > 0.0 and ls < float(n[2]) + 0.1:
+				v += _lookup(_saw(), float(n[1]) * ls) * _env(ls, float(n[2]) + 0.1, 0.012, 0.08) * 0.5
+		var cs: float = s - 2.05
+		if cs > 0.0 and cs < 1.3:
+			for f in chord:
+				v += _lookup(_saw(), float(f) * cs) * _env(cs, 1.3, 0.02, 0.5) * 0.22
+				v += _lookup(_sine(), float(f) * 0.5 * cs) * _env(cs, 1.3, 0.02, 0.5) * 0.08
+		out[i] = v
+	return normalized(out, 0.75)
+
+
+## Petit jingle de réussite d'étape (1,3 s) : trois notes de cuivre qui montent, la dernière tenue (barrage franchi, dernier checkpoint, livraison).
+static func step_ok() -> PackedFloat32Array:
+	var out := _buf(1.3)
+	var seq := [[0.0, 392.0, 0.16], [0.13, 523.25, 0.16], [0.26, 659.25, 0.16], [0.42, 783.99, 0.8]]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			if ls > 0.0 and ls < float(n[2]) + 0.1:
+				v += _lookup(_saw(), float(n[1]) * ls) * _env(ls, float(n[2]) + 0.1, 0.01, 0.12) * 0.45
+				v += _lookup(_sine(), float(n[1]) * 2.0 * ls) * _env(ls, float(n[2]) + 0.1, 0.01, 0.2) * 0.12
+		out[i] = v
+	return normalized(out, 0.72)
+
+
+## Jingle de mission ratée (2,6 s) : quatre notes qui descendent en glissando de trombone « wah wah », la dernière traînante.
+static func jingle_fail() -> PackedFloat32Array:
+	var out := _buf(2.6)
+	var seq := [[0.0, 311.13, 0.45], [0.5, 293.66, 0.45], [1.0, 277.18, 0.45], [1.5, 233.08, 1.0]]
+	for i in out.size():
+		var s := float(i) / RATE
+		var v := 0.0
+		for n in seq:
+			var ls: float = s - float(n[0])
+			var dur: float = float(n[2])
+			if ls > 0.0 and ls < dur:
+				var slide := 1.0 - 0.06 * ls / dur * (3.0 if float(n[0]) > 1.4 else 1.0)
+				var vib := 1.0 + 0.012 * sin(ls * 38.0) * (1.0 if float(n[0]) > 1.4 else 0.0)
+				v += _lookup(_square(), float(n[1]) * slide * vib * ls) * _env(ls, dur, 0.03, 0.15) * 0.45
+		out[i] = v
+	return normalized(out, 0.7)
+
+
 ## Pas sur le bitume : un souffle très court.
 static func step() -> PackedFloat32Array:
 	_rng.seed = 3
@@ -329,38 +382,12 @@ static func bird() -> PackedFloat32Array:
 	return normalized(out, 0.4)
 
 
-# --- Musique : « Valse du Pommier » (Radio Pommiers) ------------------------------------------------
-# Composition originale en la mineur, valse musette à 132 pulsations par minute : basse sur le
-# premier temps, accords plaqués sur les deux autres, mélodie à l'anche double (deux anches
-# désaccordées pour l'effet « musette »).
-
-const BPM := 132.0
-const BEAT := 60.0 / BPM
-const BARS := 8
-
-# midi : 69 = la4. -1 = silence. Chaque entrée : [note, durée en temps]
-const MELODY := [
-	[69, 1.5], [72, 0.5], [76, 1.0],        # mesure 1 : la do mi
-	[74, 1.5], [77, 0.5], [81, 1.0],        # mesure 2 : ré fa la
-	[80, 1.5], [76, 0.5], [74, 1.0],        # mesure 3 : sol# mi ré
-	[72, 2.0], [-1, 1.0],                   # mesure 4 : do (repos)
-	[76, 1.5], [77, 0.5], [76, 1.0],        # mesure 5
-	[74, 1.5], [72, 0.5], [74, 1.0],        # mesure 6
-	[71, 1.5], [68, 0.5], [71, 1.0],        # mesure 7 : si sol# si
-	[69, 3.0],                              # mesure 8 : la
-]
-# Basse et accord par mesure : [fondamentale midi, [notes de l'accord]]
-const CHORDS := [
-	[45, [60, 64, 69]], [50, [62, 65, 69]], [52, [59, 64, 68]], [45, [60, 64, 69]],
-	[45, [60, 64, 69]], [50, [62, 65, 69]], [52, [59, 64, 68]], [45, [60, 64, 69]],
-]
-
+# --- Notes (utilisées par les playlists de la battle de sono) ---------------------------------------------------
 
 static func _hz(midi: int) -> float:
 	return 440.0 * pow(2.0, (midi - 69) / 12.0)
 
 
-## Ajoute une note d'anche à `out` à partir de `start` (s) pendant `dur` (s).
 static func _note(out: PackedFloat32Array, midi: int, start: float, dur: float, gain: float, detune := 0.006) -> void:
 	var t := _reed()
 	var f1 := _hz(midi)
@@ -379,35 +406,11 @@ static func _note(out: PackedFloat32Array, midi: int, start: float, dur: float, 
 		out[idx] += (_lookup(t, p1) + _lookup(t, p2)) * 0.5 * gain * _env(s, dur, 0.02, 0.07)
 
 
-static func music_length() -> float:
-	return BARS * 3.0 * BEAT
-
-
-static func music_pommier() -> PackedFloat32Array:
-	var out := _buf(music_length())
-	# Mélodie
-	var beat_pos := 0.0
-	for m in MELODY:
-		var dur: float = float(m[1]) * BEAT
-		if int(m[0]) >= 0:
-			_note(out, int(m[0]), beat_pos * BEAT, dur * 0.95, 0.5)
-		beat_pos += float(m[1])
-	# Accompagnement : basse (temps 1), accord (temps 2 et 3).
-	for bar in BARS:
-		var c: Array = CHORDS[bar]
-		var t0 := bar * 3.0 * BEAT
-		_note(out, int(c[0]), t0, BEAT * 0.8, 0.45, 0.002)
-		for beat in [1, 2]:
-			for nn in c[1]:
-				_note(out, int(nn) - 12, t0 + beat * BEAT, BEAT * 0.6, 0.12, 0.004)
-	return normalized(out, 0.8)
-
-
 # --- Playlists de la battle de sono (mission 03) ------------------------------------------------------
-# Trois boucles originales à 120 pulsations par minute (1 temps = 0,5 s), 16 temps (8 s). Les coups de
+# Trois boucles originales à 128 pulsations par minute (1 temps = 0,469 s), 16 temps (7,5 s). Les coups de
 # grosse caisse tombent exactement sur les temps : le beat que le joueur doit suivre s'entend.
 
-const TRACK_BPM := 120.0
+const TRACK_BPM := 128.0
 const TRACK_BEATS := 16
 const TRACK_IDS := ["musette_remix", "techno_foraine", "tube_ete_2003"]
 
@@ -579,6 +582,21 @@ static func coin() -> PackedFloat32Array:
 
 
 ## Soupir agacé : souffle grave qui retombe.
+## Gémissement de douleur (« ouiiille… ») : la voix monte d'un coup puis retombe en vibrant, un peu de souffle.
+static func groan() -> PackedFloat32Array:
+	_rng.seed = 818
+	var out := _buf(1.15)
+	var ph := 0.0
+	for i in out.size():
+		var s := float(i) / RATE
+		var rise := clampf(s / 0.22, 0.0, 1.0)
+		var f := 200.0 + 190.0 * sin(PI * 0.5 * rise) - 150.0 * clampf((s - 0.22) / 0.9, 0.0, 1.0)
+		f += 7.0 * sin(TAU * 6.5 * s)
+		ph += f / RATE
+		out[i] = (_lookup(_reed(), ph) * 0.62 + _noise() * 0.08) * _env(s, 1.15, 0.03, 0.4)
+	return normalized(out, 0.7)
+
+
 static func sigh() -> PackedFloat32Array:
 	_rng.seed = 606
 	var out := _buf(0.9)

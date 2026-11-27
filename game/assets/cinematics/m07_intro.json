@@ -69,6 +69,38 @@
       }
     },
     {
+      "dur": 4.5,
+      "cam": {
+        "at": "wc_publics",
+        "off": [
+          7,
+          3.2,
+          10
+        ]
+      },
+      "look": {
+        "at": "wc_publics",
+        "off": [
+          0,
+          1.2,
+          0
+        ]
+      },
+      "fov": 58,
+      "cam_to": {
+        "at": "wc_publics",
+        "off": [
+          5,
+          2.6,
+          8
+        ]
+      },
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…"
+      }
+    },
+    {
       "dur": 5.0,
       "cam": {
         "at": "chez_soi",
@@ -97,7 +129,7 @@
       },
       "caption": {
         "who": "Kévin Radio",
-        "text": "Chez vous, c'est là-bas. Les toilettes publiques, c'est souvent occupé. Bonne chance."
+        "text": "Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance."
       }
     }
   ],

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m13_done",
+  "mission": "m13",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "colline_lanternes",
+        "off": [
+          -14.0,
+          9.0,
+          18.0
+        ]
+      },
+      "look": {
+        "at": "colline_lanternes",
+        "off": [
+          0.0,
+          3,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "Que c'est beau. Et je n'ai allumé qu'une seule lanterne en avance."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "colline_lanternes",
+        "off": [
+          16.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "colline_lanternes",
+        "off": [
+          0.0,
+          3,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "Fin de saison. Bonne nuit, Frouch."
+      }
+    }
+  ]
+}

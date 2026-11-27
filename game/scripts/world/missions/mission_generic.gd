@@ -1,0 +1,2424 @@
+class_name MissionGeneric
+extends MissionScripted
+## Missions bonus 10 à 28 pilotées par les données : `missions/mNN_*.json` porte un bloc `gameplay` = une liste d'étapes (« stages »), chacune d'un genre :
+##   collect (ramasser / livrer), goto (points dans l'ordre), stealth (gardes à cône de vision), rhythm (touche E au tempo), defend (repousser des PNJ qui arrivent),
+##   chase (attraper / effrayer des PNJ qui fuient), shoot (viser un PNJ qui passe).
+## Une étape peut aussi porter des `pests` (PNJ gênants : mistake / leak / alert). Les fonctions pures (médaille, battue, cône) sont testées dans qa/unit/run_generic_tests.gd.
+## Lieu = {"poi": id, "off": [dx, dz]} ; tout l'état (entités, jauges) vit dans `data` côté serveur et est répliqué ; les clients ne résolvent aucun lieu.
+
+const REACH := 2.6
+const GOAL_RADIUS := 3.6
+const HIT_RADIUS := 1.3
+const FLEE_RANGE := 9.0
+const LOW_ALERT := 12.0
+const BOARD_REACH := 4.5            # distance max pour monter dans le véhicule de la mission
+
+var key := ""
+var gp := {}
+var _stages: Array = []
+var _rt := {}                 # état serveur non répliqué, par identifiant d'entité
+var _spawn_t := {}            # minuteries d'apparition des PNJ gênants
+var _next_id := 1
+var _ent_nodes := {}
+var _ents_root: Node3D
+var _scene_started := false
+var _decor_root: Node3D
+var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse (serveur)
+var _nav                          # RoadNav des piétons (contourne les bâtiments)
+var _probe_shape: SphereShape3D
+var _groan_cycle := {}           # victimes du tir de slip : dernier gémissement joué, par identifiant
+var _lamp_nodes := {}            # lanternes allumées (mission 13), par identifiant
+var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
+var _race_pts := PackedVector2Array()
+var _race_len := 0.0
+var _flock_nodes := {}            # oies de la formation (mission 30), par identifiant
+var _decor_by_kind := {}          # décors animés (usine qui fond), par genre
+const GRAVITY := 9.8
+
+
+## Appelé par le registre avant l'ajout à l'arbre : charge le bloc gameplay.
+func configure(k: String, mid: String) -> void:
+	key = k
+	mission_id = mid
+	var path := "res://assets/missions/%s.json" % mid
+	if FileAccess.file_exists(path):
+		var m = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if m is Dictionary:
+			title = str(m.get("title", title))
+			rewards = m.get("rewards", {})
+			gp = m.get("gameplay", {})
+			gp["medals"] = m.get("medals", {})
+	_stages = gp.get("stages", [])
+	steps_order = []
+	for s in _stages:
+		steps_order.append(str(s.id))
+
+
+# --- Fonctions pures (testées) ----------------------------------------------------------------------------------------------------------------
+
+## Médaille d'après les fautes et la part du temps utilisé. `rules` = {"gold": {"mistakes": n, "time": f}, "silver": {"mistakes": n}}.
+## `place` : rang à l'arrivée d'une course (0 = pas de course) ; une médaille peut exiger un rang (`place`) en plus des fautes.
+static func medal_for(rules: Dictionary, mistakes: int, time_frac: float, place := 0) -> String:
+	var g: Dictionary = rules.get("gold", {})
+	var s: Dictionary = rules.get("silver", {})
+	var rank_ok_g: bool = place <= 0 or place <= int(g.get("place", 99))
+	var rank_ok_s: bool = place <= 0 or place <= int(s.get("place", 99))
+	if mistakes <= int(g.get("mistakes", 0)) and time_frac <= float(g.get("time", 0.7)) and rank_ok_g:
+		return "gold"
+	if mistakes <= int(s.get("mistakes", 2)) and rank_ok_s:
+		return "silver"
+	return "bronze"
+
+
+## Un garde à (g, orientation f) voit-il le point p ? Cône de demi-angle cone/2 (rad), portée range.
+static func sees(g: Vector2, f: float, p: Vector2, range_m: float, cone: float) -> bool:
+	var d := p - g
+	var dist := d.length()
+	if dist > range_m:
+		return false
+	if dist < 1.2:
+		return true
+	var fwd := Vector2(sin(f), cos(f))
+	return acos(clampf(fwd.dot(d / dist), -1.0, 1.0)) <= cone * 0.5
+
+
+## Position le long d'un chemin bouclé (aller-retour) à la distance s.
+static func along(path: Array, s: float) -> Dictionary:
+	if path.size() < 2:
+		return {"pos": path[0] if path.size() == 1 else Vector2.ZERO, "dir": Vector2(0, 1)}
+	var total := 0.0
+	for i in range(path.size() - 1):
+		total += (path[i + 1] - path[i]).length()
+	var m := fmod(s, total * 2.0)
+	var back := m > total
+	if back:
+		m = total * 2.0 - m
+	var acc := 0.0
+	for i in range(path.size() - 1):
+		var seg: Vector2 = path[i + 1] - path[i]
+		if acc + seg.length() >= m:
+			var u := (m - acc) / maxf(seg.length(), 0.001)
+			var dir := seg.normalized() * (-1.0 if back else 1.0)
+			return {"pos": path[i].lerp(path[i + 1], u), "dir": dir}
+		acc += seg.length()
+	return {"pos": path[path.size() - 1], "dir": Vector2(0, 1)}
+
+
+# --- Lieux et entités --------------------------------------------------------------------------------------------------------------------------
+
+func _place_xz(pl: Dictionary) -> Vector2:
+	var p := poi(str(pl.poi))
+	var base := Vector2(float(p.position[0]), float(p.position[1])) if not p.is_empty() else Vector2(1400, 1460)
+	var off: Array = pl.get("off", [0, 0])
+	return base + Vector2(float(off[0]), float(off[1]))
+
+
+## Position monde d'un lieu, recalée sur un sol libre (serveur).
+func place_pos(pl: Dictionary, snap := true) -> Vector3:
+	var xz := _place_xz(pl)
+	var v := Vector3(xz.x, ground_y(Vector3(xz.x, 0, xz.y)), xz.y)
+	var w := get_parent()
+	if snap and w != null and w.has_method("find_free_spawn"):
+		var s: Vector3 = w.find_free_spawn(v)
+		return Vector3(s.x, ground_y(s), s.z)
+	return v
+
+
+## Tous les lieux nommés de la mission (balises, objets, livraisons, décors, véhicule) pour la grande carte.
+func map_places() -> Array:
+	var out: Array = []
+	var seen := {}
+	_collect_places(gp, "", out, seen)
+	return out
+
+
+func _collect_places(node: Variant, label: String, out: Array, seen: Dictionary) -> void:
+	if node is Dictionary:
+		var d: Dictionary = node
+		var lab := str(d.get("label", label)) if d.get("label") is String else label
+		if d.has("poi") and d.has("off"):
+			var xz := _xz(place_pos(d, false))
+			var key := Vector2i(roundi(xz.x / 3.0), roundi(xz.y / 3.0))
+			if not seen.has(key):
+				seen[key] = true
+				out.append({"label": lab, "icon": "", "pos": xz})
+			return
+		for k in d:
+			if str(k) in ["pests", "guards", "allies", "lines", "intro", "done", "failed", "race", "medals", "spawn"]:
+				continue
+			_collect_places(d[k], lab, out, seen)
+	elif node is Array:
+		for v in node:
+			_collect_places(v, label, out, seen)
+
+
+func spawn_hint() -> Vector3:
+	if not gp.has("spawn") or _pois.is_empty():
+		return Vector3.ZERO
+	return place_pos(gp.spawn, false)
+
+
+static func _xz(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+func _stage() -> Dictionary:
+	var i := clampi(int(data.get("si", 0)), 0, maxi(_stages.size() - 1, 0))
+	return _stages[i] if not _stages.is_empty() else {}
+
+
+func _add_ent(k: String, pos: Vector2, label: String, col: String, extra := {}) -> Dictionary:
+	var e := {"id": _next_id, "k": k, "x": pos.x, "z": pos.y, "f": 0.0, "lab": label, "col": col, "st": "on"}
+	e.merge(extra, true)
+	_next_id += 1
+	(data.ents as Array).append(e)
+	return e
+
+
+func _add_cow() -> void:
+	var c: Array = data.cow
+	_add_ent("cow", Vector2(float(c[0]), float(c[1])), "Marguerite", "#f4f0e6")["f"] = float(c[2])
+
+
+func _ent(id: int) -> Dictionary:
+	for e in data.ents:
+		if int(e.id) == id:
+			return e
+	return {}
+
+
+func _remove_ent(id: int) -> void:
+	for i in (data.ents as Array).size():
+		if int(data.ents[i].id) == id:
+			(data.ents as Array).remove_at(i)
+			break
+	_rt.erase(id)
+
+
+func _players() -> Array:
+	var out := []
+	if _players_root:
+		for p in _players_root.get_children():
+			if p is Player:
+				out.append(p)
+	return out
+
+
+func _nearest_player(p: Vector2) -> Dictionary:
+	var best := {}
+	var bd := INF
+	for pl in _players():
+		var d := Vector2(pl.global_position.x, pl.global_position.z).distance_to(p)
+		if d < bd:
+			bd = d
+			best = {"node": pl, "d": d, "xz": Vector2(pl.global_position.x, pl.global_position.z)}
+	return best
+
+
+func _ent_xz(e: Dictionary) -> Vector2:
+	return Vector2(float(e.x), float(e.z))
+
+
+# --- Cycle de la mission -----------------------------------------------------------------------------------------------------------------------
+
+func _build_world(_p: Array) -> void:
+	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
+		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0,
+		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0, "rivals": [], "place": 0, "lamps": []}
+	_ents_root = Node3D.new()
+	_ents_root.name = "BonusEnts"
+	get_parent().add_child(_ents_root)
+	_decor_root = Node3D.new()
+	_decor_root.name = "BonusDecor"
+	get_parent().add_child(_decor_root)
+	for d in gp.get("decor", []):
+		var n := _make_decor(d)
+		if n != null:
+			n.position = place_pos(d.at, false)
+			n.rotation.y = deg_to_rad(float(d.get("yaw", 0.0)))
+			_decor_root.add_child(n)
+	_build_vehicle()
+	_make_flock()
+
+
+## Le véhicule de la mission (tracteur de la course) : même nom « Van » sur tous les pairs, le monde l'adopte comme véhicule du joueur.
+func _build_vehicle() -> void:
+	var vs: Dictionary = gp.get("vehicle", {})
+	if vs.is_empty():
+		return
+	var v := TractorCar.new()
+	v.name = "Van"
+	var p := place_pos(vs.at, false)
+	v.position = Vector3(p.x, p.y + 0.4, p.z)
+	v.rotation.y = deg_to_rad(float(vs.get("yaw", 0.0)))
+	get_parent().add_child(v)
+	van = v
+	get_parent().set("van", v)
+
+
+func _on_step(s: String) -> void:
+	if not is_server():
+		return
+	if s in ["done", "failed"]:
+		_eject_driver()
+		_end_flight()
+		return
+	var idx := steps_order.find(s)
+	if idx >= 0:
+		_enter_stage(idx)
+
+
+func _enter_stage(i: int) -> void:
+	var st: Dictionary = _stages[i]
+	if not bool(st.get("drive", false)):
+		_eject_driver()
+	if bool(data.flying) and not (str(st.kind) in ["takeoff", "bombing"]):
+		_end_flight()
+	data.si = i
+	_make_rivals(st)
+	data.ents = []
+	data.carry = {}
+	data.count = 0
+	data.alert = 0.0
+	data.hits = 0
+	data.leaks = 0
+	data.goal = []
+	data.beat = {}
+	data.points_done = 0
+	data.t_left = float(st.get("time", 120.0))
+	data.t_total = data.t_left
+	data.stage_text = str(st.get("text", ""))
+	if str(st.kind) == "rhythm" and not st.has("time"):
+		data.t_left = float(st.get("lead", 2.5)) + float(st.get("beats", 16)) * float(st.get("period", 0.9)) + 6.0
+		data.t_total = data.t_left
+	_rt.clear()
+	_spawn_t.clear()
+	match str(st.kind):
+		"collect", "stealth":
+			var items: Array = st.get("items", [])
+			for it in items:
+				var xz := _xz(place_pos(it.at))
+				_add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", ""))})
+			data.need = int(st.get("need", items.size()))
+			if st.has("deliver"):
+				var dp := place_pos(st.deliver.at)
+				data.goal = [dp.x, dp.z]
+				_add_ent("goal", Vector2(dp.x, dp.z), str(st.deliver.get("label", "")), "#f7c734", {"shp": str(st.deliver.get("shape", ""))})
+			elif st.kind == "stealth" and st.has("goal"):
+				var gp3 := place_pos(st.goal.at)
+				data.goal = [gp3.x, gp3.z]
+				_add_ent("goal", Vector2(gp3.x, gp3.z), str(st.goal.get("label", "")), "#f7c734")
+			if st.kind == "stealth":
+				_make_guards(st)
+		"goto":
+			var pts: Array = st.get("points", [])
+			data.need = pts.size()
+			_goto_goal(st)
+		"rhythm":
+			if data.has("cow"):
+				_add_cow()
+			var beats := int(st.get("beats", 16))
+			data.need = int(ceil(float(beats) * float(st.get("need_frac", 0.6))))
+			data.beat = {"t": -float(st.get("lead", 2.5)), "n": 0, "hits": 0, "miss": 0, "k": beats}
+			if st.has("at"):
+				var rp := place_pos(st.at)
+				data.goal = [rp.x, rp.z]
+				data.beat["w"] = true               # le tempo ne démarre (ni le chrono) qu'une fois un joueur arrivé sur place
+		"defend":
+			data.need = int(st.get("need", 8))
+			var tp := place_pos(st.target)
+			data.goal = [tp.x, tp.z]
+			_add_ent("goal", Vector2(tp.x, tp.z), str(st.target.get("label", "")), "#f7c734")
+			if bool(st.get("cow", false)):
+				# Marguerite, sur sa remorque, à 10 m du garage côté cour des voleurs (là où le joueur monte la garde) : elle fait face aux arrivants.
+				var from := _xz(place_pos((st.pests as Array)[0].from))
+				var mid := Vector2(tp.x, tp.z) + (from - Vector2(tp.x, tp.z)).normalized() * 10.0
+				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y)]
+				data["tail_t"] = -99.0
+				_add_cow()
+		"chase":
+			var rs: Array = st.get("runners", [])
+			for r in rs:
+				var xz2 := _xz(place_pos(r.at))
+				_add_ent("runner", xz2, str(r.get("label", "")), str(r.get("col", "#d94f7a")))
+			data.need = int(st.get("need", rs.size()))
+		"takeoff":
+			var tp := place_pos(st.at)
+			data.goal = [tp.x, tp.z]
+			data.need = 1
+			_add_ent("goal", Vector2(tp.x, tp.z), str(st.get("label", "Piste d'envol")), "#f7c734")
+		"bombing":
+			var bt := place_pos(st.target.at)
+			data.goal = [bt.x, bt.z]
+			data.salvos = int(st.get("ammo", 6))
+			data.need = int(st.get("need", 12))
+			data.hits = 0
+			_rt["cool"] = 0.0
+			_add_ent("goal", Vector2(bt.x, bt.z), str(st.target.get("label", "Cible")), "#e84393")
+		"shoot":
+			var a := _xz(place_pos(st.path[0]))
+			var b := _xz(place_pos(st.path[1]))
+			_rt["path"] = [a] + _legs(a, b)
+			_rt["s"] = 0.0
+			var rn := _add_ent("runner", a, str(st.get("label", "")), str(st.get("col", "#3a6fd9")), {"shp": str(st.get("shape", ""))})
+			_rt["runner"] = int(rn.id)
+			var ap := place_pos(st.aim)
+			data.goal = [ap.x, ap.z]
+			if st.has("station"):
+				# La fronde géante (soutien-gorge de la Cindy, élastiques, deux tilleuls) : il faut être à côté pour tirer, face au repère.
+				var sp0 := _xz(place_pos(st.station))
+				data["station"] = [sp0.x, sp0.y]
+				var sl := _add_ent("sling", sp0, "La fronde", "#ff8fb1")
+				sl["f"] = atan2(ap.x - sp0.x, ap.z - sp0.y)
+				data["shot"] = {"n": 0, "t": -99.0, "hit": false, "x": ap.x, "z": ap.z}
+			data.ammo = int(st.get("ammo", 8))
+			data.need = int(st.get("need", 4))
+	if st.has("pests"):
+		for j in (st.pests as Array).size():
+			_spawn_t[j] = float((st.pests[j] as Dictionary).get("first", (st.pests[j] as Dictionary).get("every", 10.0) * 0.5))
+	if st.has("intro_log"):
+		_log(str(st.intro_log))
+	bark("%s_%s" % [dialogue_prefix(), str(st.id)])
+	_mark()
+
+
+func _goto_goal(st: Dictionary) -> void:
+	var pts: Array = st.get("points", [])
+	var i := int(data.points_done)
+	(data.ents as Array).clear()
+	if i < pts.size():
+		var p := place_pos(pts[i].at)
+		data.goal = [p.x, p.z]
+		_add_ent("goal", Vector2(p.x, p.z), str(pts[i].get("label", "")), "#f7c734")
+
+
+func _make_guards(st: Dictionary) -> void:
+	for g in st.get("guards", []):
+		var path: Array = []
+		for pl in g.path:
+			var q := _xz(place_pos(pl, false))
+			if path.is_empty():
+				path.append(q)
+			else:
+				path.append_array(_legs(path[path.size() - 1], q))          # un trajet qui traverserait un bâtiment le contourne
+		var e := _add_ent("guard", path[0], str(g.get("label", "")), str(g.get("col", "#c0392b")),
+			{"range": float(g.get("range", 9.0)), "cone": deg_to_rad(float(g.get("cone", 70.0)))})
+		_rt[int(e.id)] = {"path": path, "s": float(g.get("phase", 0.0)), "speed": float(g.get("speed", 1.6)), "pause": 0.0}
+
+
+# --- Boucle serveur ---------------------------------------------------------------------------------------------------------------------------
+
+func _server_tick(delta: float) -> void:
+	if data.is_empty() or _stages.is_empty() or step in ["scene", "done", "failed"]:
+		return
+	var st := _stage()
+	data.used = float(data.used) + delta
+	if str(st.kind) == "rhythm" and bool((data.beat as Dictionary).get("w", false)):
+		if _any_near(_goal_xz(), float(st.get("arrive", 14.0))):
+			data.beat["w"] = false
+			_log(str(st.get("start_log", "On y est : au rythme !")))
+		_dirty = true
+		return
+	if float(data.t_total) > 0.0:
+		data.t_left = float(data.t_left) - delta
+		if float(data.t_left) <= 0.0:
+			_stage_timeout(st)
+			return
+	if st.has("pests"):
+		_tick_pests(st, delta)
+	if step in ["done", "failed"]:
+		return
+	_tick_flock(delta)
+	_tick_rivals(st, delta)
+	_tick_hour()
+	match str(st.kind):
+		"collect":
+			_tick_collect(st)
+		"goto":
+			_tick_goto(st)
+		"stealth":
+			_tick_guards(st, delta)
+			_tick_collect(st)
+		"rhythm":
+			_tick_rhythm(st, delta)
+		"defend":
+			_tick_defend(st)
+		"chase":
+			_tick_chase(st, delta)
+		"shoot":
+			_tick_shoot(st, delta)
+		"takeoff":
+			_tick_takeoff(st)
+		"bombing":
+			_tick_bombing(st, delta)
+	_dirty = true
+
+
+func _stage_timeout(st: Dictionary) -> void:
+	if str(st.kind) == "defend" and int(data.hits) >= int(data.need):
+		_stage_done()
+		return
+	_log("Le temps est écoulé.")
+	finish(false)
+
+
+func _any_near(xz: Vector2, r: float) -> bool:
+	for pl in _players():
+		if Vector2(pl.global_position.x, pl.global_position.z).distance_to(xz) <= r:
+			return true
+	return false
+
+
+func _goal_xz() -> Vector2:
+	return Vector2(float(data.goal[0]), float(data.goal[1])) if (data.goal as Array).size() == 2 else Vector2(INF, INF)
+
+
+func _tick_goto(st: Dictionary) -> void:
+	if (data.goal as Array).size() < 2:
+		return
+	var rad := float(st.get("radius", GOAL_RADIUS))
+	if _any_near(_goal_xz(), rad):
+		var pts: Array = st.points
+		var cur: Dictionary = pts[int(data.points_done)]
+		if cur.has("log"):
+			_log(str(cur.log))
+		data.points_done = int(data.points_done) + 1
+		data.count = int(data.points_done)
+		if int(data.points_done) >= pts.size():
+			_stage_done()
+		else:
+			_goto_goal(st)
+			_mark()
+
+
+func _tick_collect(st: Dictionary) -> void:
+	var need_deliver := st.has("deliver")
+	if int(data.count) >= int(data.need):
+		if str(st.kind) == "stealth" and st.has("goal") and not need_deliver:
+			if _any_near(_goal_xz(), GOAL_RADIUS):
+				_stage_done()
+		else:
+			_stage_done()
+
+
+func _tick_guards(st: Dictionary, delta: float) -> void:
+	_ensure_nav()
+	var seen_any := false
+	var rate := float(st.get("alert_rate", 55.0))
+	for e in data.ents:
+		if str(e.k) != "guard":
+			continue
+		var rt: Dictionary = _rt.get(int(e.id), {})
+		if rt.is_empty():
+			continue
+		if float(rt.pause) > 0.0:
+			rt.pause = float(rt.pause) - delta
+		else:
+			_guard_walk(e, rt, delta)
+		for pl in _players():
+			var pp := Vector2(pl.global_position.x, pl.global_position.z)
+			if sees(_ent_xz(e), float(e.f), pp, float(e.range), float(e.cone)) and not _walls.crosses(_ent_xz(e), pp):
+				var closeness := 1.0 + (1.0 - clampf(pp.distance_to(_ent_xz(e)) / float(e.range), 0.0, 1.0))
+				data.alert = minf(float(data.alert) + rate * closeness * delta, 100.0)
+				seen_any = true
+	if not seen_any:
+		data.alert = maxf(float(data.alert) - LOW_ALERT * delta, 0.0)
+	if float(data.alert) >= 100.0:
+		data.alert = 0.0
+		_mistake("Repéré !")
+		for e in data.ents:
+			if str(e.k) == "guard":
+				(_rt[int(e.id)] as Dictionary).pause = 2.5
+
+
+## Un garde suit son circuit sans jamais entrer dans un mur : il marche vers le point du circuit qu'il vise (`_walls.step` le fait longer les obstacles) et ne vise plus loin que lorsqu'il l'a rattrapé ;
+## coincé plus d'une seconde et demie, il saute un peu plus loin sur son circuit.
+func _guard_walk(e: Dictionary, rt: Dictionary, delta: float) -> void:
+	var p := _ent_xz(e)
+	var a := along(rt.path, float(rt.s))
+	if p.distance_to(a.pos) < 1.2:
+		rt.s = float(rt.s) + float(rt.speed) * delta
+		a = along(rt.path, float(rt.s))
+	var dir: Vector2 = a.pos - p
+	var np := _walls.step(p, dir, float(rt.speed) * delta)
+	rt["still"] = float(rt.get("still", 0.0)) + delta if np.distance_to(p) < float(rt.speed) * delta * 0.3 and dir.length() > 1.0 else 0.0
+	if float(rt.still) > 1.5:
+		rt["still"] = 0.0
+		rt.s = float(rt.s) + 1.5
+	e.x = np.x
+	e.z = np.y
+	var face: Vector2 = dir if dir.length() > 0.3 else a.dir
+	if face.length() > 0.01:
+		e.f = atan2(face.x, face.y)
+
+
+func _mistake(text: String) -> void:
+	data.mist = int(data.mist) + 1
+	_log(text)
+	bark("%s_oups" % dialogue_prefix(), 6.0)
+	if int(data.mist) > int(gp.get("max_mistakes", 5)):
+		_log("Trop d'erreurs : la mission est ratée.")
+		finish(false)
+
+
+func _tick_rhythm(st: Dictionary, delta: float) -> void:
+	var b: Dictionary = data.beat
+	var period := float(st.get("period", 0.9))
+	var window := float(st.get("window", 0.32))
+	b.t = float(b.t) + delta
+	while int(b.n) < int(b.k) and float(b.t) > float(int(b.n)) * period + window:
+		b.miss = int(b.miss) + 1
+		b.n = int(b.n) + 1
+	if int(b.n) >= int(b.k):
+		if int(b.hits) >= int(data.need):
+			data.mist = int(data.mist) + int(b.miss) / 4
+			_stage_done()
+		else:
+			_log("Pas assez au rythme.")
+			finish(false)
+
+
+## Phase du prochain temps (0 = loin, 1 = maintenant) pour la jauge.
+func beat_phase() -> float:
+	var st := _stage()
+	var b: Dictionary = data.get("beat", {})
+	if b.is_empty() or int(b.n) >= int(b.k):
+		return 0.0
+	var period := float(st.get("period", 0.9))
+	return clampf(1.0 - (float(int(b.n)) * period - float(b.t)) / period, 0.0, 1.0)
+
+
+func _tick_defend(st: Dictionary) -> void:
+	var rule_leaks := int(st.get("max_leaks", 5))
+	if int(data.leaks) > rule_leaks:
+		_log("Trop de passages : la mission est ratée.")
+		finish(false)
+	elif int(data.hits) >= int(data.need):
+		_stage_done()
+
+
+func _tick_chase(st: Dictionary, delta: float) -> void:
+	var speed := float(st.get("speed", 3.0))
+	var area := _place_area(st)
+	for e in data.ents:
+		if str(e.k) != "runner":
+			continue
+		var p := _ent_xz(e)
+		var near := _nearest_player(p)
+		if near.is_empty() or float(near.d) > FLEE_RANGE:
+			continue
+		var away: Vector2 = (p - near.xz).normalized()
+		_ensure_nav()
+		var np := _walls.step(p, away, speed * delta)
+		if area.size() == 2 and (np - area[0]).length() > float(area[1]):
+			np = _walls.step(p, Vector2(away.y, -away.x), speed * delta)          # au bord de l'aire : on contourne
+		e.x = np.x
+		e.z = np.y
+		e.f = atan2(away.x, away.y)
+	if int(data.count) >= int(data.need):
+		_stage_done()
+
+
+func _place_area(st: Dictionary) -> Array:
+	if not st.has("area"):
+		return []
+	return [_place_xz(st.area), float(st.area.get("r", 40.0))]
+
+
+func _tick_shoot(st: Dictionary, delta: float) -> void:
+	var path: Array = _rt.path
+	_rt.s = float(_rt.s) + float(st.get("speed", 4.0)) * delta
+	var a := along(path, float(_rt.s))
+	var e := _ent(int(_rt.runner))
+	if not e.is_empty():
+		e.x = a.pos.x
+		e.z = a.pos.y
+		e.f = atan2(a.dir.x, a.dir.y)
+	if int(data.hits) >= int(data.need):
+		_stage_done()
+	elif int(data.ammo) <= 0:
+		_log("Plus de munitions.")
+		finish(false)
+
+
+# --- PNJ gênants --------------------------------------------------------------------------------------------------------------------------------
+
+func _tick_pests(st: Dictionary, delta: float) -> void:
+	var specs: Array = st.pests
+	for j in specs.size():
+		var sp: Dictionary = specs[j]
+		_spawn_t[j] = float(_spawn_t.get(j, 5.0)) - delta
+		var alive := 0
+		for e in data.ents:
+			if str(e.k) == "pest" and int(e.get("spec", -1)) == j:
+				alive += 1
+		if float(_spawn_t[j]) <= 0.0 and alive < int(sp.get("max", 2)) and _pest_spawned(j) < int(sp.get("total", 999)):
+			_spawn_t[j] = float(sp.get("every", 10.0))
+			var at: Vector2 = _xz(place_pos(sp.from, false))
+			var e := _add_ent("pest", at, str(sp.get("label", "")), str(sp.get("col", "#e8c820")), {"spec": j, "shp": str(sp.get("shape", ""))})
+			_rt[int(e.id)] = {"spawn": at, "spec": j}
+			_rt["spawned_%d" % j] = _pest_spawned(j) + 1
+	var gone := []
+	for e in data.ents:
+		if str(e.k) != "pest":
+			continue
+		var sp2: Dictionary = specs[int(e.spec)]
+		var p := _ent_xz(e)
+		var goal: Vector2
+		var to_player := str(sp2.get("to", "player")) == "player"
+		var near := _nearest_player(p)
+		if to_player:
+			if near.is_empty():
+				continue
+			goal = near.xz
+		else:
+			goal = _place_xz(sp2.to) if sp2.to is Dictionary else _goal_xz()
+		var dir := goal - p
+		var dist := dir.length()
+		var reach := float(sp2.get("touch", 1.4))
+		_ensure_nav()
+		if dist <= reach and not _walls.crosses(p, goal):          # pas de contact à travers un mur
+			gone.append(int(e.id))
+			_pest_effect(sp2, e)
+			continue
+		_walk(e, goal, float(sp2.get("speed", 2.0)), delta)
+	for id in gone:
+		_remove_ent(id)
+
+
+# --- Vol, formation, largage et poules alliées (mission 30) ----------------------------------------------------------------------------------
+
+## Les oies de la formation : au sol elles suivent le chef (premier joueur humain), en vol elles se rangent en V derrière lui. Positions calculées par le serveur et répliquées (`data.flock`).
+func _make_flock() -> void:
+	var fl: Dictionary = gp.get("flock", {})
+	if fl.is_empty():
+		return
+	var c := _xz(place_pos(fl.at, false))
+	for i in int(fl.get("n", 9)):
+		var a := float(i) * 2.399963
+		var r := 2.0 + 1.1 * sqrt(float(i))
+		var px := c.x + cos(a) * r
+		var pz := c.y + sin(a) * r
+		(data.flock as Array).append({"id": 1000 + i, "x": px, "z": pz, "y": ground_y(Vector3(px, 0.0, pz)), "f": 0.0, "v": i % 3})
+
+
+func _leader() -> Player:
+	var best: Player = null
+	for pl in _players():
+		if not (pl as Player).is_ai and (best == null or (pl as Player).peer_id < best.peer_id):
+			best = pl
+	return best
+
+
+func _tick_flock(delta: float) -> void:
+	var flock: Array = data.flock
+	var leader := _leader()
+	if flock.is_empty() or leader == null:
+		return
+	_ensure_nav()
+	var lp := Vector2(leader.global_position.x, leader.global_position.z)
+	var fwd := Vector2(-sin(leader.facing), -cos(leader.facing))
+	var right := Vector2(-fwd.y, fwd.x)
+	var flying := bool(data.flying)
+	for i in flock.size():
+		var g: Dictionary = flock[i]
+		var p := Vector2(float(g.x), float(g.z))
+		var target: Vector2
+		var ty: float
+		if flying:
+			var row := floorf(float(i) * 0.5) + 1.0
+			var side := -1.0 if i % 2 == 0 else 1.0
+			target = lp - fwd * row * 3.2 + right * side * row * 2.6                      # formation en V, le chef à la pointe
+			ty = float(data.fly_y) + 0.35 * sin(float(data.used) * 1.7 + float(i))
+		else:
+			target = lp - fwd * (2.6 + 1.3 * floorf(float(i) / 3.0)) + right * (float(i % 3) - 1.0) * 1.7
+			ty = ground_y(Vector3(target.x, 0.0, target.y))
+		var d := target - p
+		var step_len := minf(d.length(), (15.0 if flying else 3.8) * delta)
+		var np := p
+		if d.length() > 0.05:
+			np = p + d.normalized() * step_len if flying else _walls.step(p, d, step_len)
+		g.x = np.x
+		g.z = np.y
+		g.y = move_toward(float(g.y), ty, (7.0 if flying else 9.0) * delta)
+		if flying:
+			g.f = atan2(fwd.x, fwd.y)
+		elif (np - p).length() > 0.5 * delta:
+			g.f = atan2(np.x - p.x, np.y - p.y)      # au sol, l'oie regarde où elle va réellement (jamais de pas de côté) ; à l'arrêt (< 0,5 m/s) elle garde son cap
+
+
+# --- Course de tracteurs (mission 11) ---------------------------------------------------------------------------------------------------------
+
+## Heure du jour imposée par la mission (`gameplay.hour` : de `from` à `to` en `span` s de jeu) : la nuit peut tomber pendant la mission.
+func _tick_hour() -> void:
+	if not gp.has("hour"):
+		return
+	var dn = get_parent().get("day_night")
+	if dn == null:
+		return
+	var h: Dictionary = gp.hour
+	dn.running = false
+	dn.hour = fposmod(lerpf(float(h.get("from", 12.0)), float(h.get("to", 12.0)), clampf(float(data.used) / maxf(float(h.get("span", 300.0)), 1.0), 0.0, 1.0)), 24.0)
+
+
+## Rivaux de l'étape (`race: {route, rivals}`) : des tracteurs qui suivent le même parcours que le joueur, partent quand quelqu'un monte dans le tracteur,
+## et dont le rang décide de la médaille. Positions calculées par le serveur et répliquées (`data.rivals`), comme la formation d'oies.
+func _make_rivals(st: Dictionary) -> void:
+	data.rivals = []
+	data.place = 0
+	_race_pts = PackedVector2Array()
+	if not st.has("race"):
+		return
+	var race: Dictionary = st.race
+	for p in race.get("route", []):
+		_race_pts.append(Vector2(float(p[0]), float(p[1])))
+	_race_len = 0.0
+	for i in range(_race_pts.size() - 1):
+		_race_len += _race_pts[i].distance_to(_race_pts[i + 1])
+	var j := 0
+	for r in race.get("rivals", []):
+		(data.rivals as Array).append({"id": 2000 + j, "lab": str(r.get("label", "Rival")), "col": str(r.get("col", "#2e86c1")), "v": float(r.get("speed", 3.4)),
+			"s": float(r.get("s0", 0.0)), "lat": float(r.get("lat", 0.0)), "x": 0.0, "z": 0.0, "f": 0.0, "done": false, "stall_at": float(r.get("stall_at", 2.0)),
+			"stall": float(r.get("stall", 0.0)), "stalled": 0.0, "done_t": 0.0, "gone": false})
+		j += 1
+	data["race_go"] = false
+	data["race_t"] = 0.0
+	_rival_place_all(0.0)
+
+
+func _rival_place_all(_delta: float) -> void:
+	for r in data.rivals:
+		var sm := AmbientLife.sample(_race_pts, float(r.s))
+		var pos: Vector2 = sm[0]
+		var dir: Vector2 = sm[1]
+		var normal := Vector2(-dir.y, dir.x)
+		pos += normal * float(r.lat)
+		r.x = pos.x
+		r.z = pos.y
+		r.f = atan2(dir.x, dir.y)
+
+
+func _tick_rivals(st: Dictionary, delta: float) -> void:
+	var rivals: Array = data.rivals
+	if rivals.is_empty() or not st.has("race"):
+		return
+	if int(data.driver) != 0 or bool(data.get("race_go", false)):
+		data["race_go"] = true            # le départ est donné dès que quelqu'un monte dans le tracteur
+		data["race_t"] = float(data.get("race_t", 0.0)) + delta
+	else:
+		return
+	for r in rivals:
+		if bool(r.done):
+			r.done_t = float(r.done_t) + delta
+			if float(r.done_t) > 3.0 and not bool(r.gone):
+				r.gone = true               # le rival quitte la piste après la ligne : il ne doit pas barrer l'arrivée aux suivants
+			continue
+		var v := float(r.v)
+		var frac := float(r.s) / maxf(_race_len, 1.0)
+		if float(r.stall) > 0.0 and frac >= float(r.stall_at) and float(r.stalled) < float(r.stall):
+			r.stalled = float(r.stalled) + delta          # le turbo à purin cale : le tracteur s'arrête un moment (clin d'œil de la mission)
+			continue
+		v *= 1.0 + 0.08 * sin(float(data.used) * 0.7 + float(r.id))
+		v *= clampf(float(data.get("race_t", 0.0)) / 3.0, 0.2, 1.0)      # démarrage progressif
+		r.s = minf(float(r.s) + v * delta, _race_len)
+		if float(r.s) >= _race_len:
+			r.done = true
+			_log("%s a franchi la ligne !" % str(r.lab))
+	_rival_place_all(delta)
+	var place := _race_place()
+	if place != int(data.place):
+		data.place = place
+		_dirty = true
+	_dirty = true
+
+
+## Rang du joueur : 1 + le nombre de rivaux plus avancés sur le parcours (ou déjà arrivés).
+func _race_place() -> int:
+	var rivals: Array = data.rivals
+	if rivals.is_empty() or _race_pts.size() < 2:
+		return 0
+	var mine := 0.0
+	var drv := _driver_node()
+	if drv != null:
+		mine = AmbientLife.nearest_s(_race_pts, Vector2(drv.global_position.x, drv.global_position.z)).x
+	if int(data.points_done) >= (_stage().get("points", []) as Array).size():
+		mine = _race_len
+	var ahead := 0
+	for r in rivals:
+		if bool(r.done) or float(r.s) > mine + 1.5:
+			ahead += 1
+	return 1 + ahead
+
+
+func _driver_node() -> Node3D:
+	if int(data.driver) != 0 and _players_root != null:
+		var n := _players_root.get_node_or_null(str(int(data.driver)))
+		if n != null:
+			return n
+	return van
+
+
+func _refresh_rivals(delta: float) -> void:
+	var seen := {}
+	for r in data.get("rivals", []):
+		var id := int(r.id)
+		seen[id] = true
+		var n: Node3D = _rival_nodes.get(id)
+		var target := Vector3(float(r.x), ground_y(Vector3(float(r.x), 0.0, float(r.z))), float(r.z))
+		if n == null:
+			n = _make_rival_node(r)
+			n.position = target
+			_ents_root.add_child(n)
+			_rival_nodes[id] = n
+		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
+		n.position = n.position.lerp(target, k) if n.position.distance_to(target) < 20.0 else target
+		n.rotation.y = lerp_angle(n.rotation.y, float(r.f) + PI, k)        # le tracteur a l'avant en -Z
+		n.visible = not bool(r.get("gone", false))
+		if n is AnimatableBody3D:
+			(n as AnimatableBody3D).collision_layer = 0 if bool(r.get("gone", false)) else 1
+	for id in _rival_nodes.keys():
+		if not seen.has(id):
+			(_rival_nodes[id] as Node3D).queue_free()
+			_rival_nodes.erase(id)
+
+
+## Tracteur rival : même carrosserie que celui du joueur (sans physique de véhicule), fanion et nom à la couleur du pilote. Sur le serveur le nœud est un corps cinématique
+## (le tracteur du joueur le heurte au lieu de le traverser).
+func _make_rival_node(r: Dictionary) -> Node3D:
+	var root: Node3D = AnimatableBody3D.new() if is_server() else Node3D.new()      # le serveur : le nœud lui-même est le corps cinématique (un corps enfant ne suivrait pas)
+	root.name = "Rival_%d" % int(r.id)
+	var tc := TractorCar.new()
+	tc._build_visual()
+	var vis: Node3D = tc.visual
+	tc.remove_child(vis)
+	tc.free()
+	root.add_child(vis)
+	var col := Color.html(str(r.col))
+	var kit := PropKit.new()
+	kit.add_box(Vector3(1.5, 0.12, 1.6), Vector3(0, 2.68, 0.6), col)                      # toit de la couleur du pilote
+	kit.add_box(Vector3(0.04, 0.9, 0.04), Vector3(0, 3.1, 0.2), Color(0.2, 0.2, 0.22))
+	kit.add_box(Vector3(0.5, 0.32, 0.03), Vector3(0.27, 3.4, 0.2), col)                     # fanion
+	root.add_child(kit.build())
+	if is_server():
+		(root as AnimatableBody3D).sync_to_physics = false      # déplacé à chaque image par `_refresh_rivals` (synchroniser avec la physique figeait la collision au point de départ)
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(2.3, 1.7, 3.6)
+		cs.shape = box
+		cs.position = Vector3(0, 0.95, 0)
+		root.add_child(cs)
+	return root
+
+
+# --- Lanternes allumées (mission 13) ---------------------------------------------------------------------------------------------------------
+
+## Une lanterne allumée par entrée de `data.lamps` : verre chaud, lumière qui monte en deux temps (éclair d'allumage puis flamme qui vacille) et gerbe d'étincelles.
+func _refresh_lamps(_delta: float) -> void:
+	var now := float(data.get("used", 0.0))
+	for l in data.get("lamps", []):
+		var id := int(l.id)
+		var n: Node3D = _lamp_nodes.get(id)
+		if n == null:
+			n = Node3D.new()
+			n.name = "Lanterne_%d" % id
+			n.position = Vector3(float(l.x), ground_y(Vector3(float(l.x), 0.0, float(l.z))), float(l.z))
+			var lv := PropKit.lantern(true).build()
+			lv.scale = Vector3.ONE * 1.6
+			n.add_child(lv)
+			var light := OmniLight3D.new()
+			light.name = "Lumiere"
+			light.position = Vector3(0, 2.5, 0)          # à hauteur du verre (la lanterne mesure ~2,6 m) : elle éclaire le sol tout autour
+			light.light_color = Color(1.0, 0.78, 0.42)
+			light.omni_range = 34.0                      # lanternes dans les champs, loin des maisons : elles doivent vraiment éclairer la nuit
+			light.omni_attenuation = 1.1
+			light.shadow_enabled = false
+			light.light_energy = 0.0
+			n.add_child(light)
+			var halo := MeshInstance3D.new()             # halo chaud autour du verre, visible de loin
+			halo.name = "Halo"
+			var hs := SphereMesh.new()
+			hs.radius = 0.75
+			hs.height = 1.5
+			var hm := StandardMaterial3D.new()
+			hm.albedo_color = Color(1.0, 0.8, 0.42, 0.3)
+			hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			hm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			hs.material = hm
+			halo.mesh = hs
+			halo.position = Vector3(0, 2.45, 0)
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.add_child(halo)
+			var sparks := CPUParticles3D.new()               # étincelles de l'allumage
+			sparks.name = "Etincelles"
+			sparks.position = Vector3(0, 1.55, 0)
+			sparks.one_shot = true
+			sparks.amount = 16
+			sparks.lifetime = 1.1
+			sparks.explosiveness = 0.9
+			sparks.direction = Vector3.UP
+			sparks.spread = 70.0
+			sparks.initial_velocity_min = 1.0
+			sparks.initial_velocity_max = 2.4
+			sparks.gravity = Vector3(0, -1.6, 0)
+			sparks.scale_amount_min = 0.5
+			sparks.scale_amount_max = 1.0
+			var sm := QuadMesh.new()
+			sm.size = Vector2(0.06, 0.06)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(1.0, 0.82, 0.4)
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			sm.material = mat
+			sparks.mesh = sm
+			n.add_child(sparks)
+			_ents_root.add_child(n)
+			_lamp_nodes[id] = n
+			sparks.emitting = true
+		var age := maxf(now - float(l.t0), 0.0)
+		var t := Time.get_ticks_msec() / 1000.0
+		var ramp := smoothstep(0.0, 1.2, age)                                   # la flamme prend
+		var flash := 2.8 * exp(-age * 2.4) if age < 2.5 else 0.0                # éclair d'allumage, qui retombe
+		var flicker := 1.0 + 0.07 * sin(t * 9.0 + float(id)) + 0.04 * sin(t * 23.0 + float(id) * 2.0)
+		(n.get_node("Lumiere") as OmniLight3D).light_energy = (8.5 * ramp + flash * 3.0) * flicker
+		var halo_n := n.get_node_or_null("Halo") as Node3D
+		if halo_n != null:
+			halo_n.scale = Vector3.ONE * (0.4 + 0.6 * ramp) * (1.0 + 0.05 * sin(t * 7.0 + float(id)))
+
+
+# --- Le tir de slip (mission 14) : la victime gémit, saute sur place, et un gros plan accompagne le tirage ----------------------------------------
+
+## Victime blessée : poings serrés, tremblante, petits bonds qui retombent, gémissement toutes les ~3 s tant qu'on est à portée ; le gros plan se joue une fois chez le farceur.
+func _hurt_victim(e: Dictionary, n: Node3D) -> void:
+	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
+	var model = n.get_meta("model", null)
+	if model != null:
+		(model as CharacterModel).pose_override = {"speed": 0.0, "mood": "clench", "tremble": 1.0}
+	n.position.y += absf(sin(age * 7.5)) * 0.45 * exp(-age * 1.1) + 0.04 * absf(sin(age * 14.0))          # bonds qui s'éteignent, puis frémissement
+	var id := int(e.id)
+	var cycle := int(age / 3.1)
+	if cycle != int(_groan_cycle.get(id, -1)):
+		_groan_cycle[id] = cycle
+		var me := _local_player_node()
+		if me != null and me.global_position.distance_to(n.global_position) < 32.0 and DisplayServer.get_name() != "headless":
+			Sfx.play_at("groan", n.global_position + Vector3(0, 1.7, 0), 0.0, randf_range(0.9, 1.12))
+		if cycle == 0 and int(e.get("by", 0)) == local_peer() and DisplayServer.get_name() != "headless":
+			_closeup(n)
+
+
+## Personne photographiée (m18) : immobile, un petit saut de joie et un éclair de flash. Personne interrogée (m20) : elle répond en gesticulant quelques secondes.
+func _posed_model(e: Dictionary, n: Node3D) -> void:
+	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
+	var model = n.get_meta("model", null)
+	if model != null:
+		(model as CharacterModel).pose_override = {"speed": 0.0}
+		if not bool(e.get("photo", false)):
+			(model as CharacterModel).talk = 1.0 if age < 3.5 else 0.0
+	if not bool(e.get("photo", false)):
+		return
+	n.position.y += absf(sin(age * 6.0)) * 0.22 * exp(-age * 1.6)
+	var fl := n.get_node_or_null("Flash") as OmniLight3D
+	if fl == null:
+		fl = OmniLight3D.new()
+		fl.name = "Flash"
+		fl.position = Vector3(0, 1.6, -1.2)
+		fl.omni_range = 7.0
+		n.add_child(fl)
+	fl.light_energy = 6.0 * exp(-age * 7.0)
+
+
+## La fronde géante : deux tilleuls, deux élastiques roses et, en guise de poche, le soutien-gorge de la Cindy qui tient une pastèque. Avant = +Z (le tir part vers +Z).
+func _sling_model() -> Node3D:
+	var k := PropKit.new()
+	var pink := Color(1.0, 0.56, 0.69)
+	for sx in [-2.2, 2.2]:
+		k.add_cyl(0.26, 0.34, 4.0, Vector3(sx, 2.0, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 8)
+		k.add_sphere(1.5, Vector3(sx, 4.8, 0), Color(0.32, 0.62, 0.3), Vector3(1.0, 0.85, 1.0), 8)
+		k.add_sphere(1.0, Vector3(sx * 1.08, 5.5, 0.2), Color(0.38, 0.7, 0.33), Vector3.ONE, 7)
+		k.add_box(Vector3(0.5, 0.12, 0.5), Vector3(sx, 3.6, 0), Color(0.3, 0.3, 0.32))              # fixation de l'élastique
+	# Élastiques tendus vers la poche (reculée en -Z) ; poche = bonnets + bretelles du soutien-gorge.
+	for sx in [-1.0, 1.0]:
+		var a := Vector3(sx * 2.2, 3.6, 0.0)
+		var b := Vector3(sx * 0.55, 2.0, -1.5)
+		k.add_box(Vector3(0.1, 0.1, a.distance_to(b)), (a + b) * 0.5, pink.darkened(0.1), Basis.looking_at((b - a).normalized(), Vector3.UP).get_euler())
+	for sx in [-0.38, 0.38]:
+		k.add_sphere(0.45, Vector3(sx, 1.9, -1.5), pink, Vector3(1.0, 0.9, 0.7), 9)
+		k.add_box(Vector3(0.05, 0.9, 0.05), Vector3(sx * 1.45, 2.4, -1.5), pink.darkened(0.2), Vector3(0, 0, sx * 0.9))
+	k.add_box(Vector3(0.5, 0.12, 0.05), Vector3(0, 1.9, -1.55), pink.darkened(0.1))
+	var node := k.build()
+	node.name = "Fronde"
+	var melon := PropKit.new()
+	melon.add_sphere(0.42, Vector3.ZERO, Color(0.2, 0.62, 0.28), Vector3(1.0, 0.9, 1.1), 10)
+	for ang in [0.0, 1.05, 2.1]:
+		melon.add_box(Vector3(0.05, 0.8, 0.84), Vector3.ZERO, Color(0.08, 0.36, 0.14), Vector3(0, ang, 0))
+	var mn := melon.build()
+	mn.name = "Pasteque"
+	mn.position = Vector3(0, 2.2, -1.45)
+	node.add_child(mn)
+	return node
+
+
+var _shot_seen := 0
+
+## Tir de pastèque : elle quitte la poche, vole en arc vers la voiture (1 s), éclate en rose si elle touche ; la poche se recharge ensuite.
+func _refresh_shot() -> void:
+	var sh: Dictionary = data.get("shot", {})
+	if sh.is_empty() or int(sh.n) == _shot_seen:
+		return
+	_shot_seen = int(sh.n)
+	var sling: Node3D = null
+	for e in data.ents:
+		if str(e.k) == "sling":
+			sling = _ent_nodes.get(int(e.id))
+	if sling == null or _ents_root == null:
+		return
+	var melon := sling.get_node_or_null("Fronde/Pasteque") as Node3D
+	var from := sling.to_global(Vector3(0, 2.2, -1.45))
+	var to := Vector3(float(sh.x), ground_y(Vector3(float(sh.x), 0, float(sh.z))) + 0.9, float(sh.z))
+	if melon != null:
+		melon.visible = false
+	var ball := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.42
+	sm.height = 0.84
+	ball.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.2, 0.62, 0.28)
+	ball.material_override = mat
+	get_parent().add_child(ball)
+	ball.global_position = from
+	var tw := ball.create_tween()
+	tw.tween_method(func(u: float):
+		if is_instance_valid(ball):
+			ball.global_position = from.lerp(to, u) + Vector3(0, sin(u * PI) * 6.0, 0), 0.0, 1.0, 1.0)
+	tw.tween_callback(func():
+		if bool(sh.get("hit", false)) and is_instance_valid(ball):
+			var splash := MeshInstance3D.new()
+			var ss := SphereMesh.new()
+			ss.radius = 1.1
+			ss.height = 1.2
+			splash.mesh = ss
+			var sm2 := StandardMaterial3D.new()
+			sm2.albedo_color = Color(1.0, 0.35, 0.5)
+			sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			splash.material_override = sm2
+			get_parent().add_child(splash)
+			splash.global_position = to
+			var tw2 := splash.create_tween()
+			tw2.tween_property(splash, "scale", Vector3(1.8, 0.2, 1.8), 0.5)
+			tw2.tween_callback(splash.queue_free)
+			Sfx.say_onoma("SPLASH !", to + Vector3(0, 1.5, 0), "good")
+		if is_instance_valid(ball):
+			ball.queue_free()
+		if is_instance_valid(melon):
+			melon.visible = true)
+
+
+var _insp_seen := 0
+
+## Examen d'indice (m20) : pose « inspect » (loupe, buste penché, lunettes relevées) pendant 2,4 s chez celui qui examine, et gros plan pour lui seul.
+func _refresh_inspect() -> void:
+	var ins: Dictionary = data.get("insp", {})
+	if ins.is_empty():
+		return
+	var a := actor(int(ins.p))
+	var model = a.get("model") if a != null else null
+	if model == null:
+		return
+	var age := float(data.used) - float(ins.t)
+	var cm := model as CharacterModel
+	if age >= 0.0 and age < 2.4:
+		cm.pose_override = {"mood": "inspect"}
+	elif str(cm.pose_override.get("mood", "")) == "inspect":
+		cm.pose_override = {}
+	if int(ins.n) != _insp_seen:
+		_insp_seen = int(ins.n)
+		if int(ins.p) == local_peer() and DisplayServer.get_name() != "headless":
+			_inspect_closeup(a, Vector3(float(ins.x), 0.0, float(ins.z)))
+
+
+func _inspect_closeup(who: Node3D, clue: Vector3) -> void:
+	var prev := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 46.0
+	get_parent().add_child(cam)
+	var dir := Vector3(clue.x - who.global_position.x, 0.0, clue.z - who.global_position.z)
+	dir = dir.normalized() if dir.length() > 0.1 else Vector3(0, 0, -1)
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var look := who.global_position + Vector3(0, 1.25, 0)
+	cam.global_position = who.global_position + dir * 3.4 + side * 1.2 + Vector3(0, 1.5, 0)
+	cam.look_at(look)
+	cam.make_current()
+	var solo := Net.mode == Net.Mode.SOLO
+	if solo:
+		Engine.time_scale = 0.5
+	var tw := cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.set_parallel(true)
+	tw.tween_property(cam, "global_position", who.global_position + dir * 2.0 + side * 0.7 + Vector3(0, 1.45, 0), 1.2)
+	tw.tween_property(cam, "fov", 36.0, 1.2)
+	Sfx.say_onoma("HMMM…", who.global_position + Vector3(0, 2.3, 0), "soft")
+	await get_tree().create_timer(1.7, true, false, true).timeout
+	if solo:
+		Engine.time_scale = 1.0
+	if is_instance_valid(prev):
+		prev.make_current()
+	cam.queue_free()
+
+
+func _local_player_node() -> Node3D:
+	if _players_root == null:
+		return null
+	return _players_root.get_node_or_null(str(local_peer())) as Node3D
+
+
+## Gros plan du tirage : la caméra se pose près de la victime et s'approche (1,6 s), au ralenti en solo, puis rend la main au joueur.
+func _closeup(victim: Node3D) -> void:
+	var prev := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 48.0
+	get_parent().add_child(cam)
+	var side := Vector3(1.0, 0.0, 0.7).normalized()
+	var look := victim.global_position + Vector3(0, 1.25, 0)
+	cam.global_position = victim.global_position + side * 3.6 + Vector3(0, 1.55, 0)
+	cam.look_at(look)
+	cam.make_current()
+	var solo := Net.mode == Net.Mode.SOLO
+	if solo:
+		Engine.time_scale = 0.4
+	var tw := cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.set_parallel(true)
+	tw.tween_property(cam, "global_position", victim.global_position + side * 2.1 + Vector3(0, 1.4, 0), 1.6)
+	tw.tween_property(cam, "fov", 38.0, 1.6)
+	Sfx.say_onoma("OUILLE !", victim.global_position + Vector3(0, 2.3, 0), "loud")
+	await get_tree().create_timer(2.3, true, false, true).timeout
+	if solo:
+		Engine.time_scale = 1.0
+	if is_instance_valid(prev):
+		prev.make_current()
+	cam.queue_free()
+
+
+## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
+func _begin_flight(st: Dictionary) -> void:
+	var from := _goal_xz()
+	data.fly_y = ground_y(Vector3(from.x, 0.0, from.y)) + float(st.get("alt", 22.0))
+	var h := _xz(place_pos(st.heading_to, false)) - from
+	data.fly_face = atan2(-h.x, -h.y)
+	data.flying = true
+	for pl in _players():
+		if not (pl as Player).is_ai:
+			(pl as Player).facing = float(data.fly_face)
+	_apply_flight()
+	_log("Décollage en formation de guerre aérienne !")
+	bark("%s_decollage" % dialogue_prefix(), 0.0)
+	_mark()
+
+
+func _end_flight() -> void:
+	if not bool(data.get("flying", false)):
+		return
+	data.flying = false
+	var leader := _leader()
+	for pl in _players():
+		if (pl as Player).is_ai and leader != null:
+			pl.global_position = leader.global_position + Vector3(2.0, 0.0, 2.0)
+	_apply_flight()
+	_mark()
+
+
+## Sur tous les pairs : les joueurs humains volent quand `data.flying` ; les compagnons IA disparaissent pendant le vol (la formation les remplace).
+func _apply_flight() -> void:
+	if data.is_empty() or _players_root == null:
+		return
+	var flying := bool(data.get("flying", false))
+	for pl in _players():
+		var p := pl as Player
+		if p.is_ai:
+			p.visible = not flying
+		else:
+			if flying and not p.flying:
+				p.facing = float(data.get("fly_face", p.facing))
+			p.flying = flying
+			p.fly_y = float(data.get("fly_y", 0.0))
+
+
+func _tick_takeoff(_st: Dictionary) -> void:
+	if not bool(data.flying):
+		return
+	for pl in _players():
+		if not (pl as Player).is_ai and pl.global_position.y < float(data.fly_y) - 1.5:
+			return
+	_stage_done()
+
+
+## Une salve : une fiente du chef et une de chaque oie de la formation, qui tombent (gravité) sur ce qu'elles survolent.
+func _interact_bombing(st: Dictionary, peer: int) -> void:
+	var a := actor(peer)
+	if a == null or not bool(data.flying) or int(data.salvos) <= 0 or float(_rt.get("cool", 0.0)) > 0.0:
+		return
+	data.salvos = int(data.salvos) - 1
+	_rt["cool"] = float(st.get("cooldown", 0.9))
+	_spawn_drop(Vector2(a.global_position.x, a.global_position.z), a.global_position.y)
+	for g in data.flock:
+		_spawn_drop(Vector2(float(g.x), float(g.z)), float(g.y))
+	bark("%s_largage" % dialogue_prefix(), 6.0)
+	_mark()
+
+
+func _spawn_drop(xz: Vector2, y: float) -> void:
+	_add_ent("drop", xz, "", "#a6d608", {"y": y, "vy": 0.0})
+
+
+func _tick_bombing(st: Dictionary, delta: float) -> void:
+	_rt["cool"] = maxf(float(_rt.get("cool", 0.0)) - delta, 0.0)
+	if st.has("allies"):
+		_tick_allies(st, delta)
+	var c := _goal_xz()
+	var tg: Dictionary = st.target
+	var half := Vector2(float(tg.get("w", 24.0)) * 0.5, float(tg.get("d", 16.0)) * 0.5)
+	var yaw := deg_to_rad(float(tg.get("yaw", 0.0)))
+	var gone := []
+	var airborne := 0
+	for e in data.ents:
+		match str(e.k):
+			"drop":
+				e.vy = float(e.vy) - GRAVITY * delta
+				e.y = float(e.y) + float(e.vy) * delta
+				if float(e.y) <= ground_y(Vector3(float(e.x), 0.0, float(e.z))):
+					gone.append(int(e.id))
+					var local := (_ent_xz(e) - c).rotated(yaw)
+					if absf(local.x) <= half.x and absf(local.y) <= half.y:
+						data.hits = int(data.hits) + 1
+					else:
+						var sp := _add_ent("splat", _ent_xz(e), "", "#a6d608")
+						_rt["splat_%d" % int(sp.id)] = 5.0
+				else:
+					airborne += 1
+			"splat":
+				var key := "splat_%d" % int(e.id)
+				_rt[key] = float(_rt.get(key, 5.0)) - delta
+				if float(_rt[key]) <= 0.0:
+					gone.append(int(e.id))
+	for id in gone:
+		_remove_ent(id)
+	var was := float(data.melt)
+	data.melt = clampf(float(data.hits) / float(maxi(int(data.need), 1)), 0.0, 1.0)
+	if floorf(float(data.melt) * 4.0) > floorf(was * 4.0):
+		_log("L'usine se met à couler… %d %%" % int(float(data.melt) * 100.0))
+	if int(data.hits) >= int(data.need):
+		_stage_done()
+	elif int(data.salvos) <= 0 and airborne == 0:
+		_log("Plus de fientes : l'usine tient encore debout.")
+		finish(false)
+
+
+## Poules alliées : elles partent de leur poulailler, contournent les murs et vont picorer le ruban de l'inauguration ; chacune qui arrive ajoute `bonus` impact(s) à l'assaut.
+func _tick_allies(st: Dictionary, delta: float) -> void:
+	var specs: Array = st.allies
+	for j in specs.size():
+		var sp: Dictionary = specs[j]
+		var tk := "ally_t_%d" % j
+		_rt[tk] = float(_rt.get(tk, float(sp.get("first", 3.0)))) - delta
+		var nk := "ally_n_%d" % j
+		if float(_rt[tk]) <= 0.0 and int(_rt.get(nk, 0)) < int(sp.get("total", 4)):
+			_rt[tk] = float(sp.get("every", 8.0))
+			_rt[nk] = int(_rt.get(nk, 0)) + 1
+			var at := _xz(place_pos(sp.from, false))
+			var e := _add_ent("ally", at, str(sp.get("label", "Poule alliée")), str(sp.get("col", "#f4f0e6")), {"spec": j, "shp": "poule"})
+			_rt[int(e.id)] = {"spec": j}
+	var arrived := []
+	for e in data.ents:
+		if str(e.k) != "ally":
+			continue
+		var sp2: Dictionary = specs[int(e.spec)]
+		var goal := _place_xz(sp2.to)
+		_ensure_nav()
+		_walk(e, goal, float(sp2.get("speed", 3.6)), delta)
+		if _ent_xz(e).distance_to(goal) < 2.5:
+			arrived.append(int(e.id))
+			data.hits = int(data.hits) + int(sp2.get("bonus", 1))
+			_log(str(sp2.get("arrive_text", "Une poule alliée picore le ruban : +%d !" % int(sp2.get("bonus", 1)))))
+	for id in arrived:
+		_remove_ent(id)
+
+
+# --- Murs et navigation des PNJ ---------------------------------------------------------------------------------------------------------------
+
+func _ensure_nav() -> void:
+	if _walls == null:
+		_walls = WallGrid.from_city()
+		_walls.probe = _occupied
+		_nav = load("res://scripts/ai/road_nav.gd").load_default()
+
+
+## Un obstacle physique du monde (calque 1 : bâtiments, clôtures, décors) occupe-t-il ce point à hauteur de corps ? Les joueurs et le véhicule ne comptent pas.
+func _occupied(p: Vector2) -> bool:
+	var w := get_parent() as Node3D
+	if w == null:
+		return false
+	var q := PhysicsShapeQueryParameters3D.new()
+	if _probe_shape == null:
+		_probe_shape = SphereShape3D.new()
+		_probe_shape.radius = 0.35
+	q.shape = _probe_shape
+	q.transform = Transform3D(Basis(), Vector3(p.x, ground_y(Vector3(p.x, 0.0, p.y)) + 0.95, p.y))
+	q.collision_mask = 1
+	var skip: Array[RID] = []
+	for pl in _players():
+		skip.append((pl as CollisionObject3D).get_rid())
+	if van != null:
+		skip.append(van.get_rid())
+	q.exclude = skip
+	return not w.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Points à suivre de a à b (sans a) : tout droit si aucun mur ne coupe ; sinon par les rues si le détour est raisonnable (≤ 2,5 fois + 25 m), sinon par une grille locale autour des bâtiments.
+func _legs(a: Vector2, b: Vector2) -> Array:
+	_ensure_nav()
+	if not _walls.crosses(a, b):
+		return [b]
+	var direct := a.distance_to(b)
+	var pth: PackedVector2Array = _nav.find_path(a, b)
+	var total := 0.0
+	for i in range(pth.size() - 1):
+		total += pth[i].distance_to(pth[i + 1])
+	if total <= 2.5 * direct + 25.0:
+		var out := []
+		for i in range(1, pth.size()):
+			out.append(pth[i])
+		return out
+	var gp := _walls.grid_path(a, b)
+	if gp.size() < 2:
+		gp = _walls.grid_path(a, b, 70.0)
+	var out2 := []
+	for i in range(1, gp.size()):
+		out2.append(gp[i])
+	return out2 if not out2.is_empty() else [b]
+
+
+## Un PNJ marche vers `goal` en contournant les bâtiments : itinéraire par les rues recalculé toutes les secondes (le joueur bouge), et jamais un pas dans un mur.
+func _walk(e: Dictionary, goal: Vector2, speed: float, delta: float) -> void:
+	var rt: Dictionary = _rt.get(int(e.id), {})
+	var p := _ent_xz(e)
+	rt["replan"] = float(rt.get("replan", 0.0)) - delta
+	if float(rt.replan) <= 0.0 or (rt.get("goal", Vector2(INF, INF)) as Vector2).distance_to(goal) > 6.0:
+		rt["replan"] = 1.0
+		rt["goal"] = goal
+		rt["path"] = [p] + _legs(p, goal)
+		rt["pi"] = 1
+	var path: Array = rt.path
+	var pi := int(rt.pi)
+	while pi < path.size() - 1 and (p.distance_to(path[pi]) < 1.2 or _walls.blocked(path[pi])):          # point atteint, ou pris dans un mur (collision plus large que le contour) : on passe au suivant
+		pi += 1
+	rt["pi"] = pi
+	_rt[int(e.id)] = rt
+	var tgt: Vector2 = path[mini(pi, path.size() - 1)]
+	var dir := tgt - p
+	var np := _walls.step(p, dir, speed * delta, float(rt.get("side", 0.0)))
+	if _walls.last_side != 0.0:                        # il longe un mur : il garde ce côté 2 s (jusqu'au bout du bâtiment)
+		rt["side"] = _walls.last_side
+		rt["side_t"] = 2.0
+	else:
+		rt["side_t"] = float(rt.get("side_t", 0.0)) - delta
+		if float(rt.side_t) <= 0.0:
+			rt["side"] = 0.0
+	# Coincé contre un mur plus d'une seconde et demie : on saute le point visé et on recalcule l'itinéraire.
+	rt["still"] = float(rt.get("still", 0.0)) + delta if np.distance_to(p) < speed * delta * 0.3 and dir.length() > 1.0 else 0.0
+	if float(rt.still) > 1.5:
+		rt["still"] = 0.0
+		rt["pi"] = mini(pi + 1, path.size() - 1)
+		rt["replan"] = 0.0
+	e.x = np.x
+	e.z = np.y
+	if dir.length() > 0.01:
+		e.f = atan2(dir.x, dir.y)
+
+
+func _pest_spawned(j: int) -> int:
+	return int(_rt.get("spawned_%d" % j, 0))
+
+
+func _pest_effect(sp: Dictionary, e: Dictionary) -> void:
+	match str(sp.get("effect", "mistake")):
+		"leak":
+			data.leaks = int(data.leaks) + 1
+			_log(str(sp.get("leak_text", "%s est passé !" % str(e.lab))))
+		"alert":
+			data.alert = minf(float(data.alert) + 45.0, 100.0)
+			_log(str(sp.get("hit_text", "%s vous a repéré !" % str(e.lab))))
+		_:
+			_mistake(str(sp.get("hit_text", "%s a frappé !" % str(e.lab))))
+
+
+# --- Interaction ------------------------------------------------------------------------------------------------------------------------------
+
+func _pest_near(pos: Vector3, reach: float) -> int:
+	var best := -1
+	var bd := reach
+	for e in data.ents:
+		if str(e.k) != "pest":
+			continue
+		var sp: Dictionary = _stage().pests[int(e.spec)]
+		if not bool(sp.get("repel", true)):
+			continue
+		var d := Vector2(pos.x, pos.z).distance_to(_ent_xz(e))
+		if d < bd:
+			bd = d
+			best = int(e.id)
+	return best
+
+
+func _item_near(pos: Vector3) -> int:
+	var best := -1
+	var bd := REACH
+	var carried: Array = (data.carry as Dictionary).values()
+	for e in data.ents:
+		if not (str(e.k) in ["item", "npc"]) or str(e.st) != "on" or carried.has(int(e.id)):
+			continue
+		var d := Vector2(pos.x, pos.z).distance_to(_ent_xz(e))
+		if d < bd:
+			bd = d
+			best = int(e.id)
+	return best
+
+
+func _pest_reach() -> float:
+	return float(_stage().get("repel_reach", REACH + 0.6))
+
+
+func _on_interact(peer: int) -> void:
+	var a := actor(peer)
+	if a == null or data.is_empty():
+		return
+	var st := _stage()
+	var pos := a.global_position
+	var pid := _pest_near(pos, _pest_reach()) if st.has("pests") or str(st.kind) == "defend" else -1
+	if pid >= 0:
+		var pe := _ent(pid)
+		var sp: Dictionary = st.pests[int(pe.spec)]
+		data.hits = int(data.hits) + 1
+		if str(st.kind) != "defend":
+			pass
+		_log(str(sp.get("repel_text", "%s repoussé !" % str(pe.lab))))
+		data["tail_t"] = float(data.used)           # Marguerite lève la queue
+		bark("%s_repel" % dialogue_prefix(), 8.0)
+		_remove_ent(pid)
+		_mark()
+		return
+	if van != null and bool(st.get("drive", false)):
+		if int(data.driver) == peer:
+			_exit_vehicle(peer)
+			return
+		if int(data.driver) == 0 and _near_vehicle(pos):
+			_enter_vehicle(peer)
+			return
+	match str(st.kind):
+		"collect", "stealth":
+			_interact_collect(peer, pos, st)
+		"rhythm":
+			_interact_rhythm(st)
+		"chase":
+			var r := _runner_near(pos)
+			if r >= 0:
+				var re := _ent(r)
+				data.count = int(data.count) + 1
+				_log(str(st.get("catch_text", "%s attrapé !" % str(re.lab))))
+				bark("%s_catch" % dialogue_prefix(), 6.0)
+				_remove_ent(r)
+				_mark()
+		"shoot":
+			_interact_shoot(st, pos)
+		"takeoff":
+			if _any_near(_goal_xz(), float(st.get("radius", 5.0))) and not bool(data.flying):
+				_begin_flight(st)
+		"bombing":
+			_interact_bombing(st, peer)
+
+
+func _near_vehicle(pos: Vector3) -> bool:
+	return van != null and Vector2(pos.x, pos.z).distance_to(Vector2(van.global_position.x, van.global_position.z)) <= BOARD_REACH
+
+
+func _enter_vehicle(peer: int) -> void:
+	data.driver = peer
+	van.driver = peer
+	van.controller = peer
+	_log("%s monte dans le tracteur." % actor_name(peer))
+	_mark()
+
+
+func _exit_vehicle(peer: int) -> void:
+	var player := actor(peer)
+	var spot := van.global_position - van.global_transform.basis.x * 2.6
+	var world := get_parent()
+	if world.has_method("find_free_spawn"):
+		spot = world.find_free_spawn(spot)
+	data.driver = 0
+	van.driver = 0
+	van.controller = 0
+	if player != null:
+		player.global_position = spot
+		player.velocity = Vector3.ZERO
+	_mark()
+
+
+func _eject_driver() -> void:
+	if van != null and not data.is_empty() and int(data.get("driver", 0)) != 0:
+		_exit_vehicle(int(data.driver))
+
+
+func on_player_left(peer: int) -> void:
+	if is_server() and van != null and not data.is_empty() and int(data.get("driver", 0)) == peer:
+		data.driver = 0
+		van.driver = 0
+		van.controller = 0
+		_mark()
+
+
+func actor_name(peer: int) -> String:
+	var a := actor(peer)
+	return str(a.get("display_name")) if a != null and a.get("display_name") != null else "Quelqu'un"
+
+
+func _runner_near(pos: Vector3) -> int:
+	var best := -1
+	var bd := REACH + 0.6
+	for e in data.ents:
+		if str(e.k) != "runner":
+			continue
+		var d := Vector2(pos.x, pos.z).distance_to(_ent_xz(e))
+		if d < bd:
+			bd = d
+			best = int(e.id)
+	return best
+
+
+func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
+	var carry: Dictionary = data.carry
+	if st.has("deliver"):
+		if carry.has(peer):
+			if Vector2(pos.x, pos.z).distance_to(_goal_xz()) <= REACH + 1.4:
+				var id: int = carry[peer]
+				carry.erase(peer)
+				_remove_ent(id)
+				data.count = int(data.count) + 1
+				_log("%s livré (%d/%d)." % [str(st.deliver.get("what", "Objet")), int(data.count), int(data.need)])
+				_mark()
+			return
+		var it := _item_near(pos)
+		if it >= 0:
+			carry[peer] = it
+			(_ent(it) as Dictionary).st = "held"
+			_mark()
+		return
+	var it2 := _item_near(pos)
+	if it2 >= 0:
+		var e := _ent(it2)
+		data.count = int(data.count) + 1
+		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
+		bark("%s_item" % dialogue_prefix(), 6.0)
+		if bool(st.get("inspect", false)):
+			# Enquête (m20) : l'enquêtrice se penche, loupe à l'œil, et un gros plan accompagne l'examen.
+			data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
+		if str(e.k) == "npc" and str(st.kind) == "collect":
+			e["st"] = "posed"                      # photo prise ou interrogatoire : la personne reste là (elle ne s'en va plus)
+			e["t0"] = float(data.used)
+			e["photo"] = bool(st.get("photo", false))
+			_mark()
+			return
+		if str(e.k) == "npc":
+			e["st"] = "hurt"                       # la victime reste là, plantée, à gémir (elle ne disparaît plus) ; un gros plan accompagne le tirage chez celui qui l'a fait
+			e["t0"] = float(data.used)
+			e["by"] = peer
+			_mark()
+			return
+		if str(e.get("shp", "")) == "lanterne":
+			(data.lamps as Array).append({"id": 3000 + (data.lamps as Array).size(), "x": float(e.x), "z": float(e.z), "t0": float(data.used)})      # elle reste allumée pour le reste de la mission
+		_remove_ent(it2)
+		_mark()
+
+
+func _interact_rhythm(st: Dictionary) -> void:
+	var b: Dictionary = data.beat
+	if int(b.n) >= int(b.k) or bool(b.get("w", false)):
+		return
+	var period := float(st.get("period", 0.9))
+	var window := float(st.get("window", 0.32))
+	var off := absf(float(b.t) - float(int(b.n)) * period)
+	if off <= window:
+		b.hits = int(b.hits) + 1
+		b.n = int(b.n) + 1
+		data.count = int(b.hits)
+		_mark()
+
+
+func _interact_shoot(st: Dictionary, pos: Vector3 = Vector3.ZERO) -> void:
+	if int(data.ammo) <= 0:
+		return
+	if data.has("station") and Vector2(pos.x, pos.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+		_log("Retournez à la fronde : c'est le soutien-gorge rose qui lance les pastèques !")
+		return
+	data.ammo = int(data.ammo) - 1
+	var e := _ent(int(_rt.runner))
+	var hit := not e.is_empty() and _ent_xz(e).distance_to(_goal_xz()) <= float(st.get("radius", 3.2))
+	if data.has("shot"):
+		var sh: Dictionary = data.shot
+		sh.n = int(sh.n) + 1
+		sh.t = float(data.used)
+		sh.hit = hit
+		if not e.is_empty():
+			sh.x = float(e.x)
+			sh.z = float(e.z)
+	if hit:
+		data.hits = int(data.hits) + 1
+		data.count = int(data.hits)
+		_log(str(st.get("hit_text", "Touché !")))
+		bark("%s_hit" % dialogue_prefix(), 4.0)
+	else:
+		_log("Raté…")
+	_mark()
+
+
+# --- Fin d'étape et de mission ---------------------------------------------------------------------------------------------------------------
+
+func _stage_done() -> void:
+	var st := _stage()
+	if st.has("done_log"):
+		_log(str(st.done_log))
+	if not (data.rivals as Array).is_empty():
+		data.place = _race_place()
+		_log("Vous franchissez la ligne en %s position sur %d !" % ["1re" if int(data.place) == 1 else "%de" % int(data.place), (data.rivals as Array).size() + 1])
+	var next := int(data.si) + 1
+	if next >= _stages.size():
+		_finish_all()
+	else:
+		set_step(str(steps_order[next]))
+
+
+func _budget() -> float:
+	var t := 0.0
+	for s in _stages:
+		t += float(s.get("time", 0.0))
+	return maxf(t, 1.0)
+
+
+func _finish_all() -> void:
+	var frac := float(data.used) / _budget()
+	var m := medal_for(gp.get("medals", {}), int(data.mist), frac, int(data.place))
+	data.final = {"mist": int(data.mist), "frac": snappedf(frac, 0.01), "medal": m, "place": int(data.place)}
+	_log("Mission accomplie : %d erreur(s)." % int(data.mist))
+	finish(true, m)
+
+
+# --- HUD --------------------------------------------------------------------------------------------------------------------------------------
+
+func _interact_target(peer: int, pos: Vector3) -> Dictionary:
+	if data.is_empty() or _stages.is_empty():
+		return {}
+	var st := _stage()
+	if st.has("pests") and _pest_near(pos, _pest_reach()) >= 0:
+		return {"kind": "repel", "label": str(st.get("repel_label", "Repousser"))}
+	if van != null and bool(st.get("drive", false)):
+		if int(data.driver) == peer:
+			return {"kind": "exit", "label": "Descendre du tracteur"}
+		if int(data.driver) == 0 and _near_vehicle(pos):
+			return {"kind": "enter", "label": "Monter dans le tracteur"}
+	match str(st.kind):
+		"collect", "stealth":
+			if st.has("deliver"):
+				if (data.carry as Dictionary).has(peer):
+					if Vector2(pos.x, pos.z).distance_to(_goal_xz()) <= REACH + 1.4:
+						return {"kind": "load", "label": "Livrer : %s" % str(st.deliver.get("label", ""))}
+					return {"kind": "none", "label": "Portez-le jusqu'à : %s" % str(st.deliver.get("label", ""))}
+			var it := _item_near(pos)
+			if it >= 0:
+				var e := _ent(it)
+				return {"kind": "take", "label": "%s : %s" % [str(st.get("verb", "Prendre")), str(e.lab)]}
+		"rhythm":
+			if bool((data.beat as Dictionary).get("w", false)):
+				return {}
+			return {"kind": "beat", "label": str(st.get("verb", "Au rythme !"))}
+		"chase":
+			var r := _runner_near(pos)
+			if r >= 0:
+				return {"kind": "grab", "label": "%s : %s" % [str(st.get("verb", "Attraper")), str(_ent(r).lab)]}
+		"shoot":
+			if data.has("station") and Vector2(pos.x, pos.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+				return {"kind": "none", "label": "Rejoignez la fronde (le soutif rose)"}
+			return {"kind": "fire", "label": "%s (%d)" % [str(st.get("verb", "Tirer")), int(data.ammo)]}
+		"takeoff":
+			if not bool(data.flying) and Vector2(pos.x, pos.z).distance_to(_goal_xz()) <= float(st.get("radius", 5.0)):
+				return {"kind": "takeoff", "label": str(st.get("verb", "Décoller en formation !"))}
+		"bombing":
+			if bool(data.flying):
+				return {"kind": "drop", "label": "%s (%d)" % [str(st.get("verb", "Larguer !")), int(data.salvos)]}
+	return {}
+
+
+func _objective_text() -> String:
+	if step == "done":
+		return str(gp.get("done_text", "Mission accomplie."))
+	if step == "failed":
+		return str(gp.get("failed_text", "Mission ratée."))
+	if data.is_empty() or _stages.is_empty():
+		return ""
+	var st := _stage()
+	var base := str(st.get("text", ""))
+	if _needs_boarding():
+		base = "Montez dans le tracteur (E) — " + base
+	match str(st.kind):
+		"collect", "stealth", "chase":
+			if int(data.need) > 0:
+				base += " (%d/%d)" % [int(data.count), int(data.need)]
+		"goto":
+			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
+			if not (data.rivals as Array).is_empty():
+				base += " · %s place sur %d" % ["1re" if _race_place() == 1 else "%de" % _race_place(), (data.rivals as Array).size() + 1]
+		"rhythm":
+			if bool((data.beat as Dictionary).get("w", false)):
+				base = "Rendez-vous sur place (balise jaune) : " + base
+			else:
+				base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
+		"defend", "shoot", "bombing":
+			base += " (%d/%d)" % [int(data.hits), int(data.need)]
+	return base
+
+
+func _gauges() -> Array:
+	if data.is_empty() or _stages.is_empty():
+		return []
+	var st := _stage()
+	var out := []
+	if float(data.t_total) > 0.0:
+		out.append(gauge("temps", "Temps", float(data.t_left) / float(data.t_total), C_GOAL, format_time(float(data.t_left)), {"low_is_bad": true}))
+	if str(st.kind) == "stealth":
+		out.append(gauge("alerte", "Alerte", float(data.alert) / 100.0, C_DANGER, "%d %%" % int(data.alert), {"danger": true}))
+	if str(st.kind) == "rhythm":
+		out.append(gauge("rythme", "Tempo", beat_phase(), C_OK, "TOP !" if beat_phase() > 0.85 else ""))
+	if str(st.kind) == "defend":
+		out.append(gauge("passages", "Passages", float(data.leaks) / float(maxi(int(st.get("max_leaks", 5)), 1)), C_DANGER, "%d / %d" % [int(data.leaks), int(st.get("max_leaks", 5))], {"danger": true}))
+	if str(st.kind) == "bombing":
+		out.append(gauge("fientes", "Fientes", float(data.salvos) / float(maxi(int(st.get("ammo", 6)), 1)), C_ITEM, "%d salves" % int(data.salvos)))
+		out.append(gauge("usine", "Usine fondue", float(data.melt), C_GOAL, "%d %%" % int(float(data.melt) * 100.0)))
+	if int(data.mist) > 0:
+		out.append(gauge("fautes", "Erreurs", float(data.mist) / float(maxi(int(gp.get("max_mistakes", 5)), 1)), C_DANGER, "%d" % int(data.mist), {"danger": true}))
+	return out
+
+
+## Étape à conduire alors que le joueur local n'est pas au volant.
+func _needs_boarding() -> bool:
+	return van != null and not data.is_empty() and not _stages.is_empty() and bool(_stage().get("drive", false)) and int(data.get("driver", 0)) != local_peer()
+
+
+func _markers() -> Array:
+	if data.is_empty() or _stages.is_empty():
+		return []
+	var st := _stage()
+	var out := []
+	if _needs_boarding():
+		return [marker(van.global_position, str(gp.get("vehicle", {}).get("label", "Véhicule")), C_ITEM)]
+	var goal_ok := (data.goal as Array).size() == 2
+	match str(st.kind):
+		"collect", "stealth":
+			var carrying: bool = (data.carry as Dictionary).has(local_peer())
+			if (st.has("deliver") and carrying) or (int(data.count) >= int(data.need) and goal_ok):
+				out.append(_goal_marker(str(st.get("deliver", st.get("goal", {})).get("label", "Arrivée"))))
+			else:
+				var best := Vector3.ZERO
+				var bd := INF
+				var me := actor(local_peer())
+				for e in data.ents:
+					if str(e.k) in ["item", "npc"] and str(e.st) == "on":
+						var p := Vector3(float(e.x), ground_y(Vector3(float(e.x), 0, float(e.z))), float(e.z))
+						var d := p.distance_to(me.global_position) if me else 0.0
+						if d < bd:
+							bd = d
+							best = p
+							bd = d
+				if bd < INF:
+					out.append(marker(best, str(st.get("verb", "Objectif")), C_ITEM))
+		"shoot":
+			var me2 := actor(local_peer())
+			if data.has("station") and me2 != null and Vector2(me2.global_position.x, me2.global_position.z).distance_to(Vector2(float(data.station[0]), float(data.station[1]))) > 5.5:
+				var sx := float(data.station[0])
+				var sz := float(data.station[1])
+				out.append(marker(Vector3(sx, ground_y(Vector3(sx, 0, sz)), sz), "La fronde", C_ITEM))
+			elif goal_ok:
+				out.append(_goal_marker("Repère : lâchez ici"))
+		"goto", "defend", "rhythm", "takeoff", "bombing":
+			if goal_ok:
+				var lbl := ""
+				for e in data.ents:
+					if str(e.k) == "goal":
+						lbl = str(e.lab)
+				out.append(_goal_marker(lbl if lbl != "" else "Ici"))
+		"chase":
+			for e in data.ents:
+				if str(e.k) == "runner":
+					out.append(marker(Vector3(float(e.x), ground_y(Vector3(float(e.x), 0, float(e.z))), float(e.z)), str(e.lab), C_ITEM))
+					break
+	return out
+
+
+func _goal_marker(label: String) -> Dictionary:
+	return marker(Vector3(float(data.goal[0]), ground_y(Vector3(float(data.goal[0]), 0, float(data.goal[1]))), float(data.goal[1])), label, C_GOAL)
+
+
+func result_text() -> String:
+	if step == "done":
+		return "Mission accomplie — %s" % medal_text(medal if medal != "" else "bronze")
+	if step == "failed":
+		return "Mission ratée"
+	return ""
+
+
+# --- Visuels (tous les pairs) ----------------------------------------------------------------------------------------------------------------
+
+func _after_sync() -> void:
+	_apply_flight()
+	if van != null and not data.is_empty():
+		van.driver = int(data.get("driver", 0))
+		van.controller = van.driver
+	_refresh_visuals(0.0)
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	_refresh_visuals(delta)
+	if _players_root and not data.is_empty():
+		for p in _players_root.get_children():
+			if p is Player:
+				(p as Player).carrying = (data.get("carry", {}) as Dictionary).has((p as Player).peer_id)
+
+
+func _refresh_visuals(delta: float) -> void:
+	if _ents_root == null or data.is_empty():
+		return
+	var seen := {}
+	for e in data.ents:
+		var id := int(e.id)
+		seen[id] = true
+		var n: Node3D = _ent_nodes.get(id)
+		var gy := float(e.y) if str(e.k) == "drop" else ground_y(Vector3(float(e.x), 0.0, float(e.z)))
+		var target := Vector3(float(e.x), gy, float(e.z))
+		if n == null:
+			n = _make_ent_node(e)
+			n.position = target
+			_ents_root.add_child(n)
+			_ent_nodes[id] = n
+			if str(e.k) == "runner" and str(e.get("shp", "")) == "voiture":
+				SoloSolids.attach_box(n, Vector3(1.9, 1.35, 4.2))          # une voiture : une boîte de sa taille, pas une capsule de piéton
+			elif str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
+				SoloSolids.attach_capsule(n)          # en solo, un PNJ ne se traverse pas
+		n.visible = str(e.st) in ["on", "hurt", "posed"]
+		var sb := n.get_node_or_null("Solide") as CollisionObject3D
+		if sb != null:
+			sb.collision_layer = SoloSolids.LAYER if n.visible else 0
+		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
+		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
+		if str(e.k) == "cow":
+			var tail := n.get_node_or_null("QueueLevee") as Node3D
+			if tail != null:
+				tail.visible = float(data.used) - float(data.get("tail_t", -99.0)) < 0.9
+		if str(e.st) == "hurt":
+			_hurt_victim(e, n)
+		elif str(e.st) == "posed":
+			_posed_model(e, n)
+		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow", "sling"]:
+			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
+	for id in _ent_nodes.keys():
+		if not seen.has(id):
+			(_ent_nodes[id] as Node3D).queue_free()
+			_ent_nodes.erase(id)
+	_refresh_flock(delta)
+	_refresh_inspect()
+	_refresh_shot()
+	_refresh_rivals(delta)
+	_refresh_lamps(delta)
+	_refresh_melt(delta)
+
+
+## Formation d'oies : un modèle d'oie par entrée de `data.flock`, ailes ouvertes en vol.
+func _refresh_flock(delta: float) -> void:
+	var flying := bool(data.get("flying", false))
+	for g in data.get("flock", []):
+		var id := int(g.id)
+		var n: Node3D = _flock_nodes.get(id)
+		var target := Vector3(float(g.x), float(g.y), float(g.z))
+		if n == null:
+			n = Node3D.new()
+			var m := GooseModel.make_goose(int(g.v))
+			m.rotation.y = 0.0               # `make_goose` tourne le modèle de π (il avance vers -Z) ; ici le nœud avance vers +Z
+			n.add_child(m)
+			n.set_meta("model", m)
+			n.position = target
+			_ents_root.add_child(n)
+			_flock_nodes[id] = n
+		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
+		n.position = n.position.lerp(target, k) if n.position.distance_to(target) < 25.0 else target
+		n.rotation.y = lerp_angle(n.rotation.y, float(g.f), k)
+		var gm := n.get_meta("model") as GooseModel
+		gm.flying = flying
+		gm.airborne = flying
+
+
+## L'usine qui fond : plus elle est touchée (`data.melt`, 0 à 1), plus elle s'affaisse et s'étale, couverte d'une nappe verte ; une flaque grandit à son pied.
+func _refresh_melt(_delta: float) -> void:
+	var f: Node3D = _decor_by_kind.get("fabrique")
+	if f == null or data.is_empty():
+		return
+	var melt := clampf(float(data.get("melt", 0.0)), 0.0, 1.0)
+	var corps := f.get_node("Corps") as Node3D
+	corps.scale = Vector3(1.0 + 0.12 * melt, lerpf(1.0, 0.18, melt), 1.0 + 0.12 * melt)
+	var nappe := corps.get_node("Nappe") as MeshInstance3D
+	nappe.visible = melt > 0.02
+	(nappe.material_override as StandardMaterial3D).albedo_color = Color(0.45, 0.8, 0.1, 0.1 + 0.5 * melt)
+	var flaque := f.get_node("Flaque") as Node3D
+	flaque.visible = melt > 0.02
+	flaque.scale = Vector3(0.2 + 1.1 * melt, 1.0, 0.2 + 1.1 * melt)
+
+
+func _make_ent_node(e: Dictionary) -> Node3D:
+	var col := Color.html(str(e.col))
+	var root := Node3D.new()
+	match str(e.k):
+		"sling":
+			root.add_child(_sling_model())
+			return root
+		"goal":
+			if str(e.get("shp", "")) == "fronde":
+				root.add_child(_sling_model())
+			var mi := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 1.4
+			cyl.bottom_radius = 1.4
+			cyl.height = 12.0
+			mi.mesh = cyl
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(col.r, col.g, col.b, 0.22)
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.material_override = mat
+			mi.position.y = 6.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mi)
+			return root
+		"item":
+			var k := PropKit.new()
+			var scale_item := 1.0
+			if str(e.get("shp", "")) == "fut":
+				_barrel(k, Vector3.ZERO, col, 1.0)
+			elif str(e.get("shp", "")) == "lanterne":
+				k = PropKit.lantern(false)
+				scale_item = 1.6
+			elif str(e.get("shp", "")) == "fil_soutif":
+				# Le fil à linge du lavoir : deux poteaux, la corde, le soutien-gorge rose qui pend, une pince manquante.
+				for sx in [-1.4, 1.4]:
+					k.add_cyl(0.06, 0.07, 2.1, Vector3(sx, 1.05, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 6)
+				k.add_box(Vector3(2.8, 0.02, 0.02), Vector3(0, 1.95, 0), Color(0.85, 0.82, 0.75))
+				for sx in [-0.5, 0.5]:
+					k.add_sphere(0.17, Vector3(sx * 0.5 + (-0.05 if sx < 0 else 0.05), 1.62, 0.0), col, Vector3(1.0, 0.85, 0.7), 8)
+					k.add_box(Vector3(0.025, 0.3, 0.02), Vector3(sx * 0.62, 1.8, 0.0), col.darkened(0.2))
+					k.add_cyl(0.035, 0.035, 0.08, Vector3(sx * 0.62, 1.9, 0.0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)
+				k.add_box(Vector3(0.7, 0.07, 0.03), Vector3(0, 1.58, 0.0), col.darkened(0.1))
+				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
+				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
+				scale_item = 1.0
+			elif str(e.get("shp", "")) == "botte":
+				k.append(PropKit.hay_bale(), Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
+			elif str(e.get("shp", "")) == "ticket":
+				# Ticket de caisse géant sur son piquet : papier blanc, lignes grises, trois pinces à linge dessinées.
+				k.add_cyl(0.04, 0.04, 1.1, Vector3(0, 0.55, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 5)
+				k.add_box(Vector3(0.45, 0.75, 0.02), Vector3(0, 1.2, 0), Color(0.97, 0.97, 0.94))
+				for ly in [1.45, 1.3, 1.15, 1.0]:
+					k.add_box(Vector3(0.3, 0.025, 0.025), Vector3(0, ly, -0.012), Color(0.45, 0.45, 0.5))
+				for lx in [-0.12, 0.0, 0.12]:
+					k.add_box(Vector3(0.04, 0.09, 0.03), Vector3(lx, 0.86, -0.02), Color(0.55, 0.38, 0.2))
+			elif str(e.get("shp", "")) == "camembert":
+				k.add_cyl(0.42, 0.42, 0.16, Vector3(0, 0.1, 0), Color(0.97, 0.94, 0.8), Vector3.ZERO, 12)
+				k.add_cyl(0.43, 0.43, 0.05, Vector3(0, 0.1, 0), Color(0.86, 0.78, 0.55), Vector3.ZERO, 12)
+				k.add_box(Vector3(0.3, 0.2, 0.02), Vector3(0, 0.12, 0.42), Color(0.3, 0.6, 0.25))
+			else:
+				k.add_box(Vector3(0.8, 0.5, 0.6), Vector3(0, 0.25, 0), Color(0.55, 0.4, 0.25))
+				k.add_box(Vector3(0.62, 0.1, 0.46), Vector3(0, 0.55, 0), col)
+			var kn := k.build()
+			kn.scale = Vector3.ONE * scale_item
+			root.add_child(kn)
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col)
+		"drop":
+			var kd := PropKit.new()
+			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
+			kd.add_sphere(0.1, Vector3(0, 0.22, 0), Color(0.97, 0.96, 0.92), Vector3.ONE, 5)
+			root.add_child(kd.build())
+		"splat":
+			var ks := PropKit.new()
+			ks.add_cyl(0.5, 0.5, 0.03, Vector3(0, 0.03, 0), Color(0.66, 0.84, 0.03), Vector3.ZERO, 8)
+			ks.add_cyl(0.25, 0.25, 0.05, Vector3(0.2, 0.04, 0.1), Color(0.97, 0.96, 0.92), Vector3.ZERO, 6)
+			root.add_child(ks.build())
+		"ally":
+			root.add_child(PropKit.hen(col).build())
+		"cow":
+			# Marguerite sur une remorque de ferme ; la queue levée (nœud « QueueLevee ») n'apparaît que quand elle tire.
+			var kt := PropKit.new()
+			kt.add_box(Vector3(2.6, 0.18, 4.0), Vector3(0, 0.62, 0), Color(0.5, 0.36, 0.22))
+			for sx in [-1.0, 1.0]:
+				kt.add_cyl(0.42, 0.42, 0.22, Vector3(sx * 1.3, 0.42, -0.6), Color(0.15, 0.15, 0.17), Vector3(0, 0, PI / 2.0), 10)
+				kt.add_box(Vector3(0.1, 0.5, 4.0), Vector3(sx * 1.25, 0.9, 0), Color(0.42, 0.3, 0.18))
+			kt.add_box(Vector3(2.5, 0.5, 0.1), Vector3(0, 0.9, -2.0), Color(0.42, 0.3, 0.18))
+			kt.add_box(Vector3(0.2, 0.15, 1.4), Vector3(0, 0.55, 2.6), Color(0.3, 0.3, 0.32))
+			root.add_child(kt.build())
+			var kc := PropKit.cow(1).build()
+			kc.position = Vector3(0, 0.7, 0)
+			kc.scale = Vector3.ONE * 1.4
+			root.add_child(kc)
+			var kq := PropKit.new()
+			kq.add_cyl(0.07, 0.1, 1.5, Vector3(0, 2.6, -1.5), Color(0.95, 0.93, 0.88), Vector3(-0.15, 0, 0), 6)
+			kq.add_sphere(0.2, Vector3(0, 3.4, -1.65), Color(0.32, 0.2, 0.12), Vector3(1, 1.5, 1), 6)
+			var kqn := kq.build()
+			kqn.name = "QueueLevee"
+			kqn.visible = false
+			root.add_child(kqn)
+			_add_label(root, "Marguerite", 3.0, Color(0.96, 0.94, 0.9))
+		_:
+			if str(e.get("shp", "")) == "voiture":
+				var kcar := PropKit.traffic_car(col, 1).build()           # l'avant du modèle est +Z, comme le nœud : elle roule dans le sens de `f`
+				root.add_child(kcar)
+				_add_label(root, str(e.lab), 2.4, Color(0.97, 0.9, 0.5))
+				return root
+			if str(e.get("shp", "")) == "poule":
+				root.add_child(PropKit.hen(col).build())
+				return root
+			var style := {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)}
+			var known := {"gege": -1, "kevin": -4}
+			if known.has(str(e.get("shp", ""))):          # un personnage connu : sa propre tenue
+				var o: Dictionary = (load("res://scripts/player/player.gd") as GDScript).OUTFITS[int(known[str(e.get("shp", ""))])]
+				var mk := CharacterModel.make(o.shirt, o.trousers, o.hat, o.get("style", {}))
+				root.set_meta("model", mk)
+				mk.rotation.y = PI
+				root.add_child(mk)
+				return root
+			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
+				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
+			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
+			root.set_meta("model", m)
+			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
+			root.add_child(m)
+			if str(e.k) == "guard":
+				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
+	return root
+
+
+# --- Décors propres à une mission (statiques, construits à l'identique chez tous les pairs) -----------------------------------------------------
+
+## Décor d'après sa fiche {"kind", "at", "yaw", …}. Repère local : l'avant (côté des joueurs) est -Z, les jurés sont assis côté +Z.
+func _make_decor(d: Dictionary) -> Node3D:
+	match str(d.get("kind", "")):
+		"jury":
+			return _make_jury_stand(d)
+		"cave":
+			return _make_cave(d)
+		"fabrique":
+			return _make_fabrique(d)
+		"pnj":
+			return _make_pnj(d)
+	return null
+
+
+## Un personnage immobile (Mémé Odette, invités) : modèle humain, étiquette, face à -Z local (le décor tourne de `yaw`).
+func _make_pnj(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var col := Color.html(str(d.get("col", "#8e44ad")))
+	var m := CharacterModel.make(col, Color(0.22, 0.22, 0.3), col.darkened(0.3), {"headgear": str(d.get("headgear", "none")), "hair": Color(0.72, 0.72, 0.7), "hair_style": str(d.get("hair_style", "bun"))})
+	root.add_child(m)
+	return root
+
+
+## Usine de fast fashion « VITEFRINGUE » (inauguration) : halle à toit en dents de scie, enseigne rose, cheminées, quai, estrade avec ruban rouge et le maire, invités et ballons.
+## Trois nœuds animés par la mission : `Corps` (s'affaisse), `Nappe` (voile vert) et `Flaque` (grandit). Repère local : l'entrée (côté ruban) est -Z.
+func _make_fabrique(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Fabrique"
+	var w := float(d.get("w", 26.0))
+	var dd := float(d.get("d", 16.0))
+	var h := 9.0
+	var slate := Color(0.4, 0.43, 0.48)
+	var pink := Color(0.93, 0.27, 0.58)
+	var corps := Node3D.new()
+	corps.name = "Corps"
+	root.add_child(corps)
+	var k := PropKit.new()
+	k.add_box(Vector3(w, h, dd), Vector3(0, h / 2.0, 0), slate)
+	k.add_box(Vector3(w + 0.3, 0.6, dd + 0.3), Vector3(0, h + 0.3, 0), slate.darkened(0.25))
+	k.add_box(Vector3(w + 0.1, 1.1, 0.2), Vector3(0, 6.2, -dd / 2.0 - 0.05), pink)                       # bandeau rose
+	for i in int(floorf(w / 5.0)):                                                                      # toit en dents de scie
+		var x := -w / 2.0 + 2.5 + float(i) * 5.0
+		k.add_box(Vector3(4.8, 0.2, dd + 0.4), Vector3(x, h + 1.6, 0), Color(0.55, 0.57, 0.6), Vector3(0, 0, -0.42))
+		k.add_box(Vector3(0.12, 1.8, dd + 0.4), Vector3(x + 2.3, h + 1.2, 0), Color(0.6, 0.8, 0.9))
+	for sx in [-1.0, 1.0]:                                                                              # cheminées
+		k.add_cyl(1.0, 1.4, 13.0, Vector3(sx * (w / 2.0 - 3.0), h + 6.0, dd / 4.0), Color(0.55, 0.3, 0.25), Vector3.ZERO, 10)
+		k.add_cyl(1.2, 1.2, 0.5, Vector3(sx * (w / 2.0 - 3.0), h + 12.4, dd / 4.0), pink, Vector3.ZERO, 10)
+	for i in 4:                                                                                         # portes de quai
+		k.add_box(Vector3(3.0, 3.6, 0.2), Vector3(-w / 2.0 + 4.0 + float(i) * 5.0, 1.8, dd / 2.0 + 0.1), Color(0.3, 0.32, 0.36))
+	k.add_box(Vector3(5.0, 3.8, 0.3), Vector3(0, 1.9, -dd / 2.0 - 0.1), Color(0.2, 0.22, 0.26))         # grande porte d'entrée
+	corps.add_child(k.build())
+	var sign_l := Label3D.new()
+	sign_l.text = str(d.get("titre", "VITEFRINGUE"))
+	sign_l.font_size = 120
+	sign_l.pixel_size = 0.012
+	sign_l.modulate = Color(1.0, 1.0, 1.0)
+	sign_l.outline_size = 14
+	sign_l.outline_modulate = pink
+	sign_l.double_sided = false
+	sign_l.position = Vector3(0, 7.4, -dd / 2.0 - 0.25)
+	sign_l.rotation.y = PI
+	corps.add_child(sign_l)
+	var sub := Label3D.new()
+	sub.text = str(d.get("sous_titre", "La mode jetable à 2 €"))
+	sub.font_size = 56
+	sub.pixel_size = 0.01
+	sub.modulate = Color(1.0, 0.92, 0.4)
+	sub.outline_size = 8
+	sub.double_sided = false
+	sub.position = Vector3(0, 6.1, -dd / 2.0 - 0.27)
+	sub.rotation.y = PI
+	corps.add_child(sub)
+	# Voile vert qui recouvre la halle quand elle fond, et flaque à son pied.
+	var nappe := MeshInstance3D.new()
+	nappe.name = "Nappe"
+	var nb := BoxMesh.new()
+	nb.size = Vector3(w + 0.6, h + 0.8, dd + 0.6)
+	nappe.mesh = nb
+	nappe.position = Vector3(0, h / 2.0 + 0.2, 0)
+	var nm := StandardMaterial3D.new()
+	nm.albedo_color = Color(0.45, 0.8, 0.1, 0.3)
+	nm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	nappe.material_override = nm
+	nappe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nappe.visible = false
+	corps.add_child(nappe)
+	var flaque := Node3D.new()
+	flaque.name = "Flaque"
+	flaque.add_child(PropKit.new().add_cyl(w * 0.75, w * 0.75, 0.08, Vector3(0, 0.05, 0), Color(0.55, 0.78, 0.12), Vector3.ZERO, 20).build())
+	flaque.visible = false
+	root.add_child(flaque)
+	# Inauguration : estrade, tapis rouge, ruban, maire et invités, ballons.
+	var ki := PropKit.new()
+	ki.add_box(Vector3(7.0, 0.5, 3.5), Vector3(0, 0.25, -dd / 2.0 - 4.2), Color(0.55, 0.38, 0.24))
+	ki.add_box(Vector3(2.4, 0.04, 9.0), Vector3(0, 0.04, -dd / 2.0 - 8.5), Color(0.75, 0.1, 0.12))
+	ki.add_box(Vector3(5.2, 0.12, 0.05), Vector3(0, 1.4, -dd / 2.0 - 2.4), Color(0.85, 0.1, 0.1))        # le ruban à couper
+	for sx in [-2.6, 2.6]:
+		ki.add_cyl(0.04, 0.04, 1.5, Vector3(sx, 0.75, -dd / 2.0 - 2.4), Color(0.9, 0.9, 0.88), Vector3.ZERO, 5)
+	ki.add_box(Vector3(0.5, 1.1, 0.4), Vector3(0, 1.05, -dd / 2.0 - 4.2), Color(0.45, 0.32, 0.2))          # pupitre
+	for i in 7:
+		var a := float(i) * 0.9
+		ki.add_sphere(0.34, Vector3(-w / 2.0 + 1.0 + sin(a) * 0.5, 2.6 + float(i % 3) * 0.7, -dd / 2.0 - 3.0 + cos(a) * 0.5), pink if i % 2 == 0 else Color(0.95, 0.95, 0.95), Vector3(0.9, 1.1, 0.9), 6)
+	root.add_child(ki.build())
+	var maire := CharacterModel.make(Color(0.15, 0.2, 0.45), Color(0.15, 0.15, 0.2), Color(0.1, 0.1, 0.12), {"headgear": "none", "hair": Color(0.2, 0.2, 0.22), "scarf": Color(0.15, 0.35, 0.75), "moustache": Color(0.25, 0.22, 0.2)})
+	maire.position = Vector3(0, 0.5, -dd / 2.0 - 4.9)
+	maire.rotation.y = 0.0                      # le visage d'un CharacterModel regarde -Z local, côté invités
+	root.add_child(maire)
+	var cols := [Color(0.85, 0.3, 0.3), Color(0.3, 0.6, 0.4), Color(0.9, 0.7, 0.2), Color(0.5, 0.35, 0.65), Color(0.25, 0.5, 0.8)]
+	for i in 5:
+		var gst := CharacterModel.make(cols[i], Color(0.2, 0.22, 0.3), cols[i].darkened(0.3), {"headgear": "none", "hair": Color(0.3 + 0.1 * float(i % 3), 0.22, 0.15)})
+		gst.position = Vector3(-4.0 + 2.0 * float(i), 0.0, -dd / 2.0 - 11.0 - float(i % 2) * 1.2)
+		gst.rotation.y = PI
+		root.add_child(gst)
+	# Collision : la halle ne se traverse pas.
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(w, h, dd)
+	cs.shape = box
+	cs.position = Vector3(0, h / 2.0, 0)
+	sb.add_child(cs)
+	root.add_child(sb)
+	_decor_by_kind["fabrique"] = root
+	return root
+
+
+## Un fût debout (cuvelage de bois, trois cercles de fer) posé en `pos`, à l'échelle `sc`.
+func _barrel(k: PropKit, pos: Vector3, col: Color, sc: float) -> void:
+	k.add_cyl(0.36 * sc, 0.4 * sc, 0.45 * sc, pos + Vector3(0, 0.22 * sc, 0), col, Vector3.ZERO, 10)
+	k.add_cyl(0.4 * sc, 0.4 * sc, 0.4 * sc, pos + Vector3(0, 0.65 * sc, 0), col, Vector3.ZERO, 10)
+	k.add_cyl(0.36 * sc, 0.4 * sc, 0.4 * sc, pos + Vector3(0, 1.05 * sc, 0), col.darkened(0.08), Vector3.ZERO, 10)
+	for y in [0.18, 0.65, 1.1]:
+		k.add_cyl(0.405 * sc, 0.405 * sc, 0.05 * sc, pos + Vector3(0, y * sc, 0), Color(0.2, 0.2, 0.22), Vector3.ZERO, 10)
+
+
+## Cave d'affinage au fond de la carrière : portail de pierre taillée, porte sombre entrebâillée, enseigne, lanternes et racks de fûts. L'entrée regarde -Z (côté des joueurs).
+func _make_cave(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CaveAffinage"
+	var stone := Color(0.62, 0.6, 0.55)
+	var dark := Color(0.14, 0.12, 0.11)
+	var wood := Color(0.5, 0.33, 0.2)
+	var k := PropKit.new()
+	k.add_box(Vector3(9.0, 4.6, 2.0), Vector3(0, 2.3, 3.5), stone.darkened(0.25))            # le front de taille, derrière
+	for sx in [-1.0, 1.0]:
+		k.add_box(Vector3(1.3, 3.6, 1.3), Vector3(sx * 2.3, 1.8, 2.4), stone)                  # piédroits
+		k.add_box(Vector3(0.6, 0.5, 0.6), Vector3(sx * 2.3, 3.85, 2.4), stone.lightened(0.1))
+	k.add_box(Vector3(5.8, 0.9, 1.4), Vector3(0, 3.95, 2.4), stone)                            # linteau
+	k.add_box(Vector3(3.3, 3.4, 0.3), Vector3(0, 1.7, 2.7), dark)                              # l'ouverture
+	k.add_box(Vector3(1.6, 3.2, 0.12), Vector3(-0.85, 1.6, 2.55), wood, Vector3(0, 0.9, 0))     # battant entrouvert
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.12, 0.12, 0.7, Vector3(sx * 3.3, 2.6, 1.6), Color(0.15, 0.15, 0.17), Vector3.ZERO, 6, false)
+		k.add_sphere(0.22, Vector3(sx * 3.3, 3.0, 1.6), Color(1.0, 0.85, 0.45), Vector3.ONE, 8, true)   # lanterne allumée
+	# Racks de fûts couchés de part et d'autre, fûts debout devant.
+	for sx in [-1.0, 1.0]:
+		for row in 2:
+			for i in 3:
+				k.add_cyl(0.38, 0.38, 1.0, Vector3(sx * (4.6 + 0.8 * i), 0.4 + 0.8 * row, 1.4), wood.darkened(0.1 * row), Vector3(PI / 2.0, 0, 0), 10)
+	_barrel(k, Vector3(-3.4, 0, -0.4), wood, 1.0)
+	_barrel(k, Vector3(3.4, 0, -0.4), wood, 1.0)
+	root.add_child(k.build())
+	var ban := Label3D.new()
+	ban.text = str(d.get("titre", "CAVE"))
+	ban.font_size = 56
+	ban.pixel_size = 0.0058
+	ban.modulate = Color(0.96, 0.85, 0.5)
+	ban.outline_size = 8
+	ban.outline_modulate = Color(0.1, 0.07, 0.04)
+	ban.double_sided = false
+	ban.position = Vector3(0, 3.98, 1.68)
+	ban.rotation.y = PI
+	root.add_child(ban)
+	var sub := Label3D.new()
+	sub.text = str(d.get("sous_titre", ""))
+	sub.font_size = 34
+	sub.pixel_size = 0.0045
+	sub.modulate = Color(0.9, 0.9, 0.85)
+	sub.outline_size = 6
+	sub.double_sided = false
+	sub.position = Vector3(0, 3.55, 1.68)
+	sub.rotation.y = PI
+	root.add_child(sub)
+	var sb := StaticBody3D.new()                 # le front de taille ne se traverse pas
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(9.0, 4.6, 2.0)
+	cs.shape = box
+	cs.position = Vector3(0, 2.3, 3.5)
+	sb.add_child(cs)
+	root.add_child(sb)
+	return root
+
+
+## Stand du jury : auvent rayé, nappe, plateaux de camemberts, bannière, et les jurés ASSIS sur des chaises derrière la table.
+func _make_jury_stand(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "StandJury"
+	var red := Color(0.8, 0.2, 0.16)
+	var cream := Color(0.97, 0.93, 0.8)
+	var wood := Color(0.5, 0.35, 0.22)
+	var k := PropKit.new()
+	# Table : plateau, nappe qui tombe devant, pieds.
+	k.add_box(Vector3(5.2, 0.08, 1.2), Vector3(0, 0.82, 0), cream)
+	k.add_box(Vector3(5.2, 0.7, 0.05), Vector3(0, 0.45, -0.6), red)
+	for sx in [-1.0, 1.0]:
+		k.add_box(Vector3(0.08, 0.8, 0.08), Vector3(sx * 2.5, 0.4, 0.5), wood)
+	# Plateaux de camemberts (un par juré) + petites assiettes de dégustation.
+	for i in 3:
+		var x := -1.5 + 1.5 * i
+		k.add_cyl(0.3, 0.3, 0.03, Vector3(x, 0.88, -0.1), Color(0.85, 0.85, 0.82), Vector3.ZERO, 12)
+		k.add_cyl(0.2, 0.2, 0.09, Vector3(x, 0.94, -0.1), Color(0.95, 0.9, 0.7), Vector3.ZERO, 12)
+		k.add_cyl(0.205, 0.205, 0.02, Vector3(x, 0.99, -0.1), Color(0.97, 0.97, 0.94), Vector3.ZERO, 12)
+	# Auvent : quatre poteaux, toit rayé rouge et crème légèrement incliné.
+	for sx in [-1.0, 1.0]:
+		for z in [-1.1, 2.3]:
+			k.add_box(Vector3(0.12, 2.9, 0.12), Vector3(sx * 2.9, 1.45, z), wood)
+	for i in 10:
+		k.add_box(Vector3(0.58, 0.07, 3.7), Vector3(-2.61 + 0.58 * i, 3.0, 0.6), red if i % 2 == 0 else cream, Vector3(0.07, 0, 0))
+	k.add_box(Vector3(6.0, 0.4, 0.06), Vector3(0, 2.62, -1.12), cream)       # bandeau de la bannière
+	# Chaises : assise, dossier, pieds.
+	for i in 3:
+		var x := -1.5 + 1.5 * i
+		k.add_box(Vector3(0.55, 0.06, 0.55), Vector3(x, 0.44, 1.2), wood)
+		k.add_box(Vector3(0.55, 0.55, 0.06), Vector3(x, 0.75, 1.5), wood)
+		for dx in [-0.24, 0.24]:
+			for dz in [0.96, 1.44]:
+				k.add_box(Vector3(0.06, 0.42, 0.06), Vector3(x + dx, 0.21, dz), wood)
+	root.add_child(k.build())
+	# Bannière (lisible côté joueurs : texte retourné de 180°) et pancartes devant chaque juré.
+	var ban := Label3D.new()
+	ban.text = str(d.get("titre", "JURY"))
+	ban.font_size = 64
+	ban.pixel_size = 0.0058
+	ban.modulate = red.darkened(0.2)
+	ban.outline_size = 0
+	ban.double_sided = false
+	ban.position = Vector3(0, 2.62, -1.16)
+	ban.rotation.y = PI
+	root.add_child(ban)
+	var jures: Array = d.get("jures", [])
+	for i in mini(jures.size(), 3):
+		var x := -1.5 + 1.5 * i
+		var jc := Color.html(str(jures[i].get("col", "#c0392b")))
+		var m := CharacterModel.make(jc, Color(0.22, 0.22, 0.3), jc.darkened(0.3), {"headgear": "none", "hair": Color(0.3, 0.22, 0.16)})
+		m.seated = true
+		m.position = Vector3(x, 0.0, 1.2)
+		root.add_child(m)
+		var pl := Label3D.new()
+		pl.text = "%s\nJURY" % str(jures[i].get("nom", ""))
+		pl.font_size = 36
+		pl.pixel_size = 0.0042
+		pl.modulate = Color(0.98, 0.93, 0.8)
+		pl.outline_size = 0
+		pl.double_sided = false
+		pl.position = Vector3(x, 0.45, -0.63)
+		pl.rotation.y = PI
+		root.add_child(pl)
+	# Collision : la table ne se traverse pas.
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(5.2, 1.0, 1.2)
+	cs.shape = box
+	cs.position = Vector3(0, 0.5, 0)
+	sb.add_child(cs)
+	root.add_child(sb)
+	return root
+
+
+func _add_label(parent: Node3D, text: String, h: float, col: Color) -> void:
+	if text == "":
+		return
+	var lb := Label3D.new()
+	lb.text = text
+	lb.font_size = 42
+	lb.pixel_size = 0.006
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.no_depth_test = true
+	lb.position = Vector3(0, h, 0)
+	lb.modulate = col
+	parent.add_child(lb)
+
+
+## Cône de vision d'un garde : triangle rouge translucide à plat, devant lui.
+func _cone_mesh(range_m: float, cone: float) -> MeshInstance3D:
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	var verts := PackedVector3Array([Vector3.ZERO])
+	var steps := 8
+	for i in range(steps + 1):
+		var a := -cone * 0.5 + cone * float(i) / float(steps)
+		verts.append(Vector3(sin(a) * range_m, 0.0, cos(a) * range_m))
+	var idx := PackedInt32Array()
+	for i in range(1, steps + 1):
+		idx.append_array([0, i + 1, i])
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.9, 0.15, 0.1, 0.22)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	mi.position.y = 0.12
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "m01_barrage_diversion",
+  "mission": "m01",
+  "when": "opening",
+  "shots": [
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          -5,
+          2.0,
+          11
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          -1.8,
+          1.4,
+          6.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Kévin",
+        "text": "Au feu ! Au feu ! Tout le monde au feu !"
+      },
+      "onoma": "AU FEU !"
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          7,
+          2.4,
+          12
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gendarme",
+        "text": "Où ça ? Où ça ?! Tous avec moi, on y va !"
+      },
+      "cam_to": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          6,
+          2.2,
+          10
+        ]
+      }
+    },
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          9,
+          2.2,
+          7
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          1.8,
+          1.4,
+          5.5
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "La voie est libre : avancez, avancez, avant qu'ils reviennent !"
+      }
+    }
+  ]
+}

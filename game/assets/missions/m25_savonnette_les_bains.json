@@ -1,0 +1,154 @@
+{
+  "id": "m25_savonnette_les_bains",
+  "title": "Savonnette les Bains",
+  "hero": "kevin",
+  "requires": [
+    "m24_ta_mere_la_caissiere"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la rue des Fontaines, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
+  "roles": [
+    "pilote",
+    "pousseur"
+  ],
+  "companions": {
+    "pilote": "gege",
+    "pousseur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "poussee",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "descente",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "spawn_rue_sainte_foy",
+      "off": [
+        449.0,
+        116.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "poussee",
+        "kind": "rhythm",
+        "text": "Poussez la caisse au départ, en rythme (E)",
+        "beats": 8,
+        "period": 0.6,
+        "window": 0.32,
+        "need_frac": 0.6,
+        "at": {
+          "poi": "spawn_rue_sainte_foy",
+          "off": [
+            449.0,
+            116.0
+          ]
+        },
+        "verb": "Pousser !"
+      },
+      {
+        "id": "descente",
+        "kind": "goto",
+        "text": "Dévalez la rue des Fontaines jusqu'à l'étang",
+        "points": [
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                480.0,
+                110.0
+              ],
+              "label": "Virage 1"
+            },
+            "label": "Virage 1"
+          },
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                520.0,
+                100.0
+              ],
+              "label": "Virage 2"
+            },
+            "label": "Virage 2"
+          },
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                560.0,
+                88.0
+              ],
+              "label": "Dernier virage"
+            },
+            "label": "Dernier virage"
+          },
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                595.0,
+                80.0
+              ],
+              "label": "Étang des Bains"
+            },
+            "label": "Étang des Bains"
+          }
+        ],
+        "time": 90,
+        "radius": 4.5
+      }
+    ],
+    "max_mistakes": 5,
+    "hour": {
+      "from": 15.0,
+      "to": 16.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : Savonnette les Bains.",
+    "failed_text": "Mission ratée : Savonnette les Bains."
+  }
+}

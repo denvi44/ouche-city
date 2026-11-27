@@ -1,0 +1,42 @@
+// Top à la vachette — dialogues de la mission 19 (générés par tools/gen_bonus_missions.py).
+title: m19_intro
+---
+Le maire: Titine est lâchée. Il lui faut un drapeau rouge. Au café, tout au fond du village. #line:m19_intro_01
+Gégé: C'est parti pour la course de ma vie. #line:m19_intro_02
+===
+title: m19_drapeau
+---
+Kévin Radio: Titine détruit les terrasses. Le drapeau est au café, vite ! #line:m19_drapeau_01
+===
+title: m19_course
+---
+Kévin Radio: Elle arrive derrière vous. Agitez le drapeau, ou courez ! #line:m19_course_01
+===
+title: m19_oups
+---
+Gégé: Aïe. #line:m19_oups_01
+===
+title: m19_repel
+---
+Gégé: Top à la vachette ! #line:m19_repel_01
+===
+title: m19_item
+---
+Gégé: Ouf. #line:m19_item_01
+===
+title: m19_catch
+---
+Gégé: Ouf. #line:m19_catch_01
+===
+title: m19_hit
+---
+Gégé: Ouf. #line:m19_hit_01
+===
+title: m19_done
+---
+Mémé Odette: Titine est rentrée. Elle a mangé le drapeau. Rien de grave. #line:m19_done_01
+===
+title: m19_failed
+---
+Le maire: Titine a gagné. Les tables sont à refaire. #line:m19_failed_01
+===

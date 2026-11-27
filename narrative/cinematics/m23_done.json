@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m23_done",
+  "mission": "m23",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          -3.1,
+          9.0,
+          22.6
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Un Parisien",
+        "text": "On reviendra… peut-être pas. Les cars repartent."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "stand_comite",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Les sangliers ont déclaré l'aire libre."
+      }
+    }
+  ]
+}

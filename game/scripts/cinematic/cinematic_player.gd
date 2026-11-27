@@ -9,6 +9,7 @@ signal finished(id: String)
 
 ## Vrai pendant qu'une cinématique est jouée : le joueur local ne bouge plus.
 static var active := false
+static var shot_index := -1          # plan en cours de la scène active (-1 : aucune) ; la mission 1 s'en sert pour lever la barrière au dernier plan
 
 const DIR := "res://assets/cinematics/"
 const BAR := 0.12                 # hauteur des bandes (part de l'écran)
@@ -16,6 +17,7 @@ const FADE := 0.7
 
 var def := {}
 var anchors := {}                 # id -> {"pos": Vector3, "facing": float}
+var live_anchors := Callable()   ## facultatif : renvoie des ancres qui bougent (ex. « bretons » en mission 9), fusionnées à chaque image
 var _cam: Camera3D
 var _prev_cam: Camera3D
 var _hidden: Array = []
@@ -25,14 +27,28 @@ var _fade: ColorRect
 var _who: Label
 var _text: Label
 var _title: Label
+var _logo: TextureRect           # logo de mission (intro) ou carton « mission terminée / ratée » : remplace le titre en lettres, en fondu
 var _sub: Label
 var _hint: Label
 var _shot := -1
 var _shot_t := 0.0
 var _t := 0.0
 var _total := 0.0
+var _pace := 1.0
 var _done := false
 var _we_paused := false
+var _actors: Array = []          # marionnettes du plan en cours : l'orateur (et l'interlocuteur du plan précédent)
+var _hidden_bodies: Array = []   # vrais personnages du monde, masqués pendant la scène (les marionnettes jouent à leur place)
+var _voice: VoicePlayer
+var _last_who := ""
+var _last_spot := Vector3.ZERO
+
+## Tempérament de parole de chaque voix (voir CharacterModel.TALK_STYLES) et identifiant de tenue des personnages connus.
+const STYLE_OF := {"Gégé": "exuberant", "Tonton Gégé": "exuberant", "Dylan": "exuberant", "Breton": "exuberant", "Josette": "exuberant",
+	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise",
+	"Kévin Radio": "nervous", "Kévin": "nervous", "La Cindy": "exuberant", "Cindy": "exuberant", "Parisien": "nervous", "Parisienne": "nervous"}
+const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5, "La Cindy": -6, "Cindy": -6}
+const ACTOR_MAX_DIST := 30.0      # au-delà (plan aérien, vue lointaine), pas de marionnette : on ne verrait qu'un point
 
 
 # --- Données et géométrie (fonctions pures, testées) ----------------------------------------------------------------------------
@@ -61,6 +77,75 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 		return null
 	var off: Array = ref.get("off", [0, 0, 0])
 	return (a.pos as Vector3) + Basis(Vector3.UP, float(a.facing)) * Vector3(float(off[0]), float(off[1]), float(off[2]))
+
+
+## Marionnette d'un locuteur : la tenue du personnage s'il est connu (Gégé, Ginette…), sinon des couleurs tirées de son nom.
+static func make_actor(who: String) -> CharacterModel:
+	var m: CharacterModel
+	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
+		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "glasses": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
+	elif OUTFIT_OF.has(who):
+		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
+		var st: Dictionary = (o.style as Dictionary).duplicate()
+		st["detail"] = 2          # gros plans : maillages deux fois plus fins (réglage du style, donc propre à cette marionnette)
+		m = CharacterModel.make(o.shirt, o.trousers, o.hat, st)
+	else:
+		var h := who.hash()
+		var shirts: Array = [Color(0.75, 0.3, 0.25), Color(0.3, 0.45, 0.65), Color(0.4, 0.6, 0.4), Color(0.6, 0.4, 0.6), Color(0.5, 0.35, 0.25)]
+		m = CharacterModel.make(shirts[absi(h) % shirts.size()], Color(0.22, 0.24, 0.3), Color(0.3, 0.25, 0.2), {"hair": Color(0.3, 0.22, 0.16), "detail": 2})
+	m.talk_style = str(STYLE_OF.get(who, "precise"))
+	m.process_mode = Node.PROCESS_MODE_ALWAYS          # le monde est en pause pendant la scène : les marionnettes jouent quand même
+	return m
+
+
+## Position au sol de la marionnette pour un plan, ou null : la caméra doit regarder un lieu à hauteur de tête (≈ 1,4 m) et rester proche.
+static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> Variant:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+		return null
+	var look = resolve(shot.look, anchors)
+	if look == null:
+		return null
+	var off: Array = shot.look.get("off", [0, 0, 0])
+	if float(off[1]) < 0.8 or float(off[1]) > 2.2:
+		return null
+	var p: Vector3 = look
+	if Vector2(cam.x - p.x, cam.z - p.z).length() > ACTOR_MAX_DIST:
+		return null
+	return Vector3(p.x, p.y - 1.4, p.z)
+
+
+## Où se tient celui qui parle quand le plan est trop large ou trop haut pour `actor_spot` (vue aérienne, caméra lointaine) : au sol, sous le point regardé.
+static func speaker_spot(shot: Dictionary, anchors: Dictionary) -> Variant:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+		return null
+	var look = resolve(shot.look, anchors)
+	var anc = anchors.get(str(shot.look.get("at", "")), null)
+	if look == null or anc == null:
+		return null
+	return Vector3((look as Vector3).x, float((anc as Dictionary).pos.y), (look as Vector3).z)
+
+
+const CLOSE_FAR := 12.0           # au-delà, le plan d'ensemble garde le début du plan puis la caméra s'approche de l'orateur
+const CLOSE_SPLIT := 0.4
+
+## Gros plan sur celui qui parle : visage plein cadre, trois quarts, léger travelling avant. `cam0` : caméra du début du plan. Null pendant la
+## partie « plan d'ensemble » (un plan lointain montre d'abord le lieu, puis se resserre sur l'orateur).
+static func closeup_state(u: float, spot: Vector3, cam0: Vector3, variant := 0) -> Variant:
+	var d := Vector2(cam0.x - spot.x, cam0.z - spot.z)
+	var split := CLOSE_SPLIT if d.length() > CLOSE_FAR else 0.0
+	if u < split:
+		return null
+	var k := smooth((u - split) / maxf(1.0 - split, 0.01))
+	d = d.normalized() if d.length() > 0.5 else Vector2(0.0, 1.0)
+	var lat := Vector2(-d.y, d.x)
+	# Cadrage : le visage tombe au tiers de l'image (pas pile au centre), vu de trois quarts ; d'un plan à l'autre le côté alterne (champ / contrechamp),
+	# la caméra monte ou descend un peu, et pousse lentement vers l'orateur.
+	var s := 1.0 if variant % 2 == 0 else -1.0
+	var head := spot + Vector3(0, 1.6, 0)
+	var dist := lerpf(2.4, 1.9, k)
+	var cam := head + Vector3(d.x, 0.0, d.y) * dist + Vector3(lat.x, 0.0, lat.y) * (-0.75 * s) + Vector3(0, 0.14 * s, 0)
+	var look := head + Vector3(lat.x, 0.0, lat.y) * (0.45 * s) + Vector3(0, -0.04, 0)
+	return {"cam": cam, "look": look, "fov": 36.0}
 
 
 static func smooth(u: float) -> float:
@@ -98,7 +183,8 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	anchors = anchor_map
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_total = total_duration(def)
+	_pace = _read_pace()
+	_total = total_duration(def) * _pace
 	active = true
 	var host := get_parent()
 	_prev_cam = get_viewport().get_camera_3d()
@@ -117,9 +203,17 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 				if (c is Label3D or (c is MeshInstance3D and (c as MeshInstance3D).mesh is CylinderMesh)) and (c as Node3D).visible:
 					(c as Node3D).visible = false
 					_markers.append(c)
-	if get_node("/root/Net").can_pause() and not get_tree().paused:
+	var pr = host.get("players_root")
+	if pr != null:
+		for body in (pr as Node).get_children():
+			if body is Node3D and (body as Node3D).visible:
+				(body as Node3D).visible = false
+				_hidden_bodies.append(body)
+	if get_node("/root/Net").can_pause() and not get_tree().paused and not bool(def.get("live_world", false)):   # « live_world » : le monde continue (le tir de la catapulte)
 		get_tree().paused = true
 		_we_paused = true
+	_voice = VoicePlayer.new()
+	add_child(_voice)
 	_build_ui()
 	_next_shot()
 
@@ -159,6 +253,20 @@ func _build_ui() -> void:
 	_sub.text = str(def.get("subtitle", ""))
 	_title.modulate.a = 0.0
 	_sub.modulate.a = 0.0
+	var logo_tex := _logo_texture()
+	if logo_tex != null:
+		_logo = TextureRect.new()
+		_logo.texture = logo_tex
+		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lw := 760.0
+		_logo.custom_minimum_size = Vector2(lw, lw * logo_tex.get_height() / logo_tex.get_width())
+		_logo.pivot_offset = _logo.custom_minimum_size * 0.5
+		_logo.modulate.a = 0.0
+		tbox.add_child(_logo)
+		_title.visible = false
+		_sub.visible = false
 	_hint = Label.new()
 	var Bindings = preload("res://scripts/core/input_bindings.gd")
 	_hint.text = "[%s] Passer" % Bindings.key_text(Bindings.key_of("dialogue_skip"))
@@ -192,6 +300,7 @@ func _label(parent: Node, size: int, color: Color) -> Label:
 
 func _next_shot() -> void:
 	_shot += 1
+	shot_index = _shot
 	_shot_t = 0.0
 	var shots: Array = def.get("shots", [])
 	if _shot >= shots.size():
@@ -203,20 +312,125 @@ func _next_shot() -> void:
 	_text.text = str(cap.get("text", ""))
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:
 		get_node("/root/Sfx").say_onoma(str(s.onoma), null, "loud")
+	_spawn_actors(s)
+	if cap.has("text") and _voice:
+		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace)      # la voix marmonne pendant tout le plan
 	_apply(0.0)
+
+
+func _clear_actors() -> void:
+	for a in _actors:
+		if is_instance_valid(a):
+			(a as Node).queue_free()
+	_actors.clear()
+
+
+## L'orateur apparaît face à la caméra et gesticule ; celui qui parlait au plan précédent l'écoute à côté, tourné vers lui.
+func _spawn_actors(shot: Dictionary) -> void:
+	_clear_actors()
+	if live_anchors.is_valid():
+		anchors.merge(live_anchors.call(), true)
+	var a = resolve(shot.cam, anchors)
+	if a == null:
+		return
+	var spot = actor_spot(shot, anchors, a)
+	if spot == null:
+		spot = speaker_spot(shot, anchors)          # plan large : l'orateur est quand même posé là, la caméra viendra le cadrer
+	var who := str(shot.get("caption", {}).get("who", ""))
+	if spot == null:
+		_last_who = ""
+		return
+	var host := get_parent()
+	var p: Vector3 = _free_spot(spot)
+	var to_cam := Vector2(a.x - p.x, a.z - p.z)
+	var speaker := make_actor(who)
+	speaker.talk = 1.0
+	host.add_child(speaker)
+	speaker.global_position = p
+	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
+	_actors.append(speaker)
+	if _last_who != "" and _last_who != who and _last_spot.distance_to(p) < ACTOR_MAX_DIST:
+		var side := Vector2(-to_cam.y, to_cam.x).normalized() * 1.5
+		var listener := make_actor(_last_who)
+		host.add_child(listener)
+		listener.global_position = _free_spot(Vector3(p.x + side.x, p.y, p.z + side.y))
+		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
+		_actors.append(listener)
+	_last_who = who
+	_last_spot = p
+
+
+## Emplacement libre le plus proche de `want` (spirale de 0,6 m) : un orateur ne se tient jamais DANS une camionnette, une barrière, un stand ou un mur (les objets
+## et bâtiments solides comptent ; les joueurs, masqués pendant la scène, non).
+func _free_spot(want: Vector3) -> Vector3:
+	var host := get_parent()
+	if host == null or not host.has_method("find_free_spawn") or host.get("builder") == null:
+		return want
+	var space: PhysicsDirectSpaceState3D = host.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.5
+	cap.height = 1.75
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 0xFFFFF
+	q.exclude = _player_rids()
+	for ring in range(0, 9):
+		var count := maxi(1, ring * 8)
+		for k in count:
+			var ang := TAU * float(k) / float(count)
+			var c := Vector3(want.x + cos(ang) * float(ring) * 0.6, 0.0, want.z + sin(ang) * float(ring) * 0.6)
+			c.y = maxf(float(host.builder.height_at(c.x, c.z)), want.y - 0.6)
+			q.transform = Transform3D(Basis(), c + Vector3(0, 1.15, 0))
+			if space.intersect_shape(q, 1).is_empty():
+				return c
+	return want
+
+
+## Corps physiques des joueurs et compagnons (masqués pendant la scène) : jamais des obstacles pour l'orateur ni pour la caméra.
+func _player_rids() -> Array[RID]:
+	var ex: Array[RID] = []
+	var pr = get_parent().get("players_root") if get_parent() != null else null
+	if pr != null:
+		for b in (pr as Node).get_children():
+			if b is CollisionObject3D:
+				ex.append((b as CollisionObject3D).get_rid())
+	return ex
 
 
 func _apply(u: float) -> void:
 	var shots: Array = def.get("shots", [])
 	if _shot >= shots.size():
 		return
+	if live_anchors.is_valid():
+		anchors.merge(live_anchors.call(), true)
 	var st = shot_state(shots[_shot], u, anchors)
 	if st == null:
 		return
+	if _actors.size() > 0 and is_instance_valid(_actors[0]):
+		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot)
+		if cu != null:
+			var head: Vector3 = (_actors[0] as Node3D).global_position + Vector3(0, 1.6, 0)      # le rayon part du visage, pas du point visé (décalé au tiers)
+			var rq := PhysicsRayQueryParameters3D.create(head, cu.cam)
+			rq.collision_mask = 0xFFFFF & ~SoloSolids.LAYER          # ni les figurants solides ni les joueurs masqués ne comptent comme mur
+			rq.exclude = _player_rids()
+			var hit := _cam.get_world_3d().direct_space_state.intersect_ray(rq)
+			if not hit.is_empty():                 # un mur ou une camionnette entre le visage et la caméra : on la rapproche (jamais à l'intérieur)
+				var dist: float = maxf(head.distance_to(hit.position) - 0.25, 0.9)
+				cu.cam = head + (cu.cam - head).normalized() * dist
+			st = cu
 	if (st.cam as Vector3).distance_to(st.look) < 0.01:
 		return
 	_cam.fov = st.fov
 	_cam.look_at_from_position(st.cam, st.look, Vector3.UP)
+	if _actors.size() > 0 and is_instance_valid(_actors[0]):
+		(_actors[0] as CharacterModel).look_target = st.cam                                          # l'orateur regarde la caméra
+		if _actors.size() > 1 and is_instance_valid(_actors[1]):
+			(_actors[1] as CharacterModel).look_target = (_actors[0] as Node3D).global_position + Vector3(0, 1.5, 0)      # l'autre le regarde
+
+
+func _read_pace() -> float:
+	var st := get_node_or_null("/root/Settings")
+	return float(st.dialogue_pace) if st else 1.0
 
 
 func _process(delta: float) -> void:
@@ -226,7 +440,7 @@ func _process(delta: float) -> void:
 	_shot_t += delta
 	var shots: Array = def.get("shots", [])
 	if _shot < shots.size():
-		var dur := float(shots[_shot].dur)
+		var dur := float(shots[_shot].dur) * _pace
 		_apply(_shot_t / dur)
 		if _shot_t >= dur:
 			_next_shot()
@@ -236,10 +450,31 @@ func _process(delta: float) -> void:
 		var a := clampf((_shot_t - 0.5) / 0.8, 0.0, 1.0) * clampf((3.6 - _shot_t) / 0.8, 0.0, 1.0)
 		_title.modulate.a = a
 		_sub.modulate.a = a
+		if _logo:
+			_logo.modulate.a = a                                                             # fondu progressif
+			_logo.scale = Vector2.ONE * lerpf(0.92, 1.0, smooth(clampf(_shot_t / 2.4, 0.0, 1.0)))     # et léger zoom d'arrivée
 	else:
 		_title.modulate.a = 0.0
 		_sub.modulate.a = 0.0
+		if _logo:
+			_logo.modulate.a = 0.0
 	_text.modulate.a = clampf(_shot_t / 0.4, 0.0, 1.0)
+
+
+## Logo affiché en ouverture de la scène : le titre de la mission (intro), ou le carton « mission terminée » / « mission ratée » (done / failed).
+func _logo_texture() -> Texture2D:
+	var when := str(def.get("when", ""))
+	var path := ""
+	match when:
+		"intro":
+			path = "res://assets/ui/missions/%s_titre.png" % str(def.get("mission", ""))
+		"done":
+			path = "res://assets/ui/missions/mission_terminee.png"
+		"failed":
+			path = "res://assets/ui/missions/mission_ratee.png"
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
 
 
 func _input(event: InputEvent) -> void:
@@ -259,8 +494,15 @@ func _end() -> void:
 		return
 	_done = true
 	active = false
+	shot_index = -1
 	if _we_paused:
 		get_tree().paused = false
+	_clear_actors()
+	if _voice:
+		_voice.stop()
+	for b in _hidden_bodies:
+		if is_instance_valid(b):
+			(b as Node3D).visible = true
 	for m in _markers:
 		if is_instance_valid(m):
 			(m as Node3D).visible = true

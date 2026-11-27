@@ -99,3 +99,30 @@ def test_fumier_accessible_a_pied(tmp_path):
     assert foot.distance(pt) <= 28.0
     ray = LineString([(foot.x, foot.y), (pt.x, pt.y)])
     assert not any(p.intersects(ray) for p in polys), "un bâtiment barre l'accès au fumier"
+
+
+def test_aucun_batiment_sur_la_chaussee():
+    """Aucune emprise de bâtiment ne mord sur une bande roulante (tuiles livrées)."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import unary_union
+    tuiles = [json.loads(p.read_text()) for p in (ROOT / "gis/out/tiles").glob("*.json")]
+    bandes = unary_union([LineString(r["points"]).buffer(r["width"] / 2, cap_style=2)
+                          for t in tuiles for r in t["roads"] if r["kind"] not in ("footway", "track")])
+    fautifs = {b["id"]: round(Polygon(b["footprint"]).intersection(bandes).area, 2)
+               for t in tuiles for b in t["buildings"] if Polygon(b["footprint"]).intersection(bandes).area > 0.1}
+    assert not fautifs, f"bâtiments sur la chaussée : {fautifs}"
+
+
+def test_degagement_coupe_un_batiment_en_deux():
+    """Une rue qui traverse un bâtiment le sépare en deux, chaque moitié gardant l'orientation des tuiles."""
+    from gis import degagement
+    bat = {"id": "b_1", "footprint": [[0, 0], [0, 10], [30, 10], [30, 0]], "height": 5, "levels": 1,
+           "roof": "flat", "typology": "brique", "groundZ": 0}
+    route = {"id": "r", "kind": "residential", "points": [[15, -5], [15, 15]], "width": 4.0}
+    tuiles = {0: {"buildings": [bat], "roads": [route]}}
+    assert degagement.rogner(tuiles, build._ring) == ["b_1"]
+    ids = sorted(b["id"] for b in tuiles[0]["buildings"])
+    assert ids == ["b_1", "b_1_2"]
+    for b in tuiles[0]["buildings"]:
+        xs = [p[0] for p in b["footprint"]]
+        assert max(xs) <= 12.7 or min(xs) >= 17.3

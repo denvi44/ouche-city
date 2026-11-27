@@ -87,8 +87,15 @@ func _run() -> void:
 	var manifest: Dictionary = Builder.load_manifest()
 	check(manifest.get("tiles", []).size() > 0, "manifeste de la ville présent")
 	var credit: String = Hud.map_credit(manifest)
-	check("IGN" in credit or "OpenStreetMap" in credit, "mention des sources")
+	check(not ("IGN" in credit), "plus de mention IGN à l'écran (la carte est celle d'un village de fiction)")
+	check(Hud.map_credit({"attribution": ["© contributeurs OpenStreetMap"]}).contains("OpenStreetMap"), "le crédit OpenStreetMap s'affiche quand le manifeste le déclare")
 
+	# --- Enseignes : collées au mur le plus proche ---
+	var carre := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
+	var sn: Dictionary = CityBuilder.snap_to_wall(Vector2(5, -4), carre, 30.0)
+	check(not sn.is_empty() and (sn.pos as Vector2).distance_to(Vector2(5, -0.07)) < 0.01 and absf(float(sn.yaw) - PI) < 0.01, "enseigne flottante : ramenée sur le mur sud, tournée vers l'extérieur")
+	check(CityBuilder.snap_to_wall(Vector2(5, 5), carre, 30.0).has("pos"), "enseigne dans le bâtiment : ramenée sur le mur le plus proche")
+	check(CityBuilder.snap_to_wall(Vector2(100, 100), carre, 30.0).is_empty() and CityBuilder.snap_to_wall(Vector2(1, 1), PackedVector2Array(), 30.0).is_empty(), "enseigne trop loin ou sans contour : inchangée")
 	# --- Personnage articulé ---
 	var CM = load("res://scripts/player/character_model.gd")
 	var cm = CM.make(Color(0.8, 0.2, 0.2))
@@ -101,9 +108,24 @@ func _run() -> void:
 		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tronc":
 			limbs += 1       # 2 jambes
 	for c in bassin.get_node("Tronc").get_children():
-		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete":
+		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete" and c.name != "Porte":
 			limbs += 1       # 2 bras
 	check(limbs == 4, "deux bras et deux jambes (%d membres)" % limbs)
+	# Tir de slip : la courbe monte, se maintient puis retombe ; le slip n'est visible que pendant l'animation
+	check(CM.wedgie_curve(0.0) == 0.0 and CM.wedgie_curve(0.8) == 1.0 and CM.wedgie_curve(CM.WEDGIE_DUR) < 0.000001 and CM.wedgie_curve(0.3) > 0.2 and CM.wedgie_curve(0.3) < 1.0, "tir de slip : courbe 0 → 1 → 0")
+	var slip: MeshInstance3D = cm.get_node("Bassin/Slip")
+	check(not slip.visible, "tir de slip : slip caché au repos")
+	var peaks := [0]
+	cm.wedgie_peak.connect(func(): peaks[0] += 1)
+	cm.play_wedgie()
+	var seen_up := false
+	for i in 48:
+		cm.animate(1.0 / 60.0, 0.0)
+	seen_up = slip.visible and slip.position.y > 0.3
+	check(seen_up and peaks[0] == 1 and cm.is_wedgie_playing(), "tir de slip : le slip monte le long du torse, le pic est signalé une fois (y = %.2f)" % slip.position.y)
+	for i in 90:
+		cm.animate(1.0 / 60.0, 0.0)
+	check(not slip.visible and not cm.is_wedgie_playing(), "tir de slip : retombée, slip de nouveau caché")
 	for i in 30:
 		cm.animate(1.0 / 60.0, 0.0)
 	check(absf(cm.leg_angle_l) < 0.06 and cm.knee_angle_l < 0.12, "au repos : jambes presque droites")
@@ -164,7 +186,7 @@ func _run() -> void:
 	pr2.free()
 
 	# --- Audio : synthèse ---
-	var synth_names := ["klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
+	var synth_names := ["groan", "jingle_win", "step_ok", "jingle_fail", "klaxon", "engine_loop", "tractor_loop", "thud", "glass", "crate", "moo", "chime", "fail", "fanfare", "step", "radio_blip", "bell", "wind_loop", "bird", "bark", "sizzle", "firework", "whistle", "beep", "coin", "sigh", "gurgle", "toot", "toot_big", "honk", "train_horn"]
 	for n in synth_names:
 		var smp: PackedFloat32Array = Callable(Synth, n).call()
 		var peak := 0.0
@@ -181,17 +203,6 @@ func _run() -> void:
 	check(absf(eng[0] - eng[eng.size() - 1]) < 0.1, "moteur : boucle sans clic (écart %.3f)" % absf(eng[0] - eng[eng.size() - 1]))
 	var wd: PackedFloat32Array = Synth.wind_loop()
 	check(absf(wd[0] - wd[wd.size() - 1]) < 0.1, "vent : boucle sans couture (écart %.3f)" % absf(wd[0] - wd[wd.size() - 1]))
-	var mu: PackedFloat32Array = Synth.music_pommier()
-	check(absf(mu.size() / 22050.0 - Synth.music_length()) < 0.05, "musique : %.1f s (8 mesures à 3 temps)" % (mu.size() / 22050.0))
-	var bar_len := int(mu.size() / Synth.BARS)
-	var quiet_bars := 0
-	for bar in Synth.BARS:
-		var e := 0.0
-		for i in range(bar * bar_len, (bar + 1) * bar_len):
-			e += mu[i] * mu[i]
-		if sqrt(e / bar_len) < 0.05:
-			quiet_bars += 1
-	check(quiet_bars == 0, "musique : aucune mesure silencieuse")
 	# Playlists de la battle de sono : 8 s, grosse caisse sur chaque temps, trois boucles différentes.
 	var tracks := {}
 	for id in Synth.TRACK_IDS:
@@ -208,7 +219,71 @@ func _run() -> void:
 	check(tracks.musette_remix != tracks.techno_foraine and tracks.techno_foraine != tracks.tube_ete_2003, "les trois playlists sont différentes")
 	var M3 = load("res://scripts/world/mission_m03.gd")
 	check(is_equal_approx(M3.BEAT, 60.0 / Synth.TRACK_BPM), "rythme de la mission 3 = rythme des playlists (%.2f s)" % M3.BEAT)
+	check(LabelDeclutter.near_scale(2.0) == LabelDeclutter.MIN_SCALE and LabelDeclutter.near_scale(100.0) == 1.0 and LabelDeclutter.near_scale(4.5) == 0.5, "étiquettes : réduites de près, taille normale de loin")
+	# Bibliothèque des musiques livrées : catégories, tri, titres, enchaînement, chargement (mp3 réel, wav, fichier abîmé).
+	var mus_mroot := "user://test_musique_%d" % Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(mus_mroot + "/titre")
+	DirAccess.make_dir_recursive_absolute(mus_mroot + "/m01")
+	var mus_old_roots: Array = MusicLibrary.roots
+	MusicLibrary.roots = [mus_mroot]
+	var mus_mp3 := FileAccess.get_file_as_bytes("res://../qa/unit/data/test.mp3")
+	for n in ["02_valse_du_pommier.mp3", "01_premier.mp3"]:
+		var mus_fm := FileAccess.open("%s/titre/%s" % [mus_mroot, n], FileAccess.WRITE)
+		mus_fm.store_buffer(mus_mp3)
+		mus_fm.close()
+	var mus_fbad := FileAccess.open(mus_mroot + "/titre/03_abime.mp3", FileAccess.WRITE)
+	mus_fbad.store_string("ceci n'est pas un mp3")
+	mus_fbad.close()
+	var mus_fnote := FileAccess.open(mus_mroot + "/titre/notes.txt", FileAccess.WRITE)
+	mus_fnote.store_string("x")
+	mus_fnote.close()
+	var mus_rl: Array = MusicLibrary.tracks("titre")
+	check(mus_rl.size() == 3 and str(mus_rl[0]).ends_with("01_premier.mp3") and MusicLibrary.tracks("m01").is_empty() and MusicLibrary.tracks("inconnue").is_empty(), "musiques livrées : fichiers audio triés, le reste ignoré")
+	check(MusicLibrary.title_of(mus_rl[1]) == "valse du pommier" and MusicLibrary.title_of("/a/b/ma-chanson.ogg") == "ma-chanson", "musiques livrées : titre lisible (numéro de tri retiré)")
+	check(MusicLibrary.next_after(mus_rl, mus_rl[0]) == mus_rl[1] and MusicLibrary.next_after(mus_rl, mus_rl[2]) == mus_rl[0] and MusicLibrary.next_after([], "x") == "", "musiques livrées : enchaînement en boucle")
+	var mp3_stream := MusicLibrary.load_stream(mus_rl[0], true)
+	check(mp3_stream is AudioStreamMP3 and mp3_stream.get_length() > 0.5 and mp3_stream.loop, "musiques livrées : un vrai mp3 se charge (%.1f s, en boucle)" % (mp3_stream.get_length() if mp3_stream else 0.0))
+	check(MusicLibrary.load_stream(mus_rl[2]) == null and MusicLibrary.load_stream(mus_mroot + "/absent.mp3") == null, "musiques livrées : fichier abîmé ou absent -> null, sans plantage")
+	var mus_wav := PackedByteArray()
+	mus_wav.append_array("RIFF".to_ascii_buffer())
+	mus_wav.resize(44)
+	mus_wav.encode_u32(4, 36 + 8)
+	mus_wav.encode_u32(16, 16)
+	mus_wav.encode_u16(20, 1)
+	mus_wav.encode_u16(22, 1)
+	mus_wav.encode_u32(24, 22050)
+	mus_wav.encode_u16(34, 16)
+	for i in 8:
+		mus_wav.append(0)
+	for i in 4:
+		mus_wav[8 + i] = "WAVE".to_ascii_buffer()[i]
+	var mus_fw := FileAccess.open(mus_mroot + "/m01/ambiance.wav", FileAccess.WRITE)
+	mus_fw.store_buffer(mus_wav)
+	mus_fw.close()
+	check(MusicLibrary.load_stream(mus_mroot + "/m01/ambiance.wav") is AudioStreamWAV, "musiques livrées : un wav 16 bits se charge")
+	var sfx3 = root.get_node("Sfx")
+	sfx3.play_mission_music("m01")
+	check(sfx3.mission_category == "m01" and sfx3.counts.get("musique_m01", 0) == 1, "musiques livrées : la musique de la mission se lance")
+	sfx3.play_mission_music("m02")
+	check(sfx3.mission_category == "" and sfx3.counts.get("musique_m02", 0) == 0, "musiques livrées : pas de fichier, pas de musique (la mission garde ses sons)")
+	sfx3.stop_mission_music()
+	MusicLibrary.roots = mus_old_roots
+	for sub in ["titre", "m01"]:
+		for f in DirAccess.get_files_at("%s/%s" % [mus_mroot, sub]):
+			DirAccess.remove_absolute("%s/%s/%s" % [mus_mroot, sub, f])
+		DirAccess.remove_absolute("%s/%s" % [mus_mroot, sub])
+	DirAccess.remove_absolute(mus_mroot)
 	check(M3.PERFECT < M3.GOOD and M3.GOOD < M3.BEAT / 2.0, "fenêtres de timing : parfait < bon < demi-temps")
+	var seq0: Array = M3.arrow_sequence(0, 32)
+	var seq2: Array = M3.arrow_sequence(2, 40)
+	check(seq0 == M3.arrow_sequence(0, 32) and seq0.size() == 32, "flèches : suite déterministe (même pour tous les pairs)")
+	check(seq0.all(func(d): return d in [0, 3]) and seq2.has(1) and seq2.has(2), "flèches : manche 1 en gauche/droite, dernière manche avec les 4 directions")
+	var runs_ok := true
+	for i in range(2, seq2.size()):
+		if seq2[i] == seq2[i - 1] and seq2[i] == seq2[i - 2]:
+			runs_ok = false
+	check(runs_ok, "flèches : jamais trois fois la même d'affilée")
+	check(HudWidgets.RhythmTrack.x_of(4, 0.5, 2.0, 100.0) == 100.0 and HudWidgets.RhythmTrack.x_of(5, 0.5, 2.0, 100.0) > 100.0, "piste de rythme : la flèche du temps courant est sur la ligne")
 	check(is_equal_approx(M3.COUNT_TIME / M3.BEAT, round(M3.COUNT_TIME / M3.BEAT)), "le compte à rebours est un nombre entier de temps (boucle alignée)")
 	# Atelier d'accessoires : chaque accessoire est détaillé (nombreuses parties), borné et sous le budget de triangles.
 	var PK = load("res://scripts/world/prop_kit.gd")
@@ -341,7 +416,106 @@ func _run() -> void:
 	sfx2._onoma_t.clear()
 	sfx2.play("klaxon")
 	sfx2.play("klaxon")
-	check(sfx2.onoma_log == ["POUET POUET !"], "onomatopée : « POUET POUET ! » une seule fois (pause de 0,35 s)")
+	# Décors : nuit, brouillard, lucioles.
+	check(DayNight.night_amount(0.85) == 0.0 and DayNight.night_amount(0.0) == 1.0, "nuit : 0 à midi, 1 en pleine nuit")
+	check(DayNight.night_amount(DayNight.sample(23.0).sun_energy) > 0.9 and DayNight.night_amount(DayNight.sample(12.0).sun_energy) == 0.0, "la rampe donne bien la nuit à 23 h et le jour à midi")
+	check(DayNight.fog_density(0.3) > DayNight.fog_density(0.85) and DayNight.fog_density(0.85, 1.0) > DayNight.fog_density(0.85), "brouillard : plus dense au crépuscule et sous la pluie")
+	check(Fireflies.level(0.85) == 0.0 and Fireflies.level(0.0) == 1.0 and Fireflies.level(0.0, 1.0) == 0.0, "lucioles : absentes le jour et sous la pluie, nombreuses la nuit")
+	for kit_name in ["bush", "grass_tuft", "flowers_red", "flowers_yellow", "flowers_white"]:
+		var undergrowth_kit: PropKit = Callable(PropKit, kit_name).call()
+		check(undergrowth_kit.triangle_count() > 20 and undergrowth_kit.triangle_count() < 600, "sous-bois %s : %d triangles" % [kit_name, undergrowth_kit.triangle_count()])
+	# Voix : une réplique devient des syllabes réparties sur sa durée, pauses aux ponctuations, mélodie montante sur les questions.
+	var vp: Array = VoiceScript.plan("Mon petit, vingt-quatre bouteilles de calva !", 4.0, "Gégé")
+	check(vp.size() >= 10 and float(vp[0].t) >= 0.0 and float(vp[vp.size() - 1].t) <= 4.0, "voix : %d syllabes dans les 4 s de la réplique" % vp.size())
+	var vt_ok := true
+	for i in range(1, vp.size()):
+		vt_ok = vt_ok and float(vp[i].t) > float(vp[i - 1].t)
+	check(vt_ok, "voix : les syllabes se suivent dans l'ordre")
+	var vq: Array = VoiceScript.plan("Tu viens ou quoi ?", 2.0, "Ginette")
+	check(float(vq[vq.size() - 1].pitch) > float(vq[0].pitch) * 0.9 and vq.size() >= 4, "voix : la question monte en fin de phrase")
+	check(VoiceScript.base_pitch("Gégé") < VoiceScript.base_pitch("Ginette") and VoiceScript.plan("", 2.0, "Gégé").is_empty(), "voix : Gégé plus grave que Ginette, rien à dire = silence")
+	check(VoiceScript.plan("a ".repeat(400), 10.0, "Gégé").size() <= VoiceScript.MAX_BLIPS + 1, "voix : une très longue réplique reste bornée")
+	# Mouvement : coudes décalés par rapport au bras, regard, inertie.
+	var walker = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(walker)
+	var e_lo := 99.0
+	var e_hi := -99.0
+	for i in 240:
+		walker.animate(1.0 / 60.0, 1.6)
+		e_lo = minf(e_lo, walker.elbow_angle_l)
+		e_hi = maxf(e_hi, walker.elbow_angle_l)
+	check(e_hi - e_lo > 0.1, "marche : le coude se plie et se déplie à chaque pas (%.2f rad)" % (e_hi - e_lo))
+	walker.queue_free()
+	var gazer = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(gazer)
+	gazer.global_position = Vector3.ZERO
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	var head_rest: float = gazer._head.rotation.y
+	gazer.look_target = Vector3(-4, 1.6, -2)            # devant à gauche (l'avant est −Z)
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	var head_left: float = gazer._head.rotation.y
+	gazer.look_target = Vector3(4, 1.6, -2)
+	for i in 90:
+		gazer.animate(1.0 / 60.0, 0.0)
+	check(head_left - head_rest > 0.3 and gazer._head.rotation.y < head_left - 0.3, "regard : la tête suit la cible à gauche puis à droite")
+	gazer.look_target = Vector3(0, 1.6, 5)              # derrière : on ne tord pas le cou
+	for i in 120:
+		gazer.animate(1.0 / 60.0, 0.0)
+	check(absf(gazer._head.rotation.y - head_rest) < 0.35, "regard : une cible dans le dos est ignorée")
+	gazer.queue_free()
+	var runner = load("res://scripts/player/character_model.gd").make(Color.RED)
+	root.add_child(runner)
+	var lean_max := 0.0
+	for i in 40:
+		runner.animate(1.0 / 60.0, 5.0 if i > 5 else 0.0)
+		lean_max = maxf(lean_max, runner._lean)
+	check(lean_max > 0.03, "inertie : le buste se penche au démarrage (%.2f rad)" % lean_max)
+	runner.queue_free()
+	# Charisme : un locuteur gesticule (bras et tête bougent), chaque tempérament a sa gestuelle.
+	var CharModel = load("res://scripts/player/character_model.gd")
+	var amp_of := {}
+	for style in ["exuberant", "precise", "nervous"]:
+		var talker = CharModel.make(Color.RED)
+		root.add_child(talker)
+		talker.talk_style = style
+		talker.talk = 1.0
+		var lo := 99.0
+		var hi := -99.0
+		for i in 240:
+			talker.animate(1.0 / 60.0, 0.0)
+			lo = minf(lo, talker.arm_angle_l)
+			hi = maxf(hi, talker.arm_angle_l)
+		amp_of[style] = hi - lo
+		talker.queue_free()
+	check(amp_of.exuberant > 0.3, "locuteur exubérant : le bras gauche ponctue (%.2f rad)" % amp_of.exuberant)
+	check(amp_of.exuberant > amp_of.nervous, "Gégé gesticule plus largement que Kévin (%.2f contre %.2f rad)" % [amp_of.exuberant, amp_of.nervous])
+	var silent = CharModel.make(Color.RED)
+	root.add_child(silent)
+	var s_lo := 99.0
+	var s_hi := -99.0
+	for i in 240:
+		silent.animate(1.0 / 60.0, 0.0)
+		s_lo = minf(s_lo, silent.arm_angle_l)
+		s_hi = maxf(s_hi, silent.arm_angle_l)
+	check(s_hi - s_lo < 0.2, "personnage silencieux : les bras restent calmes (%.2f rad)" % (s_hi - s_lo))
+	silent.queue_free()
+	var CinePlayer = load("res://scripts/cinematic/cinematic_player.gd")
+	var anc := {"lieu": {"pos": Vector3(10, 0, 10), "facing": 0.0}, "loin": {"pos": Vector3(500, 0, 500), "facing": 0.0}}
+	var shot_ok := {"cam": {"at": "lieu", "off": [0, 2, 8]}, "look": {"at": "lieu", "off": [0, 1.4, 0]}, "caption": {"who": "Gégé", "text": "x"}}
+	check(CinePlayer.actor_spot(shot_ok, anc, Vector3(10, 2, 18)) != null, "plan proche à hauteur de tête : une marionnette est posée")
+	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": {"at": "lieu", "off": [0, 40, 0]}, "caption": {"who": "Gégé", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "plan aérien : pas de marionnette")
+	check(CinePlayer.actor_spot({"cam": shot_ok.cam, "look": shot_ok.look, "caption": {"who": "Vous", "text": "x"}}, anc, Vector3(10, 2, 18)) == null, "« Vous » : pas de marionnette")
+	check(CinePlayer.actor_spot(shot_ok, anc, Vector3(300, 2, 300)) == null, "caméra lointaine : pas de marionnette")
+	var spk = CinePlayer.speaker_spot({"cam": shot_ok.cam, "look": {"at": "lieu", "off": [0, 40, 0]}, "caption": {"who": "Gégé", "text": "x"}}, anc)
+	check(spk != null and CinePlayer.speaker_spot({"cam": shot_ok.cam, "look": shot_ok.look, "caption": {"who": "Vous", "text": "x"}}, anc) == null, "plan aérien : l'orateur est quand même posé au sol sous le point regardé")
+	var far_u0 = CinePlayer.closeup_state(0.1, Vector3(0, 0, 0), Vector3(30, 20, 0))
+	var far_u1 = CinePlayer.closeup_state(0.9, Vector3(0, 0, 0), Vector3(30, 20, 0))
+	var near_u0 = CinePlayer.closeup_state(0.0, Vector3(0, 0, 0), Vector3(5, 2, 0))
+	check(far_u0 == null and far_u1 != null and near_u0 != null, "gros plan : un plan lointain montre d'abord le lieu, puis se resserre ; un plan proche est en gros plan d'emblée")
+	check(far_u1 != null and (far_u1.cam as Vector3).distance_to(far_u1.look) < 2.8 and float(far_u1.fov) < 45.0, "gros plan : visage plein cadre (moins de 2,8 m, champ serré)")
+	check(sfx2.onoma_log == ["POUUUT !"], "onomatopée : « POUUUT ! » une seule fois (pause de 0,35 s)")
 	set2.onomatopees = false
 	sfx2._onoma_t.clear()
 	sfx2.play("thud")
@@ -454,6 +628,8 @@ func _run() -> void:
 	check(s1 == Vector2(100, 100) and s2.y >= 120.0, "libellés de balises : le second est décalé pour ne pas recouvrir le premier")
 	var lines_h := PackedStringArray(["Titre", "Consigne", "Pression [███] 40 %", "Menu :", "  [1] Oui", "• Ginette : attend", "• Journal"])
 	check(Hud.status_lines(lines_h, true) == PackedStringArray(["Menu :", "  [1] Oui", "• Ginette : attend", "• Journal"]) and Hud.status_lines(lines_h, false).size() == 5, "HUD : les lignes de chiffres cèdent la place aux jauges, le journal et les menus restent")
+	var jv: PackedStringArray = Hud.journal_view(PackedStringArray(["Menu : choisissez", "  [1] Un", "  [2] Deux", "  [3] Trois", "• a", "• b", "• c"]))
+	check(jv == PackedStringArray(["Menu : choisissez", "  [1] Un", "  [2] Deux", "  [3] Trois", "• c"]) and Hud.journal_view(PackedStringArray(["• a", "• b", "• c"])).size() == Hud.JOURNAL_LINES, "HUD : un menu ouvert s'affiche en entier (plus seulement sa dernière option), le journal se limite aux dernières lignes")
 	var wav: AudioStreamWAV = Synth.to_stream(eng, true)
 	check(wav.data.size() == eng.size() * 2 and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.mix_rate == 22050, "flux WAV 16 bits mono, bouclé")
 	var Amb = load("res://scripts/audio/ambiance.gd")
@@ -586,6 +762,27 @@ func _run() -> void:
 	check(goose.detail_parts > 10, "oie : détails du modèle")
 	goose.queue_free()
 	var pk = load("res://scripts/world/prop_kit.gd")
+	# Autorail diesel : mêmes dimensions que l'ancien train (la mission 8 en dépend : nez à +9,2 m, queue vers -44 m, 2,9 m de large), sans caténaire, assez détaillé.
+	var tnode: Node3D = pk.train().build()
+	var tbox := AABB()
+	var tfirst := true
+	for mi in tnode.find_children("*", "MeshInstance3D", true, false):
+		var ab: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		tbox = ab if tfirst else tbox.merge(ab)
+		tfirst = false
+	check(tbox.end.z > 9.0 and tbox.end.z < 10.0 and tbox.position.z < -43.0 and tbox.position.z > -46.0, "m08 : l'autorail va de z = %.1f (queue) à %.1f (nez)" % [tbox.position.z, tbox.end.z])
+	check(tbox.size.x < 3.4 and tbox.size.y < 4.4 and tbox.end.y > 3.5, "m08 : gabarit de l'autorail %.1f × %.1f m (pas de pantographe)" % [tbox.size.x, tbox.size.y])
+	check(pk.train().part_count() > 300, "m08 : autorail détaillé (%d pièces)" % pk.train().part_count())
+	# Musique de mission : basse pendant une cinématique et au lancement, normale en jeu, descente plus rapide que la montée.
+	var sfx_script = load("res://scripts/audio/sfx.gd")
+	check(sfx_script.music_target_db(true, 0.0) == sfx_script.MUSIC_DB_LOW and sfx_script.music_target_db(false, 1.0) == sfx_script.MUSIC_DB_LOW, "musique : basse pendant la cinématique et juste après le lancement")
+	check(sfx_script.music_target_db(false, 0.0) == sfx_script.MUSIC_DB_GAME and sfx_script.MUSIC_DB_GAME > sfx_script.MUSIC_DB_LOW and sfx_script.MUSIC_DOWN > sfx_script.MUSIC_UP, "musique : niveau de jeu, montée progressive, descente plus vive")
+	# Pancartes des oies : chaque slogan tient dans la planche (0,56 × 0,36 m) une fois mis à l'échelle.
+	var m8sign = load("res://scripts/world/mission_m08.gd")
+	for slogan in m8sign.SLOGANS:
+		var fsz := ThemeDB.fallback_font.get_multiline_string_size(slogan, HORIZONTAL_ALIGNMENT_CENTER, -1, m8sign.SIGN_FONT)
+		var px: float = m8sign.sign_text_scale(slogan)
+		check(fsz.x * px <= 0.5 and fsz.y * px <= 0.3, "m08 : le slogan « %s » tient dans la pancarte (%.2f × %.2f m)" % [slogan.replace("\n", " "), fsz.x * px, fsz.y * px])
 	check(pk.goose(0).part_count() > 10 and pk.train().part_count() > 40 and pk.rail_tie().part_count() >= 4 and pk.gate_hut().part_count() > 5 and pk.goose_pond().part_count() > 10, "m08 : accessoires (oie, train, voie, maisonnette, mare)")
 	check(pk.station_platform().part_count() >= 4 and pk.station_canopy().part_count() >= 8 and pk.station_building().part_count() > 40 and pk.suitcase().part_count() >= 4 and pk.path_tile().part_count() == 1, "m08 : accessoires de la gare (quai, auvent, bâtiment, valise, dalle)")
 

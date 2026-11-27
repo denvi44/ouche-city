@@ -260,7 +260,7 @@ func scenario_m07(policy: String, companions: bool) -> void:
 		elif r.get("kind") == "enter":
 			mission.interact(1, ["enter"])
 		elif str(v.fz) == "":
-			walker.target = door if mission.door_open or at_door() else door
+			walker.target = door if bool(v.get("wc", false)) else mission.spot("wc")          # d'abord les toilettes publiques (la file ne bouge pas), puis la maison
 			walker.use_nav = true
 		await physics_frame
 	walker.stop()
@@ -367,8 +367,8 @@ func numeric_m02() -> void:
 	var td: float = load("res://scripts/ai/road_nav.gd").length_of(mission.td_route) / 11.0 + 6.0
 	var race := 17.0 + 12.0
 	var total := parts_t + assembly_t + td + race
-	var limit: float = (mission.deadline_hour - mission.START_HOUR) * 60.0 / 0.5          # 1 h de jeu = 120 s réelles
-	record("m02", "pièces + montage + essai + drag avant 21 h", total < limit * 0.7, "pièces %.0f s, montage %.0f s, essai %.0f s, drag %.0f s" % [parts_t, assembly_t, td, race], total, limit, "6 h de jeu = 12 min réelles")
+	var limit := 720.0          # la mission règle l'horloge (minutes_per_second) pour que 18 h 30 -> 22 h durent 12 min réelles
+	record("m02", "pièces + montage + essai + drag avant 22 h", total < limit * 0.7, "pièces %.0f s, montage %.0f s, essai %.0f s, drag %.0f s" % [parts_t, assembly_t, td, race], total, limit, "3 h 30 de jeu = 12 min réelles")
 	var strip_len: float = mission.drag_length
 	record("m02", "piste de drag de 400 m libre (test des données)", mission.zones.has("start") and mission.zones.has("finish") and absf(Vector2(z.start.x - z.finish.x, z.start.z - z.finish.z).length() - strip_len) < 1.0, "%.0f m" % Vector2(z.start.x - z.finish.x, z.start.z - z.finish.z).length(), 0.0, 1.0)
 	await shutdown()
@@ -456,6 +456,29 @@ func scenario_m08(companions: bool) -> void:
 	await shutdown()
 
 
+func scenario_m09(companions: bool) -> void:
+	await boot("m09", companions)
+	var real_limit: float = mission.time_limit
+	mission.time_left = 1500.0           # le test mesure le temps réel de la tâche ; la limite est celle du JSON
+	await react()
+	var t_start: float = mission.elapsed
+	var guard := 0
+	while mission.step == "defend" and guard < 40:
+		guard += 1
+		var i: int = mission.nearest_stock(player.global_position)
+		await go(mission.stocks[i], 1.8, 90.0, true)
+		await react()
+		mission.interact(1, ["take"])
+		await react()
+		await go(mission.spot("catapult"), 0.9, 90.0, true)
+		await react()
+		mission.interact(1, ["load"])
+	var t: float = mission.elapsed - t_start
+	var ok: bool = mission.loaded >= mission.needed and t <= real_limit
+	record("m09", "joueur %s : dix camemberts, tir, village sauvé" % ["avec compagnons" if companions else "seul"], ok, "%d camemberts, %d aller-retour" % [mission.loaded, guard], t, real_limit, "flaques de beurre comprises")
+	await shutdown()
+
+
 func want(id: String) -> bool:
 	return only == "" or id in only.split(",")
 
@@ -495,6 +518,8 @@ func _run() -> void:
 		await scenario_m08(false)
 		if with_companions:
 			await scenario_m08(true)
+	if want("m09"):
+		await scenario_m09(false)
 	print("--- faisabilité : ", "OK" if fails == 0 else "%d scénario(s) infaisable(s)" % fails)
 	quit(1 if fails > 0 else 0)
 

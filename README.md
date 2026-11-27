@@ -1,6 +1,6 @@
 # Frouch City
 
-GTA-like en cel-shading, made in Normandie : une reproduction de Conches-en-Frouch (Eure), jouable seul ou à plusieurs en ligne, avec des missions « Normandie profonde ».
+GTA-like en cel-shading, made in Normandie : une reproduction de Frouch (Eure), jouable seul ou à plusieurs en ligne, avec des missions « Normandie profonde ».
 
 - **Plateformes (phase 1)** : Windows 10/11 et macOS 12+ (Apple Silicon + Intel), cross-play.
 - **Moteur** : Godot 4.4.1, GDScript.
@@ -20,18 +20,18 @@ godot --path game -- --solo --mission=m04   # mission 4 directement
 godot --path game -- --solo --mission=m05   # mission 5 directement
 godot --path game -- --solo --mission=m06   # mission 6 directement
 godot --path game -- --solo --mission=m07   # mission 7 directement
-godot --path game -- --solo --mission=m08   # mission 8 directement
+godot --path game -- --solo --mission=m08   # mission 8 directement (m09 : le siège des Bretons)
 godot --path game -- --host                 # héberger (port 24680/UDP)
 godot --path game -- --join=192.168.1.20    # rejoindre
 godot --headless --path game -- --server    # serveur dédié (ou : make server)
 ```
 
-Contrôles : ZQSD/WASD (position physique), souris, Espace (sauter ; frein à main en voiture), Maj (sprinter ; turbo en voiture), E (interagir), H (klaxon), R (radio), 1 à 5 (choix), Échap (pause : volumes, sous-titres, ouvrir aux amis).
+Contrôles : ZQSD/WASD (position physique), souris, Espace (sauter ; frein à main en voiture), Maj (sprinter ; turbo en voiture), E (interagir), H (klaxon), 1 à 5 (choix), Échap (pause : volumes, sous-titres, ouvrir aux amis).
 
 ## Produire la ville
 
 ```sh
-make gis-fetch   # télécharge IGN BD TOPO + RGE ALTI (et OSM si joignable) dans gis/cache/
+make gis-fetch   # télécharge les données ouvertes de départ (relief, bâtiments, routes) dans gis/cache/
 make gis         # tuiles gis/out/ → copie sans retouche dans game/assets/city/
 ```
 
@@ -65,4 +65,4 @@ Scénarios, dialogues et règles détaillées : document « Frouch City — Plan
 
 ## Licences des données
 
-Voir `LICENSES/ATTRIBUTIONS.md` : IGN BD TOPO et RGE ALTI (Licence Ouverte Etalab 2.0, « Source : IGN »), OpenStreetMap (ODbL, « © contributeurs OpenStreetMap »). Personnages, commerces et marques du jeu sont fictifs.
+Voir `LICENSES/ATTRIBUTIONS.md` : sources de données de départ et licences (Licence Ouverte Etalab 2.0, ODbL), packs d'assets (MIT, CC0, licence EmacEArt). Le village, ses personnages, commerces et marques sont fictifs.

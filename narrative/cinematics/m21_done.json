@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m21_done",
+  "mission": "m21",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          -8.4,
+          9.0,
+          22.5
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0.0,
+          4,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le speaker du stade",
+        "text": "Le public a voté : le calva reste la boisson officielle de la saison."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stade_communal",
+        "off": [
+          9.5,
+          9.0,
+          22.1
+        ]
+      },
+      "look": {
+        "at": "stade_communal",
+        "off": [
+          0.0,
+          4,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Un Breton",
+        "text": "On reviendra. Avec des crêpes."
+      }
+    }
+  ]
+}

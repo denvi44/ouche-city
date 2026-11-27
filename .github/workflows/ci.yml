@@ -53,6 +53,8 @@ jobs:
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m03_companions.gd -- --mission=m03
       - name: Mission 03 en ligne (le serveur impose la mission)
         run: bash qa/integration/m03_online.sh
+      - name: Scène de la mission 3 (on y monte depuis la rue, le côté, l'arrière)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/stage_walk_audit.gd
       - name: Mission 04 de bout en bout (matériel, feu, chiens, service, bûcher, fins ratées)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m04_flow.gd -- --mission=m04 --no-companions
       - name: Mission 04 avec compagnons (Gégé, Ginette, Kévin)
@@ -83,8 +85,16 @@ jobs:
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m08_companions.gd -- --mission=m08
       - name: Mission 08 en ligne (le serveur impose la mission)
         run: bash qa/integration/m08_online.sh
-      - name: HUD des huit missions (jauges et balises valides)
+      - name: Mission 09 de bout en bout (étals, catapulte, flaques de beurre, tir, défaite)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m09_flow.gd -- --mission=m09 --no-companions
+      - name: Mission 09 avec compagnons (Gégé et Kévin font la navette, Ginette guette)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/m09_companions.gd -- --mission=m09
+      - name: Mission 09 en ligne (le serveur impose la mission)
+        run: bash qa/integration/m09_online.sh
+      - name: HUD des neuf missions (jauges et balises valides)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
+      - name: Enchaînement des missions (solo)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
       - name: Mouvements et collisions (saut, murs, bordures, rampes)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd
       - name: Véhicule sur les pentes (montée, crête, descente) et repères un par un
@@ -101,10 +111,18 @@ jobs:
         run: godot --headless --path game -s ../qa/integration/props_audit.gd
       - name: Vie ambiante (passants, voitures, fumée d'échappement)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/ambient_audit.gd
+      - name: Héros de chaque mission (tenue, nom, compagnon IA en moins)
+        run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/hero_audit.gd
       - name: Édifices publics (emprise du modèle hors chaussée)
         run: godot --headless --path game -s ../qa/integration/landmarks_audit.gd
       - name: Cinématiques (plans valides, caméra hors des murs, lecture complète)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
+      - name: Missions bonus 10 à 29 (moteur générique, joueur testeur logique, PNJ sans murs)
+        run: |
+          godot --headless --path game -s ../qa/unit/run_generic_tests.gd
+          GODOT=godot sh qa/integration/bonus_all.sh
+          GODOT=godot sh qa/integration/npc_walls_all.sh
+          GODOT=godot sh qa/integration/facing_all.sh
       - name: Faisabilité des missions (bots et calculs, avec compagnons)
         run: godot --headless --fixed-fps 60 --path game -s ../qa/feasibility/audit.gd -- --companions
       - name: Captures (Compatibility, sans GPU)

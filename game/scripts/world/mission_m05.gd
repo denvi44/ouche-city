@@ -142,17 +142,6 @@ func _build_visuals() -> void:
 	for i in cow_count:
 		var n := PropKit.cow(1 if i == 0 else 0).build()
 		n.name = "Vache_%d" % i
-		var label := Label3D.new()
-		label.text = COW_NAMES[i % COW_NAMES.size()]
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.add_to_group("etiquettes")
-		label.set_meta("prio", 4)
-		label.font_size = 40
-		label.pixel_size = 0.01
-		label.outline_size = 10
-		label.position.y = 2.2
-		label.no_depth_test = true
-		n.add_child(label)
 		w.add_child(n)
 		_cow_nodes[i] = n
 	_gate_node = Node3D.new()
@@ -634,9 +623,9 @@ func _audio_events() -> void:
 		Sfx.play("crate")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m30_intro",
+  "mission": "m30",
+  "when": "intro",
+  "title": "Assaut Poul(allié)",
+  "subtitle": "le siège des oies",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          -14.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "Mes petites ! Le nouveau maire inaugure demain une usine de fripes à deux euros, sur mon pré. C'est la guerre."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "debarquement_bretons",
+        "off": [
+          10.6,
+          9.0,
+          7.3
+        ]
+      },
+      "look": {
+        "at": "debarquement_bretons",
+        "off": [
+          28.0,
+          3,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le maire",
+        "text": "Chers administrés ! Une usine, c'est des emplois, des vêtements qui durent une semaine et un parking !"
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "stock_fromage_2",
+        "off": [
+          10.2,
+          9.0,
+          -12.3
+        ]
+      },
+      "look": {
+        "at": "stock_fromage_2",
+        "off": [
+          0.0,
+          1,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Ginette",
+        "text": "D'abord, le camembert. Ça donne du caractère. Et du volume."
+      }
+    }
+  ]
+}

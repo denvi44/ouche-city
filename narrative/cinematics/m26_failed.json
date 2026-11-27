@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m26_failed",
+  "mission": "m26",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "etang_oies",
+        "off": [
+          -13.8,
+          9.0,
+          19.7
+        ]
+      },
+      "look": {
+        "at": "etang_oies",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le maître-nageur",
+        "text": "Monsieur, on ne vole pas les serviettes. Même poliment."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "etang_oies",
+        "off": [
+          14.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "etang_oies",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je reviens avec une meilleure méthode."
+      }
+    }
+  ]
+}

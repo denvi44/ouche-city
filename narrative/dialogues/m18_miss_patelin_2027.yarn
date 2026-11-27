@@ -1,0 +1,38 @@
+// Miss Patelin 2027 — dialogues de la mission 18 (générés par tools/gen_bonus_missions.py).
+title: m18_intro
+---
+Josette: Douze Miss, douze mois. Les poses, c'est elles qui les choisissent. #line:m18_intro_01
+Gégé: Et moi, je n'ai rien à dire. #line:m18_intro_02
+===
+title: m18_calendrier
+---
+Kévin Radio: Douze Miss à photographier. Je les ai repérées sur la carte, une par mois. #line:m18_calendrier_01
+===
+title: m18_oups
+---
+Gégé: Raté. #line:m18_oups_01
+===
+title: m18_repel
+---
+Gégé: Dylan, hors du cadre ! #line:m18_repel_01
+===
+title: m18_item
+---
+Gégé: Flash ! #line:m18_item_01
+===
+title: m18_catch
+---
+Gégé: Flash ! #line:m18_catch_01
+===
+title: m18_hit
+---
+Gégé: Flash ! #line:m18_hit_01
+===
+title: m18_done
+---
+Josette: Le toit de l'église est sauvé. Et le calendrier, magnifique. #line:m18_done_01
+===
+title: m18_failed
+---
+Josette: On fera mieux l'an prochain. #line:m18_failed_01
+===

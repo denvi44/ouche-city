@@ -20,6 +20,7 @@ func _ready() -> void:
 	if _handle_cmdline():
 		return
 	_build()
+	Sfx.play_mission_music("titre")
 
 
 func _handle_cmdline() -> bool:
@@ -56,6 +57,7 @@ const SOLO_MISSIONS := [
 	["m06", "Solo : Les courses de 8 h (mission 6)", "Mission 6 : terminez d'abord les vaches"],
 	["m07", "Solo : Le jus de pomme de Tonton Gégé (mission 7)", "Mission 7 : terminez d'abord les courses de 8 h"],
 	["m08", "Solo : Les oies font grève (mission 8)", "Mission 8 : terminez d'abord le jus de pomme"],
+	["m09", "Solo : Le siège des Bretons (mission 9)", "Mission 9 : terminez d'abord les oies en grève"],
 ]
 var _backdrop: TitleBackdrop
 
@@ -71,6 +73,9 @@ func _build() -> void:
 		_backdrop = TitleBackdrop.new()
 		add_child(_backdrop)
 		_backdrop.start.call_deferred()
+	var blason := _make_blason()
+	if blason:
+		add_child(blason)          # entre les images aériennes et le menu
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -81,25 +86,47 @@ func _build() -> void:
 	margin.add_child(row)
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"Card"
-	panel.custom_minimum_size = Vector2(int(620 * Settings.text_scale), 0)
+	panel.custom_minimum_size = Vector2(int(600 * Settings.text_scale), 0)
 	row.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 5)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	var title := Label.new()
-	title.text = "Frouch City"
-	title.add_theme_font_size_override("font_size", int(68 * Settings.text_scale))
-	title.add_theme_color_override("font_color", ThemeUtil.MD_PRIMARY)
-	box.add_child(title)
+	# Titre : grosses capitales condensées, crème cerclé d'encre avec ombre pomme ; slogan sur une étiquette rouge.
+	var logo := load("res://assets/ui/logo_frouch_city.png") as Texture2D
+	if logo != null:                        # le logo (fond détouré) remplace le titre en lettres
+		var tr := TextureRect.new()
+		tr.texture = logo
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(400, 202) * Settings.text_scale       # ratio du logo : 1067 x 538
+		box.add_child(tr)
+	else:
+		var title := Label.new()
+		title.text = "FROUCH CITY"
+		title.add_theme_font_size_override("font_size", int(120 * Settings.text_scale))
+		title.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+		title.add_theme_color_override("font_outline_color", ThemeUtil.INK)
+		title.add_theme_constant_override("outline_size", 18)
+		title.add_theme_color_override("font_shadow_color", ThemeUtil.APPLE)
+		title.add_theme_constant_override("shadow_offset_x", 6)
+		title.add_theme_constant_override("shadow_offset_y", 7)
+		box.add_child(title)
+	var tag := PanelContainer.new()
+	tag.theme_type_variation = &"Tag"
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var sub := Label.new()
-	sub.text = "Conches-en-Frouch, ses colombages, ses embrouilles."
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.add_theme_color_override("font_color", ThemeUtil.MD_OUTLINE)
-	box.add_child(sub)
+	sub.text = "Frouch, ses colombages, ses embrouilles"
+	sub.add_theme_constant_override("outline_size", 0)
+	sub.add_theme_color_override("font_color", Color(1, 1, 1))
+	tag.add_child(sub)
+	box.add_child(tag)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
 	_name = LineEdit.new()
 	_name.text = Settings.player_name
 	_name.placeholder_text = "Votre nom"
@@ -109,7 +136,8 @@ func _build() -> void:
 	# Missions : repliées par défaut (la partie « Continuer » suffit à la plupart des joueurs).
 	var missions := VBoxContainer.new()
 	missions.add_theme_constant_override("separation", 8)
-	missions.visible = false
+	missions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	missions.visible = false                      # 28 missions : le menu entier défile déjà
 	var toggle := Button.new()
 	toggle.text = "Choisir une mission  ▾"
 	toggle.pressed.connect(func():
@@ -128,6 +156,15 @@ func _build() -> void:
 			Net.mission_id = key
 			_solo())
 		missions.add_child(btn)
+	for ek in MissionRegistry.keys():                     # missions bonus : ouvertes quand la mission demandée est terminée
+		var ok2: bool = Progress.is_done(MissionRegistry.requires(ek))
+		var btn2 := Button.new()
+		btn2.text = ("Solo : %s (mission %d)" % [MissionRegistry.title(ek), int(str(ek).substr(1))]) if ok2 else ("Mission %d : terminez d'abord la mission précédente" % int(str(ek).substr(1)))
+		btn2.disabled = not ok2
+		btn2.pressed.connect(func():
+			Net.mission_id = ek
+			_solo())
+		missions.add_child(btn2)
 	_button(box, "Touches et souris", func():
 		var cm = preload("res://ui/controls_menu.gd").new()
 		add_child(cm))
@@ -167,13 +204,14 @@ func _build() -> void:
 	credit.add_theme_font_size_override("font_size", int(16 * Settings.text_scale))
 	credit_chip.add_child(credit)
 	right.add_child(credit_chip)
+	ThemeUtil.align_bars(box)
 	for c in box.get_children():
 		if c is Button and not (c as Button).disabled:
 			(c as Button).grab_focus()
 			break
 
 
-const CHAIN := ["m01_calva_gege", "m02_tuning_samedi", "m03_battle_sono", "m04_mechoui_saint_jean", "m05_vaches_en_goguette", "m06_courses_de_8h", "m07_jus_de_pomme", "m08_oies_en_greve"]
+const CHAIN := ["m01_calva_gege", "m02_tuning_samedi", "m03_battle_sono", "m04_mechoui_saint_jean", "m05_vaches_en_goguette", "m06_courses_de_8h", "m07_jus_de_pomme", "m08_oies_en_greve", "m09_siege_des_bretons"]
 const MEDAL_TXT := {"": "–", "bronze": "bronze", "silver": "argent", "gold": "or"}
 
 
@@ -183,14 +221,22 @@ static func next_mission_key() -> String:
 	for i in CHAIN.size():
 		if not prog.is_done(CHAIN[i]):
 			return "m%02d" % (i + 1)
-	return "m%02d" % CHAIN.size()
+	var last := "m%02d" % CHAIN.size()
+	for k in MissionRegistry.keys():                  # puis les missions bonus, dans l'ordre
+		last = k
+		if not prog.is_done(MissionRegistry.mission_id(k)):
+			return k
+	return last
 
 
 ## Résumé de la sauvegarde, « Continuer » et « Nouvelle partie » (avec confirmation).
 func _build_save_block(box: VBoxContainer) -> void:
 	var done := 0
 	var medals: PackedStringArray = []
-	for id in CHAIN:
+	var all_ids: Array = CHAIN.duplicate()
+	for k in MissionRegistry.keys():
+		all_ids.append(MissionRegistry.mission_id(k))
+	for id in all_ids:
 		if Progress.is_done(id):
 			done += 1
 			medals.append(MEDAL_TXT.get(Progress.medal_of(id), "–"))
@@ -199,13 +245,15 @@ func _build_save_block(box: VBoxContainer) -> void:
 	if done == 0 and Progress.money() == 0:
 		info.text = "Aucune sauvegarde : une nouvelle partie commence."
 	else:
-		info.text = "Sauvegarde : %d / %d missions, %d €, médailles : %s." % [done, CHAIN.size(), Progress.money(), ", ".join(medals) if medals.size() > 0 else "aucune"]
+		info.text = "Sauvegarde : %d / %d missions, %d €, médailles : %s." % [done, all_ids.size(), Progress.money(), ", ".join(medals) if medals.size() > 0 else "aucune"]
 	box.add_child(info)
 	var key := next_mission_key()
 	var chap := Label.new()
 	chap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	chap.add_theme_color_override("font_color", ThemeUtil.MD_OUTLINE)
-	chap.text = "Chapitre %d · %s" % [int(key.substr(1)), SOLO_MISSIONS[int(key.substr(1)) - 1][1].replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")")]
+	chap.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+	var hero_name := Heroes.name_of(Heroes.raw_hero_of(key))
+	var chap_title := MissionRegistry.title(key) if MissionRegistry.has(key) else str(SOLO_MISSIONS[int(key.substr(1)) - 1][1]).replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")")
+	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), chap_title, ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
 	box.add_child(chap)
 	var cont := Button.new()
 	cont.text = "Continuer (mission %d)" % int(key.substr(1)) if done > 0 else "Nouvelle partie (mission 1)"
@@ -228,6 +276,44 @@ func _build_save_block(box: VBoxContainer) -> void:
 		wipe.theme_type_variation = &"TextButton"
 		wipe.pressed.connect(func(): dlg.popup_centered())
 		box.add_child(wipe)
+
+
+const BLASON_USER := "user://blason.png"             # remplace le blason livré (essai sans reconstruire)
+const BLASON_RES := "res://assets/ui/blason.png"
+const BLASON_ALPHA := 0.9
+
+
+## Blason détourné : image posée en transparence entre le village (drone) et le menu ; absente = rien n'est ajouté.
+static func blason_texture() -> Texture2D:
+	if FileAccess.file_exists(BLASON_USER):
+		var img := Image.load_from_file(BLASON_USER)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	if ResourceLoader.exists(BLASON_RES):
+		var t = load(BLASON_RES)
+		if t is Texture2D:
+			return t
+	return null
+
+
+func _make_blason() -> Control:
+	var tex := blason_texture()
+	if tex == null:
+		return null
+	var r := TextureRect.new()
+	r.name = "Blason"
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Centré dans la zone libre à droite du menu, haut de 70 % de l'écran.
+	r.anchor_left = 0.36
+	r.anchor_right = 1.0
+	r.anchor_top = 0.12
+	r.anchor_bottom = 0.88
+	r.modulate = Color(1, 1, 1, 0.0)
+	create_tween().tween_property(r, "modulate:a", BLASON_ALPHA, 1.6)
+	return r
 
 
 func _button(parent: Node, text: String, cb: Callable, variation := &"") -> void:
@@ -282,4 +368,7 @@ func _set_status(text: String) -> void:
 
 
 func _go_world() -> void:
+	Net.show_loading("Chargement du village")
+	for i in 4:
+		await get_tree().process_frame          # l'écran de chargement est dessiné avant la construction du monde
 	get_tree().change_scene_to_file(WORLD)

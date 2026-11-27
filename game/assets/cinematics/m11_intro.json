@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m11_intro",
+  "mission": "m11",
+  "when": "intro",
+  "title": "Course de tracteurs",
+  "subtitle": "à 8 à l'heure",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          0.8,
+          4.0,
+          99.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          12.8,
+          1.6,
+          116.7
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          0.1,
+          26.0,
+          143.5
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          12.8,
+          1.8,
+          123.1
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          32.8,
+          4.5,
+          145.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          20.8,
+          1.5,
+          119.9
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "L'Inspectrice",
+        "text": "Propreté, sourire, et zéro poule écrasée. Je note tout."
+      }
+    }
+  ]
+}

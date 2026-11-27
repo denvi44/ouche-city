@@ -1,0 +1,208 @@
+{
+  "id": "m12_inspectrice_debarque",
+  "title": "L'Inspectrice débarque",
+  "hero": "ginette",
+  "requires": [
+    "m11_course_de_tracteurs"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "L'Inspectrice Hautefeuille visite Frouch. Il faut lui faire visiter le village sans qu'elle voie l'alambic clandestin de Gégé ni les oies dans la cuisine du café : on cache tout, puis on la conduit à la mairie.",
+  "roles": [
+    "guide",
+    "guetteur"
+  ],
+  "companions": {
+    "guide": "gege",
+    "guetteur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "cacher",
+      "type": "stealth",
+      "events": [
+        "stealth_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "mairie",
+      "off": [
+        -8.0,
+        8.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "cacher",
+        "kind": "stealth",
+        "text": "Cachez l'alambic et les oies sans que l'Inspectrice vous voie",
+        "items": [
+          {
+            "at": {
+              "poi": "cave_gege",
+              "off": [
+                5.0,
+                8.0
+              ]
+            },
+            "label": "Alambic de Gégé",
+            "k": "item",
+            "col": "#b87333",
+            "act": "Alambic planqué sous une bâche."
+          },
+          {
+            "at": {
+              "poi": "fete_pomme",
+              "off": [
+                -8.0,
+                8.0
+              ]
+            },
+            "label": "Oie dans la cuisine",
+            "k": "item",
+            "col": "#f4f0e6",
+            "act": "L'oie est partie bouder dans le jardin."
+          },
+          {
+            "at": {
+              "poi": "comite_fetes",
+              "off": [
+                12.0,
+                4.0
+              ]
+            },
+            "label": "Fût de calva",
+            "k": "item",
+            "col": "#8b5a2b",
+            "act": "Fût déplacé « pour le nettoyage »."
+          },
+          {
+            "at": {
+              "poi": "eglise",
+              "off": [
+                -14.0,
+                14.0
+              ]
+            },
+            "label": "Oie dans le café",
+            "k": "item",
+            "col": "#f4f0e6",
+            "act": "Oie rangée derrière le comptoir."
+          }
+        ],
+        "guards": [
+          {
+            "label": "L'Inspectrice",
+            "path": [
+              {
+                "poi": "mairie",
+                "off": [
+                  -20.0,
+                  26.0
+                ]
+              },
+              {
+                "poi": "mairie",
+                "off": [
+                  -2.8,
+                  -12.8
+                ]
+              },
+              {
+                "poi": "mairie",
+                "off": [
+                  20.0,
+                  -40.0
+                ]
+              }
+            ],
+            "speed": 1.5,
+            "range": 11,
+            "cone": 80,
+            "col": "#2c3e50",
+            "phase": 0.0
+          },
+          {
+            "label": "Adjoint de l'Inspectrice",
+            "path": [
+              {
+                "poi": "cave_gege",
+                "off": [
+                  -10.0,
+                  -4.0
+                ]
+              },
+              {
+                "poi": "cave_gege",
+                "off": [
+                  8.8,
+                  -3.0
+                ]
+              }
+            ],
+            "speed": 1.2,
+            "range": 8,
+            "cone": 60,
+            "col": "#34495e",
+            "phase": 6
+          }
+        ],
+        "time": 300,
+        "verb": "Cacher",
+        "alert_rate": 48,
+        "goal": {
+          "at": {
+            "poi": "mairie",
+            "off": [
+              2.2,
+              16.8
+            ],
+            "label": "Mairie"
+          },
+          "label": "Mairie"
+        },
+        "intro_log": "Elle arrive par la rue. Cachez tout ce qui sent le calva ou la plume."
+      }
+    ],
+    "max_mistakes": 4,
+    "hour": {
+      "from": 10.0,
+      "to": 11.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : L'Inspectrice débarque.",
+    "failed_text": "Mission ratée : L'Inspectrice débarque."
+  }
+}

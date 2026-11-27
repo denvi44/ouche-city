@@ -1,0 +1,42 @@
+// Savonnette les Bains — dialogues de la mission 25 (générés par tools/gen_bonus_missions.py).
+title: m25_intro
+---
+Kévin: Caisse à savon. Je pousse, je descends, je plonge. #line:m25_intro_01
+Mémé Odette: Style, vitesse, éclaboussure. Dans cet ordre. #line:m25_intro_02
+===
+title: m25_poussee
+---
+Kévin Radio: Poussée de départ ! Au tempo, les amis ! #line:m25_poussee_01
+===
+title: m25_descente
+---
+Kévin Radio: Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite. #line:m25_descente_01
+===
+title: m25_oups
+---
+Kévin: Aïe. #line:m25_oups_01
+===
+title: m25_repel
+---
+Kévin: Pas le temps. #line:m25_repel_01
+===
+title: m25_item
+---
+Kévin: Voilà. #line:m25_item_01
+===
+title: m25_catch
+---
+Kévin: Voilà. #line:m25_catch_01
+===
+title: m25_hit
+---
+Kévin: Voilà. #line:m25_hit_01
+===
+title: m25_done
+---
+Josette: Quelle éclaboussure. Dix sur dix. #line:m25_done_01
+===
+title: m25_failed
+---
+Josette: La caisse s'est arrêtée à mi-pente. #line:m25_failed_01
+===

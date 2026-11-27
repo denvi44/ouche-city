@@ -90,7 +90,8 @@ static func _eglise(w_in: float, d_in: float) -> Dictionary:
 			k.add_box(Vector3(0.8, 7.6, 1.0), Vector3(s * (W / 2.0 + 0.3), 3.8, z), STONE_DARK)
 			if i < bays:
 				var zw := z + (ln - 2.4) / float(maxi(bays, 1)) / 2.0
-				k.add_box(Vector3(0.12, 4.4, 1.3), Vector3(s * (W / 2.0 + 0.03), 4.9, zw), cols[(i + (0 if s < 0.0 else 2)) % 4])
+				# Le vitrail dépasse de l'encadrement (0,08 m) : avant, leurs faces extérieures étaient dans le même plan et se disputaient les pixels (vitraux qui clignotent).
+				k.add_box(Vector3(0.16, 4.4, 1.3), Vector3(s * (W / 2.0 + 0.09), 4.9, zw), cols[(i + (0 if s < 0.0 else 2)) % 4])
 				k.add_box(Vector3(0.16, 4.7, 1.55), Vector3(s * (W / 2.0 + 0.01), 4.9, zw), CREAM)
 	# Clocher : fût, angles, abat-sons, quatre cadrans, flèche en ardoise et croix à coq.
 	var tz := L / 2.0 - T / 2.0
@@ -171,19 +172,21 @@ static func _mairie(w_in: float, d_in: float, label: String) -> Dictionary:
 						continue
 					k.add_box(Vector3(1.1, 1.7, 0.1), Vector3(x, y + 0.9, face * (d / 2.0 + 0.04)), GLASS)
 					k.add_box(Vector3(1.35, 1.95, 0.08), Vector3(x, y + 0.9, face * (d / 2.0 + 0.01)), WHITE)
-	# Toit mansardé en ardoise, lucarnes, souches de cheminée.
+	# Toit mansardé en ardoise (posé sur la corniche, dont le dessus est à y = 10,1), lucarnes, souches de cheminée.
+	var roof_y := 10.2
 	for s in [-1.0, 1.0]:
-		k.add_box(Vector3(w + 1.0, 0.3, d / 2.0 / cos(0.62) + 0.8), Vector3(0, 11.2 + tan(0.62) * d / 4.0, s * d / 4.0), SLATE, Vector3(-s * 0.62, 0, 0))
-	k.add_box(Vector3(w + 0.6, 0.3, 0.4), Vector3(0, 11.2 + tan(0.62) * d / 2.0 + 0.2, 0), IRON)
+		k.add_box(Vector3(w + 1.0, 0.3, d / 2.0 / cos(0.62) + 0.8), Vector3(0, roof_y + tan(0.62) * d / 4.0, s * d / 4.0), SLATE, Vector3(s * 0.62, 0, 0))
+	k.add_box(Vector3(w + 0.6, 0.3, 0.4), Vector3(0, roof_y + tan(0.62) * d / 2.0 + 0.1, 0), IRON)
+	var slope_mid := roof_y + tan(0.62) * d / 4.0                  # hauteur du pan avant à mi-pente
 	for i in 5:
 		var x := -w / 2.0 + 2.6 + float(i) * (w - 5.2) / 4.0
 		if absf(x) < pw / 2.0:
 			continue
-		k.add_box(Vector3(1.2, 1.4, 1.0), Vector3(x, 12.2, d / 4.0 + 0.4), CREAM)
-		k.add_box(Vector3(0.8, 0.8, 0.1), Vector3(x, 12.2, d / 4.0 + 0.92), GLASS)
-		k.add_box(Vector3(1.5, 0.12, 1.3), Vector3(x, 13.0, d / 4.0 + 0.4), SLATE)
+		k.add_box(Vector3(1.2, 1.4, 1.0), Vector3(x, slope_mid + 0.55, d / 4.0 + 0.4), CREAM)
+		k.add_box(Vector3(0.8, 0.8, 0.1), Vector3(x, slope_mid + 0.55, d / 4.0 + 0.92), GLASS)
+		k.add_box(Vector3(1.5, 0.12, 1.3), Vector3(x, slope_mid + 1.35, d / 4.0 + 0.4), SLATE)
 	for x in [-w / 2.0 + 2.0, w / 2.0 - 2.0]:
-		k.add_box(Vector3(0.9, 2.4, 0.9), Vector3(x, 13.2, -1.0), BRICK)
+		k.add_box(Vector3(0.9, 2.4, 0.9), Vector3(x, roof_y + tan(0.62) * (d / 2.0 - 1.0) + 1.0, -1.0), BRICK)
 	# Mâts à drapeaux (tricolore) et lampadaires de part et d'autre du perron.
 	for x in [-pw / 2.0 - 1.2, pw / 2.0 + 1.2]:
 		_flag(k, x, 0.0, d / 2.0 + 3.0, 7.0)
@@ -211,7 +214,7 @@ static func _ecole(w_in: float, d_in: float, label: String) -> Dictionary:
 	var ang := 0.42
 	if long_x:
 		for s in [-1.0, 1.0]:
-			k.add_box(Vector3(w + 1.0, 0.22, (d / 2.0 + 0.6) / cos(ang)), Vector3(0, h + 0.3 + tan(ang) * d / 4.0, s * d / 4.0), TILE_RED, Vector3(-s * ang, 0, 0))
+			k.add_box(Vector3(w + 1.0, 0.22, (d / 2.0 + 0.6) / cos(ang)), Vector3(0, h + 0.3 + tan(ang) * d / 4.0, s * d / 4.0), TILE_RED, Vector3(s * ang, 0, 0))
 	else:
 		for s in [-1.0, 1.0]:
 			k.add_box(Vector3((w / 2.0 + 0.6) / cos(ang), 0.22, d + 1.0), Vector3(s * w / 4.0, h + 0.3 + tan(ang) * w / 4.0, 0), TILE_RED, Vector3(0, 0, -s * ang))

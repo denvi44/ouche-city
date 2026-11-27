@@ -53,7 +53,7 @@ def test_graphe_principal_connecte():
     assert len(COMPS[0]) >= 0.9 * len(GRAPHE["nodes"]), "le réseau routier est en morceaux"
 
 
-@pytest.mark.parametrize("pid", ["van_gege", "barrage_bosc_tenney", "stand_comite", "garage_kevin", "casse_dugenou", "drag_depart",
+@pytest.mark.parametrize("pid", ["van_gege", "barrage_bosc_tenney", "stand_comite", "stand_foire", "garage_kevin", "casse_dugenou", "drag_depart",
                                  "drag_arrivee", "parc_rdv"])
 def test_lieux_en_vehicule_accessibles(pid):
     p = POIS[pid]

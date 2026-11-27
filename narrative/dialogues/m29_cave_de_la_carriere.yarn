@@ -1,0 +1,46 @@
+// La cave de la carrière — dialogues de la mission 29 (générés par tools/gen_bonus_missions.py).
+title: m29_intro
+---
+Gégé: Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air. #line:m29_intro_01
+Ginette: À pied. Sur sept cents mètres. En roulant un fût. #line:m29_intro_02
+===
+title: m29_fut
+---
+Kévin Radio: Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid. #line:m29_fut_01
+===
+title: m29_inspection
+---
+Kévin Radio: Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ? #line:m29_inspection_01
+===
+title: m29_trinquer
+---
+L'Inspectrice: Un petit verre ? Strictement pour le contrôle. #line:m29_trinquer_01
+===
+title: m29_oups
+---
+L'Inspectrice: Ça sent la pomme, ici. Beaucoup. #line:m29_oups_01
+===
+title: m29_repel
+---
+Gégé: Un jus de pomme ? C'est la maison qui offre. #line:m29_repel_01
+===
+title: m29_item
+---
+Gégé: Il est lourd, mais il est vieux, il a le droit. #line:m29_item_01
+===
+title: m29_catch
+---
+Gégé: Voilà. #line:m29_catch_01
+===
+title: m29_hit
+---
+Gégé: Voilà. #line:m29_hit_01
+===
+title: m29_done
+---
+L'Inspectrice: Rien à signaler. Strictement rien. Vraiment rien. #line:m29_done_01
+===
+title: m29_failed
+---
+L'Inspectrice: Un fût sans déclaration. Je note. #line:m29_failed_01
+===

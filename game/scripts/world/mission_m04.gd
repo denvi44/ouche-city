@@ -31,8 +31,9 @@ const START_HOUR := 19.0
 const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
-const TABLE_LOCAL := [Vector3(-6.0, 0, 9.0), Vector3(6.0, 0, 9.0), Vector3(-6.0, 0, 15.0), Vector3(6.0, 0, 15.0)]
-const KEVIN_RANGE := 6.0                           # m
+# Les tables restent sur le sommet du socle de la place (demi-côté ≈ 12 m) : plus loin elles se retrouvaient dans la pente, sous la terrasse.
+const TABLE_LOCAL := [Vector3(-5.5, 0, 6.0), Vector3(5.5, 0, 6.0), Vector3(-5.5, 0, 10.0), Vector3(5.5, 0, 10.0)]
+const KEVIN_RANGE := 8.0                           # m : le poste de garde est à 4-5 m du foyer et Kévin s’arrête parfois 2 m avant : 6 m laissait passer des chiens
 const DOG_ANGLES := [0.9, -0.9, 2.1, -2.1, 0.0]
 
 # --- Paramètres lus dans le JSON ---
@@ -81,6 +82,7 @@ var _spots := {}
 var _item_nodes := {}
 var _table_nodes := {}
 var _table_plates := {}
+var _tables_seated := false
 var _dog_nodes := {}
 var _spit_node: Node3D
 var _spit_key := ""
@@ -196,6 +198,7 @@ func table_pos(i: int) -> Vector3:
 	var base := _front("fete", TABLE_LOCAL[i])
 	if base == Vector3.ZERO:
 		return base
+	base.y = _surface(base.x, base.z)
 	var w := get_parent()
 	if w and w.has_method("find_free_spawn"):
 		base = w.find_free_spawn(base)
@@ -208,11 +211,33 @@ func _set_table(i: int, plates: int) -> void:
 	if p == Vector3.ZERO:
 		return
 	if _table_nodes.has(i):
-		(_table_nodes[i] as Node3D).queue_free()
+		var old := _table_nodes[i] as Node3D
+		old.get_parent().remove_child(old)      # sinon le nouveau « M4_Table_i » hérite d'un nom en « @ » tant que l'ancien n'est pas libéré
+		old.queue_free()
 	var n := PropKit.table_set(plates).build()
 	n.name = "M4_Table_%d" % i
-	n.position = Vector3(p.x, _ground.call(p.x, p.z) if _ground.is_valid() else p.y, p.z)
-	n.rotation.y = float(facings.get("fete", 0.0))
+	var yaw := float(facings.get("fete", 0.0))
+	var hi := -INF
+	var lo := INF
+	if _ground.is_valid():
+		for c in [Vector2(-1.4, -1.3), Vector2(1.4, -1.3), Vector2(-1.4, 1.3), Vector2(1.4, 1.3), Vector2.ZERO]:
+			var w := Vector3(c.x, 0.0, c.y).rotated(Vector3.UP, yaw)
+			var gy: float = _surface(p.x + w.x, p.z + w.z)
+			hi = maxf(hi, gy)
+			lo = minf(lo, gy)
+	else:
+		hi = p.y
+		lo = p.y
+	n.position = Vector3(p.x, hi, p.z)      # posée au point le plus haut du terrain sous la table : jamais à moitié enterrée
+	n.rotation.y = yaw
+	if hi - lo > 0.04:
+		var bm := StandardMaterial3D.new()
+		bm.albedo_color = Color(0.55, 0.47, 0.34)
+		n.add_child(CityBuilder.make_plinth(1.7, (hi - lo) + 0.4, bm))
+	var mast := PropKit.new()               # fanion rouge : on repère les tables de loin
+	mast.add_cyl(0.04, 0.04, 3.4, Vector3(1.5, 1.7, 0.0), PropKit.WOOD_DARK, Vector3.ZERO, 6)
+	mast.add_box(Vector3(0.8, 0.5, 0.04), Vector3(1.9, 3.1, 0.0), PropKit.RED)
+	n.add_child(mast.build())
 	get_parent().add_child(n)
 	_table_nodes[i] = n
 	_table_plates[i] = plates
@@ -254,6 +279,19 @@ func spot(name: String) -> Vector3:
 		base = w.find_free_spawn(base)
 	_spots[name] = base
 	return base
+
+
+## Hauteur où l'on pose les choses : le terrain, ou le socle de la place s'il le surplombe (il est surélevé de ~2 m : sans ça les tables et les chiens passaient dessous).
+func _surface(x: float, z: float) -> float:
+	var gy: float = _ground.call(x, z) if _ground.is_valid() else 0.0
+	var w := get_parent()
+	if w == null or not w.is_inside_tree():
+		return gy
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, gy + 6.0, z), Vector3(x, gy - 1.0, z))
+	var r: Dictionary = w.get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty() and r.collider.get_parent().name == "Socle":
+		return maxf(gy, float(r.position.y))
+	return gy
 
 
 func _dist(a: Vector3, b: Vector3) -> float:
@@ -694,9 +732,9 @@ func _audio_events() -> void:
 			get_tree().create_timer(delay).timeout.connect(func(): Sfx.play("firework"))
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 
@@ -750,6 +788,11 @@ func _update_spit() -> void:
 
 
 func _update_tables() -> void:
+	if not _tables_seated and _clock > 0.5:     # le socle n'a pas de collision tant que le premier pas de physique n'est pas passé : on reposera les tables une fois
+		_tables_seated = true
+		for i in TABLE_LOCAL.size():
+			_spots.erase("table_%d" % i)
+			_table_plates[i] = -1
 	for i in TABLE_LOCAL.size():
 		var plates := int(served[i]) * 2
 		if _table_plates.get(i, -1) != plates and _ground.is_valid():
@@ -766,7 +809,7 @@ func _update_dogs() -> void:
 			n.name = "Chien_%d" % int(d.id)
 			get_parent().add_child(n)
 			_dog_nodes[int(d.id)] = n
-		var gy: float = _ground.call(float(d.x), float(d.z)) if _ground.is_valid() else 0.0
+		var gy: float = _surface(float(d.x), float(d.z))
 		n.position = Vector3(float(d.x), gy + absf(sin(_clock * 12.0 + float(d.id))) * 0.08, float(d.z))
 		n.rotation.y = atan2(float(d.vx), float(d.vz))
 	for id in _dog_nodes.keys():
@@ -912,6 +955,6 @@ func hud_markers() -> Array:
 				out.append(marker(zones.bucher, "Bûcher de la Saint-Jean", C_DANGER))
 	for d in dogs:
 		if d.st == "run" and _ground.is_valid():
-			var gy: float = _ground.call(float(d.x), float(d.z))
+			var gy: float = _surface(float(d.x), float(d.z))
 			out.append(marker(Vector3(float(d.x), gy, float(d.z)), "Chien !", C_DANGER, true))
 	return out

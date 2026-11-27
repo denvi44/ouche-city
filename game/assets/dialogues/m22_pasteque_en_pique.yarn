@@ -1,0 +1,42 @@
+// Pastèque en piqué — dialogues de la mission 22 (générés par tools/gen_bonus_missions.py).
+title: m22_intro
+---
+La Cindy: Une fronde, des pastèques, une cible. La science, c'est simple. #line:m22_intro_01
+Kévin Radio: Je suis le commentateur et le chargeur. #line:m22_intro_02
+===
+title: m22_pasteques
+---
+Kévin Radio: Trois pastèques à rapporter à la fronde. #line:m22_pasteques_01
+===
+title: m22_tir
+---
+Kévin Radio: La voiture passe. Tir au repère depuis la fronde. Trois, deux, un. #line:m22_tir_01
+===
+title: m22_oups
+---
+Kévin Radio: Raté. #line:m22_oups_01
+===
+title: m22_repel
+---
+Kévin Radio: Hop. #line:m22_repel_01
+===
+title: m22_item
+---
+Kévin Radio: Pastèque en main. #line:m22_item_01
+===
+title: m22_catch
+---
+Kévin Radio: Hop. #line:m22_catch_01
+===
+title: m22_hit
+---
+Dylan: Mon pare-brise ! #line:m22_hit_01
+===
+title: m22_done
+---
+La Cindy: Pastèque en piqué : réussi. #line:m22_done_01
+===
+title: m22_failed
+---
+La Cindy: Pas assez de pastèques. #line:m22_failed_01
+===

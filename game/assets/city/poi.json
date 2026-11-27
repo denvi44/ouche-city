@@ -121,8 +121,8 @@
    "kind": "shop",
    "label": "Presse L'Écho du Bocage",
    "position": [
-    1369.84,
-    1351.53
+    1366.91,
+    1351.3
    ],
    "tile": "5_5",
    "radius": 4.0,
@@ -233,14 +233,14 @@
    "kind": "shop",
    "label": "Pharmacie de la Pomme Verte",
    "position": [
-    1436.19,
-    1473.96
+    1441.5,
+    1472.03
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_18574",
-   "facing": -1.51
+   "facing": 0.04
   },
   {
    "id": "commerce_13863",
@@ -793,14 +793,14 @@
    "kind": "shop",
    "label": "La Table de Fernand & Fils",
    "position": [
-    1423.47,
-    1474.15
+    1423.26,
+    1473.54
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_18718",
-   "facing": 0.16
+   "facing": 0.11
   },
   {
    "id": "commerce_17847",
@@ -975,14 +975,14 @@
    "kind": "shop",
    "label": "Le Grenier de Tata Odette de la Place",
    "position": [
-    1464.78,
-    1742.46
+    1462.23,
+    1743.65
    ],
    "tile": "5_6",
    "radius": 4.0,
    "source": "design",
    "building": "b_15122",
-   "facing": 2.86
+   "facing": -2.73
   },
   {
    "id": "commerce_18915",
@@ -1157,14 +1157,14 @@
    "kind": "shop",
    "label": "La Galette Qui Roule du Lavoir",
    "position": [
-    1418.17,
-    1364.65
+    1414.93,
+    1365.1
    ],
    "tile": "5_5",
    "radius": 4.0,
    "source": "design",
    "building": "b_19016",
-   "facing": 0.17
+   "facing": 0.22
   },
   {
    "id": "commerce_18271",
@@ -1501,11 +1501,26 @@
    "tile": "5_4",
    "radius": 5.0,
    "source": "design",
+   "missions": [],
+   "facing": 3.13,
+   "prop": "stand"
+  },
+  {
+   "id": "stand_foire",
+   "kind": "mission_target",
+   "label": "Stand du Comité des fêtes",
+   "position": [
+    1214.55,
+    1733.26
+   ],
+   "tile": "4_6",
+   "radius": 5.0,
+   "source": "design",
    "missions": [
     "m01_calva_gege"
    ],
    "step": "fair",
-   "facing": 3.13,
+   "facing": -1.81,
    "prop": "stand"
   },
   {
@@ -1567,7 +1582,7 @@
   {
    "id": "annonce_vendeur",
    "kind": "mission_target",
-   "label": "Chez le père Bernard (annonce : jantes à saisir)",
+   "label": "Chez le père Bernard (annonce : pot d'échappement à saisir)",
    "position": [
     1334.34,
     1276.53
@@ -1749,8 +1764,8 @@
    "kind": "mission_target",
    "label": "Cuisine du méchoui (Comité des fêtes)",
    "position": [
-    1509.82,
-    1378.57
+    1517.82,
+    1376.57
    ],
    "tile": "6_5",
    "radius": 8.0,
@@ -1759,7 +1774,7 @@
     "m04_mechoui_saint_jean"
    ],
    "step": "fire",
-   "facing": -0.94,
+   "facing": 2.226,
    "prop": "fete",
    "building": "b_19192"
   },
@@ -1959,9 +1974,100 @@
     "m08_oies_en_greve"
    ],
    "step": "block",
-   "facing": -1.75,
+   "facing": -1.7453,
    "prop": "rail",
-   "length": 480.0
+   "length": 480.0,
+   "track": [
+    [
+     1504.0,
+     2240.0
+    ],
+    [
+     1504.0,
+     2202.82
+    ],
+    [
+     1503.76,
+     2196.64
+    ],
+    [
+     1503.05,
+     2190.5
+    ],
+    [
+     1501.86,
+     2184.43
+    ],
+    [
+     1500.21,
+     2178.47
+    ],
+    [
+     1498.1,
+     2172.66
+    ],
+    [
+     1495.55,
+     2167.03
+    ],
+    [
+     1492.57,
+     2161.61
+    ],
+    [
+     1489.18,
+     2156.44
+    ],
+    [
+     1485.4,
+     2151.54
+    ],
+    [
+     1481.26,
+     2146.95
+    ],
+    [
+     1476.77,
+     2142.7
+    ],
+    [
+     1471.97,
+     2138.8
+    ],
+    [
+     1466.88,
+     2135.29
+    ],
+    [
+     1461.54,
+     2132.18
+    ],
+    [
+     1455.97,
+     2129.49
+    ],
+    [
+     1450.21,
+     2127.24
+    ],
+    [
+     1444.3,
+     2125.44
+    ],
+    [
+     1438.26,
+     2124.1
+    ],
+    [
+     1250.0,
+     2090.0
+    ],
+    [
+     1013.84,
+     2047.22
+    ]
+   ],
+   "track_cross": 339.8
   },
   {
    "id": "etang_oies",
@@ -1986,29 +2092,118 @@
    "kind": "landmark",
    "label": "Gare du Pays de Frouch",
    "position": [
-    1318.94,
-    2102.16
+    1141.67,
+    2070.9
    ],
-   "tile": "5_8",
+   "tile": "4_8",
    "radius": 40.0,
    "source": "design",
    "missions": [
     "m08_oies_en_greve"
    ],
    "step": "station",
-   "facing": -1.75,
+   "facing": -1.7453,
    "prop": "gare",
    "side": -1,
    "path": [
     [
-     1323.45,
-     2076.55
+     1146.19,
+     2045.29
     ],
     [
-     1306.81,
-     2026.83
+     1160.51,
+     1980.43
     ]
    ]
+  },
+  {
+   "id": "catapulte",
+   "kind": "mission_target",
+   "label": "La catapulte de la Saint-Camembert",
+   "position": [
+    1479.0,
+    1287.0
+   ],
+   "tile": "5_5",
+   "radius": 7.0,
+   "source": "design",
+   "missions": [
+    "m09_siege_des_bretons"
+   ],
+   "step": "defend",
+   "facing": 1.57,
+   "prop": "catapult"
+  },
+  {
+   "id": "stock_fromage_1",
+   "kind": "mission_target",
+   "label": "Étal de camembert n° 1",
+   "position": [
+    1493.0,
+    1311.25
+   ],
+   "tile": "5_5",
+   "radius": 3.0,
+   "source": "design",
+   "missions": [
+    "m09_siege_des_bretons"
+   ],
+   "step": "defend",
+   "facing": -2.62,
+   "prop": "stand"
+  },
+  {
+   "id": "stock_fromage_2",
+   "kind": "mission_target",
+   "label": "Étal de camembert n° 2",
+   "position": [
+    1451.0,
+    1287.0
+   ],
+   "tile": "5_5",
+   "radius": 3.0,
+   "source": "design",
+   "missions": [
+    "m09_siege_des_bretons"
+   ],
+   "step": "defend",
+   "facing": 1.57,
+   "prop": "stand"
+  },
+  {
+   "id": "stock_fromage_3",
+   "kind": "mission_target",
+   "label": "Étal de camembert n° 3",
+   "position": [
+    1493.0,
+    1262.75
+   ],
+   "tile": "5_5",
+   "radius": 3.0,
+   "source": "design",
+   "missions": [
+    "m09_siege_des_bretons"
+   ],
+   "step": "defend",
+   "facing": -0.52,
+   "prop": "stand"
+  },
+  {
+   "id": "debarquement_bretons",
+   "kind": "mission_target",
+   "label": "Le débarquement des Bretons",
+   "position": [
+    1629.0,
+    1287.0
+   ],
+   "tile": "6_5",
+   "radius": 18.0,
+   "source": "design",
+   "missions": [
+    "m09_siege_des_bretons"
+   ],
+   "step": "defend",
+   "facing": -1.57
   },
   {
    "id": "carriere_pierres",
@@ -2118,6 +2313,41 @@
     10.43,
     33.32
    ]
+  },
+  {
+   "id": "stade_communal",
+   "kind": "landmark",
+   "label": "Stade municipal de Frouch",
+   "position": [
+    1604.0,
+    2162.0
+   ],
+   "tile": "6_8",
+   "radius": 85.0,
+   "source": "design",
+   "missions": [
+    "m17_picogny_fc"
+   ],
+   "facing": 0.0,
+   "prop": "stade"
+  },
+  {
+   "id": "colline_lanternes",
+   "kind": "mission_target",
+   "label": "La colline des lanternes",
+   "position": [
+    1580.0,
+    1190.0
+   ],
+   "tile": "6_4",
+   "radius": 40.0,
+   "height": 15.0,
+   "source": "design",
+   "missions": [
+    "m13_nuit_des_lanternes"
+   ],
+   "prop": "colline",
+   "facing": 0.0
   }
  ]
 }

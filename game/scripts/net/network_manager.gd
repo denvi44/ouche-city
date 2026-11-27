@@ -116,6 +116,41 @@ func join(address: String, join_port: int = -1) -> Error:
 	return OK
 
 
+## Mission suivante (ou nouvel essai) en solo, sans repasser par le menu. On libère d'abord le monde courant, PUIS on charge le suivant : charger
+## l'un pendant que l'autre existe encore double la mémoire (ville, arbres, ombres) et fait planter les Mac de 8 Go.
+var loading: LoadingScreen
+
+
+## Affiche l'écran de chargement (une seule instance) ; `hide_loading` l'efface quand le monde est prêt.
+func show_loading(message := "Chargement de la mission…") -> void:
+	if is_instance_valid(loading):
+		return
+	loading = LoadingScreen.open(get_tree(), message)
+
+
+func hide_loading() -> void:
+	if is_instance_valid(loading):
+		loading.finish()
+	loading = null
+
+
+func go_to_mission(key: String) -> void:
+	var tree := get_tree()
+	show_loading("Chargement de la mission %d" % int(key.substr(1)))
+	leave()
+	tree.paused = false
+	mission_id = key
+	if host_solo() != OK:
+		return
+	var cur := tree.current_scene
+	if cur != null:
+		tree.current_scene = null
+		cur.queue_free()
+	for i in 4:
+		await tree.process_frame          # l'écran de chargement est dessiné avant le travail lourd
+	tree.change_scene_to_file("res://scenes/temoin_rue_sainte_foy.tscn")
+
+
 func leave() -> void:
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()

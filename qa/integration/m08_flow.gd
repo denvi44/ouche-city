@@ -122,6 +122,8 @@ func _run() -> void:
 	check(mission.train.st == "stopped", "le train s'arrête devant les oies (%.0f s)" % (guard / 60.0))
 	var stop_u: float = mission.train_nose_u()
 	check(stop_u < M8.ZONE_U.x and M8.ZONE_U.x - stop_u > 8.0, "il s'arrête à %.0f m de la première oie : jamais de choc" % (M8.ZONE_U.x - stop_u))
+	check(M8.ZONE_U.x - stop_u < 30.0, "il va jusqu'aux oies (il ne s'arrête pas à 200 m, en rase campagne, parce qu'elles étaient là avant lui)")
+	check(mission.to_track(Vector2(mission.zones.station.x, mission.zones.station.z)).x > M8.ZONE_U.y + 30.0, "la gare est après les oies : le train est bloqué avant d'y arriver")
 	check(mission.step == "block", "étape : tenir la voie")
 	# Tenue : le garde-barrière sort, on le fait reculer.
 	var hold0: float = mission.train.hold

@@ -8,6 +8,17 @@ extends RefCounted
 const MATERIAL := preload("res://assets/materials/contour_decor.tres")
 
 
+static var _vent_material: ShaderMaterial
+
+
+## Contour d'un feuillage : même matériau mais qui suit le balancement au vent du corps (`vent` de toon.gdshader).
+static func vent_material() -> ShaderMaterial:
+	if _vent_material == null:
+		_vent_material = (MATERIAL as ShaderMaterial).duplicate() as ShaderMaterial
+		_vent_material.set_shader_parameter("vent", 1.0)
+	return _vent_material
+
+
 static func _key(v: Vector3) -> Vector3i:
 	return Vector3i(roundi(v.x * 50.0), roundi(v.y * 50.0), roundi(v.z * 50.0))
 

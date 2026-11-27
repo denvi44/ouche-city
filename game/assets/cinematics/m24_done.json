@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m24_done",
+  "mission": "m24",
+  "when": "done",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          -15.9,
+          9.0,
+          17.9
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Judith",
+        "text": "Caisse 3 fermée. Rien volé, tout le monde a ri."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le gendarme",
+        "text": "Judith, vous nous faites gagner un temps fou."
+      }
+    }
+  ]
+}

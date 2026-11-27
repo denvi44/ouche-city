@@ -1,0 +1,189 @@
+{
+  "id": "m22_pasteque_en_pique",
+  "title": "Pastèque en piqué",
+  "hero": "cindy",
+  "requires": [
+    "m21_kenavo_again"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.",
+  "roles": [
+    "tireur",
+    "chargeur"
+  ],
+  "companions": {
+    "tireur": "gege",
+    "chargeur": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "pasteques",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "tir",
+      "type": "event",
+      "events": [
+        "shoot_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "mairie",
+      "off": [
+        -10.6,
+        4.6
+      ]
+    },
+    "stages": [
+      {
+        "id": "pasteques",
+        "kind": "collect",
+        "text": "Rapportez trois pastèques à la fronde géante",
+        "items": [
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                9.0,
+                0.0
+              ]
+            },
+            "label": "Pastèque n°1",
+            "k": "item",
+            "col": "#2ecc71"
+          },
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                -4.5,
+                7.8
+              ]
+            },
+            "label": "Pastèque n°2",
+            "k": "item",
+            "col": "#2ecc71"
+          },
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                -4.5,
+                -7.8
+              ]
+            },
+            "label": "Pastèque n°3",
+            "k": "item",
+            "col": "#2ecc71"
+          }
+        ],
+        "time": 210,
+        "verb": "Prendre",
+        "deliver": {
+          "at": {
+            "poi": "mairie",
+            "off": [
+              28.9,
+              6.9
+            ],
+            "label": "La fronde géante"
+          },
+          "label": "La fronde géante",
+          "what": "Pastèque",
+          "shape": "fronde"
+        }
+      },
+      {
+        "id": "tir",
+        "kind": "shoot",
+        "text": "À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)",
+        "path": [
+          {
+            "poi": "mairie",
+            "off": [
+              11.6,
+              -11.3
+            ]
+          },
+          {
+            "poi": "mairie",
+            "off": [
+              23.0,
+              31.3
+            ]
+          }
+        ],
+        "aim": {
+          "poi": "mairie",
+          "off": [
+            17.3,
+            10.0
+          ]
+        },
+        "label": "Voiture de Dylan",
+        "need": 3,
+        "ammo": 8,
+        "time": 110,
+        "speed": 5.0,
+        "radius": 4.0,
+        "verb": "Lâcher la pastèque",
+        "hit_text": "Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.",
+        "station": {
+          "poi": "mairie",
+          "off": [
+            28.9,
+            6.9
+          ],
+          "label": "La fronde géante"
+        },
+        "shape": "voiture",
+        "col": "#e74c3c",
+        "intro_log": "La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."
+      }
+    ],
+    "max_mistakes": 5,
+    "hour": {
+      "from": 18.0,
+      "to": 19.5,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : Pastèque en piqué.",
+    "failed_text": "Mission ratée : Pastèque en piqué."
+  }
+}

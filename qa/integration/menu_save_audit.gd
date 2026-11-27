@@ -33,7 +33,13 @@ func _run() -> void:
 	prog.complete("m07_jus_de_pomme", "bronze")
 	check(Menu.next_mission_key() == "m08", "après la mission 7 : mission 8")
 	prog.complete("m08_oies_en_greve", "silver")
-	check(Menu.next_mission_key() == "m08", "tout terminé : on peut rejouer la dernière")
+	check(Menu.next_mission_key() == "m09", "après la mission 8 : mission 9 (le siège des Bretons)")
+	prog.complete("m09_siege_des_bretons", "gold")
+	check(Menu.next_mission_key() == "m10", "après la mission 9 : « Continuer » enchaîne sur la mission bonus 10")
+	var reg = load("res://scripts/world/mission_registry.gd")
+	for k in reg.keys():
+		prog.complete(reg.mission_id(k), "bronze")
+	check(Menu.next_mission_key() == "m30", "tout terminé : on peut rejouer la dernière (30)")
 	# Aller-retour disque
 	var money: int = prog.money()
 	prog.load_save()

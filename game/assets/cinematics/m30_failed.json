@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m30_failed",
+  "mission": "m30",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "debarquement_bretons",
+        "off": [
+          7.0,
+          9.0,
+          9.0
+        ]
+      },
+      "look": {
+        "at": "debarquement_bretons",
+        "off": [
+          28.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Le maire",
+        "text": "Cérémonie réussie ! Merci à nos amies les oies pour l'ambiance."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          14.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Mémé Odette",
+        "text": "On recommence demain. Avec plus de camembert."
+      }
+    }
+  ]
+}

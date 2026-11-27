@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "m24_intro",
+  "mission": "m24",
+  "when": "intro",
+  "title": "Ta mère la caissière",
+  "subtitle": "Judith est à la caisse, Judith voit tout",
+  "shots": [
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          -15.9,
+          9.0,
+          17.9
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Judith",
+        "text": "Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          12.0,
+          9.0,
+          14.0
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Kévin Radio",
+        "text": "Une file interminable, un voleur par allée. Judith voit tout."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          -8.9,
+          9.0,
+          13.3
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0.0,
+          2,
+          0.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Judith",
+        "text": "Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains."
+      }
+    }
+  ]
+}

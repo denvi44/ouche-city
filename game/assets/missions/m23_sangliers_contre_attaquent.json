@@ -1,0 +1,161 @@
+{
+  "id": "m23_sangliers_contre_attaquent",
+  "title": "Les sangliers contre-attaquent",
+  "hero": "gege",
+  "requires": [
+    "m22_pasteque_en_pique"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Trois cars de touristes parisiens déferlent sur l'aire de repos, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : effrayer les touristes et abîmer leur pique-nique. Mission en inversion : le joueur est le sanglier meneur. Personne n'est blessé, on les fait hurler et perdre leur déjeuner.",
+  "roles": [
+    "sanglier_meneur"
+  ],
+  "companions": {
+    "sanglier_meneur": "gege"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "pique_nique",
+      "type": "event",
+      "events": [
+        "chase_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "stand_comite",
+      "off": [
+        16.0,
+        20.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "pique_nique",
+        "kind": "chase",
+        "text": "Chargez les Parigots pour les faire fuir (six au total)",
+        "runners": [
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                -2.0,
+                -6.0
+              ]
+            },
+            "label": "Parigot au col roulé",
+            "col": "#7f8c8d"
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                6.0,
+                -12.0
+              ]
+            },
+            "label": "Parisienne au chapeau",
+            "col": "#e84393"
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                14.0,
+                4.0
+              ]
+            },
+            "label": "Touriste photographe",
+            "col": "#2c3e50"
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                -4.0,
+                10.0
+              ]
+            },
+            "label": "Parigot aux chaussures de ville",
+            "col": "#95a5a6"
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                0.0,
+                0.0
+              ]
+            },
+            "label": "Parisienne au thermos",
+            "col": "#a569bd"
+          },
+          {
+            "at": {
+              "poi": "stand_comite",
+              "off": [
+                10.0,
+                -4.0
+              ]
+            },
+            "label": "Parigot au sandwich",
+            "col": "#5d6d7e"
+          }
+        ],
+        "need": 6,
+        "time": 150,
+        "speed": 3.4,
+        "verb": "Charger",
+        "area": {
+          "poi": "stand_comite",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "catch_text": "Un Parigot hurle et lâche son sandwich !",
+        "intro_log": "Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent."
+      }
+    ],
+    "max_mistakes": 5,
+    "hour": {
+      "from": 19.5,
+      "to": 21.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : Les sangliers contre-attaquent.",
+    "failed_text": "Mission ratée : Les sangliers contre-attaquent."
+  }
+}

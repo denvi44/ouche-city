@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 /build/
 qa/screenshots/out/**/*.png
+# Packs sous licence « pas de redistribution » (EmacEArt) : dépôt Gitea privé ouche-city-packs, jamais sur GitHub
+/game/assets/packs_privees/

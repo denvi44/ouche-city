@@ -42,6 +42,22 @@ static func is_available() -> bool:
 ## Fonctions pures (testées) --------------------------------------------------------------------------------------------------------
 
 ## Triangle 0 → 1 → 0 de période 1 : va-et-vient sur un tronçon.
+## Direction de fuite (2D) d'un passant devant un véhicule qui lui fonce dessus, ZERO s'il n'a rien à craindre : véhicule rapide, passant devant lui
+## à moins de 14 m et à moins de 5 m de sa trajectoire ; on s'écarte sur le côté, loin de la ligne du véhicule (fonction pure, testée).
+static func panic_dir(ped: Vector2, veh: Vector2, fwd: Vector2, speed: float, reach := 14.0, width := 5.0, min_speed := 3.5) -> Vector2:
+	if speed < min_speed or fwd.length() < 0.01:
+		return Vector2.ZERO
+	var f := fwd.normalized()
+	var rel := ped - veh
+	var ahead := rel.dot(f)
+	if ahead < -1.0 or ahead > reach:
+		return Vector2.ZERO
+	var lateral := rel - f * ahead
+	if lateral.length() > width:
+		return Vector2.ZERO
+	return lateral.normalized() if lateral.length() > 0.2 else Vector2(-f.y, f.x)
+
+
 static func triangle(x: float) -> float:
 	var f := fposmod(x, 1.0)
 	return f * 2.0 if f < 0.5 else 2.0 - f * 2.0
@@ -93,7 +109,12 @@ func setup(p_world: Node, p_builder: CityBuilder) -> void:
 			_ped_roads.append(r)
 		if str(r.kind) in KINDS_CAR and float(r.width) >= 4.0 and float(r.len) >= 70.0:
 			_car_roads.append(r)
+	_index_rings()
 	enabled = bool(get_node("/root/Settings").ambient_life)
+	if enabled:
+		for ci in CAR_COLORS.size():          # carrosseries construites ici, derrière l'écran de chargement : en partie, une voiture qui naît ne coûte plus 90 ms
+			for kd in 3:
+				_car_body(ci, kd)
 
 
 func set_enabled(on: bool) -> void:
@@ -124,8 +145,31 @@ func _focus() -> Vector3:
 
 
 ## Le point (2D) est-il dans un bâtiment (ou à moins de `margin` m de ses murs) ?
-func _blocked(p: Vector2, margin := 0.3) -> bool:
+const RING_CELL := 16.0
+var _ring_cells := {}                    # Vector2i (case de 16 m) -> contours de bâtiments dont la boîte (agrandie de 0,5 m) touche la case
+
+
+func _index_rings() -> void:
+	_ring_cells.clear()
 	for ring: PackedVector2Array in builder.building_rings:
+		if ring.is_empty():
+			continue
+		var box := Rect2(ring[0], Vector2.ZERO)
+		for v in ring:
+			box = box.expand(v)
+		box = box.grow(0.5)
+		for cx in range(int(floor(box.position.x / RING_CELL)), int(floor(box.end.x / RING_CELL)) + 1):
+			for cz in range(int(floor(box.position.y / RING_CELL)), int(floor(box.end.y / RING_CELL)) + 1):
+				var key := Vector2i(cx, cz)
+				if not _ring_cells.has(key):
+					_ring_cells[key] = []
+				_ring_cells[key].append(ring)
+
+
+## Le point touche-t-il un bâtiment (ou passe-t-il à moins de `margin` d'un mur) ? Seuls les contours de la case du point sont examinés (jusqu'ici : les 1 360, ce qui coûtait ~6 ms par appel).
+func _blocked(p: Vector2, margin := 0.3) -> bool:
+	var rings: Array = _ring_cells.get(Vector2i(int(floor(p.x / RING_CELL)), int(floor(p.y / RING_CELL))), [])
+	for ring: PackedVector2Array in rings:
 		if Geometry2D.is_point_in_polygon(p, ring):
 			return true
 		if margin > 0.0:
@@ -161,14 +205,21 @@ func _maintain() -> void:
 		if pos2.distance_to(f) > CAR_OUT:
 			cars[i].node.queue_free()
 			cars.remove_at(i)
+	# Au plus 2 passants et 1 voiture par tick : le budget se remplit en quelques secondes au lieu d'un seul coup (chaque naissance coûte ~10 ms, un tick groupé gelait l'image).
 	var tries := 0
-	while peds.size() < PED_MAX and tries < 6:
+	var born := 0
+	while peds.size() < PED_MAX and tries < 6 and born < 2:
 		tries += 1
+		var before := peds.size()
 		_spawn_ped(f)
+		born += peds.size() - before
 	tries = 0
-	while cars.size() < CAR_MAX and tries < 4:
+	born = 0
+	while cars.size() < CAR_MAX and tries < 4 and born < 1:
 		tries += 1
+		var before := cars.size()
 		_spawn_car(f)
+		born += cars.size() - before
 
 
 ## Route tirée au hasard dont un point est à [dmin, dmax] m du joueur ; renvoie [route, abscisse] ou [].
@@ -190,11 +241,15 @@ func _spawn_ped(f: Vector2) -> void:
 	var r: Dictionary = pick[0]
 	var length := minf(_rng.randf_range(40.0, 95.0), float(r.len))
 	var s0 := clampf(float(pick[1]) - length * 0.5, 0.0, float(r.len) - length)
-	var ped := {"road": r, "s0": s0, "len": length, "side": 1.0 if _rng.randf() < 0.5 else -1.0, "speed": _rng.randf_range(1.0, 1.5),
+	var ped := {"off": Vector2.ZERO, "flee": 0.0, "fdir": Vector2.ZERO, "road": r, "s0": s0, "len": length, "side": 1.0 if _rng.randf() < 0.5 else -1.0, "speed": _rng.randf_range(1.0, 1.5),
 		"phase": _rng.randf(), "t": 0.0, "node": null, "id": ped_serial}
 	ped_serial += 1
 	if _ped_pos(ped).distance_to(f) < PED_SPAWN_MIN:
 		return
+	# Tout son va-et-vient doit rester dans le rayon de vie : sinon il serait retiré au tick suivant (naissance gâchée, apparition visible).
+	for end_s in [s0, s0 + length]:
+		if (sample(r.pts, end_s)[0] as Vector2).distance_to(f) > PED_OUT - 3.0:
+			return
 	# Tout le parcours doit être libre (aucun mur sur le trottoir) ; sinon on essaie l'autre côté de la rue.
 	if not _path_free(ped):
 		ped.side = -float(ped.side)
@@ -206,6 +261,7 @@ func _spawn_ped(f: Vector2) -> void:
 	m.pose_override = {"speed": float(ped.speed)}
 	m.name = "Passant%d" % ped.id
 	add_child(m)
+	SoloSolids.attach_capsule(m)
 	ped.node = m
 	peds.append(ped)
 	_place_ped(ped)
@@ -239,19 +295,66 @@ func _place_ped(p: Dictionary) -> void:
 	var u2 := triangle(float(p.phase) + float(p.t) * float(p.speed) / maxf(float(p.len), 1.0) + 0.002)
 	var sm := sample(p.road.pts, float(p.s0) + u * float(p.len))
 	var dir: Vector2 = sm[1] * (1.0 if u2 >= u else -1.0)
-	var pos := _ped_pos(p)
+	var pos := _ped_pos(p) + (p.off as Vector2)
 	var node: Node3D = p.node
 	node.global_position = Vector3(pos.x, builder.height_at(pos.x, pos.y), pos.y)
+	if float(p.flee) > 0.0:
+		dir = p.fdir
 	node.rotation.y = atan2(-dir.x, -dir.y)
 
 
 func _update_peds(delta: float) -> void:
+	var vehicles := get_tree().get_nodes_in_group("vehicles")
 	for p in peds:
 		p.t += delta
+		var base := _ped_pos(p)
+		for v in vehicles:
+			var spd := maxf(absf(float(v.get("speed"))), float(v.get("measured_speed")))
+			var vf: Vector3 = v.forward()
+			var dir := panic_dir(base + (p.off as Vector2), Vector2(v.global_position.x, v.global_position.z), Vector2(vf.x, vf.z), spd)
+			if dir != Vector2.ZERO:
+				p.flee = 2.5
+				p.fdir = dir
+		for pl in (world.get("players_root") as Node).get_children() if world.get("players_root") != null else []:     # un joueur à pied qui fonce (sprint) sur un passant : il s'écarte aussi
+			var pv: Vector3 = (pl as CharacterBody3D).velocity if pl is CharacterBody3D else Vector3.ZERO
+			var pd := panic_dir(base + (p.off as Vector2), Vector2(pl.global_position.x, pl.global_position.z), Vector2(pv.x, pv.z), Vector2(pv.x, pv.z).length(), 6.0, 2.2, 5.0)
+			if pd != Vector2.ZERO:
+				p.flee = 1.8
+				p.fdir = pd
+		if float(p.flee) > 0.0:             # il s'écarte en courant, puis revient tranquillement à sa promenade
+			p.flee = float(p.flee) - delta
+			var moved: Vector2 = (p.off as Vector2) + (p.fdir as Vector2) * 5.0 * delta
+			if moved.length() <= 6.0 and not _blocked(base + moved, 0.3):
+				p.off = moved
+		else:
+			p.off = (p.off as Vector2).move_toward(Vector2.ZERO, 2.5 * delta)
+		(p.node as CharacterModel).pose_override = {"speed": 4.6 if float(p.flee) > 0.0 else float(p.speed)}
 		_place_ped(p)
 
 
 ## Voitures ---------------------------------------------------------------------------------------------------------------------------
+
+static var _car_meshes := {}
+
+
+## Carrosserie (couleur, gabarit) : maillages construits une seule fois, partagés par toutes les voitures du même type (même nœuds que `PropKit.build`).
+static func _car_body(color_i: int, kind: int) -> Node3D:
+	var key := Vector2i(color_i, kind)
+	if not _car_meshes.has(key):
+		var k := PropKit.traffic_car(CAR_COLORS[color_i], kind)
+		_car_meshes[key] = [k.mesh(), k.outline_mesh()]
+	var root := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.name = "Corps"
+	body.mesh = _car_meshes[key][0]
+	root.add_child(body)
+	var hull := MeshInstance3D.new()
+	hull.name = "Contour"
+	hull.mesh = _car_meshes[key][1]
+	hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(hull)
+	return root
+
 
 func _spawn_car(f: Vector2) -> void:
 	var pick := _pick_road(_car_roads, f, CAR_SPAWN_MIN, CAR_SPAWN_MAX)
@@ -274,14 +377,15 @@ func _spawn_car(f: Vector2) -> void:
 			if _blocked(qq, 0.0):
 				return
 	var kind := _rng.randi() % 3
-	var k := PropKit.traffic_car(CAR_COLORS[_rng.randi() % CAR_COLORS.size()], kind)
+	var color_i := _rng.randi() % CAR_COLORS.size()
 	var holder := Node3D.new()
 	holder.name = "Voiture%d" % ped_serial
 	ped_serial += 1
-	var body := k.build()
+	var body := _car_body(color_i, kind)
 	body.rotation.y = PI                      # le gabarit a l'avant en +Z ; ici l'avant est -Z comme les véhicules du jeu
 	holder.add_child(body)
 	ExhaustFx.attach(holder, Vector3(0.55, 0.3, 2.1), Vector3(0, 0.25, 1))
+	SoloSolids.attach_box(holder, Vector3(1.9, 1.35, 4.2))      # en solo, une voiture de décor est un obstacle
 	add_child(holder)
 	car.node = holder
 	cars.append(car)
@@ -316,6 +420,12 @@ func _obstacles(except: Dictionary) -> Array:
 	var van = world.get("van")
 	if van != null and is_instance_valid(van):
 		out.append(Vector3(van.global_position.x, 1.0, van.global_position.z))
+	var seen := {}
+	for grp in ["vehicles", "blocks_traffic"]:           # autres véhicules (Dylan…), tracteur, vaches, barrière fermée : les voitures ambiantes s'arrêtent derrière
+		for n in get_tree().get_nodes_in_group(grp):
+			if n is Node3D and not seen.has(n) and n != van and (n as Node3D).global_position.y > -400.0:
+				seen[n] = true
+				out.append(Vector3((n as Node3D).global_position.x, 1.0, (n as Node3D).global_position.z))
 	for o in cars:
 		if o != except:
 			var q: Vector2 = _car_pos(o)[0]

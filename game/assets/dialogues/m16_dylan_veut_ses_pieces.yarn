@@ -1,0 +1,43 @@
+// Dylan veut ses pièces — dialogues de la mission 16 (générés par tools/gen_bonus_missions.py).
+title: m16_intro
+---
+Kévin: Marguerite, en position. Une seule touche pour lever la queue. #line:m16_intro_01
+Marguerite: Meuh. #line:m16_intro_02
+===
+title: m16_voleurs
+---
+Kévin Radio: Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite ! #line:m16_voleurs_01
+===
+title: m16_salve
+---
+Kévin Radio: Dernière salve ! Tenez le tempo ! #line:m16_salve_01
+===
+title: m16_oups
+---
+Kévin: Oups. #line:m16_oups_01
+===
+title: m16_repel
+---
+Marguerite: Meuh ! #line:m16_repel_01
+Dylan: Ouille, mes narines ! #line:m16_repel_02
+===
+title: m16_item
+---
+Kévin: Voilà. #line:m16_item_01
+===
+title: m16_catch
+---
+Kévin: Voilà. #line:m16_catch_01
+===
+title: m16_hit
+---
+Kévin: Voilà. #line:m16_hit_01
+===
+title: m16_done
+---
+Dylan: J'abandonne. Même les pièces sentent la vache. #line:m16_done_01
+===
+title: m16_failed
+---
+Dylan: Mes pièces ! Et merci pour le parfum. #line:m16_failed_01
+===

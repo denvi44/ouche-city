@@ -8,3 +8,10 @@
 **Ajouter un plan de drone à l'écran titre** : entrée dans `DroneShots.shots` (orbit / fly / crane, lieu pris dans `poi.json`), test déjà générique (`run_gdscript_tests.gd`), capture `qa/screenshots/capture_titre.gd`. Décision 0018.
 **Ajouter une cinématique** : JSON `narrative/cinematics/`, ancré sur un POI, `cinematic_audit`.
 **Avant de commit** : `make test`. Ne jamais lancer `make city`/`--import` pendant une régression en cours.
+
+## Ajouter ou modifier une mission bonus (10 et suivantes)
+1. Dans `tools/gen_bonus_missions.py`, ajoute un appel `add(key="mNN", slug=…, title=…, sub=…, hero=…, summary=…, roles=…, spawn=at(poi, dx, dz), stages=[…], intro=[…], done=[…], failed=[…], lines={…})`.
+   Étapes : `collect`, `goto`, `stealth`, `rhythm`, `defend`, `chase`, `shoot` (aides du même nom) ; `pest(...)` pour les PNJ gênants. `lines` doit contenir `intro`, `done`, `failed`,
+   `oups`, `repel`, `item`, `catch`, `hit` et un nœud par identifiant d'étape. Locuteurs autorisés : liste de `qa/unit/test_contracts.py::test_dialogues_valides`.
+2. Lance la chaîne de génération (voir `10-etat-courant.md`, « Missions bonus ») : générateur, `fit_cameras.gd`, `make city`, `--import`, logos.
+3. Ajoute la clé à `qa/integration/bonus_all.sh` et vérifie `pytest qa/unit/test_bonus_missions.py`, `bonus_flow.gd -- --mission=mNN`, `cinematic_audit.gd`.

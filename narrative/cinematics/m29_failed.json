@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m29_failed",
+  "mission": "m29",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "usine_calva",
+        "off": [
+          30.0,
+          9.0,
+          8.0
+        ]
+      },
+      "look": {
+        "at": "usine_calva",
+        "off": [
+          0.0,
+          3.0,
+          8.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "L'Inspectrice",
+        "text": "Un fût de 1987, sans déclaration. Je vais devoir noter ça."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "usine_calva",
+        "off": [
+          30.0,
+          9.0,
+          8.0
+        ]
+      },
+      "look": {
+        "at": "usine_calva",
+        "off": [
+          0.0,
+          2.5,
+          8.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Gégé",
+        "text": "Je n'étais pas là. Le fût non plus."
+      }
+    }
+  ]
+}

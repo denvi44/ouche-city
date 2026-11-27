@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m25_failed",
+  "mission": "m25",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          9.0,
+          16.0
+        ]
+      },
+      "look": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Josette",
+        "text": "La caisse s'est arrêtée. À mi-pente."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          3.4,
+          9.0,
+          18.1
+        ]
+      },
+      "look": {
+        "at": "spawn_rue_sainte_foy",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Au moins, j'ai séché sur place."
+      }
+    }
+  ]
+}

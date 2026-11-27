@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m14_failed",
+  "mission": "m14",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -21.1,
+          9.0,
+          8.6
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Le gendarme",
+        "text": "Jeune homme, on ne tire pas sur le slip des gens. Même pour un pari."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8.0,
+          9.0,
+          13.9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Kévin",
+        "text": "Au moins, j'ai eu des applaudissements."
+      }
+    }
+  ]
+}

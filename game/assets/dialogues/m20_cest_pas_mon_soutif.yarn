@@ -1,0 +1,46 @@
+// C'est pas mon soutif ! — dialogues de la mission 20 (générés par tools/gen_bonus_missions.py).
+title: m20_intro
+---
+La Cindy: Un soutien-gorge rose, un fil à linge, un village muet. J'enquête. #line:m20_intro_01
+Ginette: Elle a mis ses lunettes de soleil. C'est sérieux. #line:m20_intro_02
+===
+title: m20_indices
+---
+La Cindy: Interrogez tout le monde. Même les bottes de paille. #line:m20_indices_01
+===
+title: m20_lavoir
+---
+La Cindy: Retournons sur les lieux du crime. Au ralenti. #line:m20_lavoir_01
+===
+title: m20_revelation
+---
+Kévin Radio: Musique de générique. Lunettes au ralenti. Au rythme ! #line:m20_revelation_01
+===
+title: m20_oups
+---
+La Cindy: Hm. #line:m20_oups_01
+===
+title: m20_repel
+---
+La Cindy: Pas maintenant. #line:m20_repel_01
+===
+title: m20_item
+---
+La Cindy: Un indice. La vérité est ailleurs. #line:m20_item_01
+===
+title: m20_catch
+---
+La Cindy: Intéressant. #line:m20_catch_01
+===
+title: m20_hit
+---
+La Cindy: Intéressant. #line:m20_hit_01
+===
+title: m20_done
+---
+La Cindy: Affaire classée. Il était à Odette. Chut. #line:m20_done_01
+===
+title: m20_failed
+---
+La Cindy: L'enquête continue. Les lunettes aussi. #line:m20_failed_01
+===

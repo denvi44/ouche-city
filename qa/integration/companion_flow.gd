@@ -93,6 +93,7 @@ func _run() -> void:
 		var van = mission.van
 		var to_barrage := func():
 			mission.step = "road"
+			mission.gate_idx = mission.gates.size()           # checkpoints d'approche franchis
 			mission.barrier_open = false
 			van.global_position = mission.zones.barrage + Vector3(0, 0.6, 0) + van.forward() * -6.0
 			van.velocity = Vector3.ZERO
@@ -105,17 +106,21 @@ func _run() -> void:
 		check(mission._radio_flags.has("chargement") and mission._radio_flags.has("barrage"), "Kévin Radio commente la route (%d messages)" % mission._radio_flags.size())
 		mission.test_roll = 0.5          # 0,5 < 0,9 : le bluff passe avec Ginette (il aurait raté à 50 % sans elle)
 		mission.choose("bluff")
+		for i in 40:
+			await physics_frame          # la scène du barrage, puis la barrière s'ouvre
 		check(mission.step == "fair" and mission.cargo == cargo0, "bluff avec Ginette sur place : ça passe")
 		to_barrage.call()
 		for i in 10:
 			await physics_frame
 		mission.choose("diversion")
+		for i in 40:
+			await physics_frame
 		check(mission.step == "fair" and mission.cargo == cargo0, "diversion avec Kévin sur place : ça marche")
 		to_barrage.call()
 		for i in 10:
 			await physics_frame
 		mission.checkpoint_left = 0.01
-		for i in 10:
+		for i in 50:
 			await physics_frame
 		check(mission.step == "fair", "délai écoulé : Ginette prend la parole")
 		var said := false

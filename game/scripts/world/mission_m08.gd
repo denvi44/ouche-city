@@ -9,6 +9,10 @@ extends MissionBase
 ## effraie les oies que le meneur n'a pas rassurées d'un « HONK ! » récent. Simulation à autorité serveur ; les clients reçoivent
 ## les positions (`_sync`) et prolongent le mouvement entre deux envois.
 
+const SIGN_FONT := 48                      # corps du texte des pancartes (px) ; la taille réelle est calculée pour tenir dans la planche
+const SIGN_W := 0.48                       # zone de texte de la planche crème (0,56 × 0,36 m) moins une marge
+const SIGN_H := 0.28
+const SLOGANS := ["GRÈVE !", "HONK !", "DU PAIN\nSINON…", "OIES EN\nCOLÈRE", "PAS DE\nTRAIN", "35 HEURES\nDE MARE"]       # pancartes des oies grévistes
 const MISSION_FILE := "res://assets/missions/m08_oies_en_greve.json"
 const SYNC_PERIOD := 0.2
 const START_HOUR := 17.0
@@ -20,6 +24,7 @@ const FLEE_TIME := 6.0
 const CALM_TIME := 6.0                              # s pendant lesquelles un « HONK ! » rassure les oies sur la voie
 const ZONE_U := Vector2(-12.0, 6.0)                 # zone de blocage : abscisse le long de la voie (m, 0 = passage à niveau)
 const ZONE_V := 2.0                                 # demi-largeur (m)
+const BRAKE_COMFORT := 3.0                          # m/s² : le train commence à freiner à v²/(2×3) m de l'arrêt (≈ 37 m à 15 m/s)
 const STOP_BEFORE := 16.0                           # m : le train s'arrête avant la première oie
 const TRAIN_LEN := 52.0
 const MASTER_SPEED := 1.7
@@ -61,6 +66,9 @@ var rng := RandomNumberGenerator.new()
 var zones := {}                                     # crossing, pond -> Vector3
 var facing_track := 0.0
 var track_len := 360.0
+var track_path := PackedVector2Array()        # voie courbe (POI `track`, de la queue à la tête) ; vide = voie droite d'après le cap
+var track_cross := 0.0                         # distance de la queue au passage à niveau le long du tracé
+var _track_total := 0.0
 var day_night: DayNight
 var _ground: Callable
 var _grid := {}
@@ -122,6 +130,13 @@ func setup(pois: Array, ground: Callable, _vehicle: Vehicle, players_root: Node3
 			if p.id == "passage_niveau":
 				facing_track = float(p.get("facing", 0.0))
 				track_len = float(p.get("length", 360.0))
+				track_path = CityBuilder.rail_track(p)
+				if track_path.size() >= 2:
+					track_cross = float(p.get("track_cross", track_len / 2.0))
+					track_len = track_cross * 2.0             # le train part de la queue du tracé (train_u / train_start_u)
+					_track_total = 0.0
+					for i in range(track_path.size() - 1):
+						_track_total += track_path[i].distance_to(track_path[i + 1])
 	_index_buildings(RoadNav.footprints())
 	_spawn_flock()
 	var h := track_to_world(Vector2(-3.0, 14.0))        # maisonnette du garde-barrière : à 14 m de la voie, côté « droite »
@@ -160,15 +175,38 @@ func _spawn_flock() -> void:
 		_wander[i] = a
 
 
+## Taille d'un pixel de texte (m) pour que le slogan, lignes comprises, tienne dans la planche de la pancarte (plafonnée pour les slogans courts).
+static func sign_text_scale(text: String) -> float:
+	var sz := ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, SIGN_FONT)
+	return minf(minf(SIGN_W / maxf(sz.x, 1.0), SIGN_H / maxf(sz.y, 1.0)), 0.0042)
+
+
 func _build_visuals() -> void:
 	var w := get_parent()
 	for i in goose_count:
-		var n := PropKit.goose(i % 2).build()
+		var has_sign := i % 3 != 2          # deux oies sur trois portent une pancarte
+		var n := PropKit.goose(i % 2, has_sign).build()
 		n.name = "Oie_%d" % i
+		if has_sign:
+			var lb := Label3D.new()
+			var slogan: String = SLOGANS[i % SLOGANS.size()]
+			lb.text = slogan
+			lb.font_size = SIGN_FONT
+			lb.pixel_size = sign_text_scale(slogan)
+			lb.modulate = Color(0.55, 0.1, 0.08)
+			lb.outline_size = 0
+			lb.double_sided = true
+			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lb.position = Vector3(0.36, 1.32, 0.2)
+			n.add_child(lb)
 		w.add_child(n)
 		_nodes[i] = n
-	_train_node = PropKit.train().build()
+	_train_node = Node3D.new()                          # trois caisses placées une à une : sur la courbe, un train d'un seul bloc quitterait les rails
 	_train_node.name = "M8_Train"
+	for i in 3:
+		var coach := PropKit.train_coach(i).build()
+		coach.name = "Caisse%d" % i
+		_train_node.add_child(coach)
 	_train_node.visible = false
 	w.add_child(_train_node)
 	_master_node = _fallback_master()
@@ -178,7 +216,7 @@ func _build_visuals() -> void:
 	w.add_child(_master_node)
 
 
-## Voyageurs parisiens sur le quai : visibles quand le train est arrêté devant les oies (visuel seulement, positions fixes).
+## Voyageurs parisiens descendus du train, à côté des voitures arrêtées (la gare est plus loin, après le passage à niveau) : visibles quand le train est arrêté devant les oies (visuel seulement, positions fixes).
 func _build_visitors(w: Node) -> void:
 	var shirts := [Color(0.2, 0.2, 0.25), Color(0.85, 0.75, 0.6), Color(0.35, 0.5, 0.45), Color(0.15, 0.15, 0.18), Color(0.7, 0.35, 0.4), Color(0.9, 0.9, 0.85)]
 	var cases := [Color(0.8, 0.25, 0.25), Color(0.25, 0.4, 0.75), Color(0.15, 0.15, 0.18), Color(0.85, 0.7, 0.2), Color(0.3, 0.6, 0.4), Color(0.6, 0.3, 0.6)]
@@ -209,6 +247,11 @@ func track_to_world(l: Vector2) -> Vector3:
 	if not zones.has("crossing"):
 		return Vector3.ZERO
 	var c: Vector3 = zones.crossing
+	if track_path.size() >= 2:
+		var pd := _track_point(track_cross + l.x)
+		var dd: Vector2 = pd[1]
+		var q: Vector2 = (pd[0] as Vector2) + Vector2(dd.y, -dd.x) * l.y
+		return Vector3(q.x, _ground.call(q.x, q.y) if _ground.is_valid() else c.y, q.y)
 	var d := Vector2(sin(facing_track), cos(facing_track))
 	var r := Vector2(d.y, -d.x)
 	var p := Vector2(c.x, c.z) + d * l.x + r * l.y
@@ -219,10 +262,23 @@ func to_track(p: Vector2) -> Vector2:
 	if not zones.has("crossing"):
 		return Vector2.ZERO
 	var c: Vector3 = zones.crossing
+	if track_path.size() >= 2:
+		var ns := AmbientLife.nearest_s(track_path, p)
+		var pd := _track_point(ns.x)
+		var dd: Vector2 = pd[1]
+		return Vector2(ns.x - track_cross, (p - (pd[0] as Vector2)).dot(Vector2(dd.y, -dd.x)))
 	var d := Vector2(sin(facing_track), cos(facing_track))
 	var r := Vector2(d.y, -d.x)
 	var q := p - Vector2(c.x, c.z)
 	return Vector2(q.dot(d), q.dot(r))
+
+
+## Point (x, z) et cap unitaire du tracé à l'abscisse `s` (depuis la queue) ; au-delà des bouts, la voie se prolonge en ligne droite.
+func _track_point(s: float) -> Array:
+	var sc := clampf(s, 0.0, _track_total)
+	var sm := AmbientLife.sample(track_path, sc)
+	var dir: Vector2 = sm[1]
+	return [(sm[0] as Vector2) + dir * (s - sc), dir]
 
 
 ## Fonction pure (testée) : un point (u, v) est-il dans la zone de blocage ?
@@ -470,15 +526,18 @@ func _tick_train(delta: float) -> void:
 			var nose := train_nose_u()
 			var b := blockers()
 			var stop_u := ZONE_U.x - STOP_BEFORE + 4.0
-			if b >= 1 and nose < stop_u:
-				# Freinage doux : décélération qui amène le nez à l'arrêt à `stop_u` (jamais de choc).
-				var d := maxf(stop_u - nose, 0.5)
+			var d_stop := stop_u - nose
+			# Le train ne freine qu'une fois dans sa distance de freinage : avant, il fonce. (Avec des oies déjà sur la voie dès le départ, il
+			# freinait à 300 m, s'arrêtait en rase campagne à 200 m des oies et ne « avançait » plus.)
+			if b >= 1 and (t.st == "brake" or (nose < stop_u and d_stop <= float(t.v) * float(t.v) / (2.0 * BRAKE_COMFORT) + 8.0)):
+				# Freinage doux : décélération qui amène le nez à l'arrêt à `stop_u` (jamais de choc) ; une fois commencé, il va à son terme.
+				var d := maxf(d_stop - 0.5, 0.3)
 				var a := clampf(t.v * t.v / (2.0 * d), 1.2, 25.0)       # freinage d'urgence si les oies arrivent tard
 				t.v = maxf(float(t.v) - a * delta, 0.0)
-				if float(t.v) < 0.3 and d < 4.0:
+				if float(t.v) < 0.3 and d_stop < 4.0:
 					t.v = 0.0
 				t.st = "brake"
-			elif t.st == "brake" and b == 0 and nose < stop_u:
+			elif t.st == "brake" and b == 0:
 				t.st = "run"
 			if t.st == "run":
 				t.v = move_toward(float(t.v), train_speed, 3.0 * delta)
@@ -804,9 +863,9 @@ func _audio_events() -> void:
 		Sfx.play("train_horn")
 	if now.step != _snd.step:
 		if now.step == "done":
-			Sfx.play("fanfare" if result == "win" else "chime")
+			Sfx.play("jingle_win" if result == "win" else "chime")
 		elif now.step == "failed":
-			Sfx.play("fail")
+			Sfx.play("jingle_fail")
 	_snd = now
 
 
@@ -862,7 +921,7 @@ func _place_visitors() -> void:
 		n.visible = out and (step == "done" or float(train.hold) > 1.0 + 0.8 * float(i))
 		if not n.visible:
 			continue
-		var w := track_to_world(Vector2(-70.0 + 7.0 * float(i) + 2.0 * sin(float(i)), float(station_side) * 3.7))
+		var w := track_to_world(Vector2(-66.0 + 8.0 * float(i) + 2.0 * sin(float(i)), float(station_side) * 3.7))      # le long des voitures (nez arrêté à u = -24, 52 m de long) : le train est bloqué avant la gare
 		n.position = Vector3(w.x, w.y + 0.8, w.z)
 		var toward := r * float(-station_side)                   # vers l'axe de la voie
 		n.rotation.y = atan2(toward.x, toward.y) + 0.35 * sin(float(i) * 1.7 + _clock * 0.3)
@@ -875,15 +934,14 @@ func _place_train() -> void:
 	if not _train_node.visible:
 		return
 	var nose := train_nose_u()
-	var wnose := track_to_world(Vector2(nose, 0.0))
-	var wtail := track_to_world(Vector2(nose - 30.0, 0.0))
-	var hmid := (wnose.y + wtail.y) / 2.0
-	# Le modèle a son nez à +9,1 m de l'origine : on recule l'origine d'autant.
-	var d := Vector2(sin(facing_track), cos(facing_track))
-	var org := Vector2(wnose.x, wnose.z) - d * 9.1
-	_train_node.position = Vector3(org.x, hmid + 0.3, org.y)
-	_train_node.rotation.y = facing_track
-	_train_node.rotation.x = -atan2(wnose.y - wtail.y, 30.0)
+	# Le modèle a son nez à +9,1 m de l'origine ; chaque caisse (17,6 m) se pose entre deux points de la voie : sur la courbe elle reste à moins d'un demi-mètre des rails.
+	for i in 3:
+		var u_c: float = nose - 9.1 + float(PropKit.TRAIN_COACH_Z[i])
+		var wa := track_to_world(Vector2(u_c + PropKit.TRAIN_COACH_LEN / 2.0, 0.0))
+		var wb := track_to_world(Vector2(u_c - PropKit.TRAIN_COACH_LEN / 2.0, 0.0))
+		var coach := _train_node.get_node("Caisse%d" % i) as Node3D
+		coach.position = (wa + wb) * 0.5 + Vector3(0, 0.3, 0)
+		coach.rotation = Vector3(-atan2(wa.y - wb.y, PropKit.TRAIN_COACH_LEN), atan2(wa.x - wb.x, wa.z - wb.z), 0.0)
 
 
 # --- HUD -----------------------------------------------------------------------------------------------------------------------------------

@@ -11,6 +11,8 @@ extends Node3D
 ## Hauteur totale ≈ 1,85 m (capsule de collision du joueur : 1,8 m).
 
 signal step_taken(side: int)
+signal fart_puffed(strength: float)          ## un nuage vient de partir (la mission compte les pets)
+signal wedgie_peak                  ## le slip est au plus haut : la mission y accroche le « OUILLE ! » et l'onomatopée
 
 const SHOULDER_Y := 1.4
 const HIP_Y := 0.84
@@ -24,10 +26,24 @@ const SKIN := Color(0.96, 0.8, 0.66)
 
 ## Pose imposée (captures, tests) : {"speed": m/s, "carrying": bool, "airborne": bool}. Vide = automatique.
 var pose_override := {}
+## Assis (jury, spectateurs) : cuisses à l'horizontale, bassin posé sur une assise à 0,47 m. Le modèle doit être posé sur le sol, la chaise est à part.
+var seated := false
 
 var _hips: Node3D
 var _torso: Node3D
 var _head: Node3D
+var _held: Node3D
+var _briefs: MeshInstance3D          # le slip qu'on remonte (caché hors animation)
+var _loupe: Node3D                   # la loupe de l'enquêtrice (visible en pose « inspect »)
+var _shades: Node3D                  # ses lunettes de soleil (relevées pendant l'examen)
+var _wedgie_t := -1.0
+var _pull_t := -1.0
+var _wedgie_peaked := false
+var _fart_t := -1.0
+var _fart_strength := 0.0
+const FART_DUR := 0.9
+const WEDGIE_DUR := 1.7
+const PULL_DUR := 0.7
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _leg_l: Node3D
@@ -48,6 +64,23 @@ var _idle_t := 0.0
 ## Humeur : "normal", "clench" (jambes serrées, penché : mission 07), "hunched" ; tremblement 0..1 (pression, froid, peur).
 var mood := "normal"
 var tremble := 0.0
+## Regard : point du monde que la tête suit (Vector3.INF = aucun) ; la tête pivote de ±63° au plus, le reste du corps ne bouge pas.
+var look_target := Vector3.INF
+var _gaze_yaw := 0.0
+var _gaze_pitch := 0.0
+## Inertie : le buste se penche en avant quand on accélère et se redresse (avec un léger dépassement) quand on freine.
+var _lean := 0.0
+var _lean_v := 0.0
+var _prev_speed := 0.0
+## Prise de parole (cinématiques) : 0 = silencieux, 1 = à pleine voix ; le style donne le tempérament du geste.
+var talk := 0.0
+var talk_style := "precise"
+var _talk_blend := 0.0
+const TALK_STYLES := {
+	"exuberant": {"tempo": 4.2, "arm": 0.85, "nod": 0.14, "lean": 0.12, "both": true, "jitter": 0.0},      # grands gestes des deux bras (Gégé)
+	"precise": {"tempo": 2.8, "arm": 0.5, "nod": 0.08, "lean": 0.04, "both": false, "jitter": 0.0},         # un seul bras, mesuré, tête haute (Ginette)
+	"nervous": {"tempo": 7.0, "arm": 0.3, "nod": 0.1, "lean": 0.03, "both": true, "jitter": 0.02},          # petits gestes rapides, agité (Kévin)
+}
 ## Angles courants (lisibles par les tests) : cuisse, genou, bras, coude.
 var knee_angle_l := 0.0
 var elbow_angle_l := 0.0
@@ -66,8 +99,13 @@ var airborne := false
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
-## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "none"), apron / vest / scarf (Color),
+## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
+## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
+func _seg(n: int) -> int:
+	return n * int(_style.get("detail", 1))
+
+
 static func make(shirt: Color, trousers: Color = Color(0.2, 0.22, 0.3), hat: Color = Color(0.15, 0.17, 0.25), style: Dictionary = {}) -> CharacterModel:
 	var m := CharacterModel.new()
 	m.name = "Modele"
@@ -97,6 +135,29 @@ func _mat(color: Color, outline := true) -> ShaderMaterial:
 	return mat
 
 
+## Matériau à carreaux (toon + carreaux) : fond `color`, bandes `color2`.
+func _plaid_mat(color: Color, color2: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.set_shader_parameter("couleur", color)
+	mat.set_shader_parameter("couleur2", color2)
+	mat.set_shader_parameter("carreaux", 0.075)
+	mat.set_shader_parameter("rim_force", 0.15)
+	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	return mat
+
+
+## Style « plaid » : la veste (tronc et manches de la couleur `shirt`) passe en carreaux.
+func _plaidify(shirt: Color, color2: Color) -> void:
+	var pm := _plaid_mat(shirt, color2)
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).mesh
+		if m is PrimitiveMesh and (m as PrimitiveMesh).material is ShaderMaterial:
+			var c = ((m as PrimitiveMesh).material as ShaderMaterial).get_shader_parameter("couleur")
+			if c is Color and (c as Color).is_equal_approx(shirt):
+				(m as PrimitiveMesh).material = pm
+
+
 func _mesh(parent: Node3D, mesh: PrimitiveMesh, color: Color, pos: Vector3, scale := Vector3.ONE, outline := true) -> MeshInstance3D:
 	mesh.material = _mat(color, outline)
 	var mi := MeshInstance3D.new()
@@ -115,8 +176,8 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			var sm := SphereMesh.new()
 			sm.radius = size.x
 			sm.height = size.x * 2.0
-			sm.radial_segments = 8
-			sm.rings = 4
+			sm.radial_segments = _seg(8)
+			sm.rings = _seg(4)
 			mesh = sm
 			var mi0 := _mesh(parent, mesh, color, pos, Vector3(1, size.y / maxf(size.x, 0.0001), size.z / maxf(size.x, 0.0001)), outline)
 			mi0.rotation = rot
@@ -127,14 +188,14 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			cm.top_radius = size.x
 			cm.bottom_radius = size.z if size.z > 0.0 else size.x
 			cm.height = size.y
-			cm.radial_segments = 10
-			cm.rings = 1
+			cm.radial_segments = _seg(10)
+			cm.rings = _seg(1)
 			mesh = cm
 		"torus":
 			var tm := TorusMesh.new()
 			tm.inner_radius = size.x
 			tm.outer_radius = size.y
-			tm.rings = 12
+			tm.rings = _seg(12)
 			tm.ring_segments = 6
 			mesh = tm
 		_:
@@ -153,32 +214,31 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	hip.position = pivot
 	parent.add_child(hip)
 	var thigh := CapsuleMesh.new()
-	thigh.radius = 0.115
+	thigh.radius = 0.135
 	thigh.height = THIGH
-	thigh.radial_segments = 8
-	thigh.rings = 2
+	thigh.radial_segments = _seg(8)
+	thigh.rings = _seg(2)
 	_mesh(hip, thigh, color, Vector3(0, -THIGH * 0.5, 0))
 	var knee := Node3D.new()
 	knee.position = Vector3(0, -THIGH, 0)
 	hip.add_child(knee)
-	_mesh(knee, _ball(0.105), color, Vector3.ZERO)
+	_mesh(knee, _ball(0.13), color, Vector3.ZERO)
 	var shin := CapsuleMesh.new()
-	shin.radius = 0.1
+	shin.radius = 0.125
 	shin.height = SHIN
-	shin.radial_segments = 8
-	shin.rings = 2
+	shin.radial_segments = _seg(8)
+	shin.rings = _seg(2)
 	_mesh(knee, shin, color, Vector3(0, -SHIN * 0.5, 0))
 	var ankle := Node3D.new()
 	ankle.position = Vector3(0, -SHIN, 0)
 	knee.add_child(ankle)
-	_d(ankle, "cyl", Vector3(0.112, 0.07, 0.112), cuff, Vector3(0, 0.07, 0), Vector3.ZERO, true)
+	_d(ankle, "cyl", Vector3(0.14, 0.09, 0.17), cuff, Vector3(0, 0.08, 0), Vector3.ZERO, true)
 	var foot := SphereMesh.new()
-	foot.radius = 0.126
-	foot.height = 0.252
-	foot.radial_segments = 8
-	foot.rings = 4
-	_mesh(ankle, foot, shoe, Vector3(0, -0.01, -0.06), Vector3(1.1, 0.78, 1.75))                 # basket épaisse (style « street »)
-	_d(ankle, "box", Vector3(0.27, 0.06, 0.46), Color(0.96, 0.94, 0.88), Vector3(0, -0.095, -0.075), Vector3.ZERO, true)   # semelle blanche
+	foot.radius = 0.14
+	foot.height = 0.28
+	foot.radial_segments = _seg(8)
+	foot.rings = _seg(4)
+	_mesh(ankle, foot, shoe, Vector3(0, -0.01, -0.07), Vector3(1.18, 0.82, 1.95))                 # basket épaisse (style « street »)
 	_d(ankle, "sphere", Vector3(0.1, 0.07, 0.1), shoe.lightened(0.35), Vector3(0, 0.02, -0.19))  # bout renforcé
 	_d(ankle, "box", Vector3(0.235, 0.02, 0.07), shoe.lightened(0.45), Vector3(0, 0.01, -0.01))   # lacets
 	return [hip, knee, ankle]
@@ -193,8 +253,8 @@ func _arm(parent: Node3D, pivot: Vector3, color: Color, skin: Color, cuff: Color
 	var up := CapsuleMesh.new()
 	up.radius = 0.085
 	up.height = UPPER_ARM
-	up.radial_segments = 8
-	up.rings = 2
+	up.radial_segments = _seg(8)
+	up.rings = _seg(2)
 	_mesh(sh, up, color, Vector3(0, -UPPER_ARM * 0.5, 0))
 	var elbow := Node3D.new()
 	elbow.position = Vector3(0, -UPPER_ARM, 0)
@@ -203,11 +263,11 @@ func _arm(parent: Node3D, pivot: Vector3, color: Color, skin: Color, cuff: Color
 	var fore := CapsuleMesh.new()
 	fore.radius = 0.075
 	fore.height = FOREARM
-	fore.radial_segments = 8
-	fore.rings = 2
+	fore.radial_segments = _seg(8)
+	fore.rings = _seg(2)
 	_mesh(elbow, fore, color, Vector3(0, -FOREARM * 0.5, 0))
 	_d(elbow, "cyl", Vector3(0.085, 0.07, 0.085), cuff, Vector3(0, -FOREARM + 0.06, 0), Vector3.ZERO, true)
-	_mesh(elbow, _ball(0.09), skin, Vector3(0, -FOREARM - 0.03, 0))
+	_mesh(elbow, _ball(0.115), skin, Vector3(0, -FOREARM - 0.04, 0))
 	var side := 1.0 if pivot.x > 0.0 else -1.0
 	_d(elbow, "sphere", Vector3(0.04, 0.04, 0.04), skin, Vector3(side * 0.07, -FOREARM - 0.04, -0.06))
 	return [sh, elbow]
@@ -217,8 +277,8 @@ func _ball(r: float) -> SphereMesh:
 	var m := SphereMesh.new()
 	m.radius = r
 	m.height = r * 2.0
-	m.radial_segments = 8
-	m.rings = 4
+	m.radial_segments = _seg(8)
+	m.rings = _seg(4)
 	return m
 
 
@@ -245,15 +305,25 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	var body := CapsuleMesh.new()
 	body.radius = 0.25
 	body.height = 0.84
-	body.radial_segments = 10
-	body.rings = 3
-	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(1.0, 1.0, 0.78))
-	var al := _arm(_torso, Vector3(-0.33, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
-	var ar := _arm(_torso, Vector3(0.33, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
+	body.radial_segments = _seg(10)
+	body.rings = _seg(3)
+	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
+	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
+	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
 	_arm_l = al[0]
 	_elbow_l = al[1]
 	_arm_r = ar[0]
 	_elbow_r = ar[1]
+	_briefs = _d(_hips, "cyl", Vector3(0.26, 0.12, 0.21), Color(0.97, 0.97, 1.0), Vector3(0, 0.02, 0.0), Vector3.ZERO, true)
+	_briefs.name = "Slip"
+	_briefs.scale = Vector3(1.0, 1.0, 0.8)
+	_briefs.visible = false
+	_held = PropKit.camembert().build()      # le camembert tenu à bout de bras (visible seulement en portage)
+	_held.name = "Porte"
+	_held.scale = Vector3.ONE * 1.7
+	_held.position = Vector3(0, 1.42, -0.02)
+	_held.visible = false
+	_torso.add_child(_held)
 	_head = Node3D.new()
 	_head.name = "Tete"
 	_head.position = Vector3(0, 0.9, 0)
@@ -261,18 +331,22 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	var skull := SphereMesh.new()
 	skull.radius = 0.2
 	skull.height = 0.4
-	skull.radial_segments = 12
-	skull.rings = 6
+	skull.radial_segments = _seg(12)
+	skull.rings = _seg(6)
 	_mesh(_head, skull, skin, Vector3.ZERO)
 	var nose := SphereMesh.new()
 	nose.radius = 0.05
 	nose.height = 0.1
-	nose.radial_segments = 6
-	nose.rings = 3
+	nose.radial_segments = _seg(6)
+	nose.rings = _seg(3)
 	_mesh(_head, nose, Color(0.93, 0.65, 0.55), Vector3(0, -0.01, -0.2))
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
 	_dress(shirt, trousers)
+	if _style.get("plaid") is Color:
+		_plaidify(shirt, _style.plaid)
+	if bool(_style.get("feminine", false)):
+		_feminine(shirt, skin)
 	_last_pos = global_position if is_inside_tree() else Vector3.ZERO
 
 
@@ -288,7 +362,7 @@ func _face(skin: Color) -> void:
 	_d(_head, "box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), Vector3(0, -0.085, -0.185))
 	if hs != "bald":
 		# Calotte de cheveux, légèrement en arrière du front.
-		_d(_head, "sphere", Vector3(0.205, 0.17, 0.205), hair, Vector3(0, 0.055, 0.025))
+		_d(_head, "sphere", Vector3(0.214, 0.175, 0.214), hair, Vector3(0, 0.06, 0.028))      # rayon 0,214 > crâne 0,2 : plus de surfaces confondues
 		if hs == "bun":
 			_d(_head, "sphere", Vector3(0.09, 0.09, 0.09), hair, Vector3(0, 0.2, 0.1))
 		elif hs == "long":
@@ -327,20 +401,22 @@ func _headgear(kind: String, color: Color) -> void:
 			_d(_head, "cyl", Vector3(0.36, 0.025, 0.36), Color(0.88, 0.76, 0.4), Vector3(0, 0.15, 0.0), Vector3.ZERO, true)
 			_d(_head, "cyl", Vector3(0.18, 0.13, 0.2), Color(0.9, 0.78, 0.42), Vector3(0, 0.22, 0.0), Vector3.ZERO, true)
 			_d(_head, "cyl", Vector3(0.205, 0.03, 0.205), color, Vector3(0, 0.18, 0.0))
+		"souwester":
+			# Suroît de marin : calotte ronde, large rebord qui retombe derrière la nuque, jugulaire.
+			_d(_head, "sphere", Vector3(0.23, 0.17, 0.235), color, Vector3(0, 0.1, 0.0), Vector3.ZERO, true)
+			_d(_head, "box", Vector3(0.34, 0.025, 0.12), color.darkened(0.06), Vector3(0, 0.07, -0.2), Vector3(0.18, 0, 0), true)
+			_d(_head, "box", Vector3(0.38, 0.12, 0.03), color.darkened(0.08), Vector3(0, 0.0, 0.2), Vector3(-0.25, 0, 0), true)
+			_d(_head, "box", Vector3(0.02, 0.2, 0.02), color.darkened(0.3), Vector3(0.17, -0.1, -0.04))
 		"kepi":
 			_d(_head, "cyl", Vector3(0.2, 0.12, 0.21), color, Vector3(0, 0.2, 0.0), Vector3.ZERO, true)
 			_d(_head, "cyl", Vector3(0.25, 0.03, 0.25), color.darkened(0.1), Vector3(0, 0.27, 0.0), Vector3.ZERO, true)
 			_d(_head, "box", Vector3(0.2, 0.02, 0.1), Color(0.1, 0.1, 0.12), Vector3(0, 0.165, -0.2), Vector3(0.12, 0, 0))
 			_d(_head, "sphere", Vector3(0.03, 0.03, 0.01), Color(0.95, 0.8, 0.25), Vector3(0, 0.21, -0.21))
 		_:
-			var beret := CylinderMesh.new()
-			beret.top_radius = 0.2
-			beret.bottom_radius = 0.24
-			beret.height = 0.09
-			beret.radial_segments = 12
-			var bi := _mesh(_head, beret, color, Vector3(0.03, 0.19, 0.0))
-			bi.rotation.z = -0.12
-			_d(_head, "sphere", Vector3(0.02, 0.02, 0.02), color.darkened(0.25), Vector3(0.03, 0.245, 0.0))   # la queue du béret
+			# Béret : un dôme aplati qui coiffe le crâne (l'ancien disque plat flottait au-dessus de la tête), légèrement de travers.
+			var bd := _d(_head, "sphere", Vector3(0.238, 0.115, 0.238), color, Vector3(0.025, 0.145, 0.0), Vector3.ZERO, true)
+			bd.rotation.z = -0.12
+			_d(_head, "sphere", Vector3(0.02, 0.02, 0.02), color.darkened(0.25), Vector3(0.03, 0.262, 0.0))   # la queue du béret
 
 
 ## Vêtements : col, boutons, poches, ceinture à boucle, gilet, tablier, foulard.
@@ -353,14 +429,21 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
 	for sx in [-1.0, 1.0]:
 		_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
+	var tsh = _style.get("tshirt")
+	if tsh is Color:
+		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
+		_d(_torso, "sphere", Vector3(0.2, 0.34, 0.1), tsh, Vector3(0, 0.38, -0.16), Vector3.ZERO, true)            # le T-shirt monte jusqu'au col, entre les pans de la veste ouverte
+		_d(_torso, "sphere", Vector3(0.28, 0.25, 0.25), tsh, Vector3(0, 0.07, -0.12), Vector3.ZERO, true)           # le ventre sort de la veste ouverte du bas
+		_d(_torso, "sphere", Vector3(0.2, 0.05, 0.1), _style.get("skin", SKIN), Vector3(0, -0.07, -0.27))        # ourlet du T-shirt qui remonte : un croissant de peau
+		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
 	var vest = _style.get("vest")
 	if vest is Color:
 		# Gilet : une coque autour du torse (sans les épaules), ouverte devant sur une bande de chemise.
 		var shell := CapsuleMesh.new()
 		shell.radius = 0.262
 		shell.height = 0.56
-		shell.radial_segments = 10
-		shell.rings = 3
+		shell.radial_segments = _seg(10)
+		shell.rings = _seg(3)
 		_mesh(_torso, shell, vest, Vector3(0, 0.22, 0), Vector3(1.0, 1.0, 0.79))
 		detail_parts += 1
 		_d(_torso, "box", Vector3(0.07, 0.5, 0.02), shirt.lightened(0.15), Vector3(0, 0.24, -0.208))
@@ -369,14 +452,53 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	var apron = _style.get("apron")
 	if apron is Color:
 		_d(_torso, "box", Vector3(0.36, 0.6, 0.025), apron, Vector3(0, 0.2, -0.205), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.26, 0.2, 0.025), apron, Vector3(0, 0.62, -0.2))
+		_d(_torso, "box", Vector3(0.26, 0.17, 0.025), apron, Vector3(0, 0.55, -0.2))      # bavette : s'arrête sous le menton
 		_d(_torso, "box", Vector3(0.28, 0.12, 0.03), apron.darkened(0.1), Vector3(0, 0.05, -0.21))
-		for sx in [-1.0, 1.0]:
-			_d(_torso, "box", Vector3(0.04, 0.3, 0.02), apron.darkened(0.15), Vector3(sx * 0.12, 0.8, -0.14), Vector3(0, 0, sx * -0.4))
+		for sx in [-1.0, 1.0]:      # bretelles : courtes, sous le menton (elles montaient dans le visage)
+			_d(_torso, "box", Vector3(0.04, 0.16, 0.02), apron.darkened(0.15), Vector3(sx * 0.11, 0.66, -0.175), Vector3(0, 0, sx * -0.25))
 	var sc = _style.get("scarf")
 	if sc is Color:
-		_d(_torso, "torus", Vector3(0.12, 0.19, 0.0), sc, Vector3(0, 0.78, 0.0), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.1, 0.3, 0.03), sc, Vector3(0.08, 0.62, -0.2))
+		_d(_torso, "torus", Vector3(0.1, 0.17, 0.0), sc, Vector3(0, 0.69, 0.0), Vector3.ZERO, true)      # autour du cou, sous le menton (le tore coupait la tête)
+		_d(_torso, "box", Vector3(0.09, 0.24, 0.03), sc, Vector3(0.09, 0.53, -0.235))                    # bout qui pend, DEVANT le tablier (même plan avant : les deux se mélangeaient)
+
+
+## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,
+## boucles d'oreilles, lunettes de soleil rondes (`sunglasses`) et loupe d'enquêtrice (`loupe`). Style : `skirt` (couleur), `lips`, `sunglasses`, `loupe`, `crop`.
+func _feminine(shirt: Color, skin: Color) -> void:
+	for lg in [_leg_l, _leg_r]:
+		lg.scale = Vector3(0.78, 1.0, 0.78)                                                       # jambes plus fines
+	for am in [_arm_l, _arm_r]:
+		am.scale = Vector3(0.82, 1.0, 0.82)
+	for sx in [-1.0, 1.0]:
+		_d(_torso, "sphere", Vector3(0.105, 0.1, 0.1), shirt, Vector3(sx * 0.1, 0.52, -0.165))          # buste
+	if bool(_style.get("crop", true)):
+		_d(_torso, "cyl", Vector3(0.292, 0.17, 0.292), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.68)      # ventre nu sous le haut court
+		_d(_torso, "sphere", Vector3(0.016, 0.016, 0.012), skin.darkened(0.25), Vector3(0, 0.12, -0.2))                   # nombril
+	var sk = _style.get("skirt")
+	if sk is Color:
+		_d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.85)
+		_d(_hips, "cyl", Vector3(0.215, 0.035, 0.215), sk.darkened(0.25), Vector3(0, 0.06, 0.0)).scale = Vector3(1.0, 1.0, 0.85)       # ceinture de la jupe
+	if _style.has("lips"):
+		_d(_head, "box", Vector3(0.085, 0.022, 0.014), _style.lips, Vector3(0, -0.085, -0.186))
+	for sx in [-1.0, 1.0]:
+		_d(_head, "box", Vector3(0.07, 0.012, 0.012), Color(0.08, 0.06, 0.07), Vector3(sx * 0.075, 0.07, -0.19), Vector3(0, 0, sx * -0.3))      # cils
+		_d(_head, "sphere", Vector3(0.022, 0.022, 0.02), Color(0.95, 0.78, 0.25), Vector3(sx * 0.2, -0.07, 0.0))                              # boucles d'oreilles
+	if bool(_style.get("sunglasses", false)):
+		_shades = Node3D.new()
+		_head.add_child(_shades)
+		for sx in [-1.0, 1.0]:
+			_d(_shades, "sphere", Vector3(0.058, 0.05, 0.02), Color(0.06, 0.06, 0.1), Vector3(sx * 0.078, 0.035, -0.196), Vector3.ZERO, true)
+		_d(_shades, "box", Vector3(0.05, 0.012, 0.012), Color(0.06, 0.06, 0.1), Vector3(0, 0.045, -0.2))
+		for sx in [-1.0, 1.0]:
+			_d(_shades, "box", Vector3(0.012, 0.012, 0.18), Color(0.06, 0.06, 0.1), Vector3(sx * 0.14, 0.045, -0.11))
+	if bool(_style.get("loupe", false)):
+		_loupe = Node3D.new()
+		_loupe.visible = false
+		_elbow_r.add_child(_loupe)
+		_loupe.position = Vector3(0, -FOREARM - 0.14, -0.04)
+		_d(_loupe, "torus", Vector3(0.1, 0.135, 0.0), Color(0.75, 0.62, 0.2), Vector3(0, 0.12, 0), Vector3(PI / 2, 0, 0), true)
+		_d(_loupe, "cyl", Vector3(0.1, 0.012, 0.1), Color(0.75, 0.9, 1.0), Vector3(0, 0.12, 0), Vector3.ZERO)
+		_d(_loupe, "cyl", Vector3(0.018, 0.16, 0.018), Color(0.3, 0.2, 0.12), Vector3(0, -0.04, 0))
 
 
 func _process(delta: float) -> void:
@@ -392,6 +514,122 @@ func _process(delta: float) -> void:
 	_turn_rate = lerpf(_turn_rate, wrapf(yaw - _last_yaw_body, -PI, PI) / maxf(delta, 0.0001), clampf(10.0 * delta, 0.0, 1.0))
 	_last_yaw_body = yaw
 	animate(delta, target_speed)
+	if seated:
+		_apply_seated()
+
+
+## Pose assise : écrase les jambes et le bassin calculés par `animate`, avant-bras posés devant soi.
+func _apply_seated() -> void:
+	_hips.position.y = SHIN + 0.08
+	for leg in [_leg_l, _leg_r]:
+		leg.rotation.x = PI / 2.0 - 0.1
+		leg.rotation.z = 0.0
+	for knee in [_knee_l, _knee_r]:
+		knee.rotation.x = -(PI / 2.0 - 0.1)
+	for ankle in [_ankle_l, _ankle_r]:
+		ankle.rotation.x = 0.0
+	for arm in [_arm_l, _arm_r]:
+		arm.rotation.x = 0.7
+	for elbow in [_elbow_l, _elbow_r]:
+		elbow.rotation.x = 0.9
+
+
+## Le « tir de slip » (slapstick, mission 14). La victime : `play_wedgie()` ; l'auteur : `play_pull()` (le bras part vers le haut).
+func play_wedgie() -> void:
+	_wedgie_t = 0.0
+	_wedgie_peaked = false
+
+
+func play_pull() -> void:
+	_pull_t = 0.0
+
+
+## Un pet sur le terrain (mission 17) : sursaut, bassin en arrière, genoux pliés ; le nuage part derrière le joueur à 0,15 s. `strength` de 0 (petit) à 1 (énorme).
+func play_fart(strength := 0.5) -> void:
+	_fart_t = 0.0
+	_fart_strength = clampf(strength, 0.0, 1.0)
+
+
+func is_fart_playing() -> bool:
+	return _fart_t >= 0.0
+
+
+func is_wedgie_playing() -> bool:
+	return _wedgie_t >= 0.0
+
+
+## Courbe 0 → 1 → 0 de la victime : sursaut (0–0,12 s), le slip monte (jusqu'à 0,55 s), maintien sur la pointe des pieds, retombée (1,1–1,7 s).
+static func wedgie_curve(t: float) -> float:
+	var u := 0.0
+	if t < 0.12:
+		u = t / 0.12 * 0.25
+	elif t < 0.55:
+		u = 0.25 + (t - 0.12) / 0.43 * 0.75
+	elif t < 1.1:
+		u = 1.0
+	else:
+		u = 1.0 - clampf((t - 1.1) / 0.6, 0.0, 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+func _apply_fart(delta: float) -> void:
+	if _fart_t < 0.0:
+		return
+	var before := _fart_t
+	_fart_t += delta
+	if before < 0.15 and _fart_t >= 0.15:
+		FartFx.puff(self, global_position + global_transform.basis * Vector3(0, 0.75, 0.28), _fart_strength)       # derrière le personnage (+Z local = dos)
+		fart_puffed.emit(_fart_strength)
+	var u := sin(clampf(_fart_t / FART_DUR, 0.0, 1.0) * PI) * (0.5 + 0.5 * _fart_strength)
+	_hips.position.y -= 0.06 * u
+	_knee_l.rotation.x += 0.4 * u
+	_knee_r.rotation.x += 0.4 * u
+	_torso.rotation.x -= 0.22 * u                 # le buste se redresse, le bassin part en arrière
+	_head.rotation.x -= 0.25 * u
+	_arm_l.rotation.z -= 0.15 * u
+	_arm_r.rotation.z += 0.15 * u
+	if _fart_t >= FART_DUR:
+		_fart_t = -1.0
+
+
+func _apply_wedgie(delta: float) -> void:
+	if _pull_t >= 0.0:
+		_pull_t += delta
+		if _pull_t >= PULL_DUR:
+			_pull_t = -1.0
+		else:
+			var k := sin(_pull_t / PULL_DUR * PI)          # l'auteur lance le bras vers le haut, le buste en avant
+			_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -2.9, k)
+			_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.25, k)
+			_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.4, k)
+			_torso.rotation.x += 0.2 * k
+	if _wedgie_t < 0.0:
+		return
+	_wedgie_t += delta
+	var up := wedgie_curve(_wedgie_t)
+	if _wedgie_t > 0.12 and not _wedgie_peaked:
+		_wedgie_peaked = true
+		wedgie_peak.emit()
+	_briefs.visible = up > 0.02
+	_briefs.position.y = lerpf(0.02, 0.66, up)                  # le slip monte le long du torse, étiré
+	_briefs.scale = Vector3(1.0 + 0.12 * up, 1.0 + 1.9 * up, 0.8 + 0.1 * up)
+	_hips.position.y += 0.11 * up                                # sur la pointe des pieds
+	_leg_l.rotation.z -= 0.18 * up
+	_leg_r.rotation.z += 0.18 * up
+	_knee_l.rotation.x += 0.35 * up
+	_knee_r.rotation.x += 0.35 * up
+	_torso.rotation.x -= 0.32 * up                               # cambré
+	_head.rotation.x -= 0.4 * up
+	var flail := sin(_wedgie_t * 24.0) * 0.45
+	_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -2.5 + flail, up)
+	_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -2.5 - flail, up)
+	_arm_l.rotation.z = lerpf(_arm_l.rotation.z, -0.5, up)
+	_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.5, up)
+	_elbow_l.rotation.x = lerpf(_elbow_l.rotation.x, 0.5, up)
+	_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.5, up)
+	if _wedgie_t >= WEDGIE_DUR:
+		_wedgie_t = -1.0
+		_briefs.visible = false
 
 
 ## Longueur d'un cycle de marche complet (deux pas) en mètres, selon la vitesse : pas minuscules à 2 km/h, foulée ample en course.
@@ -421,11 +659,58 @@ static func knee_flex(phase: float, run: float) -> float:
 	return lerpf(0.95, 1.7, run) * pow(swing, 1.3) + 0.14 * stance * stance
 
 
+## Regard : la tête suit `look_target` (limitée à ±63° de lacet et ±29° de tangage) ; hors champ ou sans cible, elle revient au centre.
+func _apply_gaze(delta: float) -> void:
+	var want_yaw := 0.0
+	var want_pitch := 0.0
+	if look_target != Vector3.INF and is_inside_tree():
+		var v := global_transform.affine_inverse() * look_target - Vector3(0, 1.55, 0)
+		var flat := Vector2(v.x, v.z).length()
+		if flat > 0.3:
+			var yaw := atan2(-v.x, -v.z)                       # l'avant du personnage est −Z
+			if absf(yaw) < 1.9:                                # cible derrière l'épaule : on ne tord pas le cou
+				want_yaw = clampf(yaw, -1.1, 1.1)
+				want_pitch = clampf(atan2(v.y, flat), -0.5, 0.5)
+	var k := clampf(7.0 * delta, 0.0, 1.0)
+	_gaze_yaw = lerpf(_gaze_yaw, want_yaw, k)
+	_gaze_pitch = lerpf(_gaze_pitch, want_pitch, k)
+	_head.rotation.y += _gaze_yaw * 0.85
+	_head.rotation.x += _gaze_pitch * 0.6
+
+
+## Gestes de la parole : le bras (ou les deux) ponctue le rythme, la tête acquiesce, le buste se penche sur les accents.
+func _apply_talk(delta: float) -> void:
+	_talk_blend = move_toward(_talk_blend, talk, delta * 4.0)
+	if _talk_blend <= 0.001:
+		return
+	var st: Dictionary = TALK_STYLES.get(talk_style, TALK_STYLES.precise)
+	var tempo: float = st.tempo
+	var beat := sin(_t * tempo)
+	var accent := pow(maxf(sin(_t * tempo * 0.5), 0.0), 2.0)
+	var amp: float = st.arm
+	_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -0.45 - amp * 0.9 * (0.5 + 0.5 * beat), _talk_blend)
+	_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.9 + 0.35 * beat, _talk_blend)
+	_arm_r.rotation.z += _talk_blend * 0.3 * accent
+	if st.both:
+		var beat2 := sin(_t * tempo + 1.7)
+		_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -0.45 - amp * 0.9 * (0.5 + 0.5 * beat2), _talk_blend)
+		_elbow_l.rotation.x = lerpf(_elbow_l.rotation.x, 0.9 + 0.35 * beat2, _talk_blend)
+		_arm_l.rotation.z -= _talk_blend * 0.3 * accent
+	_head.rotation.x += _talk_blend * float(st.nod) * sin(_t * tempo * 0.5)
+	_head.rotation.z += _talk_blend * 0.05 * sin(_t * tempo * 0.25)
+	_torso.rotation.x -= _talk_blend * float(st.lean) * accent
+	if float(st.jitter) > 0.0:
+		_torso.rotation.z += _talk_blend * float(st.jitter) * sin(_t * 23.0)
+	arm_angle_l = _arm_l.rotation.x
+	elbow_angle_l = _elbow_l.rotation.x
+
+
 ## Fait avancer l'animation (public pour les tests : pas de dépendance au temps réel).
 func animate(delta: float, speed: float) -> void:
 	_t += delta
 	_speed = lerpf(_speed, speed, clampf(14.0 * delta, 0.0, 1.0))
 	_carry_blend = move_toward(_carry_blend, 1.0 if carrying else 0.0, delta * 6.0)
+	_held.visible = _carry_blend > 0.6
 	_air_blend = move_toward(_air_blend, 1.0 if airborne else 0.0, delta * 8.0)
 	if _was_air and not airborne:
 		_land_t = 0.2
@@ -486,8 +771,11 @@ func animate(delta: float, speed: float) -> void:
 	var arms_l := -arm_amp * sl
 	var arms_r := -arm_amp * sr
 	var elbow_base := lerpf(0.18, 1.5, run)
-	var el_l := elbow_base * (0.55 + 0.45 * maxf(-sl, 0.0))
-	var el_r := elbow_base * (0.55 + 0.45 * maxf(-sr, 0.0))
+	# Coudes : l'avant-bras suit le bras avec du retard (il se replie surtout quand le bras a passé la verticale vers l'avant), se déplie à l'élan
+	# arrière ; plus on court, plus il se replie ; le corps qui accélère plie un peu plus les coudes.
+	var lag := 0.7
+	var el_l := elbow_base * (0.4 + 0.6 * clampf(0.5 - 0.5 * sin(_phase - lag), 0.0, 1.0)) + maxf(_lean, 0.0) * 1.2
+	var el_r := elbow_base * (0.4 + 0.6 * clampf(0.5 - 0.5 * sin(_phase + PI - lag), 0.0, 1.0)) + maxf(_lean, 0.0) * 1.2
 	var breath := sin(_t * 1.8) * 0.03 * idle
 	var raised := -PI + 0.18
 	_arm_l.rotation.x = lerpf(arms_l + breath, raised, _carry_blend)
@@ -498,6 +786,13 @@ func animate(delta: float, speed: float) -> void:
 	_arm_r.rotation.z = lerpf(0.06, 0.55, _air_blend * (1.0 - _carry_blend)) - 0.12 * _carry_blend
 	_elbow_l.rotation.x = lerpf(el_l, 0.25, _carry_blend)
 	_elbow_r.rotation.x = lerpf(el_r, 0.25, _carry_blend)
+	if mood == "panic":                       # bras en l'air qui battent, coudes pliés : on fuit en hurlant
+		_arm_l.rotation.x = -2.5 + sin(_t * 15.0) * 0.5
+		_arm_r.rotation.x = -2.5 + sin(_t * 15.0 + PI) * 0.5
+		_arm_l.rotation.z = -0.35
+		_arm_r.rotation.z = 0.35
+		_elbow_l.rotation.x = 0.6
+		_elbow_r.rotation.x = 0.6
 	if clench:
 		_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))
 		_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))
@@ -505,6 +800,17 @@ func animate(delta: float, speed: float) -> void:
 		_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 1.0, 0.8)
 		_arm_l.rotation.z = -0.3
 		_arm_r.rotation.z = 0.3
+	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, une main sur la hanche, lunettes relevées
+		_arm_r.rotation.x = -1.7
+		_arm_r.rotation.z = 0.15
+		_elbow_r.rotation.x = 1.4
+		_arm_l.rotation.x = -0.3
+		_arm_l.rotation.z = -0.4
+		_elbow_l.rotation.x = 1.3
+	if _loupe != null:
+		_loupe.visible = mood == "inspect"
+	if _shades != null:
+		_shades.visible = mood != "inspect"
 	arm_angle_l = _arm_l.rotation.x
 	elbow_angle_l = _elbow_l.rotation.x
 	# Bassin : s'abaisse à chaque appui (double soutien), roule et pivote avec les jambes ; atterrissage amorti.
@@ -517,10 +823,20 @@ func animate(delta: float, speed: float) -> void:
 	_hips.rotation.y = 0.13 * sl * moving * minf(1.0, amp * 1.5)
 	# Torse : contre-rotation, inclinaison en course, penché quand on serre, tremblement, virage.
 	_torso.rotation.y = -0.7 * _hips.rotation.y
+	if mood == "inspect":
+		_torso.rotation.x += 0.42 + 0.05 * sin(_t * 3.0)
 	_torso.rotation.x = -0.2 * run - 0.05 * _carry_blend + breath * 0.5 + (-0.3 if clench else 0.0) - 0.05 * moving
 	var lean := clampf(-_turn_rate * clampf(_speed, 0.0, 6.0) * 0.012, -0.18, 0.18)
 	_torso.rotation.z = -0.5 * _hips.rotation.z + lean
 	_torso.scale.y = 1.0 + 0.012 * sin(_t * 1.8) * idle
+	# Inertie du buste : ressort amorti qui suit l'accélération (penché en avant au démarrage, en arrière au freinage, dépassement à l'arrêt).
+	var accel := (_speed - _prev_speed) / maxf(delta, 0.0001)
+	_prev_speed = _speed
+	var lean_target := clampf(accel * 0.02, -0.18, 0.22)
+	_lean_v += ((lean_target - _lean) * 120.0 - _lean_v * 14.0) * delta
+	_lean = clampf(_lean + _lean_v * delta, -0.3, 0.35)
+	_torso.rotation.x -= _lean * (1.0 - _air_blend)
+	_hips.position.y -= absf(_lean) * 0.12 * (1.0 - _air_blend)      # le bassin s'abaisse un peu quand le corps encaisse l'élan
 	if tremble > 0.0:
 		_torso.rotation.z += tremble * 0.035 * sin(_t * 41.0)
 		_torso.rotation.x += tremble * 0.02 * sin(_t * 33.0 + 1.0)
@@ -529,6 +845,10 @@ func animate(delta: float, speed: float) -> void:
 	_head.rotation.x = 0.2 * run + 0.4 * (0.3 if clench else 0.0) - 0.4 * _torso.rotation.x
 	_head.rotation.y = sin(_t * 0.6) * 0.18 * idle + sin(_t * 0.23) * 0.2 * idle - _torso.rotation.y
 	_head.rotation.z = -_torso.rotation.z * 0.6
+	_apply_gaze(delta)
+	_apply_talk(delta)
+	_apply_wedgie(delta)
+	_apply_fart(delta)
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:

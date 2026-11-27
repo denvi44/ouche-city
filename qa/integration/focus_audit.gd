@@ -69,11 +69,15 @@ func _run() -> void:
 	check(visible_places(world) == ["fumier_tas"], "puis le tas de fumier (%s)" % str(visible_places(world)))
 	m.crates["fumier_tas"].state = "loaded"
 	m.step = "road"
+	m.gate_idx = 0
 	world._update_place_focus()
-	check(visible_places(world) == ["barrage_bosc_tenney"], "sur la route : le barrage seul (%s)" % str(visible_places(world)))
+	check(m.gates.is_empty() or visible_places(world).is_empty(), "sur la route, avant les checkpoints : on suit les portiques, pas encore le barrage (%s)" % str(visible_places(world)))
+	m.gate_idx = m.gates.size()
+	world._update_place_focus()
+	check(visible_places(world) == ["barrage_bosc_tenney"], "checkpoints franchis : le barrage seul (%s)" % str(visible_places(world)))
 	m.step = "fair"
 	world._update_place_focus()
-	check(visible_places(world) == ["stand_comite"], "à la foire : le stand seul (%s)" % str(visible_places(world)))
+	check(visible_places(world) == ["stand_foire"], "à la foire : le stand seul (%s)" % str(visible_places(world)))
 	m.step = "done"
 	world._update_place_focus()
 	check(visible_places(world).is_empty(), "mission finie : plus aucun faisceau")
@@ -84,7 +88,11 @@ func _run() -> void:
 	for i in 60:
 		await physics_frame
 	world._update_place_focus()
-	check(visible_places(world) == ["chez_soi"], "mission 7 : seule la maison est balisée (%s)" % str(visible_places(world)))
+	check(visible_places(world) == ["wc_publics"], "mission 7 : d'abord les toilettes publiques seules (%s)" % str(visible_places(world)))
+	for pid in world.mission.victims:
+		world.mission.victims[pid]["wc"] = true
+	world._update_place_focus()
+	check(visible_places(world) == ["chez_soi"], "mission 7 : ensuite seule la maison est balisée (%s)" % str(visible_places(world)))
 	world.queue_free()
 	await process_frame
 	# --- Mission 3 : un objet à la fois ---

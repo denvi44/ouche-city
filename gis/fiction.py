@@ -322,9 +322,19 @@ def lieux_mission01(tuiles: dict, taille: float, normaliser, spawn) -> list[dict
         (x, z), f = bosc
         out.append(_poi("barrage_bosc_tenney", "mission_target", LABELS_M01["barrage_bosc_tenney"], x, z, f, taille, "checkpoint", prop="barrier", radius=8.0))
     carnot = _point_sur_route(tuiles, normaliser("Place Carnot"), normaliser, 0.5)
-    if carnot:
+    if carnot:       # repère historique : les missions bonus (m13, m23…) s'y réfèrent ; la mission 1 n'y va plus (voir stand_foire)
         (x, z), f = carnot
-        out.append(_poi("stand_comite", "mission_target", LABELS_M01["stand_comite"], x, z, f, taille, "fair", prop="stand", radius=5.0))
+        sc = _poi("stand_comite", "mission_target", LABELS_M01["stand_comite"], x, z, f, taille, "fair", prop="stand", radius=5.0)
+        sc["missions"] = []          # pas un lieu de la mission 1 (c'est stand_foire) : simple repère des missions bonus et de leurs cinématiques
+        sc.pop("step", None)
+        out.append(sc)
+    # Le stand de la foire de la mission 1 est sur le trajet, APRÈS le barrage (même avenue, 70 m plus loin, côté est, tourné vers la chaussée) :
+    # on franchit les checkpoints, le barrage, puis on arrive à la foire sans faire demi-tour.
+    stand = _point_sur_route(tuiles, normaliser("Avenue du Bosc Tenney"), normaliser, 0.88)
+    if stand:
+        (x, z), f = stand
+        x, z = x + math.sin(f + math.pi / 2) * 8.5, z + math.cos(f + math.pi / 2) * 8.5
+        out.append(_poi("stand_foire", "mission_target", LABELS_M01["stand_comite"], x, z, f - math.pi / 2, taille, "fair", prop="stand", radius=5.0))
     return out
 
 
@@ -334,7 +344,7 @@ LABELS_M02 = {
     "garage_kevin": "Garage de Kévin (mécanique à la dure)",
     "voiture_kevin": "La Fusée de Kévin",
     "casse_dugenou": "Casse Auto Dugenou",
-    "annonce_vendeur": "Chez le père Bernard (annonce : jantes à saisir)",
+    "annonce_vendeur": "Chez le père Bernard (annonce : pot d'échappement à saisir)",
     "cour_dylan": "Cour de Dylan",
     "parc_rdv": "Parking du rendez-vous du samedi soir",
     "drag_depart": "Ligne de départ du drag",
@@ -343,6 +353,18 @@ LABELS_M02 = {
 DRAG_LENGTH = 400.0       # m, imposé par missions/m02 (drag_race.distanceM)
 STRIP_SEARCH_LENGTH = 440.0
 STRIP_WIDTH = 16.0
+
+
+# Stade municipal (mission 17 « Le Picogny FC ») : site dégagé choisi par balayage de la carte (rectangle de 170 × 120 m sans bâtiment, route, eau ni point d'intérêt,
+# dénivelé de 2,7 m, à 700 m du centre). Les arbres du site sont retirés par `CityBuilder` ; le terrain est nivelé par un socle.
+STADE_SITE = (1604.0, 2162.0)
+LABEL_STADE = "Stade municipal de Frouch"
+
+
+def lieu_stade(taille: float) -> list:
+    x, z = STADE_SITE
+    return [{"id": "stade_communal", "kind": "landmark", "label": LABEL_STADE, "position": [x, z],
+             "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 85.0, "source": "design", "missions": ["m17_picogny_fc"], "facing": 0.0, "prop": "stade"}]
 
 
 def _poi2(pid, kind, label, x, z, facing, taille, step, prop=None, building=None, radius=5.0):
@@ -604,6 +626,8 @@ def lieux_mission04(tuiles: dict, taille: float, normaliser, spawn, utilises: se
         return out
     cc = centre(cuisine)
     (x, z), f = emplacement_enseigne(cuisine["footprint"], routes)
+    if cuisine["id"] == "b_19192":      # collée au mur, la cuisine et ses tables mordaient sur la rue des Fontaines : emplacement dégagé calculé à la main
+        x, z, f = 1517.82, 1376.57, 2.226
     out.append(_poi4("place_fete", LABELS_M04["place_fete"], x, z, f, taille, "fire", prop="fete", building=cuisine["id"], radius=8.0))
     pris = [cc]
     bucher = next((b for b in batiments if b is not cuisine and 150 < dist(centre(b), cc) < 330), None)
@@ -820,6 +844,7 @@ POND_RADIUS = 14.0
 
 def _poi8(pid, label, x, z, facing, taille, step, prop=None, radius=5.0, length=None, kind="mission_target"):
     p = _poi2(pid, kind, label, x, z, facing, taille, step, prop=prop, radius=radius)
+    p["facing"] = round(facing, 4)
     p["missions"] = [M08]
     if length is not None:
         p["length"] = length
@@ -827,9 +852,9 @@ def _poi8(pid, label, x, z, facing, taille, step, prop=None, radius=5.0, length=
 
 
 def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur: float, obstacles_tous: list):
-    """Gare sur la voie : quai de 80 m et bâtiment du même côté, libres de tout obstacle, au plus près de u = -60 m du passage à
-    niveau (côté d'où vient le train : il s'arrête devant le quai quand les oies le bloquent), reliée par un chemin à la route la plus
-    proche. Renvoie (u, côté, chemin) ou None."""
+    """Gare sur la voie : quai de 80 m et bâtiment du même côté, libres de tout obstacle, au plus près de u = +70 m du passage à
+    niveau, APRÈS lui dans le sens du train : les oies bloquent le train avant qu'il n'atteigne la gare (qu'il dépasserait sinon),
+    reliée par un chemin à la route la plus proche. Renvoie (u, côté, chemin) ou None."""
     from shapely.strtree import STRtree
     p = (-d[1], d[0])
     arbre = STRtree(obstacles_tous)
@@ -838,8 +863,8 @@ def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur:
     batis += [Polygon(v["polygon"]) for t in tuiles.values() for v in t["vegetation"] if v["kind"] == "water"]
     arbre_b = STRtree(batis)
     meilleur = None
-    u = -longueur / 2 + 80.0
-    while u <= min(longueur / 2 - 80.0, -60.0):      # le quai s'arrête avant le passage à niveau
+    u = 60.0
+    while u <= min(longueur / 2 - 80.0, 160.0):      # le quai commence après le passage à niveau (et reste sur la partie droite de la voie)
         for cote in (-1, 1):
             x, z = cx + d[0] * u, cz + d[1] * u
             lot = Polygon([(x + d[0] * s * (GARE_QUAI / 2) + p[0] * cote * w, z + d[1] * s * (GARE_QUAI / 2) + p[1] * cote * w)
@@ -855,7 +880,7 @@ def _gare(tuiles: dict, taille: float, cx: float, cz: float, d: tuple, longueur:
             hauteurs = [_hauteur(tuiles, x + d[0] * k, z + d[1] * k, taille) for k in (-40, -20, 0, 20, 40)]
             if None in hauteurs:
                 continue
-            score = abs(u + 70.0) * 0.6 + chemin.length * 0.5 + (max(hauteurs) - min(hauteurs)) * 25.0
+            score = abs(u - 70.0) * 0.6 + chemin.length * 0.5 + (max(hauteurs) - min(hauteurs)) * 25.0
             if meilleur is None or score < meilleur[0] - 1e-9:
                 meilleur = (score, u, cote, [[round(parvis.x, 2), round(parvis.y, 2)], [round(q.x, 2), round(q.y, 2)]])
         u += 10.0
@@ -910,7 +935,7 @@ def lieux_mission08(tuiles: dict, taille: float, normaliser, spawn, utilises: se
         return []
     # La voie est orientée de la gare vers le passage à niveau : le train vient du côté de la gare (cap inversé si besoin).
     dr = (-d[0], -d[1])
-    f = math.atan2(dr[0], dr[1])
+    f = round(math.atan2(dr[0], dr[1]), 4)      # 4 décimales : à 2 décimales le cap arrondi décalait la gare de 0,5 m de l'axe à 110 m
     out = [
         _poi8("passage_niveau", LABELS_M08["passage_niveau"], cx, cz, f, taille, "block", prop="rail", radius=14.0, length=longueur),
         _poi8("etang_oies", LABELS_M08["etang_oies"], pond[0], pond[1], math.atan2(cx - pond[0], cz - pond[1]), taille, "gather", prop="pond", radius=POND_RADIUS),
@@ -923,6 +948,165 @@ def lieux_mission08(tuiles: dict, taille: float, normaliser, spawn, utilises: se
         g["path"] = chemin
         out.append(g)
     return out
+
+
+LABELS_M13 = {"colline_lanternes": "La colline des lanternes"}
+
+
+def lieux_colline_m13(tuiles: dict, taille: float) -> list[dict]:
+    """La colline des lanternes (mission 13) : site fixe en pleine campagne (100 m des maisons, 140 m des routes, aucun autre lieu à 95 m), choisi sur la carte ;
+    Godot relève le relief (CityBuilder.raise_hills) : rayon du pied 40 m, sommet 15 m au-dessus du terrain."""
+    x, z = 1580.0, 1190.0
+    p = _poi2("colline_lanternes", "mission_target", LABELS_M13["colline_lanternes"], x, z, 0.0, taille, None, prop="colline", radius=40.0)
+    p.pop("step", None)
+    p["height"] = 15.0
+    p["missions"] = ["m13_nuit_des_lanternes"]
+    return [p]
+
+
+# --- Voie ferrée courbe : elle longe le stade au lieu de s'arrêter en plein pré -----------------------------------------------------
+VOIE_GARDE_STADE = 100.0       # m entre l'axe de la voie et le centre du stade (le socle du stade s'arrête à ~68 m)
+VOIE_RAYON = 80.0              # m : rayon de la courbe (un autorail de 17,6 m par caisse s'y inscrit à moins d'un demi-mètre des rails)
+VOIE_TETE = 240.0              # m de voie droite côté tête (à l'opposé du stade), depuis le passage à niveau
+VOIE_DESCENTE = 42.0           # m de voie droite le long du stade après la courbe
+VOIE_Z_MAX = 2240.0            # la voie reste dans les tuiles construites
+
+
+def trace_voie_courbe(cx: float, cz: float, f: float, stade: tuple[float, float]) -> tuple[list, float]:
+    """Tracé de la voie, de la queue (côté stade) à la tête, en points (x, z) ; renvoie (points, distance queue -> passage à niveau).
+
+    Depuis le passage à niveau (cx, cz), la voie file droit en direction du stade (cap opposé à `f`), tourne en arc de VOIE_RAYON vers le stade
+    puis longe son côté ouest à VOIE_GARDE_STADE m de son centre ; côté tête elle reste droite sur VOIE_TETE m."""
+    ex, ez = -math.sin(f), -math.cos(f)                       # vers la queue (le stade)
+    a0 = math.atan2(ez, ex)
+    sgn = 1.0 if stade[1] > cz + ez / ex * (stade[0] - cx) else -1.0      # le stade est-il du côté +z de la droite ? alors on tourne vers +z
+    a1 = sgn * math.pi / 2.0
+    delta = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+    arc_len = abs(delta) * VOIE_RAYON
+
+    def arc_end(x0, z0):
+        x = x0 + VOIE_RAYON * sgn * (math.sin(a0 + delta) - math.sin(a0))
+        z = z0 - VOIE_RAYON * sgn * (math.cos(a0 + delta) - math.cos(a0))
+        return x, z
+
+    x_cible = stade[0] - VOIE_GARDE_STADE
+    x_fin0 = arc_end(cx, cz)[0]
+    s1 = max((x_cible - x_fin0) / ex, 0.0)                      # longueur de la droite avant la courbe
+    sx, sz = cx + ex * s1, cz + ez * s1
+    pts = [(cx + math.sin(f) * VOIE_TETE, cz + math.cos(f) * VOIE_TETE), (cx, cz), (sx, sz)]
+    n = max(int(arc_len // 6.0), 4)
+    for i in range(1, n + 1):
+        a = a0 + delta * i / n
+        pts.append((sx + VOIE_RAYON * sgn * (math.sin(a) - math.sin(a0)), sz - VOIE_RAYON * sgn * (math.cos(a) - math.cos(a0))))
+    ax, az = pts[-1]
+    h = a0 + delta
+    descente = VOIE_DESCENTE
+    if sgn > 0 and math.sin(h) > 0.5:
+        descente = max(min(VOIE_DESCENTE, (VOIE_Z_MAX - az) / math.sin(h)), 6.0)
+    pts.append((ax + math.cos(h) * descente, az + math.sin(h) * descente))
+    pts = [(_r(x), _r(z)) for x, z in pts]                      # tête -> queue
+    queue_a_croisement = sum(math.dist(pts[i], pts[i + 1]) for i in range(1, len(pts) - 1))      # mesuré sur la ligne brisée (l'arc est découpé en cordes)
+    return [list(p) for p in reversed(pts)], _r(queue_a_croisement)
+
+
+def courber_voie(pois: list) -> bool:
+    """Ajoute `track` (tracé queue -> tête) et `track_cross` (distance queue -> passage à niveau) au POI de la voie ferrée, d'après la position du stade."""
+    rail = next((p for p in pois if p.get("prop") == "rail"), None)
+    stade = next((p for p in pois if p.get("prop") == "stade"), None)
+    if rail is None or stade is None:
+        return False
+    pts, cross = trace_voie_courbe(rail["position"][0], rail["position"][1], rail["facing"], tuple(stade["position"]))
+    rail["track"] = pts
+    rail["track_cross"] = cross
+    return True
+
+
+# --- Mission 09 « Le siège des Bretons » : la catapulte, trois étals de camembert et le débarquement -----------------------
+M09 = "m09_siege_des_bretons"
+LABELS_M09 = {
+    "catapulte": "La catapulte de la Saint-Camembert",
+    "stock_fromage_1": "Étal de camembert n° 1",
+    "stock_fromage_2": "Étal de camembert n° 2",
+    "stock_fromage_3": "Étal de camembert n° 3",
+    "debarquement_bretons": "Le débarquement des Bretons",
+}
+CATAPULT_RADIUS = 7.0
+
+
+def _poi9(pid, label, x, z, facing, taille, step, prop=None, radius=5.0):
+    p = _poi2(pid, "mission_target", label, x, z, facing, taille, step, prop=prop, radius=radius)
+    p["missions"] = [M09]
+    return p
+
+
+def lieux_mission09(tuiles: dict, taille: float, normaliser, spawn, utilises: set) -> list[dict]:
+    """Catapulte en terrain dégagé (rayon 9 m sans bâtiment ni route) à 60-220 m de l'apparition ; trois étals de camembert sur
+    un cercle de 24 à 40 m autour d'elle (écartés de plus de 20 m les uns des autres, hors route, hors bâtiment) ; débarquement des
+    Bretons en terrain dégagé (disque de 18 m) à 130-210 m de la catapulte. Balayage déterministe d'une grille de 15 m ; la catapulte
+    regarde le débarquement."""
+    from shapely.strtree import STRtree
+    routes = [LineString(r["points"]) for t in tuiles.values() for r in t["roads"] if r["kind"] not in ("footway", "track")]
+    obstacles = [Polygon(b["footprint"]) for t in tuiles.values() for b in t["buildings"]]
+    obstacles += [Polygon(v["polygon"]) for t in tuiles.values() for v in t["vegetation"] if v["kind"] == "water"]
+    arbre = STRtree(obstacles)
+    en_zone = {(t["tile"]["x"], t["tile"]["y"]) for t in tuiles.values()}
+
+    def libre(x, z, r):
+        d = Point(x, z).buffer(r)
+        return (int(x // taille), int(z // taille)) in en_zone and not any(obstacles[i].intersects(d) for i in arbre.query(d))
+
+    def hors_route(x, z, r):
+        return not any(rt.distance(Point(x, z)) < r for rt in routes)
+
+    sx, sz = spawn
+    sites = []
+    for x in range(int(sx) - 220, int(sx) + 220, 15):
+        for z in range(int(sz) - 220, int(sz) + 220, 15):
+            if 60 < math.hypot(x - sx, z - sz) < 220:
+                sites.append((_h("m09", f"{x}_{z}"), x, z))
+    sites.sort()
+    for _, x, z in sites:
+        if not libre(x, z, 9.0) or not hors_route(x, z, 9.0):
+            continue
+        # Débarquement : disque dégagé loin de la catapulte, du côté qui laisse la place aux étals.
+        land = None
+        for rayon in (150.0, 170.0, 190.0, 140.0, 160.0, 130.0, 180.0, 200.0, 210.0):
+            for k in range(24):
+                a = TAU_FICTION * k / 24.0
+                px, pz = x + math.cos(a) * rayon, z + math.sin(a) * rayon
+                if libre(px, pz, 18.0):
+                    land = (px, pz)
+                    break
+            if land:
+                break
+        if not land:
+            continue
+        # Trois étals à 120° les uns des autres (rayons 24 à 40 m), dégagés et hors route.
+        base = math.atan2(land[1] - z, land[0] - x)
+        etals = []
+        for i in range(3):
+            trouve = None
+            for rayon in (28.0, 32.0, 36.0, 24.0, 40.0):
+                for dec in (0.0, 0.25, -0.25, 0.5, -0.5):
+                    a = base + math.pi + (i - 1) * (TAU_FICTION / 3.0) + dec
+                    px, pz = x + math.cos(a) * rayon, z + math.sin(a) * rayon
+                    if libre(px, pz, 6.0) and hors_route(px, pz, 6.0) and all(math.hypot(px - q[0], pz - q[1]) > 20.0 for q in etals):
+                        trouve = (px, pz)
+                        break
+                if trouve:
+                    break
+            if not trouve:
+                break
+            etals.append(trouve)
+        if len(etals) < 3:
+            continue
+        f = math.atan2(land[0] - x, land[1] - z)           # la catapulte regarde le débarquement
+        out = [_poi9("catapulte", LABELS_M09["catapulte"], x, z, f, taille, "defend", prop="catapult", radius=CATAPULT_RADIUS)]
+        for i, (px, pz) in enumerate(etals):
+            out.append(_poi9("stock_fromage_%d" % (i + 1), LABELS_M09["stock_fromage_%d" % (i + 1)], px, pz, math.atan2(x - px, z - pz), taille, "defend", prop="stand", radius=3.0))
+        out.append(_poi9("debarquement_bretons", LABELS_M09["debarquement_bretons"], land[0], land[1], math.atan2(x - land[0], z - land[1]), taille, "defend", radius=18.0))
+        return out
+    return []
 
 
 # --- Édifices publics et industriels : mairie, écoles, hôpital, usine de calva (modèles détaillés côté Godot) -------------------

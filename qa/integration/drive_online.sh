@@ -10,16 +10,18 @@ PORT="${PORT:-$((26000 + RANDOM % 1000))}"
 LOG="$(mktemp -d)"
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$LOG"' EXIT
 
-"$GODOT" --headless --path game -- --server --port="$PORT" --spawn-at=van --qa-report=1 --quit-after=41 >"$LOG/server.log" 2>&1 &
+"$GODOT" --headless --path game -- --server --port="$PORT" --spawn-at=van --qa-report=1 --quit-after=66 >"$LOG/server.log" 2>&1 &
 SERVER=$!
 # Attend que le serveur écoute (le chargement du monde varie selon la machine), au plus 30 s.
 for _ in $(seq 1 60); do grep -q "serveur DEDICATED" "$LOG/server.log" && break; sleep 0.5; done
 sleep 3
-"$GODOT" --headless --path game -- --join=127.0.0.1:"$PORT" --bot --bot-drive --name=Chauffeur --qa-report=1 --quit-after=38 >"$LOG/driver.log" 2>&1 &
+"$GODOT" --headless --path game -- --join=127.0.0.1:"$PORT" --bot --bot-drive --name=Chauffeur --qa-report=1 --quit-after=63 >"$LOG/driver.log" 2>&1 &
 sleep 1
-"$GODOT" --headless --path game -- --join=127.0.0.1:"$PORT" --name=Passant --qa-report=1 --quit-after=37 >"$LOG/watcher.log" 2>&1 &
+"$GODOT" --headless --path game -- --join=127.0.0.1:"$PORT" --name=Passant --qa-report=1 --quit-after=62 >"$LOG/watcher.log" 2>&1 &
 wait $SERVER
 sleep 1
+# Les clients se coupent seuls (--quit-after) ; on s'assure qu'aucun ne survit à un serveur absent.
+pkill -f -- "--join=127.0.0.1:$PORT" 2>/dev/null || true
 
 grep -l "SCRIPT ERROR" "$LOG"/*.log >/dev/null 2>&1 && { echo "ÉCHEC : erreur de script dans les journaux"; grep -h "SCRIPT ERROR" -A2 "$LOG"/*.log | head; exit 1; }
 python3 - "$LOG" <<'PY'
@@ -29,14 +31,15 @@ def vans(path):
     out = []
     for l in open(path):
         m = re.search(r"van=([-\d.]+),([-\d.]+),([-\d.]+) conducteur=(\d+) etape=(\w+)", l)
-        if m and "joueurs=2" in l:
+        if m:   # tous les rapports (la distance se mesure depuis le TOUT premier : sur une machine lente le pilote a déjà roulé quand le spectateur arrive)
             out.append((float(m[1]), float(m[3]), int(m[4]), m[5]))
     return out
 srv, wat, drv = vans(f"{log}/server.log"), vans(f"{log}/watcher.log"), vans(f"{log}/driver.log")
 ok = True
 def fail(msg):
     global ok; ok = False; print("ÉCHEC :", msg)
-if not srv: fail("le serveur n'a jamais vu 2 joueurs"); sys.exit(1)
+if not srv: fail("le serveur n'a aucun rapport"); sys.exit(1)
+if not any("joueurs=2" in l for l in open(f"{log}/server.log")): fail("le serveur n'a jamais vu 2 joueurs"); sys.exit(1)
 start = srv[0]
 dist = lambda a, b: math.hypot(a[0]-b[0], a[1]-b[1])
 srv_max = max(dist(start, v) for v in srv)

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m11_failed",
+  "mission": "m11",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          222.8,
+          4.0,
+          101.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          246.8,
+          1.6,
+          119.9
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "parc_rdv",
+        "off": [
+          206.8,
+          4.0,
+          137.9
+        ]
+      },
+      "look": {
+        "at": "parc_rdv",
+        "off": [
+          222.8,
+          1.8,
+          116.7
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gégé",
+        "text": "On s'est fait battre par un turbo à purin. Ça, c'est dur."
+      }
+    }
+  ]
+}

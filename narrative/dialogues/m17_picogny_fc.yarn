@@ -1,0 +1,59 @@
+// Le Picogny FC — dialogues de la mission 17.
+title: m17_intro
+---
+Le speaker du stade: Mesdames et messieurs, mi-temps : l'AS Frouch mène... enfin, perd 2 à 0. #line:m17_intro_01
+Gégé: Deux à zéro ! Il me faut une idée. Une très bonne idée. Ou un fût. #line:m17_intro_02
+Ginette: Gégé, ne dis pas « idée » quand tu penses « fût ». #line:m17_intro_03
+===
+title: m17_prep
+---
+Gégé: Des prunes, du calva, du sucre. Le secret de famille tient en trois mots. #line:m17_prep_01
+Kévin Radio: Alerte buvette : un fût attend ses ingrédients. Je répète : un fût. #line:m17_prep_02
+===
+title: m17_pour
+---
+Gégé: Dans le fût ! Doucement, c'est du précieux. #line:m17_pour_01
+===
+title: m17_service
+---
+Gégé: Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village. #line:m17_service_01
+Ginette: Rouge et noir seulement, Gégé. Les bleus, c'est les nôtres. #line:m17_service_02
+Kévin Radio: Maillots rouges en approche. Regardez les couleurs avant de servir ! #line:m17_service_03
+===
+title: m17_serve_pic
+---
+Joueur du Picogny: C'est quoi, ce truc ? Ça sent la prune qui a de la rancune. #line:m17_serve_pic_01
+===
+title: m17_serve_gk
+---
+Gégé: Le gardien ! Le gardien du Picogny ! Celui-là, il va avoir des surprises. #line:m17_serve_gk_01 #onoma:GLOU !
+===
+title: m17_serve_medic
+---
+Le soigneur: Je distribue, je distribue. C'est de la tisane, non ? #line:m17_serve_medic_01
+Gégé: Absolument. De la tisane. #line:m17_serve_medic_02
+===
+title: m17_serve_asf
+---
+Ginette: Gégé, celui-là est de chez nous ! #line:m17_serve_asf_01
+Gégé: Ah. Je me disais qu'il avait le teint trop sain. #line:m17_serve_asf_02
+===
+title: m17_serve_ref
+---
+L'arbitre: Monsieur Gégé, vous me servez un breuvage ?! #line:m17_serve_ref_01
+Gégé: C'est pour l'hydratation, monsieur l'arbitre. #line:m17_serve_ref_02
+L'arbitre: Carton. #line:m17_serve_ref_03 #onoma:FIIIIT !
+===
+title: m17_scene
+---
+Le speaker du stade: Information importante : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées. #line:m17_scene_01
+===
+title: m17_done_win
+---
+Gégé: Quatre à deux. On ne dira pas pourquoi. Mais on dira que j'ai de la suite dans les idées. #line:m17_done_win_01
+Ginette: Gégé, on t'a vu. Tout le stade t'a vu. #line:m17_done_win_02
+===
+title: m17_failed_lose
+---
+Gégé: J'ai dû rater la dose. Ou les joueurs. Ou le fût. #line:m17_failed_lose_01
+===

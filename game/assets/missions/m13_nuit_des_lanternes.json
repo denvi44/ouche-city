@@ -1,0 +1,222 @@
+{
+  "id": "m13_nuit_des_lanternes",
+  "title": "La nuit des lanternes",
+  "hero": "ginette",
+  "requires": [
+    "m12_inspectrice_debarque"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?",
+  "roles": [
+    "allumeur",
+    "artificier"
+  ],
+  "companions": {
+    "allumeur": "gege",
+    "artificier": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "lanternes",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "colline",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "feu",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.85
+    },
+    "silver": {
+      "mistakes": 3
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "eglise",
+      "off": [
+        0.0,
+        12.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "lanternes",
+        "kind": "collect",
+        "text": "Allumez les six lanternes des champs",
+        "items": [
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                41.9,
+                53.6
+              ]
+            },
+            "label": "Lanterne du sentier",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. Elle était déjà tiède. Étrange."
+          },
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                -33.4,
+                39.8
+              ]
+            },
+            "label": "Lanterne du champ de blé",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici."
+          },
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                -43.1,
+                -29.1
+              ]
+            },
+            "label": "Lanterne du pré",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. Ça sent le calva. Évidemment."
+          },
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                38.0,
+                -56.4
+              ]
+            },
+            "label": "Lanterne du verger",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là."
+          },
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                55.9,
+                3.9
+              ]
+            },
+            "label": "Lanterne de la haie",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. Une empreinte de bottes de mémé, très loin du village."
+          },
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                0.0,
+                24.0
+              ]
+            },
+            "label": "Lanterne du flanc de colline",
+            "k": "item",
+            "shape": "lanterne",
+            "col": "#ffcf5a",
+            "act": "Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."
+          }
+        ],
+        "time": 420,
+        "verb": "Allumer",
+        "intro_log": "La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède."
+      },
+      {
+        "id": "colline",
+        "kind": "goto",
+        "text": "Montez au sommet de la colline",
+        "points": [
+          {
+            "at": {
+              "poi": "colline_lanternes",
+              "off": [
+                0.0,
+                0.0
+              ],
+              "label": "Sommet de la colline"
+            },
+            "label": "Sommet de la colline"
+          }
+        ],
+        "time": 120,
+        "radius": 3.6
+      },
+      {
+        "id": "feu",
+        "kind": "rhythm",
+        "text": "Feu d'artifice : lancez les fusées au tempo (E)",
+        "beats": 10,
+        "period": 1.3,
+        "window": 0.45,
+        "need_frac": 0.5,
+        "at": {
+          "poi": "colline_lanternes",
+          "off": [
+            0.0,
+            0.0
+          ]
+        },
+        "verb": "Lancer"
+      }
+    ],
+    "max_mistakes": 9,
+    "hour": {
+      "from": 18.9,
+      "to": 21.9,
+      "span": 420.0
+    },
+    "done_text": "Mission accomplie : La nuit des lanternes.",
+    "failed_text": "Mission ratée : La nuit des lanternes."
+  }
+}

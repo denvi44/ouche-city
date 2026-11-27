@@ -1,0 +1,223 @@
+{
+  "id": "m20_cest_pas_mon_soutif",
+  "title": "C'est pas mon soutif !",
+  "hero": "cindy",
+  "requires": [
+    "m19_top_a_la_vachette"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié.",
+  "roles": [
+    "enqutrice",
+    "assistant"
+  ],
+  "companions": {
+    "enqutrice": "gege",
+    "assistant": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "indices",
+      "type": "collect",
+      "events": [
+        "collect_fait"
+      ]
+    },
+    {
+      "id": "lavoir",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "revelation",
+      "type": "rhythm_battle",
+      "events": [
+        "rhythm_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65
+    },
+    "silver": {
+      "mistakes": 2
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "comite_fetes",
+      "off": [
+        14.0,
+        4.0
+      ]
+    },
+    "stages": [
+      {
+        "id": "indices",
+        "kind": "collect",
+        "text": "Interrogez les habitants et examinez les indices (six au total)",
+        "items": [
+          {
+            "at": {
+              "poi": "comite_fetes",
+              "off": [
+                -5.4,
+                7.4
+              ]
+            },
+            "label": "Le fil à linge du lavoir",
+            "k": "item",
+            "shape": "fil_soutif",
+            "col": "#ff8fb1",
+            "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."
+          },
+          {
+            "at": {
+              "poi": "cave_gege",
+              "off": [
+                6.0,
+                -6.0
+              ]
+            },
+            "label": "Gégé (suspect n°1)",
+            "k": "npc",
+            "shape": "gege",
+            "col": "#8b5a2b",
+            "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"
+          },
+          {
+            "at": {
+              "poi": "eglise",
+              "off": [
+                -5.0,
+                13.2
+              ]
+            },
+            "label": "Une botte de paille",
+            "k": "item",
+            "shape": "botte",
+            "col": "#e8c547",
+            "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."
+          },
+          {
+            "at": {
+              "poi": "garage_kevin",
+              "off": [
+                -8.8,
+                12.8
+              ]
+            },
+            "label": "Kévin (suspect n°2)",
+            "k": "npc",
+            "shape": "kevin",
+            "col": "#2c3e50",
+            "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"
+          },
+          {
+            "at": {
+              "poi": "mairie",
+              "off": [
+                14.0,
+                8.0
+              ]
+            },
+            "label": "Mémé Josette",
+            "k": "npc",
+            "shape": "mamie",
+            "col": "#a05a8c",
+            "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"
+          },
+          {
+            "at": {
+              "poi": "supermarche",
+              "off": [
+                -8.0,
+                -4.0
+              ]
+            },
+            "label": "Ticket de caisse",
+            "k": "item",
+            "shape": "ticket",
+            "col": "#ffffff",
+            "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."
+          }
+        ],
+        "time": 360,
+        "verb": "Examiner",
+        "inspect": true,
+        "intro_log": "Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."
+      },
+      {
+        "id": "lavoir",
+        "kind": "goto",
+        "text": "Rendez-vous à la mairie pour la révélation",
+        "points": [
+          {
+            "at": {
+              "poi": "mairie",
+              "off": [
+                1.4,
+                11.4
+              ],
+              "label": "La révélation"
+            },
+            "label": "La révélation"
+          }
+        ],
+        "time": 90,
+        "radius": 3.6
+      },
+      {
+        "id": "revelation",
+        "kind": "rhythm",
+        "text": "Révélation : lunettes au ralenti, tempo dramatique (E)",
+        "beats": 8,
+        "period": 1.0,
+        "window": 0.45,
+        "need_frac": 0.5,
+        "at": {
+          "poi": "mairie",
+          "off": [
+            1.4,
+            11.4
+          ]
+        },
+        "verb": "Enlever les lunettes"
+      }
+    ],
+    "max_mistakes": 5,
+    "hour": {
+      "from": 9.0,
+      "to": 10.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : C'est pas mon soutif !.",
+    "failed_text": "Mission ratée : C'est pas mon soutif !."
+  }
+}

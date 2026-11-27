@@ -1,0 +1,43 @@
+// La foire aux fromages — dialogues de la mission 10 (générés par tools/gen_bonus_missions.py).
+title: m10_intro
+---
+Gégé: Dix camemberts pour le jury, et la fromagerie qui tombe en panne de froid. Pile le bon jour. #line:m10_intro_01
+Ginette: Dépêche-toi, ils coulent déjà. #line:m10_intro_02
+===
+title: m10_fromages
+---
+Kévin Radio: Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons. #line:m10_fromages_01
+Gégé: On les porte comme des œufs. Des œufs qui sentent. #line:m10_fromages_02
+===
+title: m10_oups
+---
+Gégé: Mon camembert ! Il se répand ! #line:m10_oups_01
+===
+title: m10_repel
+---
+Gégé: Ouste, l'espion ! Ici, on goûte en dernier. #line:m10_repel_01
+===
+title: m10_item
+---
+Gégé: Un de plus. #line:m10_item_01
+===
+title: m10_catch
+---
+Gégé: Pris. #line:m10_catch_01
+===
+title: m10_hit
+---
+Gégé: Touché ! #line:m10_hit_01
+===
+title: m10_jury
+---
+Josette: Voyons voir ça de près. Du nez d'abord, de la bouche ensuite. #line:m10_jury_01
+===
+title: m10_done
+---
+Josette: Cœur coulant, croûte fleurie. Gégé gagne la foire. #line:m10_done_01
+===
+title: m10_failed
+---
+Josette: Trop mou. Même le chien n'en veut pas. #line:m10_failed_01
+===

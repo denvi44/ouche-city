@@ -15,11 +15,15 @@ func _ready() -> void:
 	top_level = true
 	_arm = SpringArm3D.new()
 	_arm.spring_length = distance
-	_arm.margin = 0.3
+	_arm.margin = 0.1
+	var ball := SphereShape3D.new()
+	ball.radius = 0.3                    # une sphère plutôt qu'un rayon : la caméra (et son plan proche) ne glisse plus à travers l'angle d'un mur
+	_arm.shape = ball
 	_arm.add_excluded_object(target.get_rid())
 	add_child(_arm)
 	camera = Camera3D.new()
 	camera.fov = 70.0
+	camera.near = 0.08
 	camera.far = 1500.0
 	_arm.add_child(camera)
 	camera.make_current()

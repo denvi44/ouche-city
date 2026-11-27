@@ -1,0 +1,46 @@
+// La nuit des lanternes — dialogues de la mission 13 (générés par tools/gen_bonus_missions.py).
+title: m13_intro
+---
+Ginette: Ce soir, on est calmes. Pas de calva, pas de cris. #line:m13_intro_01
+Gégé: Je ne dis rien, mais je pense très fort. #line:m13_intro_02
+===
+title: m13_lanternes
+---
+Ginette: Six lanternes à allumer. Et une qui l'était déjà. Ça m'intrigue. #line:m13_lanternes_01
+===
+title: m13_colline
+---
+Ginette: Montons sur la colline. On verra toutes les lumières. #line:m13_colline_01
+===
+title: m13_feu
+---
+Kévin Radio: Feu d'artifice dans trois, deux, un. Au rythme ! #line:m13_feu_01
+===
+title: m13_oups
+---
+Ginette: Oups, pas grave. #line:m13_oups_01
+===
+title: m13_repel
+---
+Ginette: Pas ce soir. #line:m13_repel_01
+===
+title: m13_item
+---
+Ginette: Allumée. #line:m13_item_01
+===
+title: m13_catch
+---
+Ginette: Voilà. #line:m13_catch_01
+===
+title: m13_hit
+---
+Ginette: Voilà. #line:m13_hit_01
+===
+title: m13_done
+---
+Mémé Odette: Que c'est beau. Je n'en avais allumé qu'une, promis. #line:m13_done_01
+===
+title: m13_failed
+---
+Ginette: On rallumera demain. #line:m13_failed_01
+===

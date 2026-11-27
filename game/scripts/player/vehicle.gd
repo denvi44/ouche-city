@@ -42,6 +42,8 @@ var engine_pitch_mult := 1.0
 var driver := 0
 var speed := 0.0                 # vitesse signée le long de l'axe avant (m/s)
 var vehicle_name := "Camionnette de Gégé"
+## Boîte de collision (largeur, hauteur, longueur) ; les sous-classes la surchargent dans `_init`.
+var hull_size := Vector3(2.0, 1.5, 4.4)
 
 var _body_visual: Node3D
 var _wheels: Array[Node3D] = []
@@ -66,10 +68,11 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(50.0)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2.0, 1.5, 4.4)
+	box.size = hull_size
 	shape.shape = box
-	shape.position.y = 0.95
+	shape.position.y = hull_size.y * 0.5 + 0.02             # le dessous de la boîte est à 2 cm du sol : les roues (bas à y = 0) posent sur la route, elles ne s'y enfoncent plus
 	add_child(shape)
+	_update_solo_mask()          # en solo, la camionnette heurte aussi les voitures et passants de décor
 	_build_visual()
 	if _body_visual:
 		_exhaust = ExhaustFx.attach(_body_visual, exhaust_pos)
@@ -129,8 +132,15 @@ func unpack_input(a: PackedFloat32Array) -> Dictionary:
 	return {"move": Vector2(a[0], a[1]).limit_length(1.0), "jump": a[2] > 0.5}
 
 
+## Ajoute (ou retire) la couche des figurants solides au masque, sans toucher aux autres bits.
+func _update_solo_mask() -> void:
+	collision_mask = (collision_mask & ~SoloSolids.LAYER) | SoloSolids.extra()
+
+
 ## Pas de conduite déterministe. move.y < 0 = avant (même convention que la marche).
 func simulate(inp: Dictionary, delta: float) -> void:
+	if Engine.get_physics_frames() % 30 == 0:
+		_update_solo_mask()          # le mode n'est pas toujours connu quand la camionnette naît : on le relit deux fois par seconde
 	var mv: Vector2 = inp.move if not hold else Vector2.ZERO
 	var throttle := -mv.y
 	var steer := mv.x
@@ -196,6 +206,12 @@ func jolt() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_light_t -= delta
+	if _light_t <= 0.0:
+		_light_t = 0.4
+		var on := night_level() > 0.05
+		for l in _headlights:
+			(l as Node3D).visible = on
 	var dp := global_position - _last_pos
 	_last_pos = global_position
 	measured_speed = lerpf(measured_speed, Vector2(dp.x, dp.z).length() / maxf(delta, 0.0001), clampf(8.0 * delta, 0.0, 1.0))
@@ -210,7 +226,7 @@ func _process(delta: float) -> void:
 	for w in _front_wheels:
 		w.rotation.y = lerp_angle(w.rotation.y, -_steer_visual, clampf(10.0 * delta, 0.0, 1.0))
 	for w in _wheels:
-		w.get_child(0).rotation.x += speed * delta / 0.38
+		w.get_child(0).rotation.x += speed * delta / float(w.get_meta("r", 0.38))
 	# Assiette : la caisse suit la pente (visuel seulement) et se penche un peu en virage / freinage.
 	if _body_visual:
 		var target_pitch := 0.0
@@ -238,6 +254,33 @@ func _toon(color: Color, reflet := 0.55) -> ShaderMaterial:
 	return m
 
 
+var _headlights: Array = []
+var _light_t := 0.0
+
+
+## Obscurité de la ville (0 = plein jour, 1 = nuit) : le même réglage global que les fenêtres allumées.
+static func night_level() -> float:
+	return DayNight.night_now
+
+
+## Deux phares (projecteurs) à l'avant, allumés dès que la nuit tombe.
+func _build_headlights(x: float, y: float, z: float) -> void:
+	for side in [-1.0, 1.0]:
+		var l := SpotLight3D.new()
+		l.name = "Phare"
+		l.position = Vector3(side * x, y, z)
+		l.rotation.x = deg_to_rad(-4.0)
+		l.spot_range = 34.0
+		l.spot_angle = 34.0
+		l.spot_attenuation = 0.8
+		l.light_energy = 3.2
+		l.light_color = Color(1.0, 0.95, 0.78)
+		l.shadow_enabled = false
+		l.visible = false
+		_body_visual.add_child(l)
+		_headlights.append(l)
+
+
 func _build_visual() -> void:
 	visual = Node3D.new()
 	visual.name = "Visuel"
@@ -247,27 +290,32 @@ func _build_visual() -> void:
 	visual.add_child(_body_visual)
 	var tris := []
 	# Pièces : [taille, position, couleur, reflet]. Avant du véhicule = -Z.
+	var vitre := Color(0.16, 0.22, 0.28)
+	var bleu := Color(0.27, 0.47, 0.72)
+	var creme := Color(0.96, 0.9, 0.76)
+	# Pièces : [taille, position, couleur, reflet, chanfrein (m), inclinaison X (°)]. Avant du véhicule = -Z.
 	var parts := [
-		[Vector3(2.0, 0.8, 4.3), Vector3(0, 0.75, 0), Color(0.27, 0.47, 0.72), 0.55],       # soubassement
-		[Vector3(2.0, 1.25, 2.55), Vector3(0, 1.78, 0.75), Color(0.96, 0.9, 0.76), 0.35],   # caisse arrière
-		[Vector3(1.9, 1.0, 1.55), Vector3(0, 1.62, -1.35), Color(0.27, 0.47, 0.72), 0.6],   # cabine
-		[Vector3(1.78, 0.5, 0.06), Vector3(0, 1.78, -2.14), Color(0.2, 0.26, 0.32), 0.9],   # pare-brise
-		[Vector3(2.1, 0.22, 0.3), Vector3(0, 0.45, -2.2), Color(0.88, 0.86, 0.82), 0.4],    # pare-chocs avant
-		[Vector3(2.1, 0.22, 0.3), Vector3(0, 0.45, 2.2), Color(0.88, 0.86, 0.82), 0.4],     # pare-chocs arrière
-		[Vector3(0.34, 0.24, 0.08), Vector3(-0.7, 0.9, -2.17), Color(1.0, 0.93, 0.55), 0.0],  # phare gauche
-		[Vector3(0.34, 0.24, 0.08), Vector3(0.7, 0.9, -2.17), Color(1.0, 0.93, 0.55), 0.0],   # phare droit
-		[Vector3(0.28, 0.2, 0.08), Vector3(-0.8, 0.95, 2.17), Color(0.8, 0.15, 0.12), 0.0],   # feu gauche
-		[Vector3(0.28, 0.2, 0.08), Vector3(0.8, 0.95, 2.17), Color(0.8, 0.15, 0.12), 0.0],    # feu droit
+		[Vector3(2.0, 0.8, 4.3), Vector3(0, 0.75, 0), bleu, 0.55, 0.16, 0.0],             # soubassement
+		[Vector3(2.0, 1.25, 2.55), Vector3(0, 1.78, 0.75), creme, 0.35, 0.2, 0.0],        # caisse arrière
+		[Vector3(1.9, 1.0, 1.55), Vector3(0, 1.62, -1.35), bleu, 0.6, 0.2, 0.0],          # cabine
+		[Vector3(1.7, 0.62, 0.07), Vector3(0, 1.9, -2.12), vitre, 0.9, 0.02, 24.0],        # pare-brise incliné
+		[Vector3(0.07, 0.5, 1.05), Vector3(-0.96, 1.86, -1.3), vitre, 0.9, 0.02, 0.0],    # vitre latérale gauche
+		[Vector3(0.07, 0.5, 1.05), Vector3(0.96, 1.86, -1.3), vitre, 0.9, 0.02, 0.0],     # vitre latérale droite
+		[Vector3(1.05, 0.34, 0.1), Vector3(0, 0.93, -2.18), Color(0.13, 0.13, 0.15), 0.3, 0.04, 0.0],   # calandre
+		[Vector3(2.12, 0.24, 0.3), Vector3(0, 0.45, -2.2), Color(0.88, 0.86, 0.82), 0.4, 0.1, 0.0],      # pare-chocs avant
+		[Vector3(2.12, 0.24, 0.3), Vector3(0, 0.45, 2.2), Color(0.88, 0.86, 0.82), 0.4, 0.1, 0.0],       # pare-chocs arrière
+		[Vector3(0.28, 0.2, 0.08), Vector3(-0.8, 0.95, 2.17), Color(0.8, 0.15, 0.12), 0.0, 0.03, 0.0],   # feu gauche
+		[Vector3(0.28, 0.2, 0.08), Vector3(0.8, 0.95, 2.17), Color(0.8, 0.15, 0.12), 0.0, 0.03, 0.0],    # feu droit
 	]
 	for p in parts:
-		var mesh := BoxMesh.new()
-		mesh.size = p[0]
-		mesh.material = _toon(p[2], p[3])
+		var mesh := BodyMesh.rounded_box(p[0], p[4])
+		mesh.surface_set_material(0, _toon(p[2], p[3]))
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.position = p[1]
+		mi.rotation.x = deg_to_rad(p[5])
 		_body_visual.add_child(mi)
-		tris.append_array(HullOutline.tris_of(mesh, Transform3D(Basis(), p[1])))
+		tris.append_array(HullOutline.tris_of(mesh, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(p[5])), p[1])))
 	var hull := MeshInstance3D.new()
 	hull.name = "Contours"
 	hull.mesh = HullOutline.build(tris)
@@ -281,6 +329,13 @@ func _build_visual() -> void:
 		livery.add_cyl(0.5, 0.5, 0.04, Vector3(side * 1.02, 1.82, -0.55), Color(0.97, 0.93, 0.8), Vector3(0, 0, PI / 2.0), 16)
 		livery.add_cyl(0.4, 0.4, 0.05, Vector3(side * 1.025, 1.82, -0.55), Color(0.82, 0.2, 0.16), Vector3(0, 0, PI / 2.0), 16)
 		livery.add_box(Vector3(0.12, 0.2, 0.28), Vector3(side * 1.1, 1.72, -1.75), Color(0.15, 0.15, 0.17))          # rétroviseur
+	for side in [-1.0, 1.0]:
+		livery.add_cyl(0.17, 0.17, 0.08, Vector3(side * 0.72, 0.95, -2.2), Color(1.0, 0.93, 0.55), Vector3(PI / 2.0, 0, 0), 14)    # phare rond
+		livery.add_cyl(0.2, 0.2, 0.05, Vector3(side * 0.72, 0.95, -2.19), Color(0.85, 0.85, 0.82), Vector3(PI / 2.0, 0, 0), 14)   # entourage chromé
+		livery.add_box(Vector3(0.03, 0.9, 0.04), Vector3(side * 1.0, 1.5, -1.0), Color(0.12, 0.14, 0.2))                            # joint de portière
+		livery.add_box(Vector3(0.05, 0.05, 0.16), Vector3(side * 1.02, 1.5, -1.25), Color(0.85, 0.85, 0.82))                      # poignée
+	for k in 4:
+		livery.add_box(Vector3(0.95, 0.03, 0.03), Vector3(0, 0.84 + 0.085 * k, -2.24), Color(0.8, 0.8, 0.78))                       # barres de calandre
 	for z in [-0.4, 0.5, 1.4]:
 		livery.add_box(Vector3(2.0, 0.06, 0.07), Vector3(0, 2.46, z), Color(0.2, 0.2, 0.23))                           # galerie de toit
 	for side in [-1.0, 1.0]:
@@ -301,6 +356,17 @@ func _build_visual() -> void:
 	# Roues : cylindre sombre, contour par coque classique (normales lisses).
 	for wx in [-1.0, 1.0]:
 		for wz in [-1.45, 1.45]:
+			var arch := CylinderMesh.new()      # passage de roue : disque sombre derrière le pneu
+			arch.top_radius = 0.52
+			arch.bottom_radius = 0.52
+			arch.height = 0.12
+			arch.radial_segments = 16
+			arch.material = _toon(Color(0.07, 0.07, 0.08), 0.0)
+			var ai := MeshInstance3D.new()
+			ai.mesh = arch
+			ai.rotation.z = PI / 2.0
+			ai.position = Vector3(wx * 0.97, 0.45, wz)
+			_body_visual.add_child(ai)
 			var pivot := Node3D.new()
 			pivot.position = Vector3(wx * 1.0, 0.38, wz)
 			_body_visual.add_child(pivot)
@@ -318,6 +384,16 @@ func _build_visual() -> void:
 			wi.mesh = cyl
 			wi.rotation.z = PI / 2.0
 			spin.add_child(wi)
+			var jante := CylinderMesh.new()
+			jante.top_radius = 0.23
+			jante.bottom_radius = 0.23
+			jante.height = 0.32
+			jante.radial_segments = 12
+			jante.material = _toon(Color(0.78, 0.78, 0.76), 0.5)
+			var ji := MeshInstance3D.new()
+			ji.mesh = jante
+			ji.rotation.z = PI / 2.0
+			spin.add_child(ji)
 			# Moyeu clair : permet de voir la roue tourner.
 			var hub := BoxMesh.new()
 			hub.size = Vector3(0.32, 0.12, 0.12)
@@ -328,3 +404,4 @@ func _build_visual() -> void:
 			_wheels.append(pivot)
 			if wz < 0.0:
 				_front_wheels.append(pivot)
+	_build_headlights(0.72, 0.95, -2.25)

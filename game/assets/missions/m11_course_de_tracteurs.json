@@ -1,0 +1,207 @@
+{
+  "id": "m11_course_de_tracteurs",
+  "title": "Course de tracteurs",
+  "hero": "gege",
+  "requires": [
+    "m10_foire_aux_fromages"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "summary": "Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule.",
+  "roles": [
+    "pilote",
+    "supporter"
+  ],
+  "companions": {
+    "pilote": "gege",
+    "supporter": "ginette"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cutscene",
+      "skip": "majority_vote"
+    },
+    {
+      "id": "course",
+      "type": "event",
+      "events": [
+        "goto_fait"
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "cutscene"
+    }
+  ],
+  "checkpoints": [],
+  "medals": {
+    "gold": {
+      "mistakes": 0,
+      "time": 0.65,
+      "place": 1
+    },
+    "silver": {
+      "mistakes": 2,
+      "place": 3
+    },
+    "bronze": {
+      "win": true
+    }
+  },
+  "rewards": {
+    "reputation": {
+      "campagne": 1
+    },
+    "unlocks": []
+  },
+  "gameplay": {
+    "spawn": {
+      "poi": "parc_rdv",
+      "off": [
+        11.3,
+        126.3
+      ]
+    },
+    "stages": [
+      {
+        "id": "course",
+        "kind": "goto",
+        "text": "Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres",
+        "points": [
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                -88.8,
+                42.2
+              ],
+              "label": "Porte n°1"
+            },
+            "label": "Porte n°1"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                -22.1,
+                42.2
+              ],
+              "label": "Porte n°2"
+            },
+            "label": "Porte n°2"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                44.6,
+                42.2
+              ],
+              "label": "Porte n°3"
+            },
+            "label": "Porte n°3"
+          },
+          {
+            "at": {
+              "poi": "etang_oies",
+              "off": [
+                78.6,
+                42.2
+              ],
+              "label": "Arrivée"
+            },
+            "label": "Arrivée"
+          }
+        ],
+        "time": 220,
+        "radius": 16.0,
+        "drive": true,
+        "pests": [
+          {
+            "label": "Poule de Ginette",
+            "from": {
+              "poi": "etang_oies",
+              "off": [
+                -55.4,
+                18.2
+              ]
+            },
+            "to": "player",
+            "speed": 1.7,
+            "every": 16,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#f4f0e6",
+            "total": 999,
+            "repel": true,
+            "shape": "poule",
+            "touch": 1.2,
+            "hit_text": "Une poule écrasée ! L'Inspectrice grimace.",
+            "repel_text": "La poule s'écarte, outrée."
+          }
+        ],
+        "intro_log": "Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.",
+        "race": {
+          "route": [
+            [
+              1080.7,
+              2211.0
+            ],
+            [
+              1314.7,
+              2211.0
+            ]
+          ],
+          "rivals": [
+            {
+              "label": "Dylan (turbo à purin)",
+              "col": "#f1c40f",
+              "speed": 4.6,
+              "s0": 0,
+              "lat": -3.2,
+              "stall_at": 0.5,
+              "stall": 14
+            },
+            {
+              "label": "Josette",
+              "col": "#e84393",
+              "speed": 4.0,
+              "s0": 0,
+              "lat": -9.5
+            },
+            {
+              "label": "M. Lepommier",
+              "col": "#27ae60",
+              "speed": 3.5,
+              "s0": 0,
+              "lat": 9.5
+            }
+          ]
+        }
+      }
+    ],
+    "max_mistakes": 4,
+    "vehicle": {
+      "kind": "tractor",
+      "at": {
+        "poi": "parc_rdv",
+        "off": [
+          12.8,
+          123.1
+        ]
+      },
+      "yaw": -87.2,
+      "label": "Tracteur de la foire"
+    },
+    "hour": {
+      "from": 15.0,
+      "to": 16.0,
+      "span": 600.0
+    },
+    "done_text": "Mission accomplie : Course de tracteurs.",
+    "failed_text": "Mission ratée : Course de tracteurs."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "m01_barrage_bluff_fail",
+  "mission": "m01",
+  "when": "opening",
+  "shots": [
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          7,
+          2.4,
+          13
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gendarme",
+        "text": "Halte-là ! Papiers, cargaison, et ce sourire un peu trop large."
+      },
+      "cam_to": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          6,
+          2.2,
+          11
+        ]
+      }
+    },
+    {
+      "dur": 4.5,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          5.5,
+          2.0,
+          12
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          3.2,
+          1.4,
+          8.0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Tonton Gégé",
+        "text": "C'est… du jus de pomme, monsieur l'agent. Très pétillant."
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          9,
+          2.2,
+          7
+        ]
+      },
+      "look": {
+        "at": "barrage_bosc_tenney",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Gendarme",
+        "text": "Je goûte pour vérifier… Hmm. Trois bouteilles saisies. Pour l'enquête."
+      },
+      "onoma": "GLOU !"
+    }
+  ]
+}

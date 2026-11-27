@@ -4,7 +4,7 @@ Version M0. Plan de production de référence : « Frouch City — Plan de produ
 
 ## Pitch
 
-Un open-world d'action-aventure en cel-shading à Conches-en-Frouch, dans l'Eure. On y fait des embrouilles de village plutôt que des braquages : livrer en douce le calva de Tonton Gégé à la foire, tuner la voiture de Kévin pour le samedi soir, gagner la battle de sono contre le Clos Fleuri. L'humour est « Normandie profonde » : tendre, jamais méprisant.
+Un open-world d'action-aventure en cel-shading à Frouch, dans l'Eure. On y fait des embrouilles de village plutôt que des braquages : livrer en douce le calva de Tonton Gégé à la foire, tuner la voiture de Kévin pour le samedi soir, gagner la battle de sono contre le Clos Fleuri. L'humour est « Normandie profonde » : tendre, jamais méprisant.
 
 ## Piliers
 
@@ -39,7 +39,7 @@ Balade libre → rencontre d'un personnage → mission à rôles (conducteur, gu
 | Mission 01 | 05, 07 | jouable : 4 caisses → camionnette → barrage → stand → médaille ; manquent cinématique, choix d'équipe, événements de route, compagnons IA |
 | PNJ, trafic, compagnons IA | 06 | M1 (graphe routier déjà produit) |
 | Missions (JSON) | 07 | m01 à m07 écrites, validées par schéma |
-| Audio : effets, moteurs, ambiance, radio | 08 | synthétisés (décision 0006) : klaxon, moteurs, chocs, verre, meuglement, cloches, valse musette ; sous-titres sonores ; playlists de la battle de sono ; autres radios M2 |
+| Audio : effets, moteurs, ambiance | 08 | synthétisés (décision 0006) : klaxon, moteurs, chocs, verre, meuglement, cloches, ; sous-titres sonores ; playlists de la battle de sono ; autres radios M2 |
 | Accessibilité, licences | 11 | sous-titres et échelle du texte prévus dans les réglages |
 
 ## Contrôles
@@ -53,7 +53,6 @@ Balade libre → rencontre d'un personnage → mission à rôles (conducteur, gu
 | Interagir (prendre / charger une caisse, monter, descendre) | E | X / Carré |
 | Conduire | W A S D / stick gauche ; Espace = frein à main | stick gauche ; A = frein à main |
 | Klaxon | H | Y / Triangle |
-| Radio Pommiers (en voiture) | R | croix directionnelle bas |
 | Choix d'équipe au barrage | 1 / 2 / 3 | croix directionnelle haut / gauche / droite |
 | Pause (volumes, sous-titres) | Échap | Select |
 
@@ -68,6 +67,12 @@ Tonton Gégé (calva, rôle d'arrimeur), Kévin (mécano, diversion), Kévin Rad
 - **M0** : préproduction, POC carto de la rue Sainte-Foy, première build signée Windows + macOS.
 - **M1** : centre médiéval complet, conduite, PNJ, mission 01 jouable de bout en bout en solo et à 4.
 - **M2–M5** : missions 02–03, radios, extension 3 × 3 km, optimisation, bêta.
+
+## Mission 9 — Le siège des Bretons (chapitre bonus)
+Sous la pluie, des Bretons en ciré jaune débarquent loin du village et lancent du beurre salé sur les façades. Vous êtes Kévin : portez **dix camemberts**,
+des étals (à prendre avec E) à la catapulte de la Saint-Camembert (à charger avec E), dans le temps imparti (240 s : le village « tient » tant que la jauge n'est pas vide).
+Les flaques de beurre au sol ralentissent. Au dixième camembert, la catapulte tire (cinématique : épaisse fumée verte et jaunâtre, les Bretons fuient vers leurs terres
+sous la pluie). Médaille d'après la part de village restante au moment du tir (or ≥ 50 %, argent ≥ 25 %). Musique : Breton-Norman Clash, tout du long. Tout est fictif.
 
 ## Mission 8 — Les oies font grève
 Vous êtes l'oie meneuse de Mémé Odette. Un « HONK ! » rassemble la basse-cour, un autre la rassure, un troisième fait reculer le garde-barrière :

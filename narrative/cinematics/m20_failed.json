@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1.0,
+  "id": "m20_failed",
+  "mission": "m20",
+  "when": "failed",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          16.0,
+          9.0,
+          -2.0
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "La Cindy",
+        "text": "L'enquête est au point mort. Les lunettes me glissent du nez."
+      }
+    },
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "comite_fetes",
+        "off": [
+          18.1,
+          9.0,
+          -5.4
+        ]
+      },
+      "look": {
+        "at": "comite_fetes",
+        "off": [
+          0.0,
+          2.0,
+          -2.0
+        ]
+      },
+      "fov": 55.0,
+      "caption": {
+        "who": "Ginette",
+        "text": "La vérité est ailleurs, Cindy. Vraiment ailleurs."
+      }
+    }
+  ]
+}
