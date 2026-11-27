@@ -9,10 +9,12 @@ const LAYER := 8
 
 static func active() -> bool:
 	var loop := Engine.get_main_loop() as SceneTree
-	if loop == null:
+	var net: Node = loop.root.get_node_or_null("Net") if loop != null else null
+	if net == null:
 		return false
-	var net := loop.root.get_node_or_null("Net")
-	return net != null and int(net.get("mode")) == 1          # Net.Mode.SOLO
+	# L'énumération vient du script de l'autoload (le nom `Net` n'existe pas quand ce fichier est compilé hors du jeu : tests unitaires) : plus de valeur numérique en dur.
+	var modes: Dictionary = (net.get_script() as Script).get_script_constant_map().get("Mode", {})
+	return int(net.get("mode")) == int(modes.get("SOLO", -1))
 
 
 ## Bits à ajouter au masque d'un joueur humain ou d'un véhicule.

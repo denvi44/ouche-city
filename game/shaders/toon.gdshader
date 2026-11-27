@@ -42,7 +42,7 @@ void vertex() {
 void fragment() {
 	vec3 c = couleur.rgb;
 	if (carreaux > 0.0) {
-		float u = atan(lpos.x, lpos.z) * 0.25 / carreaux;          // autour du corps (rayon ~0,25 m)
+		float u = atan(lpos.x, lpos.z) * 18.0 / 6.2831853;        // 18 carreaux autour du corps : entier, donc le motif se raccorde dans le dos (pas de couture)
 		float v = lpos.y / carreaux;
 		float bande = step(0.5, fract(u)) + step(0.5, fract(v));   // 0 fond, 1 bande, 2 croisement
 		c = mix(couleur.rgb, couleur2.rgb, bande * 0.5);

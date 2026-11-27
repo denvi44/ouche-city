@@ -324,7 +324,10 @@ def lieux_mission01(tuiles: dict, taille: float, normaliser, spawn) -> list[dict
     carnot = _point_sur_route(tuiles, normaliser("Place Carnot"), normaliser, 0.5)
     if carnot:       # repère historique : les missions bonus (m13, m23…) s'y réfèrent ; la mission 1 n'y va plus (voir stand_foire)
         (x, z), f = carnot
-        out.append(_poi("stand_comite", "mission_target", LABELS_M01["stand_comite"], x, z, f, taille, "fair", prop="stand", radius=5.0))
+        sc = _poi("stand_comite", "mission_target", LABELS_M01["stand_comite"], x, z, f, taille, "fair", prop="stand", radius=5.0)
+        sc["missions"] = []          # pas un lieu de la mission 1 (c'est stand_foire) : simple repère des missions bonus et de leurs cinématiques
+        sc.pop("step", None)
+        out.append(sc)
     # Le stand de la foire de la mission 1 est sur le trajet, APRÈS le barrage (même avenue, 70 m plus loin, côté est, tourné vers la chaussée) :
     # on franchit les checkpoints, le barrage, puis on arrive à la foire sans faire demi-tour.
     stand = _point_sur_route(tuiles, normaliser("Avenue du Bosc Tenney"), normaliser, 0.88)
@@ -841,6 +844,7 @@ POND_RADIUS = 14.0
 
 def _poi8(pid, label, x, z, facing, taille, step, prop=None, radius=5.0, length=None, kind="mission_target"):
     p = _poi2(pid, kind, label, x, z, facing, taille, step, prop=prop, radius=radius)
+    p["facing"] = round(facing, 4)
     p["missions"] = [M08]
     if length is not None:
         p["length"] = length
@@ -931,7 +935,7 @@ def lieux_mission08(tuiles: dict, taille: float, normaliser, spawn, utilises: se
         return []
     # La voie est orientée de la gare vers le passage à niveau : le train vient du côté de la gare (cap inversé si besoin).
     dr = (-d[0], -d[1])
-    f = math.atan2(dr[0], dr[1])
+    f = round(math.atan2(dr[0], dr[1]), 4)      # 4 décimales : à 2 décimales le cap arrondi décalait la gare de 0,5 m de l'axe à 110 m
     out = [
         _poi8("passage_niveau", LABELS_M08["passage_niveau"], cx, cz, f, taille, "block", prop="rail", radius=14.0, length=longueur),
         _poi8("etang_oies", LABELS_M08["etang_oies"], pond[0], pond[1], math.atan2(cx - pond[0], cz - pond[1]), taille, "gather", prop="pond", radius=POND_RADIUS),

@@ -1501,10 +1501,7 @@
    "tile": "5_4",
    "radius": 5.0,
    "source": "design",
-   "missions": [
-    "m01_calva_gege"
-   ],
-   "step": "fair",
+   "missions": [],
    "facing": 3.13,
    "prop": "stand"
   },
@@ -1977,7 +1974,7 @@
     "m08_oies_en_greve"
    ],
    "step": "block",
-   "facing": -1.75,
+   "facing": -1.7453,
    "prop": "rail",
    "length": 480.0,
    "track": [
@@ -2105,7 +2102,7 @@
     "m08_oies_en_greve"
    ],
    "step": "station",
-   "facing": -1.75,
+   "facing": -1.7453,
    "prop": "gare",
    "side": -1,
    "path": [

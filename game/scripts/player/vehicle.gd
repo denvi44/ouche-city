@@ -72,7 +72,7 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = hull_size.y * 0.5 + 0.02             # le dessous de la boîte est à 2 cm du sol : les roues (bas à y = 0) posent sur la route, elles ne s'y enfoncent plus
 	add_child(shape)
-	collision_mask |= SoloSolids.extra()          # en solo, la camionnette heurte aussi les voitures et passants de décor
+	_update_solo_mask()          # en solo, la camionnette heurte aussi les voitures et passants de décor
 	_build_visual()
 	if _body_visual:
 		_exhaust = ExhaustFx.attach(_body_visual, exhaust_pos)
@@ -132,9 +132,15 @@ func unpack_input(a: PackedFloat32Array) -> Dictionary:
 	return {"move": Vector2(a[0], a[1]).limit_length(1.0), "jump": a[2] > 0.5}
 
 
+## Ajoute (ou retire) la couche des figurants solides au masque, sans toucher aux autres bits.
+func _update_solo_mask() -> void:
+	collision_mask = (collision_mask & ~SoloSolids.LAYER) | SoloSolids.extra()
+
+
 ## Pas de conduite déterministe. move.y < 0 = avant (même convention que la marche).
 func simulate(inp: Dictionary, delta: float) -> void:
-	collision_mask = 1 | SoloSolids.extra()          # le mode n'est pas encore connu quand la camionnette naît : on le relit à chaque pas
+	if Engine.get_physics_frames() % 30 == 0:
+		_update_solo_mask()          # le mode n'est pas toujours connu quand la camionnette naît : on le relit deux fois par seconde
 	var mv: Vector2 = inp.move if not hold else Vector2.ZERO
 	var throttle := -mv.y
 	var steer := mv.x

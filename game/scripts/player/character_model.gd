@@ -101,12 +101,9 @@ var airborne := false
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
 ## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
-## Finesse des maillages : 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
-static var detail_level := 1
-
-
-static func _seg(n: int) -> int:
-	return n * detail_level
+## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
+func _seg(n: int) -> int:
+	return n * int(_style.get("detail", 1))
 
 
 static func make(shirt: Color, trousers: Color = Color(0.2, 0.22, 0.3), hat: Color = Color(0.15, 0.17, 0.25), style: Dictionary = {}) -> CharacterModel:

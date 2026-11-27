@@ -81,23 +81,18 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 
 ## Marionnette d'un locuteur : la tenue du personnage s'il est connu (Gégé, Ginette…), sinon des couleurs tirées de son nom.
 static func make_actor(who: String) -> CharacterModel:
-	CharacterModel.detail_level = 2          # gros plans : maillages deux fois plus fins
-	var m: CharacterModel = _make_actor_model(who)
-	CharacterModel.detail_level = 1
-	return m
-
-
-static func _make_actor_model(who: String) -> CharacterModel:
 	var m: CharacterModel
 	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
-		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "glasses": true, "scarf": Color(0.85, 0.2, 0.3)})
+		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "glasses": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
 	elif OUTFIT_OF.has(who):
 		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
-		m = CharacterModel.make(o.shirt, o.trousers, o.hat, o.style)
+		var st: Dictionary = (o.style as Dictionary).duplicate()
+		st["detail"] = 2          # gros plans : maillages deux fois plus fins (réglage du style, donc propre à cette marionnette)
+		m = CharacterModel.make(o.shirt, o.trousers, o.hat, st)
 	else:
 		var h := who.hash()
 		var shirts: Array = [Color(0.75, 0.3, 0.25), Color(0.3, 0.45, 0.65), Color(0.4, 0.6, 0.4), Color(0.6, 0.4, 0.6), Color(0.5, 0.35, 0.25)]
-		m = CharacterModel.make(shirts[absi(h) % shirts.size()], Color(0.22, 0.24, 0.3), Color(0.3, 0.25, 0.2), {"hair": Color(0.3, 0.22, 0.16)})
+		m = CharacterModel.make(shirts[absi(h) % shirts.size()], Color(0.22, 0.24, 0.3), Color(0.3, 0.25, 0.2), {"hair": Color(0.3, 0.22, 0.16), "detail": 2})
 	m.talk_style = str(STYLE_OF.get(who, "precise"))
 	m.process_mode = Node.PROCESS_MODE_ALWAYS          # le monde est en pause pendant la scène : les marionnettes jouent quand même
 	return m
@@ -378,13 +373,7 @@ func _free_spot(want: Vector3) -> Vector3:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = cap
 	q.collision_mask = 0xFFFFF
-	var ex: Array[RID] = []
-	var pr = host.get("players_root")
-	if pr != null:
-		for b in (pr as Node).get_children():
-			if b is CollisionObject3D:
-				ex.append((b as CollisionObject3D).get_rid())
-	q.exclude = ex
+	q.exclude = _player_rids()
 	for ring in range(0, 9):
 		var count := maxi(1, ring * 8)
 		for k in count:
@@ -395,6 +384,17 @@ func _free_spot(want: Vector3) -> Vector3:
 			if space.intersect_shape(q, 1).is_empty():
 				return c
 	return want
+
+
+## Corps physiques des joueurs et compagnons (masqués pendant la scène) : jamais des obstacles pour l'orateur ni pour la caméra.
+func _player_rids() -> Array[RID]:
+	var ex: Array[RID] = []
+	var pr = get_parent().get("players_root") if get_parent() != null else null
+	if pr != null:
+		for b in (pr as Node).get_children():
+			if b is CollisionObject3D:
+				ex.append((b as CollisionObject3D).get_rid())
+	return ex
 
 
 func _apply(u: float) -> void:
@@ -410,7 +410,10 @@ func _apply(u: float) -> void:
 		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot)
 		if cu != null:
 			var head: Vector3 = (_actors[0] as Node3D).global_position + Vector3(0, 1.6, 0)      # le rayon part du visage, pas du point visé (décalé au tiers)
-			var hit := _cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, cu.cam))
+			var rq := PhysicsRayQueryParameters3D.create(head, cu.cam)
+			rq.collision_mask = 0xFFFFF & ~SoloSolids.LAYER          # ni les figurants solides ni les joueurs masqués ne comptent comme mur
+			rq.exclude = _player_rids()
+			var hit := _cam.get_world_3d().direct_space_state.intersect_ray(rq)
 			if not hit.is_empty():                 # un mur ou une camionnette entre le visage et la caméra : on la rapproche (jamais à l'intérieur)
 				var dist: float = maxf(head.distance_to(hit.position) - 0.25, 0.9)
 				cu.cam = head + (cu.cam - head).normalized() * dist

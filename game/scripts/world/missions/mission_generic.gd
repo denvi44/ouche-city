@@ -1906,7 +1906,9 @@ func _refresh_visuals(delta: float) -> void:
 			n.position = target
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
-			if str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
+			if str(e.k) == "runner" and str(e.get("shp", "")) == "voiture":
+				SoloSolids.attach_box(n, Vector3(1.9, 1.35, 4.2))          # une voiture : une boîte de sa taille, pas une capsule de piéton
+			elif str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
 				SoloSolids.attach_capsule(n)          # en solo, un PNJ ne se traverse pas
 		n.visible = str(e.st) in ["on", "hurt", "posed"]
 		var sb := n.get_node_or_null("Solide") as CollisionObject3D

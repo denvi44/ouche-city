@@ -349,7 +349,7 @@ def test_gare_du_pays_d_frouch():
     rx = (d[1], -d[0])
     q = (g["position"][0] - rail["position"][0], g["position"][1] - rail["position"][1])
     u, v = q[0] * d[0] + q[1] * d[1], q[0] * rx[0] + q[1] * rx[1]
-    assert abs(v) < 1.0, "la gare est sur l'axe de la voie (le cap est arrondi à 0,01 rad : 0,5 m à 100 m)"
+    assert abs(v) < 0.5, "la gare est sur l'axe de la voie"
     assert 60.0 <= u < rail["length"] / 2 - 40, f"le quai doit commencer après le passage à niveau, où le train est bloqué (u = {u:.0f})"
     side = g["side"]
     lot = Polygon([(g["position"][0] + d[0] * s * 40 + rx[0] * side * w, g["position"][1] + d[1] * s * 40 + rx[1] * side * w)
