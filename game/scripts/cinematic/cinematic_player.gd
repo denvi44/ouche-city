@@ -349,13 +349,31 @@ func _spawn_actors(shot: Dictionary) -> void:
 	speaker.global_position = p
 	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
 	_actors.append(speaker)
+	# Interlocuteur : celui qui parlait au plan précédent, sinon celui qui répondra au plan suivant. Il se tient du côté vide du cadre (là où la caméra décentre
+	# l'orateur), un peu en retrait, et les deux se regardent : l'orateur tourne le corps et la tête vers lui, lui vers l'orateur.
+	var listener_who := ""
 	if _last_who != "" and _last_who != who and _last_spot.distance_to(p) < ACTOR_MAX_DIST:
-		var side := Vector2(-to_cam.y, to_cam.x).normalized() * 1.5
-		var listener := make_actor(_last_who)
+		listener_who = _last_who
+	else:
+		var shots_all: Array = def.get("shots", [])
+		if _shot + 1 < shots_all.size():
+			var nw := str((shots_all[_shot + 1] as Dictionary).get("caption", {}).get("who", ""))
+			if nw != "" and nw != "Vous" and nw != who:
+				listener_who = nw
+	if listener_who != "":
+		var dn := to_cam.normalized() if to_cam.length() > 0.01 else Vector2(0, 1)
+		var lat := Vector2(-dn.y, dn.x)
+		var sgn := 1.0 if _shot % 2 == 0 else -1.0
+		var lp := Vector3(p.x + lat.x * 0.9 * sgn - dn.x * 0.35, p.y, p.z + lat.y * 0.9 * sgn - dn.y * 0.35)
+		var listener := make_actor(listener_who)
 		host.add_child(listener)
-		listener.global_position = _free_spot(Vector3(p.x + side.x, p.y, p.z + side.y))
+		listener.global_position = _free_spot(lp)
 		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
 		_actors.append(listener)
+		var to_l := Vector2(listener.global_position.x - p.x, listener.global_position.z - p.z)
+		if to_l.length() > 0.1:
+			var v := (dn * 0.9 + to_l.normalized() * 0.5).normalized()          # trois quarts : à la fois vers la caméra et vers l'interlocuteur
+			speaker.rotation.y = atan2(-v.x, -v.y)
 	_last_who = who
 	_last_spot = p
 
@@ -423,7 +441,10 @@ func _apply(u: float) -> void:
 	_cam.fov = st.fov
 	_cam.look_at_from_position(st.cam, st.look, Vector3.UP)
 	if _actors.size() > 0 and is_instance_valid(_actors[0]):
-		(_actors[0] as CharacterModel).look_target = st.cam                                          # l'orateur regarde la caméra
+		if _actors.size() > 1 and is_instance_valid(_actors[1]):
+			(_actors[0] as CharacterModel).look_target = (_actors[1] as Node3D).global_position + Vector3(0, 1.5, 0)      # l'orateur regarde son interlocuteur
+		else:
+			(_actors[0] as CharacterModel).look_target = st.cam                                      # seul : il regarde la caméra
 		if _actors.size() > 1 and is_instance_valid(_actors[1]):
 			(_actors[1] as CharacterModel).look_target = (_actors[0] as Node3D).global_position + Vector3(0, 1.5, 0)      # l'autre le regarde
 

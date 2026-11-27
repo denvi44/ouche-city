@@ -209,7 +209,7 @@ func _build_visuals() -> void:
 		w.add_child(cl)
 		var q := _front_point("wc", 4.0 + float(i) * 1.1) + Vector3(cos(float(facings.wc)), 0, -sin(float(facings.wc))) * (0.5 if i % 2 == 0 else -0.5)
 		cl.global_position = Vector3(q.x, q.y + 0.1, q.z)
-		cl.rotation.y = float(facings.wc) + PI
+		cl.rotation.y = float(facings.wc)          # le modèle regarde vers -Z : cet angle les tourne VERS les toilettes (avec « + PI » ils leur tournaient le dos)
 	var pot := PropKit.flowerpot().build()
 	pot.name = "PotDeFleurs"
 	var pp := _front_point("door", 0.9)

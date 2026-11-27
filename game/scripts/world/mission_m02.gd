@@ -14,12 +14,12 @@ const PARTS := ["jantes", "pot", "neons", "caisson", "aileron"]
 const PART_NAMES := {"jantes": "Jantes", "pot": "Pot d'échappement", "neons": "Néons", "caisson": "Caisson de basses", "aileron": "Aileron"}
 const PART_PRICE := {"jantes": 90, "pot": 120, "neons": 70, "caisson": 100, "aileron": 80}
 const NEAR := {"casse": 7.0, "annonce": 4.5, "shop": 4.5, "dylan": 6.0, "garage": 6.0, "car": 4.5, "meet": 9.0, "start": 40.0}
-const HAGGLE := [[0.4, 0.25], [0.6, 0.55], [0.8, 0.9]]     # [part du prix proposée, chance d'accord]
-const HAGGLE_HINT := ["très bas : il va râler", "honnête : ça se discute", "généreux : il dira oui"]
+const HAGGLE := [0.4, 0.5, 0.6, 0.7, 0.8]                    # parts du prix qu'on peut proposer
+const RESERVES := [0.5, 0.6, 0.7]                            # prix plancher caché du père Bernard (part du prix), tiré une fois par partie : une offre ≥ plancher est acceptée DU PREMIER COUP
 const GINETTE_BONUS := 0.3                                   # Ginette négocie mieux que quiconque
 const SEARCH_TIME := 6.0
 const SEARCH_COOLDOWN := 8.0
-const HAGGLE_COOLDOWN := 10.0
+const HAGGLE_COOLDOWN := 6.0
 const MINI_TIMEOUT := 7.0
 const MINI_SPEED := 2.4
 const MINI_ZONE := Vector2(0.38, 0.62)
@@ -95,6 +95,7 @@ var td_par := 0.0
 var _search_peer := 0
 var _search_cd := 0.0
 var _haggle_cd := 0.0
+var _reserve := -1.0              # plancher du père Bernard (voir RESERVES) ; tiré à la première offre
 var _annonce_pot: Node3D          # le pot d'échappement posé sur l'étal du père Bernard (disparaît une fois acheté)
 var _boost_left := 0.0
 var _last_count := 0
@@ -169,6 +170,9 @@ func setup(pois: Array, ground: Callable, vehicle: Vehicle, players_root: Node3D
 		var perp := Vector2(-strip_dir.y, strip_dir.x)
 		guard.a = c + perp * 9.0
 		guard.b = c - perp * 9.0 + strip_dir * 4.0
+		# Ronde fermée autour et à travers la casse : il repasse près du tas toutes les ~20 s, et jamais deux fois par le même côté.
+		var up := strip_dir
+		guard.route = [c + perp * 8.0 + up * 5.0, c - perp * 8.0 + up * 5.0, c - perp * 6.0 - up * 6.0, c + perp * 6.0 - up * 6.0]
 		guard.position = Vector3(guard.a.x, ground.call(guard.a.x, guard.a.y) + 0.3, guard.a.y)
 	w.add_child.call_deferred(guard)
 	if zones.has("start"):
@@ -361,7 +365,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	if step in ["done", "failed"]:
 		return {}
 	if menu != "" and menu_peer == peer:
-		return {"kind": "none", "label": ("Tapez 1, 2 ou 3 : votre offre pour le pot" if menu == "haggle" else "Tapez le numéro de la pièce à acheter (1 à %d)" % menu_options.size())}
+		return {"kind": "none", "label": ("Tapez 1 à 5 : votre offre pour le pot" if menu == "haggle" else "Tapez le numéro de la pièce à acheter (1 à %d)" % menu_options.size())}
 	if van and van.driver == peer:
 		if step == "drag" and race_state == "idle" and _dist(van.global_position, "start") < float(NEAR.start):
 			return {"kind": "start_race", "label": "Se placer sur la grille et lancer le départ"}
@@ -489,9 +493,8 @@ func _open_menu(kind: String, peer: int) -> void:
 	menu_peer = peer
 	menu_options = []
 	if kind == "haggle":
-		for i in HAGGLE.size():
-			var h: Array = HAGGLE[i]
-			menu_options.append("Offrir %d € pour le pot (%d %% de %d €) : %s" % [int(PART_PRICE.pot * h[0]), int(h[0] * 100), int(PART_PRICE.pot), HAGGLE_HINT[i]])
+		for h in HAGGLE:
+			menu_options.append("Offrir %d € pour le pot (%d %% de %d €)" % [int(PART_PRICE.pot * h), int(h * 100), int(PART_PRICE.pot)])
 	else:
 		for part in PARTS:
 			var owned: bool = part in parts
@@ -508,20 +511,24 @@ func choose_for(peer: int, option: String) -> void:
 	var who := actor(peer) as Player
 	var name := who.display_name if who else "Quelqu'un"
 	if menu == "haggle":
-		var share: float = HAGGLE[idx][0]
-		var chance: float = HAGGLE[idx][1] + (GINETTE_BONUS if peer == ID_GINETTE else 0.0)
+		var share: float = HAGGLE[idx]
+		if _reserve < 0.0:
+			_reserve = (0.3 + 0.5 * test_roll) if test_roll >= 0.0 else float(RESERVES[rng.randi() % RESERVES.size()])
+		var floor_share := _reserve - (GINETTE_BONUS if peer == ID_GINETTE else 0.0)          # Ginette sait le prendre : il descend un peu plus bas avec elle
 		var offer := int(PART_PRICE.pot * share)
-		var roll := test_roll if test_roll >= 0.0 else rng.randf()
 		if offer > budget:
 			_log("%s n'a pas de quoi offrir %d €." % [name, offer])
-		elif roll < chance:
+		elif share >= floor_share - 0.0001:
 			budget -= offer
 			_add_part("pot", "annonce")
 			_log("%s : « Tope là ! » Pot d'échappement acheté %d €." % [name, offer])
 			bark("m02_haggle_ok", 10.0)
 		else:
 			_haggle_cd = HAGGLE_COOLDOWN
-			_log("Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)" % int(HAGGLE_COOLDOWN))
+			if share >= floor_share - 0.15:
+				_log("Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)" % int(HAGGLE_COOLDOWN))
+			else:
+				_log("Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)" % int(HAGGLE_COOLDOWN))
 			bark("m02_haggle_no", 10.0)
 	elif menu == "shop":
 		var part: String = PARTS[idx]
@@ -1149,7 +1156,7 @@ func hud_lines() -> PackedStringArray:
 		owned.append(PART_NAMES[p])
 	lines.append("Heure : %s (avant 22 h)   ·   Budget : %d €   ·   Pièces : %d/%d%s   ·   Recherché : %d" % [hour_text(), budget, parts.size(), required_parts, (" (" + ", ".join(owned) + ")") if not owned.is_empty() else "", wanted])
 	if menu != "":
-		lines.append("Menu : le père Bernard vend un pot d'échappement chromé (%d € affichés). Votre offre ? Tapez 1, 2 ou 3 :" % int(PART_PRICE.pot) if menu == "haggle" else "Menu : Auto Bling 27, tapez le numéro de la pièce à acheter (budget %d €) :" % budget)
+		lines.append("Menu : le père Bernard vend un pot d'échappement chromé (%d € affichés). Il a un prix plancher : bien proposé, il accepte du premier coup. Votre offre ? Tapez 1 à 5 :" % int(PART_PRICE.pot) if menu == "haggle" else "Menu : Auto Bling 27, tapez le numéro de la pièce à acheter (budget %d €) :" % budget)
 		for i in menu_options.size():
 			lines.append("  [%d] %s" % [i + 1, menu_options[i]])
 	if search_progress >= 0.0:

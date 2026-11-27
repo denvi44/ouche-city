@@ -502,7 +502,7 @@ func _errand_haggle(delta: float) -> Dictionary:
 	if _act_cooldown <= 0.0 and m._haggle_cd <= 0.0:
 		_act_cooldown = 2.0
 		m.interact(body.peer_id, ["haggle"])
-		m.choose_for(body.peer_id, "2")
+		m.choose_for(body.peer_id, "3")          # 60 % du prix : avec Ginette (plancher abaissé) c'est toujours accepté
 		_errand_tries += 1
 	return idle()
 

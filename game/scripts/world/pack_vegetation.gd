@@ -27,6 +27,9 @@ const REGLAGES := {
 	"pomme": {"portee": 40.0, "contour": false, "ombre": false, "vent": 0.0},
 }
 
+## Catégories jamais affichées, même si un plan ancien les contient : rochers, gros cailloux et pierres (mal placés : routes, bâtiments, piste de drag).
+const MASQUES := ["roche", "caillou", "pierre"]
+
 static var _plan: Dictionary = {}
 static var _meshes := {}          # nom -> {"mesh": Mesh, "xf": Transform3D}
 static var _mats := {}            # (contour, vent) -> ShaderMaterial
@@ -97,6 +100,8 @@ static func add_to_tile(parent: Node3D, tile_key: String, height_at: Callable, s
 	var names: Dictionary = plan.get("meshes", {})
 	var groups := {}                  # "cat|variante|cx|cz" -> [[x, z, lacet, échelle], …]
 	for cat in tiles[tile_key]:
+		if cat in MASQUES:
+			continue
 		for e in tiles[tile_key][cat]:
 			if skip.is_valid() and bool(skip.call(float(e[0]), float(e[1]))):
 				continue                  # zone dégagée (stade, piste) : rien n'y pousse
