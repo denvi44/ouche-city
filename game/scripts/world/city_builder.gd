@@ -1687,20 +1687,70 @@ func _add_prop(root: Node3D, prop: String) -> void:
 			for i in 7:
 				_box(root, Vector3(0.3, 0.3, 0.3), Vector3(-3.0 + i, 3.2, -0.6), [Color(0.95, 0.75, 0.2), Color(0.85, 0.25, 0.2), Color(0.3, 0.7, 0.9)][i % 3])
 		"junkyard":
-			# Tas de ferraille : carcasses rouillées, pneus, une porte de frigo.
-			for spec in [[Vector3(3.2, 1.0, 1.8), Vector3(-2.5, 0.5, 1.5), Color(0.55, 0.3, 0.2), 0.3], [Vector3(2.6, 0.8, 1.6), Vector3(2.8, 0.4, 2.8), Color(0.45, 0.5, 0.55), -0.5],
-					[Vector3(1.8, 1.6, 0.4), Vector3(0.0, 0.8, 4.0), Color(0.85, 0.85, 0.82), 0.1], [Vector3(2.0, 0.6, 2.0), Vector3(-1.0, 1.3, 1.8), Color(0.4, 0.28, 0.2), 0.8]]:
-				_box(root, spec[0], spec[1], spec[2], spec[3])
-			for k in 4:
-				var tire := CylinderMesh.new()
-				tire.top_radius = 0.45
-				tire.bottom_radius = 0.45
-				tire.height = 0.3
-				tire.material = _toon(Color(0.12, 0.11, 0.1))
-				var ti := MeshInstance3D.new()
-				ti.mesh = tire
-				ti.position = Vector3(4.5 + (k % 2) * 0.9, 0.15 + (k / 2) * 0.32, 0.8 + (k % 2) * 0.4)
-				root.add_child(ti)
+			# Casse automobile : piles de carcasses empilées (rouille, vitres crevées), un cube de ferraille, tours de pneus, bidons, une grue à aimant,
+			# un portail de tôle et l'enseigne. Les piles sont pleines (on se cache derrière : le gardien ne voit pas à travers).
+			var rust: Array = [Color(0.5, 0.28, 0.18), Color(0.42, 0.44, 0.47), Color(0.52, 0.46, 0.3), Color(0.38, 0.2, 0.16), Color(0.55, 0.55, 0.52)]
+			var stacks: Array = [[Vector3(-3.6, 0, 0.8), 0.35, 3], [Vector3(3.0, 0, 1.6), -0.6, 2], [Vector3(-1.0, 0, -3.8), 1.2, 3], [Vector3(4.4, 0, -2.8), 2.0, 2]]
+			for si in stacks.size():
+				var spec: Array = stacks[si]
+				var base: Vector3 = spec[0]
+				for lv in int(spec[2]):
+					var car := PropKit.traffic_car(rust[(si + lv) % rust.size()], (si + lv) % 3).build()
+					car.position = base + Vector3(0.15 * float(lv), 0.02 + 1.12 * float(lv), 0.0)
+					car.rotation = Vector3(0.04 * float(lv), float(spec[1]) + 0.35 * float(lv), 0.06 * float(lv % 2) - 0.03)
+					root.add_child(car)
+				_solid_box(root, Vector3(2.4, 1.1 * float(spec[2]) + 0.4, 4.6), base + Vector3(0, 0.55 * float(spec[2]), 0))
+			_box(root, Vector3(1.5, 1.2, 1.7), Vector3(0.8, 0.6, 0.2), Color(0.4, 0.4, 0.42), 0.4)           # cube de ferraille (voiture compactée)
+			_solid_box(root, Vector3(1.6, 1.3, 1.8), Vector3(0.8, 0.65, 0.2))
+			for tw in [[Vector3(5.6, 0, 0.6), 5], [Vector3(6.4, 0, 0.2), 4], [Vector3(-5.8, 0, -1.4), 6]]:
+				for k in int(tw[1]):
+					var tire := CylinderMesh.new()
+					tire.top_radius = 0.46
+					tire.bottom_radius = 0.46
+					tire.height = 0.3
+					tire.material = _toon(Color(0.12, 0.11, 0.1))
+					var ti := MeshInstance3D.new()
+					ti.mesh = tire
+					ti.position = (tw[0] as Vector3) + Vector3(0.04 * float(k % 2), 0.16 + 0.31 * float(k), 0.03 * float(k % 3))
+					root.add_child(ti)
+				_solid_box(root, Vector3(1.0, 0.31 * float(tw[1]), 1.0), (tw[0] as Vector3) + Vector3(0, 0.155 * float(tw[1]), 0))
+			for dr in [Vector3(-2.0, 0, 3.6), Vector3(-1.2, 0, 3.9), Vector3(2.4, 0, -1.2)]:        # bidons d'huile
+				var drum := CylinderMesh.new()
+				drum.top_radius = 0.3
+				drum.bottom_radius = 0.3
+				drum.height = 0.9
+				drum.material = _toon(Color(0.2, 0.35, 0.6) if dr.x < 0.0 else Color(0.7, 0.25, 0.15))
+				var di := MeshInstance3D.new()
+				di.mesh = drum
+				di.position = dr + Vector3(0, 0.45, 0)
+				root.add_child(di)
+			# Grue à aimant : mât, flèche, câble et disque.
+			_box(root, Vector3(0.35, 6.2, 0.35), Vector3(6.4, 3.1, -4.6), Color(0.8, 0.6, 0.15))
+			_box(root, Vector3(7.0, 0.35, 0.35), Vector3(3.4, 6.1, -4.6), Color(0.8, 0.6, 0.15))
+			_box(root, Vector3(0.05, 3.6, 0.05), Vector3(1.0, 4.3, -4.6), Color(0.15, 0.15, 0.15))
+			var mag := CylinderMesh.new()
+			mag.top_radius = 0.7
+			mag.bottom_radius = 0.7
+			mag.height = 0.3
+			mag.material = _toon(Color(0.25, 0.25, 0.28))
+			var mgi := MeshInstance3D.new()
+			mgi.mesh = mag
+			mgi.position = Vector3(1.0, 2.4, -4.6)
+			root.add_child(mgi)
+			_solid_box(root, Vector3(0.5, 6.2, 0.5), Vector3(6.4, 3.1, -4.6))
+			# Portail de tôle ondulée et enseigne à l'entrée.
+			for sx in [-3.2, -1.6, 1.6, 3.2]:
+				_box(root, Vector3(1.5, 2.0, 0.12), Vector3(sx, 1.0, 4.6), Color(0.55, 0.42, 0.3) if int(sx * 10.0) % 2 == 0 else Color(0.45, 0.4, 0.38))
+			_box(root, Vector3(3.0, 0.6, 0.12), Vector3(0, 2.7, 4.6), Color(0.75, 0.7, 0.55))
+			var sign_l := Label3D.new()
+			sign_l.text = "CASSE AUTO DUGENOU"
+			sign_l.font_size = 40
+			sign_l.pixel_size = 0.0055
+			sign_l.outline_size = 0
+			sign_l.modulate = Color(0.15, 0.12, 0.1)
+			sign_l.position = Vector3(0, 2.7, 4.68)
+			sign_l.double_sided = true
+			root.add_child(sign_l)
 		"garage":
 			# Pile de pneus et caisse à outils devant le garage de Kévin.
 			for k in 3:

@@ -270,7 +270,7 @@ def detail(monde, sortie, rng, mare_poi):
                     pose(monde, sortie, "pomme", x + rng.uniform(-1.8, 1.8), z + rng.uniform(-1.8, 1.8), rng, (0.55, 0.85))
 
 
-RETIRES = {"roche", "caillou"}          # rochers et gros cailloux : mal placés sur la carte, retirés du plan (voir `--filtrer`)
+RETIRES = {"roche", "caillou", "pierre"}          # rochers et gros cailloux : mal placés sur la carte, retirés du plan (voir `--filtrer`)
 GROS = {"roche", "caillou", "arbre", "buisson", "cloture", "pieu", "pierre"}     # encombrants : tenus à l'écart des lieux de mission
 
 

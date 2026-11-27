@@ -65,15 +65,15 @@ func _run() -> void:
 	place(player, near_zone("annonce"))
 	check(mission.resolve(1, player.global_position).get("kind") == "haggle", "annonce : marchandage possible")
 	mission.interact(1)
-	check(mission.menu == "haggle" and mission.menu_options.size() == 3, "menu de marchandage à 3 offres")
-	mission.test_roll = 0.99
-	mission.choose_for(1, "2")
+	check(mission.menu == "haggle" and mission.menu_options.size() == 5, "menu de marchandage à 5 offres")
+	mission.test_roll = 0.99          # plancher caché à ~80 % : 60 % est refusé
+	mission.choose_for(1, "3")
 	check(mission.parts.is_empty() and mission.budget == 400 and mission._haggle_cd > 5.0, "offre refusée : rien acheté, délai avant de réessayer")
 	check(mission.resolve(1, player.global_position).get("kind") != "haggle", "pendant le délai, plus de marchandage")
 	mission._haggle_cd = 0.0
 	mission.interact(1)
-	mission.test_roll = 0.1
-	mission.choose_for(1, "2")
+	mission._reserve = 0.35           # plancher caché à 35 % : 60 % est accepté du premier coup
+	mission.choose_for(1, "3")
 	check("pot" in mission.parts and mission.budget == 400 - 72 and mission.sources.annonce, "offre acceptée : pot à 72 € (60 % de 120)")
 	check(mission.resolve(1, player.global_position).get("kind") != "haggle", "annonce épuisée")
 	mission.test_roll = -1.0

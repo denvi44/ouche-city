@@ -410,6 +410,8 @@ func _place_car(c: Dictionary) -> void:
 
 
 ## Points (2D) devant lesquels une voiture doit s'arrêter : joueurs, camionnette, autres voitures.
+## Les voitures qui viennent en face (autre file) ne sont pas des obstacles : elles se croisent. Avant, deux voitures face à face dans la même rue s'attendaient
+## l'une l'autre pour toujours (les deux files sont à moins de 2,3 m latéralement). Une voiture « fantôme » (patience épuisée) ignore aussi les autres voitures.
 func _obstacles(except: Dictionary) -> Array:
 	var out: Array = []
 	var pr = world.get("players_root")
@@ -426,9 +428,15 @@ func _obstacles(except: Dictionary) -> Array:
 			if n is Node3D and not seen.has(n) and n != van and (n as Node3D).global_position.y > -400.0:
 				seen[n] = true
 				out.append(Vector3((n as Node3D).global_position.x, 1.0, (n as Node3D).global_position.z))
+	if float(except.get("ghost", 0.0)) > 0.0:
+		return out
+	var my_dir: Vector2 = _car_pos(except)[1]
 	for o in cars:
 		if o != except:
-			var q: Vector2 = _car_pos(o)[0]
+			var po := _car_pos(o)
+			if (po[1] as Vector2).dot(my_dir) < 0.3:          # en face ou en travers : on se croise / on passe (un carrefour ne bloque plus tout le monde)
+				continue
+			var q: Vector2 = po[0]
 			out.append(Vector3(q.x, 2.0, q.y))
 	return out
 
@@ -450,6 +458,17 @@ func _update_cars(delta: float) -> void:
 		var target := float(c.cruise)
 		if blocked_by >= 0:
 			target = 0.0 if gap < 10.0 else float(c.cruise) * 0.4
+		# Patience : arrêtée depuis plus de 7 s derrière une autre voiture, elle redémarre (5 s en « fantôme »), sinon elle reste plantée.
+		c.ghost = maxf(float(c.get("ghost", 0.0)) - delta, 0.0)
+		if float(c.speed) < 0.3 and blocked_by == 2:
+			c.stuck_t = float(c.get("stuck_t", 0.0)) + delta
+			if float(c.stuck_t) > 7.0:
+				c.stuck_t = 0.0
+				c.ghost = 5.0
+		else:
+			c.stuck_t = 0.0
+		if float(c.ghost) > 0.0 and blocked_by == 2:
+			target = float(c.cruise) * 0.5
 		var len := float(c.road.len)
 		var to_end := (len - float(c.s)) if float(c.dir) > 0.0 else float(c.s)
 		if to_end < 14.0:
