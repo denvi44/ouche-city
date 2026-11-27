@@ -14,6 +14,7 @@ Ce dossier est le **point d'entrée** pour continuer le projet sans l'historique
 | `07-reseau-ia-qa-ci.md` | Réseau autoritaire, compagnons IA, audits, CI, exports Windows/macOS |
 | `08-backlog.md` | **Ce qu'il reste à faire**, priorisé, avec critères d'acceptation |
 | `09-recettes.md` | Pas-à-pas : ajouter une mission, un édifice, un son, un dialogue, une cinématique, un POI |
+| **`11-consignes-session.md`** | **Consignes pour une autre session Claude** : préférences du propriétaire, environnement, commandes exactes, pièges, état au 27 nov. 2026 |
 
 Règles du projet (rappel, détail dans `CLAUDE.md`) : tout est **fictif** (aucun nom de personne, d'enseigne ou de marque réels ; seuls les noms de rues sont réels) ;
 aucun asset repris d'un autre jeu ; **serveur autoritaire** (le solo lance un serveur local, même code) ; deux OS obligatoires (Windows 10/11, macOS 12+) ;
