@@ -2135,7 +2135,9 @@ func _make_plage(d: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Plage"
 	var c := place_pos(d.at, false)
-	var r_in := float(d.get("r_in", 7.2))
+	var city = get_parent().get("city") if get_parent() != null else null
+	var pond: Node = city.get_node_or_null("LieuxDeMission/Lieu_%s" % str(d.at.get("poi", ""))) if city is Node else null
+	var r_in := float(d.get("r_in", 7.9 if pond != null else 7.2))
 	var r_out := float(d.get("r", 24.0))
 	var rings := 16
 	var segs := 72
@@ -2176,12 +2178,18 @@ func _make_plage(d: Dictionary) -> Node3D:
 		var rr := 0.0 if k == 24 else r_w * (0.5 if k % 2 == 0 else 1.0)
 		top = maxf(top, ground_y(Vector3(c.x + cos(a) * rr, 0.0, c.z + sin(a) * rr)))
 	# Aplat bleu (toon) et non le shader d'eau : celui-ci blanchit tout en écume quand le fond est à quelques centimètres (pas de bassin creusé ici).
+	if pond != null:                     # la mare est déjà là (son eau, ses roseaux) : pas de second plan d'eau
+		return _plage_parasols(root, d, c)
 	var wk := PropKit.new()
 	wk.add_cyl(r_w, r_w, 0.04, Vector3(0, top - c.y + 0.1, 0), Color(0.24, 0.5, 0.72), Vector3.ZERO, 36)
 	wk.add_cyl(r_w * 0.55, r_w * 0.55, 0.04, Vector3(0, top - c.y + 0.11, 0), Color(0.2, 0.42, 0.64), Vector3.ZERO, 28)
 	var water := wk.build(false)
 	water.name = "Eau"
 	root.add_child(water)
+	return _plage_parasols(root, d, c)
+
+
+func _plage_parasols(root: Node3D, d: Dictionary, c: Vector3) -> Node3D:
 	var cols := [Color(0.9, 0.25, 0.25), Color(0.2, 0.55, 0.85), Color(0.95, 0.8, 0.2), Color(0.3, 0.7, 0.45)]
 	var i := 0
 	for off in d.get("parasols", []):

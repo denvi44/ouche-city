@@ -2065,14 +2065,36 @@ static func make_plinth(half_top: float, depth: float, mat: Material) -> Node3D:
 	return mi
 
 
+## Identifiants des POI cités par les données de la mission (`{"poi": id, …}` à n'importe quelle profondeur de missions/<id>.json).
+static func mission_pois(mission_id: String) -> Dictionary:
+	var out := {}
+	if mission_id == "":
+		return out
+	var path := "res://assets/missions/%s.json" % mission_id
+	if not FileAccess.file_exists(path):
+		return out
+	var stack: Array = [JSON.parse_string(FileAccess.get_file_as_string(path))]
+	while not stack.is_empty():
+		var v = stack.pop_back()
+		if v is Dictionary:
+			if v.has("poi") and v.poi is String:
+				out[v.poi] = true
+			stack.append_array(v.values())
+		elif v is Array:
+			stack.append_array(v)
+	return out
+
+
 func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "LieuxDeMission"
+	var used := mission_pois(mission_id)
 	for p in pois:
 		if not p.has("step"):
 			continue
-		# Seuls les lieux de la mission active sont affichés (les lieux de l'autre n'ont pas de sens ici).
-		if mission_id != "" and not (mission_id in p.get("missions", [])):
+		# Seuls les lieux de la mission active sont affichés (les lieux de l'autre n'ont pas de sens ici) : ceux que le POI attribue à la mission,
+		# et ceux où se passent ses étapes (les missions bonus reprennent le supermarché, le garage, la mare… : sans cela elles se jouaient dans un pré vide).
+		if mission_id != "" and not (mission_id in p.get("missions", [])) and not used.has(str(p.id)):
 			continue
 		var x := float(p.position[0])
 		var z := float(p.position[1])

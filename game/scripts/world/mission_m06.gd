@@ -708,6 +708,8 @@ func _update_customers() -> void:
 			get_parent().add_child(n)
 			_cust_nodes[int(c.id)] = n
 		var w := to_world(Vector2(c.x, c.z))
+		if float(c.z) > Supermarket.HALF_Z and _ground.is_valid():          # dehors, le parvis suit le terrain (au plancher du magasin, le client s'enfonçait de 40 cm en sortant)
+			w.y = maxf(w.y, float(_ground.call(w.x, w.z)))
 		n.global_position = w
 		var spd := Vector2(float(c.vx), float(c.vz))
 		if spd.length() > 0.1:
