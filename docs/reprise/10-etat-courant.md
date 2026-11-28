@@ -13,7 +13,7 @@
    - **Mission 10** : il n'y avait pas de stand du jury → décor `jury` (auvent rayé, table nappée, bannière « FOIRE AUX FROMAGES », trois jurés **assis** sur des chaises, avec pancartes nominatives).
      `CharacterModel.seated` donne la pose assise ; le dépôt des camemberts est au bout gauche de la table, la présentation au jury face à eux.
    - **Mission 11** : la course se faisait à pied → véhicule de mission `TractorCar` (`game/scripts/player/tractor_car.gd`, 29 km/h de pointe) : E pour monter / descendre, étape `drive: true`.
-   - **Enchaînement sans repasser par le menu** : plus de touche Entrée (28/11, décision 0022) : balade libre puis point de rendez-vous de la mission suivante, à pied, en voiture ou en vol pour l'oie ; « Continuer » du menu enchaîne aussi sur les missions bonus.
+   - **Enchaînement sans repasser par le menu** : plus de touche Entrée (28/11, décision 0023) : balade libre puis point de rendez-vous de la mission suivante, à pied, en voiture ou en vol pour l'oie ; « Continuer » du menu enchaîne aussi sur les missions bonus.
 5. **PNJ sans murs** (retour du propriétaire : « l'espion breton passe à travers des murs ») : tous les PNJ du moteur générique (nuisibles, gardes, fuyards, cible de tir) contournent désormais
    les bâtiments ET les obstacles physiques du monde. `game/scripts/ai/wall_grid.gd` (contours des bâtiments de la carte en grille de 40 m + sonde physique `_occupied`, sphère de 0,35 m à hauteur de corps) ;
    `MissionGeneric._walk` suit un itinéraire par les rues (`RoadNav`) recalculé chaque seconde et ne fait jamais un pas dans un mur (`WallGrid.step` longe le mur) ; `_legs` contourne les trajets de gardes et de tir ;
