@@ -989,12 +989,14 @@ func _refresh_lamps(_delta: float) -> void:
 # --- Le tir de slip (mission 14) : la victime gémit, saute sur place, et un gros plan accompagne le tirage ----------------------------------------
 
 ## Victime blessée : poings serrés, tremblante, petits bonds qui retombent, gémissement toutes les ~3 s tant qu'on est à portée ; le gros plan se joue une fois chez le farceur.
-func _hurt_victim(e: Dictionary, n: Node3D) -> void:
+## La hauteur est posée (sol + bond), jamais ajoutée : avant, le « += » de chaque image s'accumulait contre le lissage de position et
+## la victime finissait par s'envoler.
+func _hurt_victim(e: Dictionary, n: Node3D, ground: float) -> void:
 	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
 	var model = n.get_meta("model", null)
 	if model != null:
 		(model as CharacterModel).pose_override = {"speed": 0.0, "mood": "clench", "tremble": 1.0}
-	n.position.y += absf(sin(age * 7.5)) * 0.45 * exp(-age * 1.1) + 0.04 * absf(sin(age * 14.0))          # bonds qui s'éteignent, puis frémissement
+	n.position.y = ground + hurt_hop(age)
 	var id := int(e.id)
 	var cycle := int(age / 3.1)
 	if cycle != int(_groan_cycle.get(id, -1)):
@@ -1006,8 +1008,14 @@ func _hurt_victim(e: Dictionary, n: Node3D) -> void:
 			_closeup(n)
 
 
+## Bonds de la victime du tir de slip (m), `age` en secondes : de grands sauts de douleur (≈ 1,2 m au premier) qui s'éteignent,
+## puis un frémissement. Toujours borné : jamais plus de 1,3 m au-dessus du sol.
+static func hurt_hop(age: float) -> float:
+	return minf(absf(sin(age * 4.2)) * 1.2 * exp(-age * 0.45) + 0.04 * absf(sin(age * 14.0)), 1.3)
+
+
 ## Personne photographiée (m18) : immobile, un petit saut de joie et un éclair de flash. Personne interrogée (m20) : elle répond en gesticulant quelques secondes.
-func _posed_model(e: Dictionary, n: Node3D) -> void:
+func _posed_model(e: Dictionary, n: Node3D, ground: float) -> void:
 	var age := maxf(float(data.used) - float(e.get("t0", 0.0)), 0.0)
 	var model = n.get_meta("model", null)
 	if model != null:
@@ -1016,7 +1024,7 @@ func _posed_model(e: Dictionary, n: Node3D) -> void:
 			(model as CharacterModel).talk = 1.0 if age < 3.5 else 0.0
 	if not bool(e.get("photo", false)):
 		return
-	n.position.y += absf(sin(age * 6.0)) * 0.22 * exp(-age * 1.6)
+	n.position.y = ground + absf(sin(age * 6.0)) * 0.3 * exp(-age * 1.6)
 	var fl := n.get_node_or_null("Flash") as OmniLight3D
 	if fl == null:
 		fl = OmniLight3D.new()
@@ -1921,9 +1929,9 @@ func _refresh_visuals(delta: float) -> void:
 			if tail != null:
 				tail.visible = float(data.used) - float(data.get("tail_t", -99.0)) < 0.9
 		if str(e.st) == "hurt":
-			_hurt_victim(e, n)
+			_hurt_victim(e, n, target.y)
 		elif str(e.st) == "posed":
-			_posed_model(e, n)
+			_posed_model(e, n, target.y)
 		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow", "sling"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():

@@ -355,7 +355,7 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	nose.height = 0.1
 	nose.radial_segments = _seg(6)
 	nose.rings = _seg(3)
-	_mesh(_head, nose, Color(0.93, 0.65, 0.55), Vector3(0, -0.01, -0.2))
+	_mesh(_head, nose, skin.darkened(0.04).lerp(Color(0.9, 0.5, 0.45), 0.22), Vector3(0, -0.01, -0.195), Vector3(0.85, 0.95, 1.2))      # nez du ton de la peau, un peu allongé
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
 	_dress(shirt, trousers)
@@ -374,10 +374,11 @@ func _face(skin: Color) -> void:
 	for sx in [-1.0, 1.0]:
 		# Œil : blanc, iris coloré, pupille, et un reflet blanc décalé vers le haut et l'extérieur (le regard paraît vivant).
 		# Tous suivent le clignement (`_eyes`).
-		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.178)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.022, 0.024, 0.01), iris, Vector3(sx * 0.075, 0.034, -0.193)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), Vector3(sx * 0.075, 0.034, -0.199)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), Vector3(sx * 0.075 + sx * 0.007, 0.043, -0.205)))
+		# Enfoncés dans le visage (ils ne dépassent plus que de 5 mm) : de profil, les yeux sortaient de la tête.
+		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.17)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.022, 0.024, 0.01), iris, Vector3(sx * 0.075, 0.034, -0.183)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), Vector3(sx * 0.075, 0.034, -0.189)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), Vector3(sx * 0.075 + sx * 0.007, 0.043, -0.195)))
 		# Joues : touche rosée, aplatie contre la joue.
 		_d(_head, "sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), Vector3(sx * 0.112, -0.035, -0.158), Vector3(0, sx * 0.62, 0))
 		_d(_head, "box", Vector3(0.08, 0.014, 0.012), hair.darkened(0.15), Vector3(sx * 0.075, 0.095, -0.182), Vector3(0, 0, sx * -0.12))
@@ -402,6 +403,8 @@ func _face(skin: Color) -> void:
 		for sx in [-1.0, 1.0]:
 			_d(_head, "torus", Vector3(0.034, 0.05, 0.0), Color(0.15, 0.13, 0.12), Vector3(sx * 0.075, 0.035, -0.2), Vector3(PI / 2, 0, 0))
 		_d(_head, "box", Vector3(0.04, 0.01, 0.01), Color(0.15, 0.13, 0.12), Vector3(0, 0.04, -0.2))
+		for sx in [-1.0, 1.0]:      # branches jusqu'aux oreilles : les lunettes tiennent sur la tête au lieu de flotter devant
+			_d(_head, "box", Vector3(0.01, 0.01, 0.19), Color(0.15, 0.13, 0.12), Vector3(sx * 0.118, 0.04, -0.1), Vector3(0, sx * -0.18, 0))
 
 
 ## Couvre-chef : béret (par défaut, signe distinctif des Normands), casquette (visière devant ou derrière), casque audio,
@@ -456,9 +459,14 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	var tsh = _style.get("tshirt")
 	if tsh is Color:
 		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
-		_d(_torso, "sphere", Vector3(0.2, 0.34, 0.1), tsh, Vector3(0, 0.38, -0.16), Vector3.ZERO, true)            # le T-shirt monte jusqu'au col, entre les pans de la veste ouverte
-		_d(_torso, "sphere", Vector3(0.28, 0.25, 0.25), tsh, Vector3(0, 0.07, -0.12), Vector3.ZERO, true)           # le ventre sort de la veste ouverte du bas
-		_d(_torso, "sphere", Vector3(0.2, 0.05, 0.1), _style.get("skin", SKIN), Vector3(0, -0.07, -0.27))        # ourlet du T-shirt qui remonte : un croissant de peau
+		# Bedaine : un ventre rond, couleur peau, qui dépasse sous un T-shirt trop court ; le T-shirt couvre le haut du ventre et s'arrête net.
+		var skin_c: Color = _style.get("skin", SKIN)
+		_d(_torso, "sphere", Vector3(0.2, 0.3, 0.1), tsh, Vector3(0, 0.42, -0.16), Vector3.ZERO, true)             # T-shirt entre les pans de la veste ouverte
+		_d(_torso, "sphere", Vector3(0.27, 0.23, 0.25), skin_c, Vector3(0, 0.05, -0.13), Vector3.ZERO, true)        # le ventre
+		_d(_torso, "sphere", Vector3(0.285, 0.17, 0.262), tsh, Vector3(0, 0.2, -0.125), Vector3.ZERO, true)        # bas du T-shirt tendu sur le haut du ventre
+		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, -0.377))          # nombril
+		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres
+			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.05, -0.37), Vector3(0, 0, sx * 0.4))
 		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
 	var vest = _style.get("vest")
 	if vest is Color:
@@ -475,15 +483,16 @@ func _dress(shirt: Color, trousers: Color) -> void:
 			_d(_torso, "box", Vector3(0.09, 0.14, 0.03), vest.darkened(0.2), Vector3(sx * 0.13, 0.1, -0.2))
 	var apron = _style.get("apron")
 	if apron is Color:
-		_d(_torso, "box", Vector3(0.36, 0.6, 0.025), apron, Vector3(0, 0.2, -0.205), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.26, 0.17, 0.025), apron, Vector3(0, 0.55, -0.2))      # bavette : s'arrête sous le menton
-		_d(_torso, "box", Vector3(0.28, 0.12, 0.03), apron.darkened(0.1), Vector3(0, 0.05, -0.21))
+		# Tablier : un pan bombé qui épouse le ventre (sphère aplatie) au lieu d'une planche plate qui dépassait de profil.
+		_d(_torso, "sphere", Vector3(0.19, 0.31, 0.06), apron, Vector3(0, 0.2, -0.165), Vector3.ZERO, true)
+		_d(_torso, "sphere", Vector3(0.13, 0.09, 0.04), apron, Vector3(0, 0.55, -0.168))      # bavette : s'arrête sous le menton
+		_d(_torso, "sphere", Vector3(0.12, 0.06, 0.03), apron.darkened(0.1), Vector3(0, 0.08, -0.21))      # poche
 		for sx in [-1.0, 1.0]:      # bretelles : courtes, sous le menton (elles montaient dans le visage)
 			_d(_torso, "box", Vector3(0.04, 0.16, 0.02), apron.darkened(0.15), Vector3(sx * 0.11, 0.66, -0.175), Vector3(0, 0, sx * -0.25))
 	var sc = _style.get("scarf")
 	if sc is Color:
 		_d(_torso, "torus", Vector3(0.1, 0.17, 0.0), sc, Vector3(0, 0.69, 0.0), Vector3.ZERO, true)      # autour du cou, sous le menton (le tore coupait la tête)
-		_d(_torso, "box", Vector3(0.09, 0.24, 0.03), sc, Vector3(0.09, 0.53, -0.235))                    # bout qui pend, DEVANT le tablier (même plan avant : les deux se mélangeaient)
+		_d(_torso, "box", Vector3(0.08, 0.22, 0.025), sc, Vector3(0.09, 0.54, -0.222), Vector3(0.12, 0, 0))     # bout qui pend, devant le tablier, plaqué contre la poitrine
 
 
 ## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,

@@ -99,6 +99,11 @@ func _run() -> void:
 	check(CityBuilder.wants_sign({"kind": "shop", "building": "b1", "facing": 0.0}), "commerce : enseigne")
 	check(not CityBuilder.wants_sign({"kind": "hideout", "building": "b2", "facing": 0.0}) and not CityBuilder.wants_sign({"kind": "mission_target", "building": "b3", "facing": 0.0}), "garage de Kévin, maison, cave, cour : pas de pancarte")
 	check(Landmarks._sub_label("Mairie de Frouch City", "MAIRIE") == "DE FROUCH CITY" and Landmarks._sub_label("Mairie", "MAIRIE") == "", "façade de la mairie : « MAIRIE » écrit une seule fois")
+	var MG = load("res://scripts/world/missions/mission_generic.gd")
+	var hop_max := 0.0
+	for i in 400:
+		hop_max = maxf(hop_max, MG.hurt_hop(float(i) * 0.025))
+	check(hop_max > 0.9 and hop_max <= 1.3 and MG.hurt_hop(10.0) < 0.1, "tir de slip : la victime saute haut (%.2f m) puis se pose, sans s'envoler" % hop_max)
 	# --- Personnage articulé ---
 	var CM = load("res://scripts/player/character_model.gd")
 	var cm = CM.make(Color(0.8, 0.2, 0.2))
