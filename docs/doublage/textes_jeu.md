@@ -112,7 +112,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 ### consigne (objectif)
 
 - 400 m ! Turbo [Maj] quand le moteur est lancé (%s).  `mission_m02.gd`
-- Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 60 km/h !  `mission_m02.gd`
+- Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 30 km/h !  `mission_m02.gd`
 - Jury passé (%d/%d). Rendez-vous sur la ligne de départ du drag : E pour lancer. Turbo : Maj (une seule fois, moteur lancé !).  `mission_m02.gd`
 - Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d).  `mission_m02.gd`
 - Prêt ? %d…  `mission_m02.gd`

@@ -610,16 +610,24 @@ func _make_gate(i: int) -> Node3D:
 		if q % 2 == 0:
 			k.add_box(Vector3(half * 2.0 / 8.0, 0.5, 0.14), Vector3(-half + half * 2.0 / 8.0 * (float(q) + 0.5), 4.0, 0), Color(0.85, 0.15, 0.12), Vector3.ZERO, true)
 	n.add_child(k.build())
-	var pb := StaticBody3D.new()           # les deux poteaux sont solides (le passage de 10 m entre eux reste libre)
-	for sx in [-1.0, 1.0]:
-		var cs := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.18
-		cyl.height = 4.2
-		cs.shape = cyl
-		cs.position = Vector3(sx * half, 2.1, 0)
-		pb.add_child(cs)
-	n.add_child(pb)
+	# Rien de solide : on traverse le portique (et on peut frôler ses poteaux). Anneau au sol entre les poteaux, qui pulse sur le checkpoint en cours.
+	var ring := TorusMesh.new()
+	ring.inner_radius = half - 0.9
+	ring.outer_radius = half - 0.4
+	ring.rings = 36
+	ring.ring_segments = 6
+	var rm := StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.albedo_color = Color(1.0, 0.82, 0.1, 0.7)
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material = rm
+	var ri := MeshInstance3D.new()
+	ri.name = "Anneau"
+	ri.mesh = ring
+	ri.scale = Vector3(1.0, 0.12, 0.35)
+	ri.position.y = 0.12
+	ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(ri)
 	var l := Label3D.new()
 	l.text = "CHECKPOINT %d" % (i + 1)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -628,9 +636,31 @@ func _make_gate(i: int) -> Node3D:
 	l.outline_size = 12
 	l.position = Vector3(0, 5.0, 0)
 	l.no_depth_test = true
+	l.name = "Libelle"
 	n.add_child(l)
 	w.add_child(n)
 	return n
+
+
+## Comme dans les jeux de course : le checkpoint en cours est mis en avant (libellé, anneau qui pulse), le suivant reste visible sans libellé,
+## ceux qu'on a passés disparaissent. Sur tous les pairs (gate_idx vient de l'état synchronisé).
+func _update_gates() -> void:
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	for i in _gate_nodes.size():
+		var n: Node3D = _gate_nodes[i]
+		if not is_instance_valid(n):
+			continue
+		var current := i == gate_idx
+		n.visible = current or i == gate_idx + 1
+		if not n.visible:
+			continue
+		var ri := n.get_node_or_null("Anneau") as Node3D
+		if ri:
+			ri.visible = current
+			ri.scale = Vector3(1.0 + 0.05 * pulse, 0.12, 0.35 + 0.03 * pulse)
+		var l := n.get_node_or_null("Libelle") as Node3D
+		if l:
+			l.visible = current
 
 
 ## Nid-de-poule : cuvette sombre cernée d'un bourrelet d'enrobé en relief et de deux cônes orange, bien visibles de loin.
@@ -1125,6 +1155,7 @@ func _audio_events() -> void:
 
 func _process(_delta: float) -> void:
 	_update_guide()
+	_update_gates()
 	if _barrier_bar:
 		_barrier_bar.rotation.z = move_toward(_barrier_bar.rotation.z, _bar_target, _delta * 1.1)
 	_audio_events()
