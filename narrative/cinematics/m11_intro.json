@@ -9,19 +9,19 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          0.8,
-          4.0,
-          99.9
+          76.9,
+          9.0,
+          -8.0
         ]
       },
       "look": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          12.8,
+          95.6,
           1.6,
-          116.7
+          -23.1
         ]
       },
       "fov": 55,
@@ -33,49 +33,49 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          0.1,
-          26.0,
-          143.5
+          89.5,
+          9.0,
+          -43.8
         ]
       },
       "look": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          12.8,
+          94.9,
           1.8,
-          123.1
+          -20.4
         ]
       },
       "fov": 55,
       "caption": {
         "who": "Gégé",
-        "text": "Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
+        "text": "Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
       }
     },
     {
       "dur": 6.0,
       "cam": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          32.8,
-          4.5,
-          145.9
+          116.0,
+          9.0,
+          2.2
         ]
       },
       "look": {
-        "at": "parc_rdv",
+        "at": "etang_oies",
         "off": [
-          20.8,
+          104.9,
           1.5,
-          119.9
+          -19.1
         ]
       },
       "fov": 55,
       "caption": {
         "who": "L'Inspectrice",
-        "text": "Propreté, sourire, et zéro poule écrasée. Je note tout."
+        "text": "Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire."
       }
     }
   ]

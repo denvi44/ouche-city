@@ -3,6 +3,8 @@ extends Vehicle
 ## Le tracteur de la course de la foire (mission 11) : lent, large, patient. Même conduite arcade que la camionnette,
 ## mais plafonné à 29 km/h, avec un gros pneu arrière et un petit pneu avant. À ne pas confondre avec `Tractor`
 ## (le tracteur de Monsieur Lepommier de la mission 1, sans conducteur).
+## Sur le circuit boueux (`MudTrack.current`), il glisse (adhérence réduite), ralentit dans les flaques, projette de la boue par ses roues arrière
+## et secoue sa caisse sur les bosses.
 
 const BODY := Color(0.78, 0.22, 0.14)
 const CREAM := Color(0.96, 0.9, 0.76)
@@ -20,6 +22,53 @@ func _init() -> void:
 	hull_size = Vector3(2.3, 1.7, 3.6)
 	vehicle_name = "Tracteur de la foire"
 	exhaust_pos = Vector3(0.38, 2.3, -0.9)
+	max_tilt = 0.3
+	soft_cap = true
+
+
+var _splash: Array = []
+var _puddle := -1
+var _prev_y := 0.0
+var _prev_vy := 0.0
+
+
+func _ready() -> void:
+	super._ready()
+	_prev_y = global_position.y
+	if MudTrack.current != null and _body_visual != null:
+		_splash = MudSplashFx.attach_wheels(_body_visual, Vector3(1.05, 0.12, 1.0))
+
+
+func surface_grip() -> float:
+	var m := MudTrack.current
+	return 1.0 if m == null or not is_inside_tree() else m.grip_at(global_position)
+
+
+func current_max_speed() -> float:
+	var m := MudTrack.current
+	return max_speed * (1.0 if m == null or not is_inside_tree() else m.speed_factor_at(global_position))
+
+
+## Boue projetée, gerbe à l'entrée d'une flaque, caisse secouée par les bosses (visuel et son, local à chaque pair).
+func _process(delta: float) -> void:
+	super._process(delta)
+	var m := MudTrack.current
+	if m == null or delta <= 0.0:
+		return
+	var spd := absf(speed) if (is_local_controller() or (multiplayer.has_multiplayer_peer() and multiplayer.is_server())) else measured_speed
+	var on := m.on_mud(global_position)
+	var pd := m.in_puddle(global_position) if on else -1
+	for fx in _splash:
+		(fx as MudSplashFx).set_level(clampf(spd / max_speed, 0.0, 1.0) if on else 0.0, pd >= 0)
+	if pd >= 0 and pd != _puddle and spd > 2.0:
+		Sfx.play_at("splash", global_position, 0.0, randf_range(0.9, 1.1))
+	_puddle = pd
+	var vy := (global_position.y - _prev_y) / delta
+	var acc := (vy - _prev_vy) / delta
+	_prev_y = global_position.y
+	_prev_vy = vy
+	if on and spd > 2.0 and absf(acc) > 18.0:
+		_jolt = maxf(_jolt, clampf(absf(acc) / 70.0, 0.15, 0.7))       # bosse franchie : la caisse sautille
 
 
 func _build_visual() -> void:

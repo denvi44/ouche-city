@@ -43,6 +43,7 @@ const CATALOG := {
 	"honk": {"gen": "honk", "caption": "[HONK d'oie]", "db": -2.0, "bus": "Effets"},
 	"train_horn": {"gen": "train_horn", "caption": "[Klaxon du train]", "db": -3.0, "bus": "Effets"},
 	"bird": {"gen": "bird", "caption": "", "db": -10.0, "bus": "Ambiance"},
+	"splash": {"gen": "splash", "caption": "[Éclaboussure de boue]", "db": -3.0, "bus": "Effets"},
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
@@ -50,7 +51,7 @@ const ONOMA := {
 	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
-	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
+	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
 }
 const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
 const ONOMA_GLOBAL_COOLDOWN := 3.0          # s minimum entre deux onomatopées quelles qu'elles soient : elles ne couvrent plus l'écran

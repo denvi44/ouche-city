@@ -933,8 +933,8 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m11_intro** (intro)
 
 1. **Dylan** : Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari.
-2. **Gégé** : Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
-3. **L'Inspectrice** : Propreté, sourire, et zéro poule écrasée. Je note tout.
+2. **Gégé** : Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
+3. **L'Inspectrice** : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
 
 ### Dialogues en jeu
 
@@ -945,7 +945,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m11_course**
 
-- **Gégé** : Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette.  `m11_course_01`
+- **Gégé** : Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire.  `m11_course_01`
 
 **m11_oups**
 

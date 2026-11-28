@@ -137,7 +137,8 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.  `mission_m02.gd`
 - La gendarmerie vous a oublié (recherché : 0).  `mission_m02.gd`
 - Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s  `mission_m02.gd`
-- Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)  `mission_m02.gd`
+- Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)  `mission_m02.gd`
+- Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)  `mission_m02.gd`
 - Les moteurs rugissent ! Départ dans 3…  `mission_m02.gd`
 - PARTEZ !  `mission_m02.gd`
 - Perdu : Dylan passe en premier. Mais la Fusée a été présentée !  `mission_m02.gd`
@@ -153,6 +154,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### réplique dans le texte
 
+- **Le père Bernard** : Tu t'approches… mais pas assez.  `mission_m02.gd`
 - **Le père Bernard** : Pour ce prix-là, je le garde !  `mission_m02.gd`
 
 ## M03 — Battle de sono
@@ -530,7 +532,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (intro_log)
 
-- Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.  `m11_course_de_tracteurs.json`
+- Quatre tracteurs de front sur la ligne, un circuit de boue devant : montez dans le vôtre (E), deux tours, portes dans l'ordre. Ça glisse, les flaques freinent, et Dylan a son turbo à purin.  `m11_course_de_tracteurs.json`
 
 ### mission (pests/hit_text)
 
@@ -546,9 +548,13 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (points/at/label)
 
-- Porte n°1  `m11_course_de_tracteurs.json`
-- Porte n°2  `m11_course_de_tracteurs.json`
-- Porte n°3  `m11_course_de_tracteurs.json`
+- Ligne (tour 1)  `m11_course_de_tracteurs.json`
+- Tour 1 · porte n°1  `m11_course_de_tracteurs.json`
+- Tour 1 · porte n°2  `m11_course_de_tracteurs.json`
+- Tour 1 · porte n°3  `m11_course_de_tracteurs.json`
+- Tour 2 · porte n°1  `m11_course_de_tracteurs.json`
+- Tour 2 · porte n°2  `m11_course_de_tracteurs.json`
+- Tour 2 · porte n°3  `m11_course_de_tracteurs.json`
 
 ### mission (race/rivals/label)
 
@@ -557,11 +563,11 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (summary)
 
-- Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule.  `m11_course_de_tracteurs.json`
+- Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, sur un circuit de motocross plein de boue, la course contre trois rivaux, sans écraser de poule.  `m11_course_de_tracteurs.json`
 
 ### mission (text)
 
-- Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres  `m11_course_de_tracteurs.json`
+- Motocross de tracteurs dans la boue : deux tours de circuit, les portes dans l'ordre, et la ligne avant les autres  `m11_course_de_tracteurs.json`
 
 ### mission (vehicle/label)
 
@@ -641,31 +647,35 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (items/act)
 
-- Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. Elle était déjà tiède. Étrange.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier ».  `m13_nuit_des_lanternes.json`
-- Lanterne allumée. Une empreinte de bottes de mémé.  `m13_nuit_des_lanternes.json`
-- Lanterne allumée. Une trace de graisse de cuisine sur le verre.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Une empreinte de bottes de mémé, très loin du village.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. Ça sent le calva. Évidemment.  `m13_nuit_des_lanternes.json`
 
 ### mission (items/label)
 
-- Lanterne de l'église  `m13_nuit_des_lanternes.json`
-- Lanterne de la cave  `m13_nuit_des_lanternes.json`
-- Lanterne de la mairie  `m13_nuit_des_lanternes.json`
-- Lanterne du Comité  `m13_nuit_des_lanternes.json`
-- Lanterne du pressoir  `m13_nuit_des_lanternes.json`
-- Lanterne du stand  `m13_nuit_des_lanternes.json`
+- Lanterne de la haie  `m13_nuit_des_lanternes.json`
+- Lanterne du champ de blé  `m13_nuit_des_lanternes.json`
+- Lanterne du flanc de colline  `m13_nuit_des_lanternes.json`
+- Lanterne du pré  `m13_nuit_des_lanternes.json`
+- Lanterne du sentier  `m13_nuit_des_lanternes.json`
+- Lanterne du verger  `m13_nuit_des_lanternes.json`
+
+### mission (points/at/label)
+
+- Sommet de la colline  `m13_nuit_des_lanternes.json`
 
 ### mission (summary)
 
-- Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?  `m13_nuit_des_lanternes.json`
+- Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?  `m13_nuit_des_lanternes.json`
 
 ### mission (text)
 
-- Allumez les six lanternes du village  `m13_nuit_des_lanternes.json`
+- Allumez les six lanternes des champs  `m13_nuit_des_lanternes.json`
 - Feu d'artifice : lancez les fusées au tempo (E)  `m13_nuit_des_lanternes.json`
-- Montez sur la colline du bûcher  `m13_nuit_des_lanternes.json`
+- Montez au sommet de la colline  `m13_nuit_des_lanternes.json`
 
 ## M14 — Le tir de slip
 

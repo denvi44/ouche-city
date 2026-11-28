@@ -173,7 +173,8 @@ def test_stand_du_jury_m10():
 
 
 def test_tracteur_m11():
-    """La course de la mission 11 se conduit : un tracteur au départ, des étapes `drive`, un parcours atteignable par les rues assez larges, et un temps réaliste (3 m/s de moyenne)."""
+    """La course de la mission 11 se conduit : un tracteur au départ, des étapes `drive` sur un circuit de motocross boueux (boucle fermée, deux tours,
+    bosses, flaques, piste assez large pour quatre tracteurs de front), et un temps réaliste (3 m/s de moyenne)."""
     d = load(ROOT / "missions/m11_course_de_tracteurs.json")["gameplay"]
     v = d["vehicle"]
     assert v["kind"] == "tractor"
@@ -184,6 +185,16 @@ def test_tracteur_m11():
     assert route["longueur_m"] / 3.0 <= conduites[0]["time"], f"{route['longueur_m']} m en {conduites[0]['time']} s : trop juste pour un tracteur à 8 m/s de pointe"
     pts = [xz(p["at"]) for p in conduites[0]["points"]]
     assert all(math.dist(a, b) > 30 for a, b in zip(pts, pts[1:])), "balises trop proches l'une de l'autre"
+    race = conduites[0]["race"]
+    c = race["circuit"]
+    boucle = race["route"]
+    tour = sum(math.dist(boucle[i], boucle[(i + 1) % len(boucle)]) for i in range(len(boucle)))
+    assert 250 <= tour <= 360 and race["laps"] == 2, f"boucle de {tour:.0f} m, {race['laps']} tours"
+    assert math.dist(boucle[0], boucle[-1]) < 3.0, "le circuit est une boucle fermée"
+    assert c["width"] >= 4 * 2.8, "quatre tracteurs de front (2,8 m par couloir)"
+    assert c["bumps"] and c["puddles"] and c["jumps"], "bosses, grosse bosse et flaques"
+    assert len(conduites[0]["points"]) == 4 * race["laps"], "trois portes et la ligne, à chaque tour"
+    assert all(abs(r["lat"]) <= c["width"] / 2 - 1.4 for r in race["rivals"]), "chaque rival roule dans la piste"
 
 
 def test_seules_les_etapes_goto_se_conduisent():

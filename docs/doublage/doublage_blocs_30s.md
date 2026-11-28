@@ -1,6 +1,6 @@
 # Frouch City — doublage en blocs de 30 secondes maximum
 
-711 répliques découpées en **128 blocs** de 30 s au plus (durée estimée : 2.6 mots/s + 0.4 s entre répliques ; vérifier à l'écoute). Une réplique n'est jamais coupée en deux ; un bloc ne mélange jamais deux missions.
+712 répliques découpées en **128 blocs** de 30 s au plus (durée estimée : 2.6 mots/s + 0.4 s entre répliques ; vérifier à l'écoute). Une réplique n'est jamais coupée en deux ; un bloc ne mélange jamais deux missions.
 Chaque bloc donne le **texte à coller** dans l'IA (locuteur : texte) et la liste des **identifiants** de fichiers audio. Les mêmes blocs sont aussi en fichiers `.txt` séparés dans `docs/doublage/blocs/` (un fichier = un bloc).
 Écartées (2) : les messages dont le texte contient une valeur insérée par le jeu (`%d`, `%s`). Voir `doublage_complet.md` pour les consignes de voix, la prononciation et les textes d'interface.
 
@@ -276,17 +276,18 @@ Ginette : Le jury délibère. Je me tiens bien droite, au cas où.
 
 Identifiants : `m02_haggle_no_01` (Père Bernard), `m02_steal_01` (Kévin), `m02_steal_02` (Ginette), `m02_casse_bingo_01` (Kévin), `m02_assembly_fail_01` (Kévin), `m02_flash_01` (Gégé), `m02_jury_01` (Ginette)
 
-### Bloc M02-07 — ≈ 11 s, 27 mots
+### Bloc M02-07 — ≈ 14 s, 33 mots
 
 Scènes : m02_turbo_early, m02_guide, répliques
 
 ```text
 Kévin : Mon moteur ! Il a fait « pfffffff » !
 Ginette : Par ici, mon grand ! La balise te montre le chemin, moi je te suis.
+Le père Bernard : Tu t'approches… mais pas assez.
 Le père Bernard : Pour ce prix-là, je le garde !
 ```
 
-Identifiants : `m02_turbo_early_01` (Kévin), `m02_guide_01` (Ginette), `m02_replique_01` (Le père Bernard)
+Identifiants : `m02_turbo_early_01` (Kévin), `m02_guide_01` (Ginette), `m02_replique_01` (Le père Bernard), `m02_replique_02` (Le père Bernard)
 
 ## M03 — Battle de sono
 
@@ -911,25 +912,25 @@ Dylan : Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse
 
 Identifiants : `m11_done_plan1` (L'Inspectrice), `m11_done_plan2` (Dylan), `m11_failed_plan1` (Dylan), `m11_failed_plan2` (Gégé), `m11_intro_plan1` (Dylan)
 
-### Bloc M11-02 — ≈ 24 s, 61 mots
+### Bloc M11-02 — ≈ 27 s, 67 mots
 
 Scènes : m11_intro
 
 ```text
-Gégé : Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
-L'Inspectrice : Propreté, sourire, et zéro poule écrasée. Je note tout.
+Gégé : Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
+L'Inspectrice : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
 Dylan : Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline.
 Gégé : Huit à l'heure, on a le temps de voir les poules.
 ```
 
 Identifiants : `m11_intro_plan2` (Gégé), `m11_intro_plan3` (L'Inspectrice), `m11_intro_01` (Dylan), `m11_intro_02` (Gégé)
 
-### Bloc M11-03 — ≈ 19 s, 45 mots
+### Bloc M11-03 — ≈ 21 s, 49 mots
 
 Scènes : m11_course, m11_oups, m11_repel, m11_item, m11_catch, m11_hit, m11_done, m11_failed
 
 ```text
-Gégé : Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette.
+Gégé : Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire.
 L'Inspectrice : Une poule, monsieur. Une.
 Gégé : Pousse-toi, la poule, c'est un concours officiel.
 Gégé : Balise validée.

@@ -45,6 +45,7 @@ var bounds := Rect2()   # emprise couverte par les tuiles (repère local x, z)
 ## Routes carrossables (pour la vie ambiante) : [{"pts": PackedVector2Array, "width": float, "kind": String, "len": float}]
 var road_lines: Array = []
 var clear_lanes: Array = []
+var clear_paths: Array = []             # [Rect2, PackedVector2Array (boucle), rayon] : circuit de la course de tracteurs (aucune herbe des packs ne perce la boue)
 var clear_circles: Array = []           # Vector3(x, z, rayon) : aucun arbre ni sous-bois (stade communal)                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
 ## Contours des bâtiments (PackedVector2Array) : la vie ambiante n'y place personne.
 var building_rings: Array = []
@@ -1253,10 +1254,40 @@ func _build_trees(points: Array, roads := []) -> Node3D:
 
 
 func _in_clear_circle(p: Vector2) -> bool:
+	for cp in clear_paths:
+		if (cp[0] as Rect2).has_point(p) and AmbientLife.nearest_s(cp[1], p).y < float(cp[2]):
+			return true
 	for c: Vector3 in clear_circles:
 		if p.distance_to(Vector2(c.x, c.y)) < c.z:
 			return true
 	return false
+
+
+## Circuits de course (`race.circuit` d'une étape) de la mission en cours : leur emprise est dégagée de la végétation décorative.
+func _mission_circuits(mission_id: String) -> Array:
+	var out := []
+	var path := "res://assets/missions/%s.json" % mission_id
+	if mission_id == "" or not FileAccess.file_exists(path):
+		return out
+	var m = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (m is Dictionary):
+		return out
+	for st in (m as Dictionary).get("gameplay", {}).get("stages", []):
+		var race: Dictionary = st.get("race", {})
+		if not race.has("circuit"):
+			continue
+		var pts := PackedVector2Array()
+		for q in race.get("route", []):
+			pts.append(Vector2(float(q[0]), float(q[1])))
+		if pts.size() < 3:
+			continue
+		pts.append(pts[0])
+		var r := float(race.circuit.get("width", 12.0)) * 0.5 + MudTrack.SHELF + MudTrack.SKIRT + 0.5
+		var box := Rect2(pts[0], Vector2.ZERO)
+		for q in pts:
+			box = box.expand(q)
+		out.append([box.grow(r), pts, r])
+	return out
 
 
 ## Stade municipal (POI portant `prop: stade`) : terrain de foot, tribune, buvette et toilettes sèches, nivelés sur un socle (le terrain est en pente douce).
@@ -2133,6 +2164,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 	landmark_buildings = {}
 	clear_lanes = []
 	clear_circles = []
+	clear_paths = _mission_circuits(mission_id)
 	if poi0 is Dictionary:
 		for p in poi0.get("pois", []):
 			if str(p.get("prop", "")) == "stade":

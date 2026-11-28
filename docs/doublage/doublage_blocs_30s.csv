@@ -96,9 +96,10 @@ M02-06,m02,29.7,m02_casse_bingo_01,Kévin,"Des jantes quasi neuves ! Personne da
 M02-06,m02,29.7,m02_assembly_fail_01,Kévin,Elle est de travers. Un peu. Elle a un petit côté artisanal. !
 M02-06,m02,29.7,m02_flash_01,Gégé,"Flash ! Un radar ! Ben mon vieux, c'est la Fusée ou le TGV ? !"
 M02-06,m02,29.7,m02_jury_01,Ginette,"Le jury délibère. Je me tiens bien droite, au cas où."
-M02-07,m02,11.2,m02_turbo_early_01,Kévin,Mon moteur ! Il a fait « pfffffff » !
-M02-07,m02,11.2,m02_guide_01,Ginette,"Par ici, mon grand ! La balise te montre le chemin, moi je te suis."
-M02-07,m02,11.2,m02_replique_01,Le père Bernard,"Pour ce prix-là, je le garde !"
+M02-07,m02,13.5,m02_turbo_early_01,Kévin,Mon moteur ! Il a fait « pfffffff » !
+M02-07,m02,13.5,m02_guide_01,Ginette,"Par ici, mon grand ! La balise te montre le chemin, moi je te suis."
+M02-07,m02,13.5,m02_replique_01,Le père Bernard,Tu t'approches… mais pas assez.
+M02-07,m02,13.5,m02_replique_02,Le père Bernard,"Pour ce prix-là, je le garde !"
 M03-01,m03,29.7,m03_bridge_plan1,Kévin Radio,Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
 M03-01,m03,29.7,m03_bridge_plan2,Gégé,"L'inspectrice aime la bonne table, paraît-il. Le Comité des fêtes organise un méchoui pour la Saint-Jean !"
 M03-01,m03,29.7,m03_bridge_plan3,Ginette,"Un agneau entier, une broche, du charbon. Le village va sentir bon jusqu'à Paris."
@@ -317,18 +318,18 @@ M11-01,m11,25.8,m11_done_plan2,Dylan,Le turbo à purin avait un défaut. Il sent
 M11-01,m11,25.8,m11_failed_plan1,Dylan,"Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
 M11-01,m11,25.8,m11_failed_plan2,Gégé,"On s'est fait battre par un turbo à purin. Ça, c'est dur."
 M11-01,m11,25.8,m11_intro_plan1,Dylan,"Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
-M11-02,m11,24.3,m11_intro_plan2,Gégé,"Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
-M11-02,m11,24.3,m11_intro_plan3,L'Inspectrice,"Propreté, sourire, et zéro poule écrasée. Je note tout."
-M11-02,m11,24.3,m11_intro_01,Dylan,"Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."
-M11-02,m11,24.3,m11_intro_02,Gégé,"Huit à l'heure, on a le temps de voir les poules."
-M11-03,m11,19.4,m11_course_01,Gégé,"Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette."
-M11-03,m11,19.4,m11_oups_01,L'Inspectrice,"Une poule, monsieur. Une."
-M11-03,m11,19.4,m11_repel_01,Gégé,"Pousse-toi, la poule, c'est un concours officiel."
-M11-03,m11,19.4,m11_item_01,Gégé,Balise validée.
-M11-03,m11,19.4,m11_catch_01,Gégé,Hop.
-M11-03,m11,19.4,m11_hit_01,Gégé,Hop.
-M11-03,m11,19.4,m11_done_01,L'Inspectrice,Un sans-faute. Je suis presque émue.
-M11-03,m11,19.4,m11_failed_01,Dylan,Mon tracteur a gagné. Quelle surprise.
+M11-02,m11,26.6,m11_intro_plan2,Gégé,"Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
+M11-02,m11,26.6,m11_intro_plan3,L'Inspectrice,"Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire."
+M11-02,m11,26.6,m11_intro_01,Dylan,"Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."
+M11-02,m11,26.6,m11_intro_02,Gégé,"Huit à l'heure, on a le temps de voir les poules."
+M11-03,m11,20.9,m11_course_01,Gégé,Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire.
+M11-03,m11,20.9,m11_oups_01,L'Inspectrice,"Une poule, monsieur. Une."
+M11-03,m11,20.9,m11_repel_01,Gégé,"Pousse-toi, la poule, c'est un concours officiel."
+M11-03,m11,20.9,m11_item_01,Gégé,Balise validée.
+M11-03,m11,20.9,m11_catch_01,Gégé,Hop.
+M11-03,m11,20.9,m11_hit_01,Gégé,Hop.
+M11-03,m11,20.9,m11_done_01,L'Inspectrice,Un sans-faute. Je suis presque émue.
+M11-03,m11,20.9,m11_failed_01,Dylan,Mon tracteur a gagné. Quelle surprise.
 M12-01,m12,15.1,m12_done_plan1,L'Inspectrice,"Tout est en ordre. C'est suspect, mais c'est en ordre."
 M12-01,m12,15.1,m12_done_plan2,Gégé,"Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus."
 M12-01,m12,15.1,m12_failed_plan1,L'Inspectrice,Une oie. Dans la cuisine. Avec un tablier.
