@@ -49,4 +49,4 @@ Les rochers de ce pack (CC0, Quaternius, Stylized Nature MegaKit) n'ont pas ét�
 
 ## Polices des logos « À suivre » et « Radio Pommiers »
 
-`game/assets/ui/missions/a_suivre.png` et `game/assets/ui/radio_pommiers.png` sont des images générées par `tools/make_logo.py` (hors macOS, `TITLE_FONT`) avec Anton (© The Anton Project Authors) et Pacifico (© The Pacifico Project Authors), toutes deux sous licence SIL Open Font 1.1 (Google Fonts). Aucun fichier de police n'est embarqué dans le jeu.
+`game/assets/ui/radio_pommiers.png` est générée par `tools/make_logo.py` (hors macOS, `TITLE_FONT`) avec Anton et Pacifico ; `game/assets/ui/missions/a_suivre.png` (étiquette de cidre) par `tools/make_a_suivre.py etiquette` avec Pacifico, Alfa Slab One et Special Elite. Anton, Pacifico, Alfa Slab One : SIL Open Font 1.1 ; Special Elite : Apache 2.0 (Google Fonts). Aucun fichier de police n'est embarqué dans le jeu.
