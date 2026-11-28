@@ -525,7 +525,9 @@ func _feminine(shirt: Color, skin: Color) -> void:
 	for sx in [-1.0, 1.0]:
 		_d(_torso, "sphere", Vector3(0.105, 0.1, 0.1), shirt, Vector3(sx * 0.1, 0.52, -0.165))          # buste
 	if bool(_style.get("crop", true)):
-		_d(_torso, "cyl", Vector3(0.292, 0.17, 0.292), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.68)      # ventre nu sous le haut court
+		# Ventre nu sous le haut court : à peine plus large que le tronc (0,24 m × 0,185 m), resserré à la taille, pour ne pas déborder du haut.
+		_d(_torso, "cyl", Vector3(0.25, 0.17, 0.236), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.82)
+		_d(_torso, "cyl", Vector3(0.258, 0.03, 0.258), shirt.darkened(0.08), Vector3(0, 0.215, 0.0)).scale = Vector3(1.0, 1.0, 0.8)   # ourlet du haut
 		_d(_torso, "sphere", Vector3(0.016, 0.016, 0.012), skin.darkened(0.25), Vector3(0, 0.12, -0.2))                   # nombril
 	var sk = _style.get("skirt")
 	if sk is Color:
