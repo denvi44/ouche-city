@@ -17,7 +17,7 @@ VOIX = OrderedDict([
     ("Tonton Gégé", "Même voix que Gégé."),
     ("Ginette", "Ginette : femme mûre (~60 ans), précise, autoritaire et rieuse, négociatrice ; débit net."),
     ("Kévin", "Kévin : jeune homme (~25 ans), nerveux, enthousiaste, un peu maladroit."),
-    ("Kévin Radio", "Kévin Radio : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur."),
+    ("Paulo", "Paulo : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur."),
     ("Mémé Odette", "Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme."),
     ("Dylan", "Dylan : rival, jeune, fanfaron, exubérant, ricaneur."),
     ("Josette", "Josette : commerçante, femme mûre, exubérante, bavarde."),
@@ -146,7 +146,7 @@ def export_textes(titres):
             continue
         vus.add(k)
         if typ == "message radio":
-            who = "Kévin Radio"
+            who = "Paulo"
         else:
             who = ""
         out.append((m, typ, src, who, txt))
@@ -154,7 +154,7 @@ def export_textes(titres):
             out.append((m, "réplique dans le texte", src, locuteur(pm.group(1).strip()), pm.group(2).strip()))
     out.sort(key=lambda r: (r[0], next((i for i, o in enumerate(ORDRE) if r[1].startswith(o)), 9), r[1], r[2]))
     md = ["# Frouch City — textes du jeu hors dialogues (pour le doublage)", "",
-          "Export automatique (`tools/export_dialogues.py`) : messages radio de Kévin Radio, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.",
+          "Export automatique (`tools/export_dialogues.py`) : messages radio de Paulo, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.",
           "Le texte entre guillemets « » et précédé d'un nom (`Miss Janvier : « … »`) est repris à part comme **réplique dans le texte** avec son locuteur (deviné d'après le nom : à vérifier ; à doubler). Le reste est du texte d'interface (journal, consigne) : à doubler seulement si vous voulez un narrateur.",
           "Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remplacer ou à éviter pour un doublage.", ""]
     par = {}
@@ -178,7 +178,7 @@ def export_textes(titres):
     return out
 
 
-HEROS = {"gege": "Tonton Gégé", "kevin": "Kévin", "ginette": "Ginette", "odette": "Mémé Odette", "cindy": "La Cindy", "kevin_radio": "Kévin Radio"}
+HEROS = {"gege": "Tonton Gégé", "kevin": "Kévin", "ginette": "Ginette", "odette": "Mémé Odette", "cindy": "La Cindy", "paulo": "Paulo"}
 
 VOIX.update({
     "Vous": "Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission).",
@@ -234,12 +234,12 @@ Il est généré automatiquement par `tools/export_dialogues.py` (ne pas l'édit
 - Les personnages sont des **caricatures affectueuses** : exagérer l'intention (colère, panique, gourmandise), jamais la moquerie.
 - Garder **la même voix** pour un personnage dans toutes les missions (voir les fiches, section 2). Les noms multiples d'un même personnage (« Gégé » / « Tonton Gégé », « Parisien » / « Un Parisien »…) = **la même voix**.
 - Le joueur (« **Vous** ») prend la **voix du héros de la mission** (indiqué dans l'en-tête de chaque mission, ex. « Héros : Tonton Gégé »).
-- Les répliques `Kévin Radio` sont des **annonces de radio locale** : ton d'animateur, énergie constante, légère compression radio possible en post-production.
+- Les répliques `Paulo` sont des **annonces de radio locale** : ton d'animateur, énergie constante, légère compression radio possible en post-production.
 - Les cris, rires et bruitages écrits (« HONK ! », « CLAC ! », « Meuh. ») sont des **effets** : ne pas les dire sauf si la réplique les contient dans le texte parlé. Les onomatopées notées entre crochets `[ ]` après une réplique sont des **effets sonores séparés** (affichés à l'écran), à ne pas inclure dans l'enregistrement.
 
 ### Ce qu'il faut doubler (priorités)
 1. **Cinématiques** et **dialogues en jeu** : toutes les répliques, une par fichier audio.
-2. **Messages radio** (type « message radio ») : voix de Kévin Radio.
+2. **Messages radio** (type « message radio ») : voix de Paulo.
 3. **Répliques dans le texte** (phrases entre « » précédées d'un nom) : voix du personnage nommé.
 4. Le **journal de mission**, les **consignes** et les **champs de mission** sont du texte d'interface : à ne doubler **que** pour un narrateur (optionnel, voix neutre et chaleureuse). Ils sont fournis en annexe pour référence.
 
@@ -291,7 +291,7 @@ def export_complet(titres, par_mission, compte, textes):
         if radio or repl:
             md += ["#### Radio et répliques dans les textes de mission", "", "| id | Type | Locuteur | Texte |", "| --- | --- | --- | --- |"]
             for k, r in enumerate(radio, 1):
-                md.append(f"| `{m}_radio_{k:02d}` | message radio | **Kévin Radio** | {r[4].replace('|', '/')} |")
+                md.append(f"| `{m}_radio_{k:02d}` | message radio | **Paulo** | {r[4].replace('|', '/')} |")
             for k, r in enumerate(repl, 1):
                 md.append(f"| `{m}_replique_{k:02d}` | réplique dans le texte | **{r[3]}** | {r[4].replace('|', '/')} |")
             md.append("")
@@ -334,7 +334,7 @@ def lignes_voix(par_mission, textes):
             if "%" in r[4]:
                 ecartees += 1
                 continue
-            out.append((m, "radio", f"{m}_radio_{k:02d}", "Kévin Radio", r[4]))
+            out.append((m, "radio", f"{m}_radio_{k:02d}", "Paulo", r[4]))
         for k, r in enumerate(repl, 1):
             if "%" in r[4]:
                 ecartees += 1

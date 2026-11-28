@@ -3,16 +3,18 @@
   "$id": "https://frouch-city/contracts/cinematic.schema.json",
   "title": "Cinématique Frouch City",
   "description": "Scène d'introduction, de fin ou de liaison entre missions (bridge : « à suivre », jouée après la réussite ; epilogue : fin de l'histoire, mission 8) : suite de plans de caméra ancrés sur des points d'intérêt (poi.json). Repère local d'un lieu : +Z vers la rue, +X à droite, +Y en haut, origine au sol du point. Narration uniquement (agent 08) ; lecture par game/scripts/cinematic/. v2.",
-  "version": 6,
+  "version": 7,
   "type": "object",
   "required": ["schemaVersion", "id", "mission", "when", "shots"],
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": 1 },
-    "id": { "type": "string", "pattern": "^m[0-9]{2}_(intro|launch|done|failed|bridge|epilogue|barrage_[a-z_]+|scene_[a-z_]+)$" },
+    "id": { "type": "string", "pattern": "^m[0-9]{2}_(intro|launch|done|failed|radio|bridge|epilogue|barrage_[a-z_]+|scene_[a-z_]+)$" },
     "mission": { "type": "string", "pattern": "^m[0-9]{2}$" },
-    "when": { "type": "string", "enum": ["intro", "launch", "opening", "scene", "done", "failed", "bridge", "epilogue"], "description": "intro : au démarrage ; launch : quand l\u0027étape passe à « launch » (mission 9 : la catapulte part) ; opening : quand l\u0027étape passe à « opening » (mission 1 : le barrage s\u0027ouvre, une scène par issue : m01_barrage_bluff_ok / bluff_fail / detour / diversion) ; scene : quand l\u0027étape passe à « scene » (missions bonus : une scène m<NN>_scene_<id> jouée pendant que la mission continue, ex. la seconde mi-temps de la mission 17) ; done / failed : quand l'étape de la mission passe à cet état ; bridge : enchaînée après done, annonce la mission suivante (peut ancrer sur les lieux de la suivante) ; epilogue : après done de la dernière mission." },
+    "when": { "type": "string", "enum": ["intro", "launch", "opening", "scene", "done", "failed", "radio", "bridge", "epilogue"], "description": "radio (v7) : flash de Paulo au studio de Radio Pommiers, joué après done et avant bridge ; intro : au démarrage ; launch : quand l\u0027étape passe à « launch » (mission 9 : la catapulte part) ; opening : quand l\u0027étape passe à « opening » (mission 1 : le barrage s\u0027ouvre, une scène par issue : m01_barrage_bluff_ok / bluff_fail / detour / diversion) ; scene : quand l\u0027étape passe à « scene » (missions bonus : une scène m<NN>_scene_<id> jouée pendant que la mission continue, ex. la seconde mi-temps de la mission 17) ; done / failed : quand l'étape de la mission passe à cet état ; bridge : enchaînée après done, annonce la mission suivante (peut ancrer sur les lieux de la suivante) ; epilogue : après done de la dernière mission." },
     "live_world": { "type": "boolean", "description": "v4 : true = le monde n'est pas mis en pause pendant la scène (solo) ; la mission continue de jouer derrière la caméra (mission 9 : le tir)." },
+    "studio": { "type": "boolean", "description": "v7 : la scène se joue au studio de Radio Pommiers (décor hors carte, ancres studio_paulo, studio_platine, studio_lampe, studio_fenetre) avec le cadran FM à l\u0027écran." },
+    "next": { "type": "string", "pattern": "^m[0-9]{2}$", "description": "v7 : mission annoncée par le carton « À suivre » d\u0027une liaison (par défaut la mission suivante)." },
     "title": { "type": "string", "maxLength": 60 },
     "subtitle": { "type": "string", "maxLength": 80 },
     "shots": {
@@ -39,7 +41,8 @@
               "text": { "type": "string", "maxLength": 170 }
             }
           },
-          "onoma": { "type": "string", "maxLength": 30 }
+          "onoma": { "type": "string", "maxLength": 30 },
+          "wide": { "type": "boolean", "description": "v7 : plan d\u0027ensemble gardé, pas de gros plan automatique sur celui qui parle." }
         }
       }
     }
@@ -50,7 +53,7 @@
       "required": ["at", "off"],
       "additionalProperties": false,
       "properties": {
-        "at": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Identifiant d'un POI." },
+        "at": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Identifiant d'un POI (ou une ancre du studio radio : studio_*)." },
         "off": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
       }
     }

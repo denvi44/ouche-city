@@ -11,7 +11,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 | Gégé | 159 | Tonton Gégé : homme âgé (~70 ans), accent normand, exubérant, gouailleur, grand cœur ; parle fort. |
 | Ginette | 92 | Ginette : femme mûre (~60 ans), précise, autoritaire et rieuse, négociatrice ; débit net. |
 | Kévin | 77 | Kévin : jeune homme (~25 ans), nerveux, enthousiaste, un peu maladroit. |
-| Kévin Radio | 76 | Kévin Radio : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur. |
+| Paulo | 76 | Paulo : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur. |
 | Mémé Odette | 40 | Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme. |
 | Dylan | 24 | Dylan : rival, jeune, fanfaron, exubérant, ricaneur. |
 | Josette | 23 | Josette : commerçante, femme mûre, exubérante, bavarde. |
@@ -65,7 +65,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m01_barrage_detour** (opening)
 
 1. **Tonton Gégé** : Un barrage ? Pas question de s'expliquer. On passe par les chemins de terre !
-2. **Kévin Radio** : Détour par les champs : quarante-cinq secondes de cahots garanties. Bouteilles à vos risques.
+2. **Paulo** : Détour par les champs : quarante-cinq secondes de cahots garanties. Bouteilles à vos risques.
 3. **Ginette** : Doucement dans les ornières ! Et la barrière, on la laisse aux gendarmes.
 
 **m01_barrage_diversion** (opening)
@@ -76,14 +76,14 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m01_bridge** (bridge)
 
-1. **Kévin Radio** : Flash spécial sur Radio Pommiers : l'inspectrice Hautefeuille, du Label Village Enchanté, visitera Frouch City vendredi, par le Train des Vacances.
+1. **Paulo** : Flash spécial sur Radio Pommiers : l'inspectrice Hautefeuille, du Label Village Enchanté, visitera Frouch City vendredi, par le Train des Vacances.
 2. **Gégé** : Six jours, mes p'tits ! Le calva a fait la foire. Maintenant il faut du sport, de la musique, de la table, de la campagne…
 3. **Kévin** : Et moi, la Fusée est en pièces, et Dylan se frotte les mains. Il me faut des jantes, un pot… et un miracle.
 
 **m01_done** (done)
 
 1. **Gégé** : Livraison faite, sans une bouteille de trop. Le Comité des fêtes va nous porter en triomphe.
-2. **Kévin Radio** : Et sur Radio Pommiers : merci Gégé. Enfin, merci le calva.
+2. **Paulo** : Et sur Radio Pommiers : merci Gégé. Enfin, merci le calva.
 
 **m01_failed** (failed)
 
@@ -91,7 +91,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m01_intro** (intro)
 
-1. **Kévin Radio** : Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme.
+1. **Paulo** : Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme.
 2. **Inspectrice Hautefeuille** : À Frouch : je viendrai vendredi, par le train de 17 h 42, juger si votre village mérite le Label « Village Enchanté ». Surprenez-moi.
 3. **Ginette** : Le Label, c'est des touristes, des subventions et peut-être un rond-point. Sans lui, c'est la poste qui ferme. Et l'épicerie.
 4. **Gégé** : Six jours pour lui prouver que Frouch est vivant. Épreuve numéro un : vingt-quatre bouteilles de calva au Comité des fêtes. Discrètement.
@@ -110,7 +110,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m01_crates**
 
 - **Gégé** : Les caisses sont dans la cave, la grange, le poulailler et… oui, le fumier. Ne me regarde pas comme ça.  `m01_crates_01`
-- **Kévin Radio** : Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet.  _[KSSSH…]_  `m01_crates_02`
+- **Paulo** : Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet.  _[KSSSH…]_  `m01_crates_02`
 
 **m01_road**
 
@@ -195,16 +195,16 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m02_done** (done)
 
-1. **Kévin Radio** : Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
+1. **Paulo** : Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
 2. **Kévin** : Dylan a promis sa revanche. Dimanche, après la messe.
 
 **m02_failed** (failed)
 
-1. **Kévin Radio** : La Fusée cale au feu vert. Dylan applaudit poliment.
+1. **Paulo** : La Fusée cale au feu vert. Dylan applaudit poliment.
 
 **m02_intro** (intro)
 
-1. **Kévin Radio** : Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne.
+1. **Paulo** : Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne.
 2. **Kévin** : La Fusée a besoin de jantes, d'un pot et de néons. Beaucoup de néons.
 3. **Gégé** : Chez Dugenou, on trouve de tout. Surtout ce qu'on ne cherchait pas.
 
@@ -291,13 +291,13 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m03_bridge** (bridge)
 
-1. **Kévin Radio** : Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
+1. **Paulo** : Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
 2. **Gégé** : L'inspectrice aime la bonne table, paraît-il. Le Comité des fêtes organise un méchoui pour la Saint-Jean !
 3. **Ginette** : Un agneau entier, une broche, du charbon. Le village va sentir bon jusqu'à Paris.
 
 **m03_done** (done)
 
-1. **Kévin Radio** : Les Pommiers l'emportent. Les poules du Clos Fleuri applaudissent, par politesse.
+1. **Paulo** : Les Pommiers l'emportent. Les poules du Clos Fleuri applaudissent, par politesse.
 
 **m03_failed** (failed)
 
@@ -305,7 +305,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m03_intro** (intro)
 
-1. **Kévin Radio** : Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré.
+1. **Paulo** : Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré.
 2. **Kévin** : Les enceintes sont prêtes. Les voisins, un peu moins.
 3. **Ginette** : Ils osent venir avec cette musique ? Dans notre lotissement ?
 
@@ -377,7 +377,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m04_done** (done)
 
 1. **Gégé** : Quatre tables servies et pas un gigot volé. Un record cantonal.
-2. **Kévin Radio** : Les flammes montent, les chiens dorment enfin.
+2. **Paulo** : Les flammes montent, les chiens dorment enfin.
 
 **m04_failed** (failed)
 
@@ -385,7 +385,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m04_intro** (intro)
 
-1. **Kévin Radio** : Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré.
+1. **Paulo** : Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré.
 2. **Gégé** : Ça sent déjà bon. Surtout, ne rien laisser brûler.
 3. **Ginette** : Et le bûcher, on l'allume à la fin. À la fin, Gégé.
 
@@ -461,7 +461,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m05_intro** (intro)
 
-1. **Kévin Radio** : Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
+1. **Paulo** : Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
 2. **Mémé Odette** : Ma barrière était ouverte ! Elles sont parties prendre l'air.
 3. **Kévin** : Huit vaches, un sifflet et du courage. On y va.
 
@@ -506,7 +506,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m06_done** (done)
 
-1. **Kévin Radio** : Courses faites, caddie plein, il est presque midi. C'est la gloire.
+1. **Paulo** : Courses faites, caddie plein, il est presque midi. C'est la gloire.
 
 **m06_failed** (failed)
 
@@ -514,7 +514,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m06_intro** (intro)
 
-1. **Kévin Radio** : Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
+1. **Paulo** : Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
 2. **Ginette** : Le caddie à deux à l'heure, la liste à rallonge, et la caisse un fermée. Comme d'habitude.
 3. **Gégé** : On ne double pas Mme Hubert. On l'attend, avec le sourire.
 
@@ -589,7 +589,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m07_bridge** (bridge)
 
 1. **Vous** : Porte refermée, dignité sauve. Il paraît que la radio a une nouvelle.
-2. **Kévin Radio** : Flash : le Train des Vacances de 17 h 42 est annoncé, Parisiens à bord… et l'inspectrice Hautefeuille. Les oies de Mémé Odette ont un projet.
+2. **Paulo** : Flash : le Train des Vacances de 17 h 42 est annoncé, Parisiens à bord… et l'inspectrice Hautefeuille. Les oies de Mémé Odette ont un projet.
 3. **Mémé Odette** : Elles ont décidé de faire grève. À la gare, mes p'tits, tout de suite.
 
 **m07_done** (done)
@@ -598,14 +598,14 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m07_failed** (failed)
 
-1. **Kévin Radio** : Et ce fut un grand « PRRRT ». On fera comme si de rien n'était. Le voisin a tout vu.
+1. **Paulo** : Et ce fut un grand « PRRRT ». On fera comme si de rien n'était. Le voisin a tout vu.
 
 **m07_intro** (intro)
 
-1. **Kévin Radio** : Fête de la pomme, seize heures. Le jus de Tonton Gégé est… un peu vif.
+1. **Paulo** : Fête de la pomme, seize heures. Le jus de Tonton Gégé est… un peu vif.
 2. **Gégé** : Goûte donc ! Il fermente doucement depuis mars.
-3. **Kévin Radio** : Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…
-4. **Kévin Radio** : Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance.
+3. **Paulo** : Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…
+4. **Paulo** : Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance.
 
 ### Dialogues en jeu
 
@@ -695,14 +695,14 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 1. **Parisien** : Pourquoi on s'arrête avant la gare ? Ah. Un comité d'accueil. Avec des plumes. Et un très bon sens de l'organisation.
 2. **Parisienne** : Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement.
-3. **Kévin Radio** : Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
+3. **Paulo** : Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
 
 **m08_epilogue** (epilogue)
 
 1. **Inspectrice Hautefeuille** : Un train arrêté par des oies, un village qui court sur les quais… C'est le comité d'accueil le plus étonnant de ma carrière.
 2. **Inspectrice Hautefeuille** : Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies.
 3. **Gégé** : Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul.
-4. **Kévin Radio** : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
+4. **Paulo** : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
 
 **m08_failed** (failed)
 
@@ -710,7 +710,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m08_intro** (intro)
 
-1. **Kévin Radio** : Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet.
+1. **Paulo** : Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet.
 2. **Mémé Odette** : Mes oies font grève, mon p'tit. Et c'est toi qui les mènes.
 3. **Gégé** : La gare du Pays de Frouch : trois quais imaginaires et un seul vrai. Le train s'y arrête rarement. Aujourd'hui, il n'aura pas le choix.
 4. **Gégé** : Dix-sept heures quarante-deux, au passage à niveau. Pas une minute de retard.
@@ -730,7 +730,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m08_block**
 
-- **Kévin Radio** : Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.  _[KSSSH…]_  `m08_block_01`
+- **Paulo** : Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.  _[KSSSH…]_  `m08_block_01`
 - **Ginette** : Installez-les sur la voie, bien alignées. Et ne bougez plus, mesdames !  `m08_block_02`
 
 **m08_honk_recruit**
@@ -784,7 +784,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m09_epilogue** (epilogue)
 
 1. **Inspectrice Hautefeuille** : Des cirés jaunes qui fuient dans la brume verte… Je note : Frouch défend son patrimoine.
-2. **Kévin Radio** : Merci à tous. Saison 2 : on a gardé quelques camemberts pour la suite.
+2. **Paulo** : Merci à tous. Saison 2 : on a gardé quelques camemberts pour la suite.
 
 **m09_failed** (failed)
 
@@ -792,7 +792,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m09_intro** (intro)
 
-1. **Kévin Radio** : Ici Kévin Radio : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé.
+1. **Paulo** : Ici Paulo : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé.
 2. **Tonton Gégé** : La catapulte de la Saint-Camembert. Elle n'a pas servi depuis le méchoui de 87.
 3. **Ginette** : Dix camemberts bien faits dans le panier, et on les renvoie chez eux. Courez, ça glisse !
 
@@ -800,13 +800,13 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 1. **Kévin** : Dix sur dix. Tout le monde derrière moi… feu !  _[CLAC !]_
 3. **Breton** : Mille sabords ! C'est du camembert d'avant-guerre, ça pique les yeux !  _[POUF !]_
-4. **Kévin Radio** : Les Bretons rentrent chez eux sous la pluie, en toussant jaune.
+4. **Paulo** : Les Bretons rentrent chez eux sous la pluie, en toussant jaune.
 
 ### Dialogues en jeu
 
 **m09_intro**
 
-- **Kévin Radio** : Alerte météo : averse de Bretons, avec risque de beurre salé.  `m09_intro_01`
+- **Paulo** : Alerte météo : averse de Bretons, avec risque de beurre salé.  `m09_intro_01`
 - **Gégé** : Ils visent les façades ! Ginette, le camembert ! Kévin, la catapulte !  `m09_intro_02`
 - **Ginette** : Dix camemberts, et ça ne plaisante plus. Attention aux flaques de beurre, ça glisse.  `m09_intro_03`
 
@@ -829,7 +829,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m09_slick**
 
-- **Kévin Radio** : Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !  _[GLISSE !]_  `m09_slick_01`
+- **Paulo** : Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !  _[GLISSE !]_  `m09_slick_01`
 
 **m09_half**
 
@@ -881,7 +881,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m10_fromages**
 
-- **Kévin Radio** : Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.  `m10_fromages_01`
+- **Paulo** : Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.  `m10_fromages_01`
 - **Gégé** : On les porte comme des œufs. Des œufs qui sentent.  `m10_fromages_02`
 
 **m10_oups**
@@ -1004,7 +1004,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m12_cacher**
 
-- **Kévin Radio** : Inspectrice en approche : cône de vision large. Restez derrière les murs !  `m12_cacher_01`
+- **Paulo** : Inspectrice en approche : cône de vision large. Restez derrière les murs !  `m12_cacher_01`
 
 **m12_oups**
 
@@ -1071,7 +1071,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m13_feu**
 
-- **Kévin Radio** : Feu d'artifice dans trois, deux, un. Au rythme !  `m13_feu_01`
+- **Paulo** : Feu d'artifice dans trois, deux, un. Au rythme !  `m13_feu_01`
 
 **m13_oups**
 
@@ -1130,7 +1130,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m14_tirs**
 
-- **Kévin Radio** : Attention, deux témoins sur la place. Cône de vision rouge au sol.  `m14_tirs_01`
+- **Paulo** : Attention, deux témoins sur la place. Cône de vision rouge au sol.  `m14_tirs_01`
 
 **m14_oups**
 
@@ -1189,7 +1189,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m15_casse**
 
-- **Kévin Radio** : Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.  `m15_casse_01`
+- **Paulo** : Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.  `m15_casse_01`
 
 **m15_oups**
 
@@ -1248,11 +1248,11 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m16_voleurs**
 
-- **Kévin Radio** : Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !  `m16_voleurs_01`
+- **Paulo** : Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !  `m16_voleurs_01`
 
 **m16_salve**
 
-- **Kévin Radio** : Dernière salve ! Tenez le tempo !  `m16_salve_01`
+- **Paulo** : Dernière salve ! Tenez le tempo !  `m16_salve_01`
 
 **m16_oups**
 
@@ -1306,7 +1306,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m17_scene_second_half** (scene)
 
 1. **Le speaker du stade** : Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente.
-2. **Kévin Radio** : Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
+2. **Paulo** : Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
 3. **Le speaker du stade** : Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.  _[PROUT !]_
 
 ### Dialogues en jeu
@@ -1320,7 +1320,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m17_prep**
 
 - **Gégé** : Des prunes, du calva, du sucre. Le secret de famille tient en trois mots.  `m17_prep_01`
-- **Kévin Radio** : Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.  `m17_prep_02`
+- **Paulo** : Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.  `m17_prep_02`
 
 **m17_pour**
 
@@ -1330,7 +1330,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 - **Gégé** : Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village.  `m17_service_01`
 - **Ginette** : Rouge et noir seulement, Gégé. Les bleus, c'est les nôtres.  `m17_service_02`
-- **Kévin Radio** : Maillots rouges en approche. Regardez les couleurs avant de servir !  `m17_service_03`
+- **Paulo** : Maillots rouges en approche. Regardez les couleurs avant de servir !  `m17_service_03`
 
 **m17_serve_pic**
 
@@ -1398,7 +1398,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m18_calendrier**
 
-- **Kévin Radio** : Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.  `m18_calendrier_01`
+- **Paulo** : Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.  `m18_calendrier_01`
 
 **m18_oups**
 
@@ -1457,11 +1457,11 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m19_drapeau**
 
-- **Kévin Radio** : Titine détruit les terrasses. Le drapeau est au café, vite !  `m19_drapeau_01`
+- **Paulo** : Titine détruit les terrasses. Le drapeau est au café, vite !  `m19_drapeau_01`
 
 **m19_course**
 
-- **Kévin Radio** : Elle arrive derrière vous. Agitez le drapeau, ou courez !  `m19_course_01`
+- **Paulo** : Elle arrive derrière vous. Agitez le drapeau, ou courez !  `m19_course_01`
 
 **m19_oups**
 
@@ -1528,7 +1528,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m20_revelation**
 
-- **Kévin Radio** : Musique de générique. Lunettes au ralenti. Au rythme !  `m20_revelation_01`
+- **Paulo** : Musique de générique. Lunettes au ralenti. Au rythme !  `m20_revelation_01`
 
 **m20_oups**
 
@@ -1587,7 +1587,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m21_buvette**
 
-- **Kévin Radio** : Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !  `m21_buvette_01`
+- **Paulo** : Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !  `m21_buvette_01`
 
 **m21_pour**
 
@@ -1641,12 +1641,12 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m22_failed** (failed)
 
 1. **La Cindy** : On a manqué de pastèques. Ou de visée.
-2. **Kévin Radio** : Dylan a continué à frimer. Un triste constat.
+2. **Paulo** : Dylan a continué à frimer. Un triste constat.
 
 **m22_intro** (intro)
 
 1. **La Cindy** : Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose.
-2. **Kévin Radio** : Une fronde géante, des pastèques et une voiture qui frime. Je commente.
+2. **Paulo** : Une fronde géante, des pastèques et une voiture qui frime. Je commente.
 3. **Dylan** : Je fais juste des allers-retours. Pour mon plaisir.
 
 ### Dialogues en jeu
@@ -1654,31 +1654,31 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m22_intro**
 
 - **La Cindy** : Une fronde, des pastèques, une cible. La science, c'est simple.  `m22_intro_01`
-- **Kévin Radio** : Je suis le commentateur et le chargeur.  `m22_intro_02`
+- **Paulo** : Je suis le commentateur et le chargeur.  `m22_intro_02`
 
 **m22_pasteques**
 
-- **Kévin Radio** : Trois pastèques à rapporter à la fronde.  `m22_pasteques_01`
+- **Paulo** : Trois pastèques à rapporter à la fronde.  `m22_pasteques_01`
 
 **m22_tir**
 
-- **Kévin Radio** : La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.  `m22_tir_01`
+- **Paulo** : La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.  `m22_tir_01`
 
 **m22_oups**
 
-- **Kévin Radio** : Raté.  `m22_oups_01`
+- **Paulo** : Raté.  `m22_oups_01`
 
 **m22_repel**
 
-- **Kévin Radio** : Hop.  `m22_repel_01`
+- **Paulo** : Hop.  `m22_repel_01`
 
 **m22_item**
 
-- **Kévin Radio** : Pastèque en main.  `m22_item_01`
+- **Paulo** : Pastèque en main.  `m22_item_01`
 
 **m22_catch**
 
-- **Kévin Radio** : Hop.  `m22_catch_01`
+- **Paulo** : Hop.  `m22_catch_01`
 
 **m22_hit**
 
@@ -1721,7 +1721,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m23_pique_nique**
 
-- **Kévin Radio** : Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.  `m23_pique_nique_01`
+- **Paulo** : Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.  `m23_pique_nique_01`
 
 **m23_oups**
 
@@ -1768,7 +1768,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m24_intro** (intro)
 
 1. **Judith** : Caisse 3, samedi de rush, une casquette de caissière et une de sécurité.
-2. **Kévin Radio** : Une file interminable, un voleur par allée. Judith voit tout.
+2. **Paulo** : Une file interminable, un voleur par allée. Judith voit tout.
 3. **Judith** : Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains.
 
 ### Dialogues en jeu
@@ -1776,7 +1776,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 **m24_intro**
 
 - **Judith** : Un samedi de rush. J'aime ça comme on aime un orage.  `m24_intro_01`
-- **Kévin Radio** : Judith, vous avez trois files et quatre voleurs.  `m24_intro_02`
+- **Paulo** : Judith, vous avez trois files et quatre voleurs.  `m24_intro_02`
 
 **m24_caisse**
 
@@ -1843,11 +1843,11 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m25_poussee**
 
-- **Kévin Radio** : Poussée de départ ! Au tempo, les amis !  `m25_poussee_01`
+- **Paulo** : Poussée de départ ! Au tempo, les amis !  `m25_poussee_01`
 
 **m25_descente**
 
-- **Kévin Radio** : Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.  `m25_descente_01`
+- **Paulo** : Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.  `m25_descente_01`
 
 **m25_oups**
 
@@ -1906,7 +1906,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m26_serviettes**
 
-- **Kévin Radio** : Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.  `m26_serviettes_01`
+- **Paulo** : Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.  `m26_serviettes_01`
 
 **m26_oups**
 
@@ -1942,17 +1942,17 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m27_done** (done)
 
-1. **Kévin Radio** : Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
+1. **Paulo** : Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
 2. **Mémé Odette** : Un peu fort, mais bien.
 
 **m27_failed** (failed)
 
-1. **Kévin Radio** : Panne de tempo. Les fusées ont été tirées dans le désordre.
+1. **Paulo** : Panne de tempo. Les fusées ont été tirées dans le désordre.
 2. **Mémé Josette** : C'était trop fort, mon petit.
 
 **m27_intro** (intro)
 
-1. **Kévin Radio** : Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire.
+1. **Paulo** : Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire.
 2. **Mémé Odette** : Mets Dalida, mon petit.
 3. **Mémé Josette** : Mon petit-fils veut du rap. Et où sont mes lunettes ?
 
@@ -1960,16 +1960,16 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m27_intro**
 
-- **Kévin Radio** : Je suis le DJ, l'artificier et la cible des mamies.  `m27_intro_01`
+- **Paulo** : Je suis le DJ, l'artificier et la cible des mamies.  `m27_intro_01`
 - **Mémé Odette** : Mets Dalida.  `m27_intro_02`
 
 **m27_mix**
 
-- **Kévin Radio** : Il faut mixer au tempo et esquiver les mamies. Facile.  `m27_mix_01`
+- **Paulo** : Il faut mixer au tempo et esquiver les mamies. Facile.  `m27_mix_01`
 
 **m27_feu**
 
-- **Kévin Radio** : Feu d'artifice dans dix temps. Prêt ?  `m27_feu_01`
+- **Paulo** : Feu d'artifice dans dix temps. Prêt ?  `m27_feu_01`
 
 **m27_oups**
 
@@ -1977,19 +1977,19 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m27_repel**
 
-- **Kévin Radio** : Voilà.  `m27_repel_01`
+- **Paulo** : Voilà.  `m27_repel_01`
 
 **m27_item**
 
-- **Kévin Radio** : Voilà.  `m27_item_01`
+- **Paulo** : Voilà.  `m27_item_01`
 
 **m27_catch**
 
-- **Kévin Radio** : Voilà.  `m27_catch_01`
+- **Paulo** : Voilà.  `m27_catch_01`
 
 **m27_hit**
 
-- **Kévin Radio** : Voilà.  `m27_hit_01`
+- **Paulo** : Voilà.  `m27_hit_01`
 
 **m27_done**
 
@@ -2028,11 +2028,11 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m28_vague1**
 
-- **Kévin Radio** : Trois food-trucks en approche. Galettes prêtes !  `m28_vague1_01`
+- **Paulo** : Trois food-trucks en approche. Galettes prêtes !  `m28_vague1_01`
 
 **m28_vague2**
 
-- **Kévin Radio** : Seconde vague, plus rapide. Tenez bon.  `m28_vague2_01`
+- **Paulo** : Seconde vague, plus rapide. Tenez bon.  `m28_vague2_01`
 
 **m28_oups**
 
@@ -2080,7 +2080,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 1. **Gégé** : Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité.
 2. **Ginette** : Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle.
-3. **Kévin Radio** : Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
+3. **Paulo** : Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
 
 ### Dialogues en jeu
 
@@ -2091,11 +2091,11 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m29_fut**
 
-- **Kévin Radio** : Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.  `m29_fut_01`
+- **Paulo** : Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.  `m29_fut_01`
 
 **m29_inspection**
 
-- **Kévin Radio** : Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?  `m29_inspection_01`
+- **Paulo** : Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?  `m29_inspection_01`
 
 **m29_trinquer**
 
@@ -2170,7 +2170,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m30_bombe**
 
-- **Kévin Radio** : Cap sur l'usine. Les fientes sont à volonté, le vent est de face.  `m30_bombe_01`
+- **Paulo** : Cap sur l'usine. Les fientes sont à volonté, le vent est de face.  `m30_bombe_01`
 
 **m30_largage**
 

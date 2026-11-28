@@ -9,7 +9,7 @@
   "properties": {
     "id": { "type": "string", "pattern": "^m[0-9]{2}_[a-z0-9_]+$" },
     "title": { "type": "string", "minLength": 1 },
-    "hero": { "type": "string", "enum": ["gege", "ginette", "kevin", "kevin_radio", "odette", "cindy"], "description": "Personnage que le joueur incarne dans cette mission (v2). Son compagnon IA éventuel disparaît : c'est lui." },
+    "hero": { "type": "string", "enum": ["gege", "ginette", "kevin", "paulo", "odette", "cindy"], "description": "Personnage que le joueur incarne dans cette mission (v2). Son compagnon IA éventuel disparaît : c'est lui." },
     "requires": { "type": "array", "items": { "$ref": "#/$defs/missionId" } },
     "players": {
       "type": "object",

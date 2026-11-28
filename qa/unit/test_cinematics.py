@@ -21,6 +21,7 @@ def _lieux_de_jeu(mission):
         return set()
     return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
 DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
+STUDIO = {"studio_paulo", "studio_platine", "studio_lampe", "studio_fenetre"}      # décor du studio de Radio Pommiers (scènes « studio »)
 
 
 def load(p):
@@ -58,7 +59,7 @@ def test_cinematique_valide(path):
     if d["when"] in ("bridge", "epilogue"):
         assert d.get("title") and d.get("subtitle"), "la scène de liaison a un carton (« À suivre… », chapitre suivant)"
     total = sum(s["dur"] for s in d["shots"])
-    assert total <= {"intro": 24, "epilogue": 24, "scene": 26}.get(d["when"], 14), f"trop longue : {total:.1f} s"
+    assert total <= {"intro": 24, "epilogue": 24, "scene": 26, "radio": 20}.get(d["when"], 14), f"trop longue : {total:.1f} s"
     assert any("caption" in s for s in d["shots"]), "au moins une légende (accessibilité : rien ne passe que par l'image)"
 
 
@@ -68,6 +69,9 @@ def test_lieux_existent_et_appartiennent_a_la_mission(path):
     for s in d["shots"]:
         refs = [s["cam"], s["look"]] + [s[k] for k in ("cam_to", "look_to") if k in s]
         for r in refs:
+            if d.get("studio"):
+                assert r["at"] in STUDIO, f"scène au studio : {r['at']} n'est pas une ancre du studio"
+                continue
             assert r["at"] in POIS or r["at"] in DYNAMIQUES, f"POI inconnu : {r['at']}"
             ok_missions = [d["mission"]] + (["m0%d" % (int(d["mission"][1:]) + 1)] if d["when"] == "bridge" else [])   # la liaison peut montrer les lieux de la suite
             if r["at"] in DYNAMIQUES:
@@ -88,7 +92,7 @@ def test_fiction_et_langue(path):
         c = s.get("caption")
         if c:
             assert c["text"].strip() and c["who"].strip()
-            assert c["text"][0].isupper() or c["text"][0] in "«…"
+            assert c["text"][0].isupper() or c["text"][0] in "«…♪"
 
 
 def test_copie_dans_godot():

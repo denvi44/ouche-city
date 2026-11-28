@@ -23,7 +23,7 @@ const OUTFITS := {
 		"style": {"hair": Color(0.78, 0.78, 0.75), "moustache": Color(0.8, 0.8, 0.77), "plaid": Color(0.11, 0.07, 0.06), "tshirt": Color(0.97, 0.97, 0.95), "belt": Color(0.3, 0.2, 0.12)}},      # veste à carreaux rouge et noir, T-shirt blanc, gros ventre
 	-2: {"nom": "Ginette (IA)", "shirt": Color(0.78, 0.35, 0.5), "trousers": Color(0.35, 0.3, 0.38), "hat": Color(0.85, 0.75, 0.82), "role": "negociatrice",
 		"style": {"hair": Color(0.88, 0.88, 0.92), "hair_style": "bun", "glasses": true, "headgear": "none", "apron": Color(0.95, 0.9, 0.7), "scarf": Color(0.85, 0.5, 0.6)}},
-	-3: {"nom": "Kévin Radio (IA)", "shirt": Color(0.3, 0.62, 0.62), "trousers": Color(0.22, 0.24, 0.32), "hat": Color(0.18, 0.2, 0.28), "role": "guetteur",
+	-3: {"nom": "Paulo (IA)", "shirt": Color(0.3, 0.62, 0.62), "trousers": Color(0.22, 0.24, 0.32), "hat": Color(0.18, 0.2, 0.28), "role": "guetteur",
 		"style": {"hair": Color(0.12, 0.1, 0.1), "headgear": "headphones", "glasses": true, "scarf": Color(0.95, 0.8, 0.3)}},
 	-5: {"nom": "Mémé Odette", "shirt": Color(0.45, 0.55, 0.38), "trousers": Color(0.38, 0.3, 0.3), "hat": Color(0.8, 0.72, 0.5), "role": "",
 		"style": {"hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "glasses": true, "headgear": "scarf", "apron": Color(0.95, 0.92, 0.8), "scarf": Color(0.8, 0.45, 0.35)}},

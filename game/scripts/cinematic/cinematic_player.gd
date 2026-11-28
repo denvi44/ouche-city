@@ -104,7 +104,7 @@ static func make_actor(who: String) -> CharacterModel:
 
 ## Position au sol de la marionnette pour un plan, ou null : la caméra doit regarder un lieu à hauteur de tête (≈ 1,4 m) et rester proche.
 static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> Variant:
-	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous", "Jingle"]:
 		return null
 	var look = resolve(shot.look, anchors)
 	if look == null:
@@ -120,7 +120,7 @@ static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> V
 
 ## Où se tient celui qui parle quand le plan est trop large ou trop haut pour `actor_spot` (vue aérienne, caméra lointaine) : au sol, sous le point regardé.
 static func speaker_spot(shot: Dictionary, anchors: Dictionary) -> Variant:
-	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous", "Jingle"]:
 		return null
 	var look = resolve(shot.look, anchors)
 	var anc = anchors.get(str(shot.look.get("at", "")), null)
@@ -320,7 +320,7 @@ func _next_shot() -> void:
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:
 		get_node("/root/Sfx").say_onoma(str(s.onoma), null, "loud")
 	_spawn_actors(s)
-	if cap.has("text") and _voice:
+	if cap.has("text") and _voice and str(cap.get("who", "")) != "Jingle":          # « Jingle » : l'indicatif de la radio, sans voix ni marionnette
 		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace)      # la voix marmonne pendant tout le plan
 	_apply(0.0)
 
@@ -365,7 +365,7 @@ func _spawn_actors(shot: Dictionary) -> void:
 		var shots_all: Array = def.get("shots", [])
 		if _shot + 1 < shots_all.size():
 			var nw := str((shots_all[_shot + 1] as Dictionary).get("caption", {}).get("who", ""))
-			if nw != "" and nw != "Vous" and nw != who:
+			if nw != "" and nw != "Vous" and nw != "Jingle" and nw != who:
 				listener_who = nw
 	if listener_who != "":
 		var dn := to_cam.normalized() if to_cam.length() > 0.01 else Vector2(0, 1)

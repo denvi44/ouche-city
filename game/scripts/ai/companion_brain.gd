@@ -11,7 +11,7 @@ extends RefCounted
 ##    la charge. N'essaie jamais de monter dedans ;
 ##  - « negociatrice » (Ginette) : se poste sur le trottoir au barrage ; sa présence rend le bluff sûr ;
 ##  - « diversion » (Kévin) : se planque près du barrage ; sans lui, la diversion échoue ;
-##  - « guetteur » (Kévin Radio) : se poste près du stand de la foire et commente la route à la radio.
+##  - « guetteur » (Paulo) : se poste près du stand de la foire et commente la route à la radio.
 
 const ARRIVE_CRATE := 1.7           # distance de prise (la prise se fait à moins de 2,8 m)
 const ARRIVE_VAN := 3.0

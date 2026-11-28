@@ -1,6 +1,6 @@
 # Frouch City — textes du jeu hors dialogues (pour le doublage)
 
-Export automatique (`tools/export_dialogues.py`) : messages radio de Kévin Radio, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.
+Export automatique (`tools/export_dialogues.py`) : messages radio de Paulo, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.
 Le texte entre guillemets « » et précédé d'un nom (`Miss Janvier : « … »`) est repris à part comme **réplique dans le texte** avec son locuteur (deviné d'après le nom : à vérifier ; à doubler). Le reste est du texte d'interface (journal, consigne) : à doubler seulement si vous voulez un narrateur.
 Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remplacer ou à éviter pour un doublage.
 
@@ -51,17 +51,17 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### message radio
 
-- **Kévin Radio** : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.  `mission_m01.gd`
-- **Kévin Radio** : Dernier checkpoint ! Le barrage est devant vous, doucement.  `mission_m01.gd`
-- **Kévin Radio** : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.  `mission_m01.gd`
-- **Kévin Radio** : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.  `mission_m01.gd`
-- **Kévin Radio** : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.  `mission_m01.gd`
-- **Kévin Radio** : Plus que trois minutes avant la fin de la foire !  `mission_m01.gd`
-- **Kévin Radio** : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !  `mission_m01.gd`
-- **Kévin Radio** : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.  `mission_m01.gd`
-- **Kévin Radio** : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.  `mission_m01.gd`
-- **Kévin Radio** : Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.  `mission_m01.gd`
-- **Kévin Radio** : Vous passez à contresens : refaites le checkpoint %d dans le bon sens !  `mission_m01.gd`
+- **Paulo** : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.  `mission_m01.gd`
+- **Paulo** : Dernier checkpoint ! Le barrage est devant vous, doucement.  `mission_m01.gd`
+- **Paulo** : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.  `mission_m01.gd`
+- **Paulo** : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.  `mission_m01.gd`
+- **Paulo** : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.  `mission_m01.gd`
+- **Paulo** : Plus que trois minutes avant la fin de la foire !  `mission_m01.gd`
+- **Paulo** : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !  `mission_m01.gd`
+- **Paulo** : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.  `mission_m01.gd`
+- **Paulo** : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.  `mission_m01.gd`
+- **Paulo** : Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.  `mission_m01.gd`
+- **Paulo** : Vous passez à contresens : refaites le checkpoint %d dans le bon sens !  `mission_m01.gd`
 
 ### journal de mission
 
@@ -75,7 +75,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser.  `mission_m01.gd`
 - Détour par les chemins de terre : +%d s au compteur.  `mission_m01.gd`
 - Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »  `mission_m01.gd`
-- Kévin Radio :   `mission_m01.gd`
+- Paulo :   `mission_m01.gd`
 - Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !  `mission_m01.gd`
 - Le tracteur tourne dans un champ : la route est libre.  `mission_m01.gd`
 - Les vaches ont dégagé la route. Bonne continuation !  `mission_m01.gd`
@@ -1359,7 +1359,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (summary)
 
-- C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.  `m27_dj_musette.json`
+- C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.  `m27_dj_musette.json`
 
 ### mission (text)
 

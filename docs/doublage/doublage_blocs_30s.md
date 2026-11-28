@@ -27,26 +27,26 @@ Scènes : m01_barrage_detour, m01_barrage_diversion
 
 ```text
 Tonton Gégé : Un barrage ? Pas question de s'expliquer. On passe par les chemins de terre !
-Kévin Radio : Détour par les champs : quarante-cinq secondes de cahots garanties. Bouteilles à vos risques.
+Paulo : Détour par les champs : quarante-cinq secondes de cahots garanties. Bouteilles à vos risques.
 Ginette : Doucement dans les ornières ! Et la barrière, on la laisse aux gendarmes.
 Kévin : Au feu ! Au feu ! Tout le monde au feu !
 Gendarme : Où ça ? Où ça ?! Tous avec moi, on y va !
 Ginette : La voie est libre : avancez, avancez, avant qu'ils reviennent !
 ```
 
-Identifiants : `m01_barrage_detour_plan1` (Tonton Gégé), `m01_barrage_detour_plan2` (Kévin Radio), `m01_barrage_detour_plan3` (Ginette), `m01_barrage_diversion_plan1` (Kévin), `m01_barrage_diversion_plan2` (Gendarme), `m01_barrage_diversion_plan3` (Ginette)
+Identifiants : `m01_barrage_detour_plan1` (Tonton Gégé), `m01_barrage_detour_plan2` (Paulo), `m01_barrage_detour_plan3` (Ginette), `m01_barrage_diversion_plan1` (Kévin), `m01_barrage_diversion_plan2` (Gendarme), `m01_barrage_diversion_plan3` (Ginette)
 
 ### Bloc M01-03 — ≈ 27 s, 69 mots
 
 Scènes : m01_bridge
 
 ```text
-Kévin Radio : Flash spécial sur Radio Pommiers : l'inspectrice Hautefeuille, du Label Village Enchanté, visitera Frouch City vendredi, par le Train des Vacances.
+Paulo : Flash spécial sur Radio Pommiers : l'inspectrice Hautefeuille, du Label Village Enchanté, visitera Frouch City vendredi, par le Train des Vacances.
 Gégé : Six jours, mes p'tits ! Le calva a fait la foire. Maintenant il faut du sport, de la musique, de la table, de la campagne…
 Kévin : Et moi, la Fusée est en pièces, et Dylan se frotte les mains. Il me faut des jantes, un pot… et un miracle.
 ```
 
-Identifiants : `m01_bridge_plan1` (Kévin Radio), `m01_bridge_plan2` (Gégé), `m01_bridge_plan3` (Kévin)
+Identifiants : `m01_bridge_plan1` (Paulo), `m01_bridge_plan2` (Gégé), `m01_bridge_plan3` (Kévin)
 
 ### Bloc M01-04 — ≈ 29 s, 73 mots
 
@@ -54,13 +54,13 @@ Scènes : m01_done, m01_failed, m01_intro
 
 ```text
 Gégé : Livraison faite, sans une bouteille de trop. Le Comité des fêtes va nous porter en triomphe.
-Kévin Radio : Et sur Radio Pommiers : merci Gégé. Enfin, merci le calva.
+Paulo : Et sur Radio Pommiers : merci Gégé. Enfin, merci le calva.
 Gégé : Ben… on dira que c'était pour la science.
-Kévin Radio : Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme.
+Paulo : Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme.
 Inspectrice Hautefeuille : À Frouch : je viendrai vendredi, par le train de 17 h 42, juger si votre village mérite le Label « Village Enchanté ». Surprenez-moi.
 ```
 
-Identifiants : `m01_done_plan1` (Gégé), `m01_done_plan2` (Kévin Radio), `m01_failed_plan1` (Gégé), `m01_intro_plan1` (Kévin Radio), `m01_intro_plan2` (Inspectrice Hautefeuille)
+Identifiants : `m01_done_plan1` (Gégé), `m01_done_plan2` (Paulo), `m01_failed_plan1` (Gégé), `m01_intro_plan1` (Paulo), `m01_intro_plan2` (Inspectrice Hautefeuille)
 
 ### Bloc M01-05 — ≈ 29 s, 80 mots
 
@@ -94,12 +94,12 @@ Scènes : m01_crates, m01_road
 
 ```text
 Gégé : Les caisses sont dans la cave, la grange, le poulailler et… oui, le fumier. Ne me regarde pas comme ça.
-Kévin Radio : Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet.
+Paulo : Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet.
 Gégé : Doucement dans les nids-de-poule, mon gars. Un cahot, et c'est une bouteille qui se meurt.
 Ginette : Il roule comme ma belle-mère en solex !
 ```
 
-Identifiants : `m01_crates_01` (Gégé), `m01_crates_02` (Kévin Radio), `m01_road_01` (Gégé), `m01_road_02` (Ginette)
+Identifiants : `m01_crates_01` (Gégé), `m01_crates_02` (Paulo), `m01_road_01` (Gégé), `m01_road_02` (Ginette)
 
 ### Bloc M01-08 — ≈ 29 s, 74 mots
 
@@ -157,27 +157,27 @@ Scènes : m01_guide, radio
 
 ```text
 Gégé : Suis la balise, mon p'tit : on y va ensemble, mais c'est toi qui portes !
-Kévin Radio : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.
-Kévin Radio : Dernier checkpoint ! Le barrage est devant vous, doucement.
-Kévin Radio : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.
-Kévin Radio : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
+Paulo : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.
+Paulo : Dernier checkpoint ! Le barrage est devant vous, doucement.
+Paulo : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.
+Paulo : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
 ```
 
-Identifiants : `m01_guide_01` (Gégé), `m01_radio_01` (Kévin Radio), `m01_radio_02` (Kévin Radio), `m01_radio_03` (Kévin Radio), `m01_radio_04` (Kévin Radio)
+Identifiants : `m01_guide_01` (Gégé), `m01_radio_01` (Paulo), `m01_radio_02` (Paulo), `m01_radio_03` (Paulo), `m01_radio_04` (Paulo)
 
 ### Bloc M01-12 — ≈ 27 s, 71 mots
 
 Scènes : radio
 
 ```text
-Kévin Radio : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.
-Kévin Radio : Plus que trois minutes avant la fin de la foire !
-Kévin Radio : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !
-Kévin Radio : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
-Kévin Radio : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.
+Paulo : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.
+Paulo : Plus que trois minutes avant la fin de la foire !
+Paulo : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !
+Paulo : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
+Paulo : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.
 ```
 
-Identifiants : `m01_radio_05` (Kévin Radio), `m01_radio_06` (Kévin Radio), `m01_radio_07` (Kévin Radio), `m01_radio_08` (Kévin Radio), `m01_radio_09` (Kévin Radio)
+Identifiants : `m01_radio_05` (Paulo), `m01_radio_06` (Paulo), `m01_radio_07` (Paulo), `m01_radio_08` (Paulo), `m01_radio_09` (Paulo)
 
 ### Bloc M01-13 — ≈ 4 s, 11 mots
 
@@ -208,14 +208,14 @@ Identifiants : `m02_bridge_plan1` (Dylan), `m02_bridge_plan2` (Ginette), `m02_br
 Scènes : m02_done, m02_failed, m02_intro
 
 ```text
-Kévin Radio : Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
+Paulo : Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
 Kévin : Dylan a promis sa revanche. Dimanche, après la messe.
-Kévin Radio : La Fusée cale au feu vert. Dylan applaudit poliment.
-Kévin Radio : Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne.
+Paulo : La Fusée cale au feu vert. Dylan applaudit poliment.
+Paulo : Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne.
 Kévin : La Fusée a besoin de jantes, d'un pot et de néons. Beaucoup de néons.
 ```
 
-Identifiants : `m02_done_plan1` (Kévin Radio), `m02_done_plan2` (Kévin), `m02_failed_plan1` (Kévin Radio), `m02_intro_plan1` (Kévin Radio), `m02_intro_plan2` (Kévin)
+Identifiants : `m02_done_plan1` (Paulo), `m02_done_plan2` (Kévin), `m02_failed_plan1` (Paulo), `m02_intro_plan1` (Paulo), `m02_intro_plan2` (Kévin)
 
 ### Bloc M02-03 — ≈ 24 s, 62 mots
 
@@ -295,28 +295,28 @@ Identifiants : `m02_turbo_early_01` (Kévin), `m02_guide_01` (Ginette), `m02_rep
 Scènes : m03_bridge, m03_done, m03_failed
 
 ```text
-Kévin Radio : Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
+Paulo : Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
 Gégé : L'inspectrice aime la bonne table, paraît-il. Le Comité des fêtes organise un méchoui pour la Saint-Jean !
 Ginette : Un agneau entier, une broche, du charbon. Le village va sentir bon jusqu'à Paris.
-Kévin Radio : Les Pommiers l'emportent. Les poules du Clos Fleuri applaudissent, par politesse.
+Paulo : Les Pommiers l'emportent. Les poules du Clos Fleuri applaudissent, par politesse.
 Ginette : La sono est saisie. Elle sera rendue lundi, après la sieste du gendarme.
 ```
 
-Identifiants : `m03_bridge_plan1` (Kévin Radio), `m03_bridge_plan2` (Gégé), `m03_bridge_plan3` (Ginette), `m03_done_plan1` (Kévin Radio), `m03_failed_plan1` (Ginette)
+Identifiants : `m03_bridge_plan1` (Paulo), `m03_bridge_plan2` (Gégé), `m03_bridge_plan3` (Ginette), `m03_done_plan1` (Paulo), `m03_failed_plan1` (Ginette)
 
 ### Bloc M03-02 — ≈ 26 s, 63 mots
 
 Scènes : m03_intro
 
 ```text
-Kévin Radio : Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré.
+Paulo : Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré.
 Kévin : Les enceintes sont prêtes. Les voisins, un peu moins.
 Ginette : Ils osent venir avec cette musique ? Dans notre lotissement ?
 Gégé : Le Clos Fleuri veut nous couper le son ! Cette année, on gagne la battle de sono.
 Ginette : J'ai ma rallonge de vingt mètres, et mon tablier de combat.
 ```
 
-Identifiants : `m03_intro_plan1` (Kévin Radio), `m03_intro_plan2` (Kévin), `m03_intro_plan3` (Ginette), `m03_intro_01` (Gégé), `m03_intro_02` (Ginette)
+Identifiants : `m03_intro_plan1` (Paulo), `m03_intro_plan2` (Kévin), `m03_intro_plan3` (Ginette), `m03_intro_01` (Gégé), `m03_intro_02` (Ginette)
 
 ### Bloc M03-03 — ≈ 11 s, 30 mots
 
@@ -381,10 +381,10 @@ Mémé Odette : Votre méchoui sentait si bon que mes vaches ont voulu goûter. 
 Ginette : Huit vaches dans le pré avant l'aube. L'inspectrice adore la campagne, tant que la campagne reste de l'autre côté de la barrière.
 Kévin : Je les garde en rêve. Vous, rabattez-les en vrai.
 Gégé : Quatre tables servies et pas un gigot volé. Un record cantonal.
-Kévin Radio : Les flammes montent, les chiens dorment enfin.
+Paulo : Les flammes montent, les chiens dorment enfin.
 ```
 
-Identifiants : `m04_bridge_plan1` (Mémé Odette), `m04_bridge_plan2` (Ginette), `m04_bridge_plan3` (Kévin), `m04_done_plan1` (Gégé), `m04_done_plan2` (Kévin Radio)
+Identifiants : `m04_bridge_plan1` (Mémé Odette), `m04_bridge_plan2` (Ginette), `m04_bridge_plan3` (Kévin), `m04_done_plan1` (Gégé), `m04_done_plan2` (Paulo)
 
 ### Bloc M04-02 — ≈ 27 s, 70 mots
 
@@ -392,13 +392,13 @@ Scènes : m04_failed, m04_intro
 
 ```text
 Gégé : Le méchoui est… très croustillant. On dira que c'est voulu.
-Kévin Radio : Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré.
+Paulo : Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré.
 Gégé : Ça sent déjà bon. Surtout, ne rien laisser brûler.
 Ginette : Et le bûcher, on l'allume à la fin. À la fin, Gégé.
 Gégé : Le Comité des fêtes veut un méchoui pour la Saint-Jean. Huit convives, un agneau, pas un de raté.
 ```
 
-Identifiants : `m04_failed_plan1` (Gégé), `m04_intro_plan1` (Kévin Radio), `m04_intro_plan2` (Gégé), `m04_intro_plan3` (Ginette), `m04_intro_01` (Gégé)
+Identifiants : `m04_failed_plan1` (Gégé), `m04_intro_plan1` (Paulo), `m04_intro_plan2` (Gégé), `m04_intro_plan3` (Ginette), `m04_intro_01` (Gégé)
 
 ### Bloc M04-03 — ≈ 29 s, 75 mots
 
@@ -461,7 +461,7 @@ Identifiants : `m05_failed_plan1` (Mémé Odette)
 Scènes : m05_intro
 
 ```text
-Kévin Radio : Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
+Paulo : Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
 Mémé Odette : Ma barrière était ouverte ! Elles sont parties prendre l'air.
 Kévin : Huit vaches, un sifflet et du courage. On y va.
 Ginette : Mémé Odette a laissé la barrière ouverte. Huit vaches se baladent dans le pré.
@@ -469,7 +469,7 @@ Kévin : Huit ! Elles sont au moins quarante dans mon rêve.
 Gégé : Tu rêves toujours de vaches ? Allez, rabats-moi ça avant le laitier.
 ```
 
-Identifiants : `m05_intro_plan1` (Kévin Radio), `m05_intro_plan2` (Mémé Odette), `m05_intro_plan3` (Kévin), `m05_intro_01` (Ginette), `m05_intro_02` (Kévin), `m05_intro_03` (Gégé)
+Identifiants : `m05_intro_plan1` (Paulo), `m05_intro_plan2` (Mémé Odette), `m05_intro_plan3` (Kévin), `m05_intro_01` (Ginette), `m05_intro_02` (Kévin), `m05_intro_03` (Gégé)
 
 ### Bloc M05-04 — ≈ 25 s, 65 mots
 
@@ -496,25 +496,25 @@ Scènes : m06_bridge, m06_done, m06_failed
 Josette : Courses faites, caddie plein. Dites à Gégé que la caisse dix reste ouverte pour les héros du banquet.
 Gégé : Pour fêter ça, ma cuvée spéciale de jus de pomme. Un petit verre, juste pour goûter, hein !
 Ginette : Moi, je garde la clé de secours. On ne sait jamais.
-Kévin Radio : Courses faites, caddie plein, il est presque midi. C'est la gloire.
+Paulo : Courses faites, caddie plein, il est presque midi. C'est la gloire.
 Ginette : Le magasin ferme. Le frigo attendra demain.
 ```
 
-Identifiants : `m06_bridge_plan1` (Josette), `m06_bridge_plan2` (Gégé), `m06_bridge_plan3` (Ginette), `m06_done_plan1` (Kévin Radio), `m06_failed_plan1` (Ginette)
+Identifiants : `m06_bridge_plan1` (Josette), `m06_bridge_plan2` (Gégé), `m06_bridge_plan3` (Ginette), `m06_done_plan1` (Paulo), `m06_failed_plan1` (Ginette)
 
 ### Bloc M06-02 — ≈ 29 s, 75 mots
 
 Scènes : m06_intro
 
 ```text
-Kévin Radio : Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
+Paulo : Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
 Ginette : Le caddie à deux à l'heure, la liste à rallonge, et la caisse un fermée. Comme d'habitude.
 Gégé : On ne double pas Mme Hubert. On l'attend, avec le sourire.
 Josette : Bonjour ! C'est ouvert, madame ! Prenez votre temps, on a toute la matinée. !
 Vous : J'ai ma liste, mon cabas, et mes lunettes de près. Je ne me presse pas.
 ```
 
-Identifiants : `m06_intro_plan1` (Kévin Radio), `m06_intro_plan2` (Ginette), `m06_intro_plan3` (Gégé), `m06_intro_01` (Josette), `m06_intro_02` (Vous)
+Identifiants : `m06_intro_plan1` (Paulo), `m06_intro_plan2` (Ginette), `m06_intro_plan3` (Gégé), `m06_intro_01` (Josette), `m06_intro_02` (Vous)
 
 ### Bloc M06-03 — ≈ 29 s, 76 mots
 
@@ -572,26 +572,26 @@ Scènes : m07_bridge, m07_done
 
 ```text
 Vous : Porte refermée, dignité sauve. Il paraît que la radio a une nouvelle.
-Kévin Radio : Flash : le Train des Vacances de 17 h 42 est annoncé, Parisiens à bord… et l'inspectrice Hautefeuille. Les oies de Mémé Odette ont un projet.
+Paulo : Flash : le Train des Vacances de 17 h 42 est annoncé, Parisiens à bord… et l'inspectrice Hautefeuille. Les oies de Mémé Odette ont un projet.
 Mémé Odette : Elles ont décidé de faire grève. À la gare, mes p'tits, tout de suite.
 Gégé : Porte refermée, grand soupir. La dignité est sauve.
 ```
 
-Identifiants : `m07_bridge_plan1` (Vous), `m07_bridge_plan2` (Kévin Radio), `m07_bridge_plan3` (Mémé Odette), `m07_done_plan1` (Gégé)
+Identifiants : `m07_bridge_plan1` (Vous), `m07_bridge_plan2` (Paulo), `m07_bridge_plan3` (Mémé Odette), `m07_done_plan1` (Gégé)
 
 ### Bloc M07-02 — ≈ 30 s, 75 mots
 
 Scènes : m07_failed, m07_intro
 
 ```text
-Kévin Radio : Et ce fut un grand « PRRRT ». On fera comme si de rien n'était. Le voisin a tout vu.
-Kévin Radio : Fête de la pomme, seize heures. Le jus de Tonton Gégé est… un peu vif.
+Paulo : Et ce fut un grand « PRRRT ». On fera comme si de rien n'était. Le voisin a tout vu.
+Paulo : Fête de la pomme, seize heures. Le jus de Tonton Gégé est… un peu vif.
 Gégé : Goûte donc ! Il fermente doucement depuis mars.
-Kévin Radio : Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…
-Kévin Radio : Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance.
+Paulo : Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…
+Paulo : Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance.
 ```
 
-Identifiants : `m07_failed_plan1` (Kévin Radio), `m07_intro_plan1` (Kévin Radio), `m07_intro_plan2` (Gégé), `m07_intro_plan3` (Kévin Radio), `m07_intro_plan4` (Kévin Radio)
+Identifiants : `m07_failed_plan1` (Paulo), `m07_intro_plan1` (Paulo), `m07_intro_plan2` (Gégé), `m07_intro_plan3` (Paulo), `m07_intro_plan4` (Paulo)
 
 ### Bloc M07-03 — ≈ 22 s, 59 mots
 
@@ -678,11 +678,11 @@ Scènes : m08_done, m08_epilogue
 ```text
 Parisien : Pourquoi on s'arrête avant la gare ? Ah. Un comité d'accueil. Avec des plumes. Et un très bon sens de l'organisation.
 Parisienne : Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement.
-Kévin Radio : Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
+Paulo : Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
 Inspectrice Hautefeuille : Un train arrêté par des oies, un village qui court sur les quais… C'est le comité d'accueil le plus étonnant de ma carrière.
 ```
 
-Identifiants : `m08_done_plan1` (Parisien), `m08_done_plan2` (Parisienne), `m08_done_plan3` (Kévin Radio), `m08_epilogue_plan1` (Inspectrice Hautefeuille)
+Identifiants : `m08_done_plan1` (Parisien), `m08_done_plan2` (Parisienne), `m08_done_plan3` (Paulo), `m08_epilogue_plan1` (Inspectrice Hautefeuille)
 
 ### Bloc M08-02 — ≈ 29 s, 78 mots
 
@@ -691,24 +691,24 @@ Scènes : m08_epilogue, m08_failed
 ```text
 Inspectrice Hautefeuille : Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies.
 Gégé : Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul.
-Kévin Radio : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
+Paulo : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
 Mémé Odette : Il est passé. Les oies ont boudé jusqu'à l'apéro.
 ```
 
-Identifiants : `m08_epilogue_plan2` (Inspectrice Hautefeuille), `m08_epilogue_plan3` (Gégé), `m08_epilogue_plan4` (Kévin Radio), `m08_failed_plan1` (Mémé Odette)
+Identifiants : `m08_epilogue_plan2` (Inspectrice Hautefeuille), `m08_epilogue_plan3` (Gégé), `m08_epilogue_plan4` (Paulo), `m08_failed_plan1` (Mémé Odette)
 
 ### Bloc M08-03 — ≈ 27 s, 74 mots
 
 Scènes : m08_intro
 
 ```text
-Kévin Radio : Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet.
+Paulo : Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet.
 Mémé Odette : Mes oies font grève, mon p'tit. Et c'est toi qui les mènes.
 Gégé : La gare du Pays de Frouch : trois quais imaginaires et un seul vrai. Le train s'y arrête rarement. Aujourd'hui, il n'aura pas le choix.
 Gégé : Dix-sept heures quarante-deux, au passage à niveau. Pas une minute de retard.
 ```
 
-Identifiants : `m08_intro_plan1` (Kévin Radio), `m08_intro_plan2` (Mémé Odette), `m08_intro_plan3` (Gégé), `m08_intro_plan4` (Gégé)
+Identifiants : `m08_intro_plan1` (Paulo), `m08_intro_plan2` (Mémé Odette), `m08_intro_plan3` (Gégé), `m08_intro_plan4` (Gégé)
 
 ### Bloc M08-04 — ≈ 20 s, 54 mots
 
@@ -729,12 +729,12 @@ Scènes : m08_gather, m08_block, m08_honk_recruit
 ```text
 Ginette : Approche-toi de la mare et crie ! Celles qui t'entendent te suivront en file. !
 Kévin : Il faut en emmener au moins cinq. Dix, c'est la médaille d'or. Douze, c'est Mémé Odette qui pleure.
-Kévin Radio : Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.
+Paulo : Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.
 Ginette : Installez-les sur la voie, bien alignées. Et ne bougez plus, mesdames !
 Kévin : Ça marche : elles te suivent en file indienne. Enfin, en file oie-ienne. !
 ```
 
-Identifiants : `m08_gather_01` (Ginette), `m08_gather_02` (Kévin), `m08_block_01` (Kévin Radio), `m08_block_02` (Ginette), `m08_honk_recruit_01` (Kévin)
+Identifiants : `m08_gather_01` (Ginette), `m08_gather_02` (Kévin), `m08_block_01` (Paulo), `m08_block_02` (Ginette), `m08_honk_recruit_01` (Kévin)
 
 ### Bloc M08-06 — ≈ 27 s, 68 mots
 
@@ -784,23 +784,23 @@ Scènes : m09_done, m09_epilogue, m09_failed
 ```text
 Ginette : Le village est sauvé. Il sent fort, mais il est sauvé.
 Inspectrice Hautefeuille : Des cirés jaunes qui fuient dans la brume verte… Je note : Frouch défend son patrimoine.
-Kévin Radio : Merci à tous. Saison 2 : on a gardé quelques camemberts pour la suite.
+Paulo : Merci à tous. Saison 2 : on a gardé quelques camemberts pour la suite.
 Tonton Gégé : Tout est beurré. On nettoiera demain. Au savon noir.
 ```
 
-Identifiants : `m09_done_plan1` (Ginette), `m09_epilogue_plan1` (Inspectrice Hautefeuille), `m09_epilogue_plan2` (Kévin Radio), `m09_failed_plan1` (Tonton Gégé)
+Identifiants : `m09_done_plan1` (Ginette), `m09_epilogue_plan1` (Inspectrice Hautefeuille), `m09_epilogue_plan2` (Paulo), `m09_failed_plan1` (Tonton Gégé)
 
 ### Bloc M09-02 — ≈ 20 s, 51 mots
 
 Scènes : m09_intro
 
 ```text
-Kévin Radio : Ici Kévin Radio : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé.
+Paulo : Ici Paulo : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé.
 Tonton Gégé : La catapulte de la Saint-Camembert. Elle n'a pas servi depuis le méchoui de 87.
 Ginette : Dix camemberts bien faits dans le panier, et on les renvoie chez eux. Courez, ça glisse !
 ```
 
-Identifiants : `m09_intro_plan1` (Kévin Radio), `m09_intro_plan2` (Tonton Gégé), `m09_intro_plan3` (Ginette)
+Identifiants : `m09_intro_plan1` (Paulo), `m09_intro_plan2` (Tonton Gégé), `m09_intro_plan3` (Ginette)
 
 ### Bloc M09-03 — ≈ 27 s, 67 mots
 
@@ -809,13 +809,13 @@ Scènes : m09_launch, m09_intro
 ```text
 Kévin : Dix sur dix. Tout le monde derrière moi… feu !
 Breton : Mille sabords ! C'est du camembert d'avant-guerre, ça pique les yeux !
-Kévin Radio : Les Bretons rentrent chez eux sous la pluie, en toussant jaune.
-Kévin Radio : Alerte météo : averse de Bretons, avec risque de beurre salé.
+Paulo : Les Bretons rentrent chez eux sous la pluie, en toussant jaune.
+Paulo : Alerte météo : averse de Bretons, avec risque de beurre salé.
 Gégé : Ils visent les façades ! Ginette, le camembert ! Kévin, la catapulte !
 Ginette : Dix camemberts, et ça ne plaisante plus. Attention aux flaques de beurre, ça glisse.
 ```
 
-Identifiants : `m09_launch_plan1` (Kévin), `m09_launch_plan3` (Breton), `m09_launch_plan4` (Kévin Radio), `m09_intro_01` (Kévin Radio), `m09_intro_02` (Gégé), `m09_intro_03` (Ginette)
+Identifiants : `m09_launch_plan1` (Kévin), `m09_launch_plan3` (Breton), `m09_launch_plan4` (Paulo), `m09_intro_01` (Paulo), `m09_intro_02` (Gégé), `m09_intro_03` (Ginette)
 
 ### Bloc M09-04 — ≈ 27 s, 67 mots
 
@@ -827,10 +827,10 @@ Breton : Kénavo, les Normands ! Voilà du demi-sel pour vos volets ! !
 Ginette : Un bon camembert, coulant à cœur. Ne le serrez pas trop !
 Kévin : Dans le godet ! Il en reste, il en reste.
 Gégé : Encore une façade au beurre salé ! Ils n'ont pas honte. !
-Kévin Radio : Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !
+Paulo : Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !
 ```
 
-Identifiants : `m09_defend_01` (Kévin), `m09_defend_02` (Breton), `m09_take_01` (Ginette), `m09_load_01` (Kévin), `m09_butter_01` (Gégé), `m09_slick_01` (Kévin Radio)
+Identifiants : `m09_defend_01` (Kévin), `m09_defend_02` (Breton), `m09_take_01` (Ginette), `m09_load_01` (Kévin), `m09_butter_01` (Gégé), `m09_slick_01` (Paulo)
 
 ### Bloc M09-05 — ≈ 28 s, 68 mots
 
@@ -881,7 +881,7 @@ Identifiants : `m10_intro_plan1` (Gégé), `m10_intro_plan2` (Le speaker du stad
 Scènes : m10_fromages, m10_oups, m10_repel, m10_item, m10_catch, m10_hit, m10_jury, m10_done, m10_failed
 
 ```text
-Kévin Radio : Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.
+Paulo : Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.
 Gégé : On les porte comme des œufs. Des œufs qui sentent.
 Gégé : Mon camembert ! Il se répand !
 Gégé : Ouste, l'espion ! Ici, on goûte en dernier.
@@ -893,7 +893,7 @@ Josette : Cœur coulant, croûte fleurie. Gégé gagne la foire.
 Josette : Trop mou. Même le chien n'en veut pas.
 ```
 
-Identifiants : `m10_fromages_01` (Kévin Radio), `m10_fromages_02` (Gégé), `m10_oups_01` (Gégé), `m10_repel_01` (Gégé), `m10_item_01` (Gégé), `m10_catch_01` (Gégé), `m10_hit_01` (Gégé), `m10_jury_01` (Josette), `m10_done_01` (Josette), `m10_failed_01` (Josette)
+Identifiants : `m10_fromages_01` (Paulo), `m10_fromages_02` (Gégé), `m10_oups_01` (Gégé), `m10_repel_01` (Gégé), `m10_item_01` (Gégé), `m10_catch_01` (Gégé), `m10_hit_01` (Gégé), `m10_jury_01` (Josette), `m10_done_01` (Josette), `m10_failed_01` (Josette)
 
 ## M11 — Course de tracteurs
 
@@ -966,10 +966,10 @@ Gégé : Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
 Ginette : Et il y a des oies dans la cuisine du café. Chut.
 Ginette : L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé.
 Gégé : Je suis très caché. C'est juste moi qui dépasse.
-Kévin Radio : Inspectrice en approche : cône de vision large. Restez derrière les murs !
+Paulo : Inspectrice en approche : cône de vision large. Restez derrière les murs !
 ```
 
-Identifiants : `m12_intro_plan1` (L'Inspectrice), `m12_intro_plan2` (Gégé), `m12_intro_plan3` (Ginette), `m12_intro_01` (Ginette), `m12_intro_02` (Gégé), `m12_cacher_01` (Kévin Radio)
+Identifiants : `m12_intro_plan1` (L'Inspectrice), `m12_intro_plan2` (Gégé), `m12_intro_plan3` (Ginette), `m12_intro_01` (Ginette), `m12_intro_02` (Gégé), `m12_cacher_01` (Paulo)
 
 ### Bloc M12-03 — ≈ 17 s, 40 mots
 
@@ -1023,7 +1023,7 @@ Scènes : m13_colline, m13_feu, m13_oups, m13_repel, m13_item, m13_catch, m13_hi
 
 ```text
 Ginette : Montons sur la colline. On verra toutes les lumières.
-Kévin Radio : Feu d'artifice dans trois, deux, un. Au rythme !
+Paulo : Feu d'artifice dans trois, deux, un. Au rythme !
 Ginette : Oups, pas grave.
 Ginette : Pas ce soir.
 Ginette : Allumée.
@@ -1033,7 +1033,7 @@ Mémé Odette : Que c'est beau. Je n'en avais allumé qu'une, promis.
 Ginette : On rallumera demain.
 ```
 
-Identifiants : `m13_colline_01` (Ginette), `m13_feu_01` (Kévin Radio), `m13_oups_01` (Ginette), `m13_repel_01` (Ginette), `m13_item_01` (Ginette), `m13_catch_01` (Ginette), `m13_hit_01` (Ginette), `m13_done_01` (Mémé Odette), `m13_failed_01` (Ginette)
+Identifiants : `m13_colline_01` (Ginette), `m13_feu_01` (Paulo), `m13_oups_01` (Ginette), `m13_repel_01` (Ginette), `m13_item_01` (Ginette), `m13_catch_01` (Ginette), `m13_hit_01` (Ginette), `m13_done_01` (Mémé Odette), `m13_failed_01` (Ginette)
 
 ## M14 — Le tir de slip
 
@@ -1060,10 +1060,10 @@ Dylan : Je prends les paris. Mais je ne regarde pas : c'est une affaire entre ad
 Ginette : Et au repas du soir, tout le monde en rira. Ça, c'est la règle de Frouch.
 Kévin : Cinq slips à remonter. Sans me faire repérer. Facile.
 Ginette : Facile, il dit.
-Kévin Radio : Attention, deux témoins sur la place. Cône de vision rouge au sol.
+Paulo : Attention, deux témoins sur la place. Cône de vision rouge au sol.
 ```
 
-Identifiants : `m14_intro_plan1` (Kévin), `m14_intro_plan2` (Dylan), `m14_intro_plan3` (Ginette), `m14_intro_01` (Kévin), `m14_intro_02` (Ginette), `m14_tirs_01` (Kévin Radio)
+Identifiants : `m14_intro_plan1` (Kévin), `m14_intro_plan2` (Dylan), `m14_intro_plan3` (Ginette), `m14_intro_01` (Kévin), `m14_intro_02` (Ginette), `m14_tirs_01` (Paulo)
 
 ### Bloc M14-03 — ≈ 23 s, 50 mots
 
@@ -1121,7 +1121,7 @@ Identifiants : `m15_intro_plan1` (Kévin), `m15_intro_plan2` (Gégé), `m15_intr
 Scènes : m15_casse, m15_oups, m15_repel, m15_item, m15_catch, m15_hit, m15_done, m15_failed
 
 ```text
-Kévin Radio : Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.
+Paulo : Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.
 Dylan : Qui est là ? Je sens une odeur de calva !
 Kévin : Chut.
 Kévin : Une pièce. Trois à aller.
@@ -1131,7 +1131,7 @@ Kévin : Ma Fusée est prête. La Cindy, tu vas voir.
 Dylan : Le chien vous a vus. Il a des opinions.
 ```
 
-Identifiants : `m15_casse_01` (Kévin Radio), `m15_oups_01` (Dylan), `m15_repel_01` (Kévin), `m15_item_01` (Kévin), `m15_catch_01` (Kévin), `m15_hit_01` (Kévin), `m15_done_01` (Kévin), `m15_failed_01` (Dylan)
+Identifiants : `m15_casse_01` (Paulo), `m15_oups_01` (Dylan), `m15_repel_01` (Kévin), `m15_item_01` (Kévin), `m15_catch_01` (Kévin), `m15_hit_01` (Kévin), `m15_done_01` (Kévin), `m15_failed_01` (Dylan)
 
 ## M16 — Dylan veut ses pièces
 
@@ -1158,8 +1158,8 @@ Identifiants : `m16_done_plan1` (Dylan), `m16_done_plan2` (Kévin), `m16_failed_
 Scènes : m16_voleurs, m16_salve, m16_oups, m16_repel, m16_item, m16_catch, m16_hit, m16_done, m16_failed
 
 ```text
-Kévin Radio : Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !
-Kévin Radio : Dernière salve ! Tenez le tempo !
+Paulo : Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !
+Paulo : Dernière salve ! Tenez le tempo !
 Kévin : Oups.
 Marguerite : Meuh !
 Dylan : Ouille, mes narines !
@@ -1170,7 +1170,7 @@ Dylan : J'abandonne. Même les pièces sentent la vache.
 Dylan : Mes pièces ! Et merci pour le parfum.
 ```
 
-Identifiants : `m16_voleurs_01` (Kévin Radio), `m16_salve_01` (Kévin Radio), `m16_oups_01` (Kévin), `m16_repel_01` (Marguerite), `m16_repel_02` (Dylan), `m16_item_01` (Kévin), `m16_catch_01` (Kévin), `m16_hit_01` (Kévin), `m16_done_01` (Dylan), `m16_failed_01` (Dylan)
+Identifiants : `m16_voleurs_01` (Paulo), `m16_salve_01` (Paulo), `m16_oups_01` (Kévin), `m16_repel_01` (Marguerite), `m16_repel_02` (Dylan), `m16_item_01` (Kévin), `m16_catch_01` (Kévin), `m16_hit_01` (Kévin), `m16_done_01` (Dylan), `m16_failed_01` (Dylan)
 
 ## M17 — Le Picogny FC
 
@@ -1205,11 +1205,11 @@ Scènes : m17_scene_second_half
 
 ```text
 Le speaker du stade : Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente.
-Kévin Radio : Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
+Paulo : Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
 Le speaker du stade : Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.
 ```
 
-Identifiants : `m17_scene_second_half_plan1` (Le speaker du stade), `m17_scene_second_half_plan2` (Kévin Radio), `m17_scene_second_half_plan3` (Le speaker du stade)
+Identifiants : `m17_scene_second_half_plan1` (Le speaker du stade), `m17_scene_second_half_plan2` (Paulo), `m17_scene_second_half_plan3` (Le speaker du stade)
 
 ### Bloc M17-04 — ≈ 29 s, 71 mots
 
@@ -1220,11 +1220,11 @@ Le speaker du stade : Mesdames et messieurs, mi-temps : l'AS Frouch mène... enf
 Gégé : Deux à zéro ! Il me faut une idée. Une très bonne idée. Ou un fût.
 Ginette : Gégé, ne dis pas « idée » quand tu penses « fût ».
 Gégé : Des prunes, du calva, du sucre. Le secret de famille tient en trois mots.
-Kévin Radio : Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.
+Paulo : Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.
 Gégé : Dans le fût ! Doucement, c'est du précieux.
 ```
 
-Identifiants : `m17_intro_01` (Le speaker du stade), `m17_intro_02` (Gégé), `m17_intro_03` (Ginette), `m17_prep_01` (Gégé), `m17_prep_02` (Kévin Radio), `m17_pour_01` (Gégé)
+Identifiants : `m17_intro_01` (Le speaker du stade), `m17_intro_02` (Gégé), `m17_intro_03` (Ginette), `m17_prep_01` (Gégé), `m17_prep_02` (Paulo), `m17_pour_01` (Gégé)
 
 ### Bloc M17-05 — ≈ 25 s, 65 mots
 
@@ -1233,12 +1233,12 @@ Scènes : m17_service, m17_serve_pic, m17_serve_gk
 ```text
 Gégé : Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village.
 Ginette : Rouge et noir seulement, Gégé. Les bleus, c'est les nôtres.
-Kévin Radio : Maillots rouges en approche. Regardez les couleurs avant de servir !
+Paulo : Maillots rouges en approche. Regardez les couleurs avant de servir !
 Joueur du Picogny : C'est quoi, ce truc ? Ça sent la prune qui a de la rancune.
 Gégé : Le gardien ! Le gardien du Picogny ! Celui-là, il va avoir des surprises. !
 ```
 
-Identifiants : `m17_service_01` (Gégé), `m17_service_02` (Ginette), `m17_service_03` (Kévin Radio), `m17_serve_pic_01` (Joueur du Picogny), `m17_serve_gk_01` (Gégé)
+Identifiants : `m17_service_01` (Gégé), `m17_service_02` (Ginette), `m17_service_03` (Paulo), `m17_serve_pic_01` (Joueur du Picogny), `m17_serve_gk_01` (Gégé)
 
 ### Bloc M17-06 — ≈ 25 s, 63 mots
 
@@ -1303,7 +1303,7 @@ Identifiants : `m18_intro_plan1` (Josette), `m18_intro_plan2` (Gégé), `m18_int
 Scènes : m18_calendrier, m18_oups, m18_repel, m18_item, m18_catch, m18_hit, m18_done, m18_failed
 
 ```text
-Kévin Radio : Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.
+Paulo : Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.
 Gégé : Raté.
 Gégé : Dylan, hors du cadre !
 Gégé : Flash !
@@ -1313,7 +1313,7 @@ Josette : Le toit de l'église est sauvé. Et le calendrier, magnifique.
 Josette : On fera mieux l'an prochain.
 ```
 
-Identifiants : `m18_calendrier_01` (Kévin Radio), `m18_oups_01` (Gégé), `m18_repel_01` (Gégé), `m18_item_01` (Gégé), `m18_catch_01` (Gégé), `m18_hit_01` (Gégé), `m18_done_01` (Josette), `m18_failed_01` (Josette)
+Identifiants : `m18_calendrier_01` (Paulo), `m18_oups_01` (Gégé), `m18_repel_01` (Gégé), `m18_item_01` (Gégé), `m18_catch_01` (Gégé), `m18_hit_01` (Gégé), `m18_done_01` (Josette), `m18_failed_01` (Josette)
 
 ### Bloc M18-04 — ≈ 21 s, 47 mots
 
@@ -1357,17 +1357,17 @@ Gégé : On doit aller chercher le drapeau rouge au café. C'est la tradition : 
 Ginette : Et après, on court. Beaucoup.
 Le maire : Titine est lâchée. Il lui faut un drapeau rouge. Au café, tout au fond du village.
 Gégé : C'est parti pour la course de ma vie.
-Kévin Radio : Titine détruit les terrasses. Le drapeau est au café, vite !
+Paulo : Titine détruit les terrasses. Le drapeau est au café, vite !
 ```
 
-Identifiants : `m19_intro_plan1` (Le maire), `m19_intro_plan2` (Gégé), `m19_intro_plan3` (Ginette), `m19_intro_01` (Le maire), `m19_intro_02` (Gégé), `m19_drapeau_01` (Kévin Radio)
+Identifiants : `m19_intro_plan1` (Le maire), `m19_intro_plan2` (Gégé), `m19_intro_plan3` (Ginette), `m19_intro_01` (Le maire), `m19_intro_02` (Gégé), `m19_drapeau_01` (Paulo)
 
 ### Bloc M19-03 — ≈ 17 s, 36 mots
 
 Scènes : m19_course, m19_oups, m19_repel, m19_item, m19_catch, m19_hit, m19_done, m19_failed
 
 ```text
-Kévin Radio : Elle arrive derrière vous. Agitez le drapeau, ou courez !
+Paulo : Elle arrive derrière vous. Agitez le drapeau, ou courez !
 Gégé : Aïe.
 Gégé : Top à la vachette !
 Gégé : Ouf.
@@ -1377,7 +1377,7 @@ Mémé Odette : Titine est rentrée. Elle a mangé le drapeau. Rien de grave.
 Le maire : Titine a gagné. Les tables sont à refaire.
 ```
 
-Identifiants : `m19_course_01` (Kévin Radio), `m19_oups_01` (Gégé), `m19_repel_01` (Gégé), `m19_item_01` (Gégé), `m19_catch_01` (Gégé), `m19_hit_01` (Gégé), `m19_done_01` (Mémé Odette), `m19_failed_01` (Le maire)
+Identifiants : `m19_course_01` (Paulo), `m19_oups_01` (Gégé), `m19_repel_01` (Gégé), `m19_item_01` (Gégé), `m19_catch_01` (Gégé), `m19_hit_01` (Gégé), `m19_done_01` (Mémé Odette), `m19_failed_01` (Le maire)
 
 ## M20 — C'est pas mon soutif !
 
@@ -1415,7 +1415,7 @@ Identifiants : `m20_intro_plan1` (La Cindy), `m20_intro_plan2` (Ginette), `m20_i
 Scènes : m20_revelation, m20_oups, m20_repel, m20_item, m20_catch, m20_hit, m20_done, m20_failed
 
 ```text
-Kévin Radio : Musique de générique. Lunettes au ralenti. Au rythme !
+Paulo : Musique de générique. Lunettes au ralenti. Au rythme !
 La Cindy : Hm.
 La Cindy : Pas maintenant.
 La Cindy : Un indice. La vérité est ailleurs.
@@ -1425,7 +1425,7 @@ La Cindy : Affaire classée. Il était à Odette. Chut.
 La Cindy : L'enquête continue. Les lunettes aussi.
 ```
 
-Identifiants : `m20_revelation_01` (Kévin Radio), `m20_oups_01` (La Cindy), `m20_repel_01` (La Cindy), `m20_item_01` (La Cindy), `m20_catch_01` (La Cindy), `m20_hit_01` (La Cindy), `m20_done_01` (La Cindy), `m20_failed_01` (La Cindy)
+Identifiants : `m20_revelation_01` (Paulo), `m20_oups_01` (La Cindy), `m20_repel_01` (La Cindy), `m20_item_01` (La Cindy), `m20_catch_01` (La Cindy), `m20_hit_01` (La Cindy), `m20_done_01` (La Cindy), `m20_failed_01` (La Cindy)
 
 ### Bloc M20-04 — ≈ 15 s, 39 mots
 
@@ -1473,7 +1473,7 @@ Identifiants : `m21_intro_plan1` (Un Breton), `m21_intro_plan2` (Gégé), `m21_i
 Scènes : m21_buvette, m21_pour, m21_serve, m21_breton_serve, m21_oups, m21_repel, m21_item, m21_catch, m21_hit, m21_done, m21_failed
 
 ```text
-Kévin Radio : Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !
+Paulo : Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !
 Gégé : Plein à ras bord.
 Gégé : Un calva pour le monsieur !
 Un Breton : Kenavo, un chouchen !
@@ -1486,7 +1486,7 @@ Le speaker du stade : Le public a voté : le calva reste officiel.
 Le speaker du stade : Le public a voté : chouchen.
 ```
 
-Identifiants : `m21_buvette_01` (Kévin Radio), `m21_pour_01` (Gégé), `m21_serve_01` (Gégé), `m21_breton_serve_01` (Un Breton), `m21_oups_01` (Gégé), `m21_repel_01` (Gégé), `m21_item_01` (Gégé), `m21_catch_01` (Gégé), `m21_hit_01` (Gégé), `m21_done_01` (Le speaker du stade), `m21_failed_01` (Le speaker du stade)
+Identifiants : `m21_buvette_01` (Paulo), `m21_pour_01` (Gégé), `m21_serve_01` (Gégé), `m21_breton_serve_01` (Un Breton), `m21_oups_01` (Gégé), `m21_repel_01` (Gégé), `m21_item_01` (Gégé), `m21_catch_01` (Gégé), `m21_hit_01` (Gégé), `m21_done_01` (Le speaker du stade), `m21_failed_01` (Le speaker du stade)
 
 ## M22 — Pastèque en piqué
 
@@ -1498,10 +1498,10 @@ Scènes : m22_done, m22_failed
 La Cindy : Ça, c'est de la balistique de précision.
 Dylan : Mon pare-brise est rose. Je ne sais pas pourquoi.
 La Cindy : On a manqué de pastèques. Ou de visée.
-Kévin Radio : Dylan a continué à frimer. Un triste constat.
+Paulo : Dylan a continué à frimer. Un triste constat.
 ```
 
-Identifiants : `m22_done_plan1` (La Cindy), `m22_done_plan2` (Dylan), `m22_failed_plan1` (La Cindy), `m22_failed_plan2` (Kévin Radio)
+Identifiants : `m22_done_plan1` (La Cindy), `m22_done_plan2` (Dylan), `m22_failed_plan1` (La Cindy), `m22_failed_plan2` (Paulo)
 
 ### Bloc M22-02 — ≈ 30 s, 72 mots
 
@@ -1509,31 +1509,31 @@ Scènes : m22_intro, m22_pasteques, m22_tir, m22_oups
 
 ```text
 La Cindy : Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose.
-Kévin Radio : Une fronde géante, des pastèques et une voiture qui frime. Je commente.
+Paulo : Une fronde géante, des pastèques et une voiture qui frime. Je commente.
 Dylan : Je fais juste des allers-retours. Pour mon plaisir.
 La Cindy : Une fronde, des pastèques, une cible. La science, c'est simple.
-Kévin Radio : Je suis le commentateur et le chargeur.
-Kévin Radio : Trois pastèques à rapporter à la fronde.
-Kévin Radio : La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.
-Kévin Radio : Raté.
+Paulo : Je suis le commentateur et le chargeur.
+Paulo : Trois pastèques à rapporter à la fronde.
+Paulo : La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.
+Paulo : Raté.
 ```
 
-Identifiants : `m22_intro_plan1` (La Cindy), `m22_intro_plan2` (Kévin Radio), `m22_intro_plan3` (Dylan), `m22_intro_01` (La Cindy), `m22_intro_02` (Kévin Radio), `m22_pasteques_01` (Kévin Radio), `m22_tir_01` (Kévin Radio), `m22_oups_01` (Kévin Radio)
+Identifiants : `m22_intro_plan1` (La Cindy), `m22_intro_plan2` (Paulo), `m22_intro_plan3` (Dylan), `m22_intro_01` (La Cindy), `m22_intro_02` (Paulo), `m22_pasteques_01` (Paulo), `m22_tir_01` (Paulo), `m22_oups_01` (Paulo)
 
 ### Bloc M22-03 — ≈ 8 s, 16 mots
 
 Scènes : m22_repel, m22_item, m22_catch, m22_hit, m22_done, m22_failed
 
 ```text
-Kévin Radio : Hop.
-Kévin Radio : Pastèque en main.
-Kévin Radio : Hop.
+Paulo : Hop.
+Paulo : Pastèque en main.
+Paulo : Hop.
 Dylan : Mon pare-brise !
 La Cindy : Pastèque en piqué : réussi.
 La Cindy : Pas assez de pastèques.
 ```
 
-Identifiants : `m22_repel_01` (Kévin Radio), `m22_item_01` (Kévin Radio), `m22_catch_01` (Kévin Radio), `m22_hit_01` (Dylan), `m22_done_01` (La Cindy), `m22_failed_01` (La Cindy)
+Identifiants : `m22_repel_01` (Paulo), `m22_item_01` (Paulo), `m22_catch_01` (Paulo), `m22_hit_01` (Dylan), `m22_done_01` (La Cindy), `m22_failed_01` (La Cindy)
 
 ## M23 — Les sangliers contre-attaquent
 
@@ -1560,13 +1560,13 @@ Gégé : Ici, c'est chez les sangliers. Et ils vont le faire savoir.
 Une Parisienne : Oh, un petit cochon, c'est mignon… il est gros, non ?
 Gégé : Les sangliers contre-attaquent. Vous êtes le meneur de harde.
 Un Parisien : Oh, la jolie nature. Prenez une photo.
-Kévin Radio : Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.
+Paulo : Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.
 Gégé : Raté.
 Gégé : Hop.
 Gégé : Hop.
 ```
 
-Identifiants : `m23_intro_plan1` (Un Parisien), `m23_intro_plan2` (Gégé), `m23_intro_plan3` (Une Parisienne), `m23_intro_01` (Gégé), `m23_intro_02` (Un Parisien), `m23_pique_nique_01` (Kévin Radio), `m23_oups_01` (Gégé), `m23_repel_01` (Gégé), `m23_item_01` (Gégé)
+Identifiants : `m23_intro_plan1` (Un Parisien), `m23_intro_plan2` (Gégé), `m23_intro_plan3` (Une Parisienne), `m23_intro_01` (Gégé), `m23_intro_02` (Un Parisien), `m23_pique_nique_01` (Paulo), `m23_oups_01` (Gégé), `m23_repel_01` (Gégé), `m23_item_01` (Gégé)
 
 ### Bloc M23-03 — ≈ 9 s, 20 mots
 
@@ -1602,15 +1602,15 @@ Scènes : m24_intro, m24_caisse, m24_vol
 
 ```text
 Judith : Caisse 3, samedi de rush, une casquette de caissière et une de sécurité.
-Kévin Radio : Une file interminable, un voleur par allée. Judith voit tout.
+Paulo : Une file interminable, un voleur par allée. Judith voit tout.
 Judith : Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains.
 Judith : Un samedi de rush. J'aime ça comme on aime un orage.
-Kévin Radio : Judith, vous avez trois files et quatre voleurs.
+Paulo : Judith, vous avez trois files et quatre voleurs.
 Judith : Scanner, ensacher, encaisser. Tout est dans le rythme.
 Judith : Un voleur ! Un autre ! Ils sont tous mal cachés !
 ```
 
-Identifiants : `m24_intro_plan1` (Judith), `m24_intro_plan2` (Kévin Radio), `m24_intro_plan3` (Judith), `m24_intro_01` (Judith), `m24_intro_02` (Kévin Radio), `m24_caisse_01` (Judith), `m24_vol_01` (Judith)
+Identifiants : `m24_intro_plan1` (Judith), `m24_intro_plan2` (Paulo), `m24_intro_plan3` (Judith), `m24_intro_01` (Judith), `m24_intro_02` (Paulo), `m24_caisse_01` (Judith), `m24_vol_01` (Judith)
 
 ### Bloc M24-03 — ≈ 13 s, 26 mots
 
@@ -1654,17 +1654,17 @@ Kévin : Ma caisse a des roues de brouette et un volant de tracteur. Je me sens 
 Mémé Odette : On note la vitesse, le style et l'éclaboussure.
 Kévin : Caisse à savon. Je pousse, je descends, je plonge.
 Mémé Odette : Style, vitesse, éclaboussure. Dans cet ordre.
-Kévin Radio : Poussée de départ ! Au tempo, les amis !
+Paulo : Poussée de départ ! Au tempo, les amis !
 ```
 
-Identifiants : `m25_intro_plan1` (Josette), `m25_intro_plan2` (Kévin), `m25_intro_plan3` (Mémé Odette), `m25_intro_01` (Kévin), `m25_intro_02` (Mémé Odette), `m25_poussee_01` (Kévin Radio)
+Identifiants : `m25_intro_plan1` (Josette), `m25_intro_plan2` (Kévin), `m25_intro_plan3` (Mémé Odette), `m25_intro_01` (Kévin), `m25_intro_02` (Mémé Odette), `m25_poussee_01` (Paulo)
 
 ### Bloc M25-03 — ≈ 15 s, 32 mots
 
 Scènes : m25_descente, m25_oups, m25_repel, m25_item, m25_catch, m25_hit, m25_done, m25_failed
 
 ```text
-Kévin Radio : Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.
+Paulo : Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.
 Kévin : Aïe.
 Kévin : Pas le temps.
 Kévin : Voilà.
@@ -1674,7 +1674,7 @@ Josette : Quelle éclaboussure. Dix sur dix.
 Josette : La caisse s'est arrêtée à mi-pente.
 ```
 
-Identifiants : `m25_descente_01` (Kévin Radio), `m25_oups_01` (Kévin), `m25_repel_01` (Kévin), `m25_item_01` (Kévin), `m25_catch_01` (Kévin), `m25_hit_01` (Kévin), `m25_done_01` (Josette), `m25_failed_01` (Josette)
+Identifiants : `m25_descente_01` (Paulo), `m25_oups_01` (Kévin), `m25_repel_01` (Kévin), `m25_item_01` (Kévin), `m25_catch_01` (Kévin), `m25_hit_01` (Kévin), `m25_done_01` (Josette), `m25_failed_01` (Josette)
 
 ## M26 — Frouch Beach
 
@@ -1701,13 +1701,13 @@ Un Parisien : Chérie, mets de la crème, le soleil est fort.
 Gégé : Quand ils vont à l'eau, on vide la plage.
 Gégé : La plage, c'est une cave sans toit. Je défends mon territoire.
 Un Parisien : Je vais piquer une tête. Mes affaires ne risquent rien.
-Kévin Radio : Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.
+Paulo : Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.
 Le maître-nageur : Hé, monsieur !
 Gégé : Je range.
 Gégé : Une de moins.
 ```
 
-Identifiants : `m26_intro_plan1` (Gégé), `m26_intro_plan2` (Un Parisien), `m26_intro_plan3` (Gégé), `m26_intro_01` (Gégé), `m26_intro_02` (Un Parisien), `m26_serviettes_01` (Kévin Radio), `m26_oups_01` (Le maître-nageur), `m26_repel_01` (Gégé), `m26_item_01` (Gégé)
+Identifiants : `m26_intro_plan1` (Gégé), `m26_intro_plan2` (Un Parisien), `m26_intro_plan3` (Gégé), `m26_intro_01` (Gégé), `m26_intro_02` (Un Parisien), `m26_serviettes_01` (Paulo), `m26_oups_01` (Le maître-nageur), `m26_repel_01` (Gégé), `m26_item_01` (Gégé)
 
 ### Bloc M26-03 — ≈ 8 s, 17 mots
 
@@ -1729,46 +1729,46 @@ Identifiants : `m26_catch_01` (Gégé), `m26_hit_01` (Gégé), `m26_done_01` (Un
 Scènes : m27_done, m27_failed
 
 ```text
-Kévin Radio : Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
+Paulo : Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
 Mémé Odette : Un peu fort, mais bien.
-Kévin Radio : Panne de tempo. Les fusées ont été tirées dans le désordre.
+Paulo : Panne de tempo. Les fusées ont été tirées dans le désordre.
 Mémé Josette : C'était trop fort, mon petit.
 ```
 
-Identifiants : `m27_done_plan1` (Kévin Radio), `m27_done_plan2` (Mémé Odette), `m27_failed_plan1` (Kévin Radio), `m27_failed_plan2` (Mémé Josette)
+Identifiants : `m27_done_plan1` (Paulo), `m27_done_plan2` (Mémé Odette), `m27_failed_plan1` (Paulo), `m27_failed_plan2` (Mémé Josette)
 
 ### Bloc M27-02 — ≈ 30 s, 70 mots
 
 Scènes : m27_intro, m27_mix, m27_feu, m27_oups, m27_repel, m27_item
 
 ```text
-Kévin Radio : Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire.
+Paulo : Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire.
 Mémé Odette : Mets Dalida, mon petit.
 Mémé Josette : Mon petit-fils veut du rap. Et où sont mes lunettes ?
-Kévin Radio : Je suis le DJ, l'artificier et la cible des mamies.
+Paulo : Je suis le DJ, l'artificier et la cible des mamies.
 Mémé Odette : Mets Dalida.
-Kévin Radio : Il faut mixer au tempo et esquiver les mamies. Facile.
-Kévin Radio : Feu d'artifice dans dix temps. Prêt ?
+Paulo : Il faut mixer au tempo et esquiver les mamies. Facile.
+Paulo : Feu d'artifice dans dix temps. Prêt ?
 Mémé Josette : Mon petit, où sont mes lunettes ?
-Kévin Radio : Voilà.
-Kévin Radio : Voilà.
+Paulo : Voilà.
+Paulo : Voilà.
 ```
 
-Identifiants : `m27_intro_plan1` (Kévin Radio), `m27_intro_plan2` (Mémé Odette), `m27_intro_plan3` (Mémé Josette), `m27_intro_01` (Kévin Radio), `m27_intro_02` (Mémé Odette), `m27_mix_01` (Kévin Radio), `m27_feu_01` (Kévin Radio), `m27_oups_01` (Mémé Josette), `m27_repel_01` (Kévin Radio), `m27_item_01` (Kévin Radio)
+Identifiants : `m27_intro_plan1` (Paulo), `m27_intro_plan2` (Mémé Odette), `m27_intro_plan3` (Mémé Josette), `m27_intro_01` (Paulo), `m27_intro_02` (Mémé Odette), `m27_mix_01` (Paulo), `m27_feu_01` (Paulo), `m27_oups_01` (Mémé Josette), `m27_repel_01` (Paulo), `m27_item_01` (Paulo)
 
 ### Bloc M27-03 — ≈ 8 s, 17 mots
 
 Scènes : m27_catch, m27_hit, m27_done, m27_failed, répliques
 
 ```text
-Kévin Radio : Voilà.
-Kévin Radio : Voilà.
+Paulo : Voilà.
+Paulo : Voilà.
 Mémé Odette : Un peu fort, mais bien.
 Mémé Josette : C'était trop fort, mon petit.
 Les : c'est trop fort
 ```
 
-Identifiants : `m27_catch_01` (Kévin Radio), `m27_hit_01` (Kévin Radio), `m27_done_01` (Mémé Odette), `m27_failed_01` (Mémé Josette), `m27_replique_01` (Les)
+Identifiants : `m27_catch_01` (Paulo), `m27_hit_01` (Paulo), `m27_done_01` (Mémé Odette), `m27_failed_01` (Mémé Josette), `m27_replique_01` (Les)
 
 ## M28 — Kikinoa Clash
 
@@ -1795,8 +1795,8 @@ Identifiants : `m28_done_plan1` (Un vendeur de quinoa), `m28_done_plan2` (Un Bre
 Scènes : m28_vague1, m28_vague2, m28_oups, m28_repel, m28_item, m28_catch, m28_hit, m28_done, m28_failed
 
 ```text
-Kévin Radio : Trois food-trucks en approche. Galettes prêtes !
-Kévin Radio : Seconde vague, plus rapide. Tenez bon.
+Paulo : Trois food-trucks en approche. Galettes prêtes !
+Paulo : Seconde vague, plus rapide. Tenez bon.
 Gégé : Raté.
 Gégé : Galette !
 Gégé : Voilà.
@@ -1806,7 +1806,7 @@ Un Breton : Kenavo, Frouch. Merci pour le calva.
 Un vendeur de quinoa : Dégustation pour tout le monde !
 ```
 
-Identifiants : `m28_vague1_01` (Kévin Radio), `m28_vague2_01` (Kévin Radio), `m28_oups_01` (Gégé), `m28_repel_01` (Gégé), `m28_item_01` (Gégé), `m28_catch_01` (Gégé), `m28_hit_01` (Gégé), `m28_done_01` (Un Breton), `m28_failed_01` (Un vendeur de quinoa)
+Identifiants : `m28_vague1_01` (Paulo), `m28_vague2_01` (Paulo), `m28_oups_01` (Gégé), `m28_repel_01` (Gégé), `m28_item_01` (Gégé), `m28_catch_01` (Gégé), `m28_hit_01` (Gégé), `m28_done_01` (Un Breton), `m28_failed_01` (Un vendeur de quinoa)
 
 ## M29 — La cave de la carrière
 
@@ -1830,20 +1830,20 @@ Scènes : m29_intro
 ```text
 Gégé : Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité.
 Ginette : Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle.
-Kévin Radio : Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
+Paulo : Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
 Gégé : Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air.
 Ginette : À pied. Sur sept cents mètres. En roulant un fût.
 ```
 
-Identifiants : `m29_intro_plan1` (Gégé), `m29_intro_plan2` (Ginette), `m29_intro_plan3` (Kévin Radio), `m29_intro_01` (Gégé), `m29_intro_02` (Ginette)
+Identifiants : `m29_intro_plan1` (Gégé), `m29_intro_plan2` (Ginette), `m29_intro_plan3` (Paulo), `m29_intro_01` (Gégé), `m29_intro_02` (Ginette)
 
 ### Bloc M29-03 — ≈ 30 s, 71 mots
 
 Scènes : m29_fut, m29_inspection, m29_trinquer, m29_oups, m29_repel, m29_item, m29_catch, m29_hit, m29_done
 
 ```text
-Kévin Radio : Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.
-Kévin Radio : Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?
+Paulo : Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.
+Paulo : Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?
 L'Inspectrice : Un petit verre ? Strictement pour le contrôle.
 L'Inspectrice : Ça sent la pomme, ici. Beaucoup.
 Gégé : Un jus de pomme ? C'est la maison qui offre.
@@ -1853,7 +1853,7 @@ Gégé : Voilà.
 L'Inspectrice : Rien à signaler. Strictement rien. Vraiment rien.
 ```
 
-Identifiants : `m29_fut_01` (Kévin Radio), `m29_inspection_01` (Kévin Radio), `m29_trinquer_01` (L'Inspectrice), `m29_oups_01` (L'Inspectrice), `m29_repel_01` (Gégé), `m29_item_01` (Gégé), `m29_catch_01` (Gégé), `m29_hit_01` (Gégé), `m29_done_01` (L'Inspectrice)
+Identifiants : `m29_fut_01` (Paulo), `m29_inspection_01` (Paulo), `m29_trinquer_01` (L'Inspectrice), `m29_oups_01` (L'Inspectrice), `m29_repel_01` (Gégé), `m29_item_01` (Gégé), `m29_catch_01` (Gégé), `m29_hit_01` (Gégé), `m29_done_01` (L'Inspectrice)
 
 ### Bloc M29-04 — ≈ 5 s, 11 mots
 
@@ -1903,7 +1903,7 @@ Scènes : m30_piste, m30_decollage, m30_bombe, m30_largage, m30_fonte, m30_oups,
 ```text
 Mémé Odette : À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent.
 Mémé Odette : Décollage ! Honk honk, mes aviatrices !
-Kévin Radio : Cap sur l'usine. Les fientes sont à volonté, le vent est de face.
+Paulo : Cap sur l'usine. Les fientes sont à volonté, le vent est de face.
 Mémé Odette : Larguez ! Qu'il pleuve du solide !
 Le maire : Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours !
 Le maire : Mes vigiles ! À moi !
@@ -1913,7 +1913,7 @@ Mémé Odette : Voilà.
 Mémé Odette : Voilà.
 ```
 
-Identifiants : `m30_piste_01` (Mémé Odette), `m30_decollage_01` (Mémé Odette), `m30_bombe_01` (Kévin Radio), `m30_largage_01` (Mémé Odette), `m30_fonte_01` (Le maire), `m30_oups_01` (Le maire), `m30_repel_01` (Mémé Odette), `m30_item_01` (Mémé Odette), `m30_catch_01` (Mémé Odette), `m30_hit_01` (Mémé Odette)
+Identifiants : `m30_piste_01` (Mémé Odette), `m30_decollage_01` (Mémé Odette), `m30_bombe_01` (Paulo), `m30_largage_01` (Mémé Odette), `m30_fonte_01` (Le maire), `m30_oups_01` (Le maire), `m30_repel_01` (Mémé Odette), `m30_item_01` (Mémé Odette), `m30_catch_01` (Mémé Odette), `m30_hit_01` (Mémé Odette)
 
 ### Bloc M30-04 — ≈ 10 s, 25 mots
 

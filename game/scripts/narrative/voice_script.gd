@@ -5,7 +5,7 @@ extends RefCounted
 ## Fonctions pures (testées) : la lecture est faite par VoicePlayer.
 
 const BASE_PITCH := {
-	"Gégé": 0.78, "Tonton Gégé": 0.78, "Ginette": 1.15, "Kévin": 1.3, "Kévin Radio": 1.05, "Mémé Odette": 1.28, "Inspectrice Hautefeuille": 1.1,
+	"Gégé": 0.78, "Tonton Gégé": 0.78, "Ginette": 1.15, "Kévin": 1.3, "Paulo": 1.05, "Mémé Odette": 1.28, "Inspectrice Hautefeuille": 1.1,
 	"Dylan": 1.0, "Josette": 1.22, "Breton": 0.9, "Parisien": 0.95, "Parisienne": 1.2, "Mme Hubert": 1.18, "Gendarme": 0.85,
 }
 const VOWELS := "aeiouyàâäéèêëîïôöùûüœ"

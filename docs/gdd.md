@@ -60,7 +60,7 @@ Aucun raccourci réservé au système (Cmd+Q, Cmd+H…). Remappage complet : M1 
 
 ## Personnages (fictifs)
 
-Tonton Gégé (calva, rôle d'arrimeur), Kévin (mécano, diversion), Kévin Radio (guetteur), Ginette (négociatrice, videuse, chineuse), Dylan (rival du drag du samedi), l'adjudant Lemoine (gendarmerie). Bibles détaillées : `narrative/` (agent 07).
+Tonton Gégé (calva, rôle d'arrimeur), Kévin (mécano, diversion), Paulo (guetteur), Ginette (négociatrice, videuse, chineuse), Dylan (rival du drag du samedi), l'adjudant Lemoine (gendarmerie). Bibles détaillées : `narrative/` (agent 07).
 
 ## Jalons
 

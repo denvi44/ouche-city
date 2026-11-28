@@ -26,17 +26,17 @@ m01,consigne (objectif),mission_m01.gd,,"Le barrage est ouvert. Le stand du Comi
 m01,consigne (objectif),mission_m01.gd,,Mission accomplie.
 m01,consigne (objectif),mission_m01.gd,,Mission échouée.
 m01,consigne (objectif),mission_m01.gd,,"Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d."
-m01,message radio,mission_m01.gd,Kévin Radio,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
-m01,message radio,mission_m01.gd,Kévin Radio,"Dernier checkpoint ! Le barrage est devant vous, doucement."
-m01,message radio,mission_m01.gd,Kévin Radio,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
-m01,message radio,mission_m01.gd,Kévin Radio,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
-m01,message radio,mission_m01.gd,Kévin Radio,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
-m01,message radio,mission_m01.gd,Kévin Radio,Plus que trois minutes avant la fin de la foire !
-m01,message radio,mission_m01.gd,Kévin Radio,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
-m01,message radio,mission_m01.gd,Kévin Radio,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
-m01,message radio,mission_m01.gd,Kévin Radio,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
-m01,message radio,mission_m01.gd,Kévin Radio,Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.
-m01,message radio,mission_m01.gd,Kévin Radio,Vous passez à contresens : refaites le checkpoint %d dans le bon sens !
+m01,message radio,mission_m01.gd,Paulo,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
+m01,message radio,mission_m01.gd,Paulo,"Dernier checkpoint ! Le barrage est devant vous, doucement."
+m01,message radio,mission_m01.gd,Paulo,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
+m01,message radio,mission_m01.gd,Paulo,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
+m01,message radio,mission_m01.gd,Paulo,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
+m01,message radio,mission_m01.gd,Paulo,Plus que trois minutes avant la fin de la foire !
+m01,message radio,mission_m01.gd,Paulo,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
+m01,message radio,mission_m01.gd,Paulo,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
+m01,message radio,mission_m01.gd,Paulo,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
+m01,message radio,mission_m01.gd,Paulo,Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.
+m01,message radio,mission_m01.gd,Paulo,Vous passez à contresens : refaites le checkpoint %d dans le bon sens !
 m01,journal de mission,mission_m01.gd,,%s prend une caisse (%s).
 m01,journal de mission,mission_m01.gd,,Aïe ! %d bouteille%s cassée%s (choc à %d km/h).
 m01,journal de mission,mission_m01.gd,,Barrage ! [1] Bluffer · [2] Contourner (+%d s) · [3] Diversion de Kévin. Décidez vite.
@@ -47,7 +47,7 @@ m01,journal de mission,mission_m01.gd,,Dernier checkpoint passé : le barrage es
 m01,journal de mission,mission_m01.gd,,"Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser."
 m01,journal de mission,mission_m01.gd,,Détour par les chemins de terre : +%d s au compteur.
 m01,journal de mission,mission_m01.gd,,"Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »"
-m01,journal de mission,mission_m01.gd,,Kévin Radio : 
+m01,journal de mission,mission_m01.gd,,Paulo : 
 m01,journal de mission,mission_m01.gd,,Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !
 m01,journal de mission,mission_m01.gd,,Le tracteur tourne dans un champ : la route est libre.
 m01,journal de mission,mission_m01.gd,,Les vaches ont dégagé la route. Bonne continuation !
@@ -578,7 +578,7 @@ m27,mission (failed_text),m27_dj_musette.json,,Mission ratée : DJ Musette.
 m27,mission (intro_log),m27_dj_musette.json,,"Les mamies arrivent : « c'est trop fort », « mets Dalida », « où sont mes lunettes ? »."
 m27,mission (pests/hit_text),m27_dj_musette.json,,Une mamie vous parle de ses lunettes pendant le mix !
 m27,mission (pests/label),m27_dj_musette.json,,Mamie aux doléances
-m27,mission (summary),m27_dj_musette.json,,"C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice."
+m27,mission (summary),m27_dj_musette.json,,"C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice."
 m27,mission (text),m27_dj_musette.json,,Feu d'artifice : lancez les fusées sur le temps fort (E)
 m27,mission (text),m27_dj_musette.json,,Mixez au tempo (E) et évitez les mamies qui vous suivent
 m27,réplique dans le texte,m27_dj_musette.json,Les,c'est trop fort
