@@ -69,7 +69,7 @@ m02,carton de cinématique (subtitle),m02_intro,,Samedi · 19 h 00 · le garage 
 m02,carton de cinématique (title),m02_bridge,,À suivre…
 m02,carton de cinématique (title),m02_intro,,Tuning du samedi soir
 m02,consigne (objectif),mission_m02.gd,,400 m ! Turbo [Maj] quand le moteur est lancé (%s).
-m02,consigne (objectif),mission_m02.gd,,"Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 60 km/h !"
+m02,consigne (objectif),mission_m02.gd,,"Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 30 km/h !"
 m02,consigne (objectif),mission_m02.gd,,"Jury passé (%d/%d). Rendez-vous sur la ligne de départ du drag : E pour lancer. Turbo : Maj (une seule fois, moteur lancé !)."
 m02,consigne (objectif),mission_m02.gd,,Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d).
 m02,consigne (objectif),mission_m02.gd,,Prêt ? %d…

@@ -163,7 +163,7 @@ func _run() -> void:
 	place(car, ground.call(mission.td_radar))
 	car.speed = 8.0
 	await frames(3)
-	check(not mission.flashed and mission.budget == budget0, "radar : 29 km/h, pas d'amende")
+	check(not mission.flashed and mission.budget == budget0, "radar (30 km/h) : 29 km/h, pas d'amende")
 	place(car, ground.call(mission.td_radar))
 	car.speed = 20.0
 	await frames(3)
@@ -173,6 +173,17 @@ func _run() -> void:
 		car.speed = 5.0
 		await frames(3)
 	check(mission.cp_index == 3, "3 points de contrôle franchis")
+	await frames(2)
+	var shown := []
+	for n in mission._td_cp_nodes:
+		shown.append((n as Node3D).visible)
+	check(shown == [false, false, false, true], "balises : les contrôles passés ont disparu, seul le rendez-vous reste (%s)" % str(shown))
+	var radar: Node3D = world.get_node_or_null("Radar")
+	check(radar != null and radar.find_children("*", "StaticBody3D", true, false).size() == 1, "un vrai radar (poteau et boîtier solides) au bord de la route")
+	var cp_solid := 0
+	for n in mission._td_cp_nodes:
+		cp_solid += (n as Node3D).find_children("*", "CollisionObject3D", true, false).size()
+	check(cp_solid == 0, "balises de contrôle traversables (aucune collision)")
 	place(car, ground.call(mission.td_points[3]))
 	car.speed = 0.0
 	await frames(5)

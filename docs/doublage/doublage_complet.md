@@ -1388,7 +1388,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _carton de cinématique (title)_ : À suivre…
 - _carton de cinématique (title)_ : Tuning du samedi soir
 - _consigne (objectif)_ : 400 m ! Turbo [Maj] quand le moteur est lancé (%s).
-- _consigne (objectif)_ : Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 60 km/h !
+- _consigne (objectif)_ : Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 30 km/h !
 - _consigne (objectif)_ : Jury passé (%d/%d). Rendez-vous sur la ligne de départ du drag : E pour lancer. Turbo : Maj (une seule fois, moteur lancé !).
 - _consigne (objectif)_ : Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d).
 - _consigne (objectif)_ : Prêt ? %d…

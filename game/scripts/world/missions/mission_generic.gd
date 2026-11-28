@@ -418,6 +418,9 @@ func _goto_goal(st: Dictionary) -> void:
 		var p := place_pos(pts[i].at, _mud == null)          # sur le circuit, la porte reste au milieu de la piste (le recalage cherche un sol de terrain nu)
 		data.goal = [p.x, p.z]
 		_add_ent("goal", Vector2(p.x, p.z), str(pts[i].get("label", "")), "#f7c734")
+		if i + 1 < pts.size():           # le repère suivant, esquissé (comme dans les jeux de course) ; les repères passés ont disparu
+			var q := place_pos(pts[i + 1].at, _mud == null)
+			_add_ent("next", Vector2(q.x, q.z), "", "#f7c734")
 
 
 func _make_guards(st: Dictionary) -> void:
@@ -2157,6 +2160,39 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			mi.position.y = 6.0
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mi)
+			var ring := TorusMesh.new()           # anneau au sol : on roule ou on marche à travers (aucune collision)
+			ring.inner_radius = 2.6
+			ring.outer_radius = 3.1
+			ring.rings = 32
+			ring.ring_segments = 6
+			var rm := StandardMaterial3D.new()
+			rm.albedo_color = Color(col.r, col.g, col.b, 0.7)
+			rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			ring.material = rm
+			var ri := MeshInstance3D.new()
+			ri.mesh = ring
+			ri.scale = Vector3(1.0, 0.12, 1.0)
+			ri.position.y = 0.12
+			ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(ri)
+			return root
+		"next":
+			var nm := MeshInstance3D.new()
+			var nc := CylinderMesh.new()
+			nc.top_radius = 1.0
+			nc.bottom_radius = 1.0
+			nc.height = 9.0
+			nm.mesh = nc
+			var nmat := StandardMaterial3D.new()
+			nmat.albedo_color = Color(col.r, col.g, col.b, 0.09)
+			nmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			nmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			nmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			nm.material_override = nmat
+			nm.position.y = 4.5
+			nm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(nm)
 			return root
 		"item":
 			var k := PropKit.new()

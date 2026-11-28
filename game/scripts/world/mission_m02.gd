@@ -25,7 +25,8 @@ const MINI_SPEED := 2.4
 const MINI_ZONE := Vector2(0.38, 0.62)
 const MECANO_SUCCESS := 0.7
 const FLASH_FINE := 30
-const FLASH_SPEED := 16.7                                    # 60 km/h
+const RADAR_KMH := 30
+const FLASH_SPEED := RADAR_KMH / 3.6                         # 30 km/h, en m/s
 const TD_PAR_SPEED := 9.0                                    # m/s moyens attendus à l'essai
 const COUNTDOWN := 3.0
 const BOOST_TIME := 3.0
@@ -102,6 +103,10 @@ var _last_count := 0
 var _spots := {}
 var _td_nodes: Array = []
 var _td_payload := {}
+var _td_cp_nodes: Array = []            # balises des contrôles, dans l'ordre (le dernier : le rendez-vous)
+var _radar_flash: OmniLight3D           # flash du radar (éteint hors déclenchement)
+var _radar_lens: StandardMaterial3D     # vitre du flash, qui s'illumine avec lui
+var _flash_t := -1.0                    # temps depuis le dernier flash (s), < 0 : rien en cours
 var _sync_t := 0.0
 var _dirty := true
 var _snd := {}
@@ -672,15 +677,40 @@ func _build_test_drive() -> void:
 	pts.append(Vector2(zones.meet.x, zones.meet.z))
 	td_points = pts
 	td_radar = _route_point(total * 0.4)
+	var rd := (_route_point(total * 0.4 + 4.0) - _route_point(maxf(total * 0.4 - 4.0, 0.0))).normalized()
+	if rd == Vector2.ZERO:
+		rd = Vector2(0, -1)
+	var rpos := _radar_roadside(td_radar, Vector2(-rd.y, rd.x))
 	td_par = total / TD_PAR_SPEED + 20.0
 	cp_index = 0
 	cp_total = pts.size()
 	td_time = 0.0
 	flashed = false
-	_td_payload = {"points": pts.map(func(p): return [p.x, p.y]), "radar": [td_radar.x, td_radar.y]}
+	_td_payload = {"points": pts.map(func(p): return [p.x, p.y]), "radar": [td_radar.x, td_radar.y], "rpos": [rpos.x, rpos.y], "rdir": [rd.x, rd.y]}
 	_make_td_nodes(_td_payload)
 	for id in Net.ready_peers():
 		_set_td.rpc_id(id, _td_payload)
+
+
+## Bord droit de la chaussée la plus proche de `p` (côté `right`) : là où se plante le radar, sur le trottoir et pas sur la voie.
+func _radar_roadside(p: Vector2, right: Vector2) -> Vector2:
+	var best := 8.0
+	var res := p + right * 4.5
+	for r in get_parent().builder.road_lines:
+		if str(r.kind) in ["footway", "track", "pedestrian", "steps"]:
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in range(pts.size() - 1):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1])
+			var d := q.distance_to(p)
+			if d < best:
+				best = d
+				var seg := (pts[i + 1] - pts[i]).normalized()
+				var nrm := Vector2(-seg.y, seg.x)
+				if nrm.dot(right) < 0.0:
+					nrm = -nrm
+				res = q + nrm * (float(r.width) * 0.5 + float(r.get("sw", 0.0)) * 0.5 + 0.7)
+	return res
 
 
 func _route_point(dist: float) -> Vector2:
@@ -702,38 +732,63 @@ func _set_td(h: Dictionary) -> void:
 	_make_td_nodes(h)
 
 
-## Balises des points de contrôle et un radar (poteau et boîtier), identiques sur tous les pairs.
+## Balises des points de contrôle (traversables : aucune collision) et un vrai radar de bord de route, identiques sur tous les pairs.
 func _make_td_nodes(h: Dictionary) -> void:
 	for n in _td_nodes:
 		n.queue_free()
 	_td_nodes.clear()
+	_td_cp_nodes.clear()
 	var w := get_parent()
+	var last: int = h.points.size() - 1
 	for i in h.points.size():
 		var p: Array = h.points[i]
-		_td_nodes.append(_beacon(w, Vector2(p[0], p[1]), Color(0.3, 0.8, 0.95) if i < h.points.size() - 1 else Color(0.95, 0.75, 0.2), "Contrôle %d" % (i + 1) if i < h.points.size() - 1 else "Rendez-vous"))
+		var n := _beacon(w, Vector2(p[0], p[1]), Color(0.3, 0.8, 0.95) if i < last else Color(0.95, 0.75, 0.2), "Contrôle %d" % (i + 1) if i < last else "Rendez-vous")
+		n.name = "Controle_%d" % (i + 1)
+		_td_nodes.append(n)
+		_td_cp_nodes.append(n)
 	var r: Array = h.radar
-	var radar := _beacon(w, Vector2(r[0], r[1]), Color(0.85, 0.25, 0.2), "Radar : 60 km/h")
-	_td_nodes.append(radar)
+	var rp: Array = h.get("rpos", r)
+	var rd: Array = h.get("rdir", [0.0, -1.0])
+	_td_nodes.append(_make_radar(w, Vector2(rp[0], rp[1]), Vector2(rd[0], rd[1])))
+	_update_td_nodes()
 
 
+## Balise de contrôle : faisceau translucide, anneau au sol et libellé. Rien de solide : on roule à travers.
 func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	var n := Node3D.new()
-	n.position = Vector3(p.x, w.builder.height_at(p.x, p.y), p.y)
+	n.position = Vector3(p.x, w.builder.road_surface_y(p, w.builder.height_at(p.x, p.y)), p.y)
 	var beam := CylinderMesh.new()
-	beam.top_radius = 0.5
-	beam.bottom_radius = 0.5
-	beam.height = 18.0
-	beam.radial_segments = 10
+	beam.top_radius = 1.2
+	beam.bottom_radius = 1.2
+	beam.height = 24.0
+	beam.radial_segments = 14
 	var bm := StandardMaterial3D.new()
 	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bm.albedo_color = Color(color, 0.32)
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	beam.material = bm
 	var mi := MeshInstance3D.new()
 	mi.mesh = beam
-	mi.position.y = 9.0
+	mi.position.y = 12.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(mi)
+	var ring := TorusMesh.new()           # anneau couché au sol, qui pulse sur le contrôle en cours
+	ring.inner_radius = 3.3
+	ring.outer_radius = 3.8
+	ring.rings = 32
+	ring.ring_segments = 6
+	var rm := StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.albedo_color = Color(color, 0.75)
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material = rm
+	var ri := MeshInstance3D.new()
+	ri.mesh = ring
+	ri.scale = Vector3(1.0, 0.15, 1.0)
+	ri.position.y = 0.15
+	ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(ri)
 	var label := Label3D.new()
 	label.text = text
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -744,8 +799,112 @@ func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	label.no_depth_test = true
 	label.position.y = 6.0
 	n.add_child(label)
+	n.set_meta("beam", bm)
+	n.set_meta("ring", ri)
+	n.set_meta("label", label)
+	n.set_meta("color", color)
 	w.add_child(n)
 	return n
+
+
+## Comme dans les jeux de course : seul le contrôle en cours est en pleine lumière, le suivant est esquissé, ceux qu'on a passés disparaissent.
+## Hors de l'essai routier, aucune balise n'est affichée. Appelé à chaque image sur tous les pairs (cp_index vient de l'état synchronisé).
+func _update_td_nodes() -> void:
+	var on := step == "test_drive"
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	for i in _td_cp_nodes.size():
+		var n: Node3D = _td_cp_nodes[i]
+		if not is_instance_valid(n):
+			continue
+		var current := i == cp_index
+		n.visible = on and (current or i == cp_index + 1)
+		if not n.visible:
+			continue
+		var c: Color = n.get_meta("color")
+		(n.get_meta("beam") as StandardMaterial3D).albedo_color = Color(c, 0.28 + 0.14 * pulse if current else 0.1)
+		var ri: Node3D = n.get_meta("ring")
+		ri.visible = current
+		var sc := 1.0 + 0.08 * pulse
+		ri.scale = Vector3(sc, 0.15, sc)
+		(n.get_meta("label") as Label3D).visible = current
+
+
+## Radar fixe de bord de route : socle béton, poteau, boîtier gris rayé de jaune, objectif et flash tournés vers les voitures qui arrivent,
+## et un panneau 30 sur le poteau. Seuls le socle, le poteau et le boîtier sont solides. `d` : sens de circulation surveillé.
+func _make_radar(w: Node, p: Vector2, d: Vector2) -> Node3D:
+	var n := Node3D.new()
+	n.name = "Radar"
+	n.position = Vector3(p.x, w.builder.height_at(p.x, p.y), p.y)
+	n.rotation.y = atan2(d.x, d.y)          # l'avant du boîtier (-Z local) regarde les voitures qui arrivent
+	var k := PropKit.new()
+	var grey := Color(0.5, 0.53, 0.56)
+	var dark := Color(0.14, 0.15, 0.17)
+	k.add_box(Vector3(0.7, 0.3, 0.7), Vector3(0, 0.15, 0), Color(0.7, 0.68, 0.64))                 # socle béton
+	k.add_cyl(0.1, 0.12, 3.1, Vector3(0, 1.85, 0), grey, Vector3.ZERO, 10)                           # poteau
+	k.add_box(Vector3(0.7, 0.9, 0.75), Vector3(0, 3.75, 0), grey)                                     # boîtier
+	k.add_box(Vector3(0.74, 0.12, 0.79), Vector3(0, 3.42, 0), Color(0.98, 0.78, 0.1))               # bande jaune
+	k.add_box(Vector3(0.74, 0.12, 0.79), Vector3(0, 4.08, 0), Color(0.98, 0.78, 0.1))
+	k.add_box(Vector3(0.8, 0.06, 0.95), Vector3(0, 4.23, -0.08), dark)                              # visière
+	k.add_box(Vector3(0.58, 0.52, 0.04), Vector3(0, 3.75, -0.385), dark)                            # face avant
+	k.add_cyl(0.11, 0.11, 0.08, Vector3(-0.13, 3.8, -0.41), Color(0.05, 0.06, 0.09), Vector3(PI / 2.0, 0, 0), 12)   # objectif
+	k.add_cyl(0.05, 0.05, 0.1, Vector3(-0.13, 3.8, -0.42), Color(0.25, 0.35, 0.5), Vector3(PI / 2.0, 0, 0), 10)
+	# Panneau rond « 30 » sous le boîtier, face aux voitures.
+	k.add_cyl(0.36, 0.36, 0.04, Vector3(0, 2.55, -0.14), Color(0.85, 0.12, 0.1), Vector3(PI / 2.0, 0, 0), 20)
+	k.add_cyl(0.28, 0.28, 0.05, Vector3(0, 2.55, -0.145), Color(0.97, 0.97, 0.95), Vector3(PI / 2.0, 0, 0), 20)
+	n.add_child(k.build())
+	var sign := Label3D.new()
+	sign.text = str(RADAR_KMH)
+	sign.font_size = 96
+	sign.pixel_size = 0.0035
+	sign.modulate = Color(0.08, 0.08, 0.08)
+	sign.outline_size = 0
+	sign.position = Vector3(0, 2.55, -0.18)
+	sign.rotation.y = PI
+	sign.double_sided = false
+	n.add_child(sign)
+	# Vitre du flash : blanche, elle s'illumine au déclenchement.
+	var lens := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(0.2, 0.2, 0.03)
+	_radar_lens = StandardMaterial3D.new()
+	_radar_lens.albedo_color = Color(0.85, 0.88, 0.92)
+	_radar_lens.emission_enabled = true
+	_radar_lens.emission = Color(1.0, 0.98, 0.9)
+	_radar_lens.emission_energy_multiplier = 0.0
+	lm.material = _radar_lens
+	lens.mesh = lm
+	lens.position = Vector3(0.15, 3.8, -0.41)
+	n.add_child(lens)
+	_radar_flash = OmniLight3D.new()
+	_radar_flash.position = Vector3(0.15, 3.8, -1.0)
+	_radar_flash.light_color = Color(0.92, 0.95, 1.0)
+	_radar_flash.omni_range = 16.0
+	_radar_flash.light_energy = 0.0
+	_radar_flash.shadow_enabled = false
+	n.add_child(_radar_flash)
+	var body := StaticBody3D.new()
+	for sh in [[Vector3(0.7, 0.3, 0.7), Vector3(0, 0.15, 0)], [Vector3(0.24, 3.1, 0.24), Vector3(0, 1.85, 0)], [Vector3(0.7, 0.9, 0.75), Vector3(0, 3.75, 0)]]:
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = sh[0]
+		cs.shape = bx
+		cs.position = sh[1]
+		body.add_child(cs)
+	n.add_child(body)
+	w.add_child(n)
+	return n
+
+
+## Double éclair blanc du radar (sur tous les pairs, quand l'état passe à « flashé »).
+func _animate_flash(delta: float) -> void:
+	if _flash_t < 0.0 or _radar_flash == null or not is_instance_valid(_radar_flash):
+		return
+	_flash_t += delta
+	var lit := (_flash_t < 0.09) or (_flash_t > 0.2 and _flash_t < 0.29)
+	_radar_flash.light_energy = 14.0 if lit else 0.0
+	_radar_lens.emission_energy_multiplier = 8.0 if lit else 0.0
+	if _flash_t > 0.35:
+		_flash_t = -1.0
 
 
 func _tick_test_drive(delta: float) -> void:
@@ -1065,6 +1224,7 @@ func _audio_events() -> void:
 		Sfx.play("thud")
 	if now.flash and not _snd.flash:
 		Sfx.play("radio_blip")
+		_flash_t = 0.0
 	if now.cp > _snd.cp:
 		Sfx.play("chime")
 	if now.count != _snd.count and now.count > 0:
@@ -1090,6 +1250,8 @@ func _process(delta: float) -> void:
 			if is_instance_valid(l):
 				(l as Node3D).visible = on
 	_audio_events()
+	_update_td_nodes()
+	_animate_flash(delta)
 	if not is_server():
 		if started and step == "assembly":
 			mini_t += delta
@@ -1117,7 +1279,7 @@ func objective() -> String:
 		"assembly":
 			return "Montage : appuyez sur E quand le curseur est dans la zone verte (pièce %d/%d)." % [mini(assembly_idx + 1, assembly_total), assembly_total]
 		"test_drive":
-			return "Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 60 km/h !" % maxi(cp_total - 1, 0)
+			return "Essai routier : montez dans la Fusée, passez les %d contrôles jusqu'au parking du rendez-vous. Radar : 30 km/h !" % maxi(cp_total - 1, 0)
 		"drag":
 			match race_state:
 				"idle":
