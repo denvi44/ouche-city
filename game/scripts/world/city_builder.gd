@@ -892,6 +892,7 @@ func build_tile(data: Dictionary) -> Node3D:
 		root.add_child(_build_trees(data.trees, data.get("roads", [])))
 		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
+	root.add_child(StreetFurniture.dress_tile(data, height_at, sign_spots))
 	if PackVegetation.available():          # herbes, pierres, haies, clôtures et décor de marais des packs privés (absents du build public : on garde alors la végétation d'origine)
 		var veg := Node3D.new()
 		veg.name = "VegetationPacks"

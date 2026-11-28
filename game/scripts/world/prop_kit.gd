@@ -1604,3 +1604,116 @@ static func toilettes_seches() -> PropKit:
 		k.add_box(Vector3(0.5, 0.18, 0.03), Vector3(x, 1.85, 0.76), Color(0.2, 0.7, 0.3))                     # voyant « libre » (la mission le passe au rouge)
 		k.add_box(Vector3(1.6, 0.1, 1.7), Vector3(x, 2.4, 0), dark, Vector3(0.08, 0, 0))                      # toit
 	return k
+
+
+# --- Habillage de rue (densité « rue vivante ») ----------------------------------------------------------------------------------------------
+# Objets du quotidien d'un bourg normand, posés en nombre par StreetFurniture.dress_tile : vélos à l'arceau, garde-corps,
+# poubelles, poteaux électriques, plaques d'égout, descentes d'eau. Tous originaux, assemblés en primitives.
+
+const RAILING_GREEN := Color(0.2, 0.4, 0.3)
+const ZINC := Color(0.55, 0.58, 0.6)
+
+
+func add_torus(inner: float, outer: float, pos: Vector3, color: Color, rot := Vector3.ZERO, rings := 14) -> PropKit:
+	var tm := TorusMesh.new()
+	tm.inner_radius = inner
+	tm.outer_radius = outer
+	tm.rings = rings
+	tm.ring_segments = 5
+	return _add(tm, pos, rot, color, false)
+
+
+## Vélo de ville vu de profil le long de +Z : deux roues, cadre col de cygne, selle, guidon, garde-boue, panier pour certains.
+static func _bike(k: PropKit, x: float, frame: Color, basket: bool) -> void:
+	var tyre := Color(0.13, 0.13, 0.14)
+	for z in [-0.5, 0.5]:
+		k.add_torus(0.29, 0.34, Vector3(x, 0.34, z), tyre, Vector3(0, 0, PI / 2.0))
+		k.add_cyl(0.035, 0.035, 0.08, Vector3(x, 0.34, z), ZINC, Vector3(0, 0, PI / 2.0), 6)                  # moyeu
+	k.add_box(Vector3(0.035, 0.035, 0.78), Vector3(x, 0.58, -0.02), frame, Vector3(-0.42, 0, 0))               # tube oblique
+	k.add_box(Vector3(0.035, 0.5, 0.035), Vector3(x, 0.6, -0.2), frame, Vector3(-0.25, 0, 0))                   # tube de selle
+	k.add_box(Vector3(0.035, 0.035, 0.52), Vector3(x, 0.34, -0.26), frame)                                      # base
+	k.add_box(Vector3(0.035, 0.45, 0.035), Vector3(x, 0.62, 0.43), frame, Vector3(0.3, 0, 0))                   # fourche
+	k.add_box(Vector3(0.1, 0.04, 0.22), Vector3(x, 0.88, -0.27), Color(0.32, 0.2, 0.13))                        # selle
+	k.add_box(Vector3(0.5, 0.03, 0.03), Vector3(x, 0.95, 0.36), tyre)                                           # guidon
+	k.add_box(Vector3(0.06, 0.02, 0.3), Vector3(x, 0.71, -0.55), frame.darkened(0.2), Vector3(0.35, 0, 0))      # garde-boue
+	if basket:
+		k.add_box(Vector3(0.3, 0.2, 0.24), Vector3(x, 0.86, 0.6), Color(0.62, 0.46, 0.26))                      # panier d'osier
+
+
+## Arceau à vélos et trois vélos garés, roue avant vers la chaussée (+Z).
+static func bike_rack() -> PropKit:
+	var k := PropKit.new()
+	var cols := [Color(0.3, 0.52, 0.32), Color(0.72, 0.2, 0.18), Color(0.26, 0.38, 0.6)]
+	for i in 3:
+		var x := (float(i) - 1.0) * 0.72
+		_bike(k, x, cols[i], i == 1)
+		for s in [-1.0, 1.0]:
+			k.add_cyl(0.03, 0.03, 0.75, Vector3(x + 0.18, 0.375, s * 0.3), ZINC, Vector3.ZERO, 6)
+		k.add_cyl(0.03, 0.03, 0.62, Vector3(x + 0.18, 0.75, 0), ZINC, Vector3(PI / 2.0, 0, 0), 6)
+	return k
+
+
+## Garde-corps de trottoir peint en vert, 2,4 m le long de X : trois potelets, main courante, lisse basse.
+static func railing() -> PropKit:
+	var k := PropKit.new()
+	for x in [-1.2, 0.0, 1.2]:
+		k.add_box(Vector3(0.06, 0.95, 0.06), Vector3(x, 0.475, 0), RAILING_GREEN)
+		k.add_sphere(0.05, Vector3(x, 0.98, 0), RAILING_GREEN, Vector3.ONE, 6)
+	k.add_box(Vector3(2.46, 0.06, 0.06), Vector3(0, 0.9, 0), RAILING_GREEN)
+	k.add_box(Vector3(2.46, 0.04, 0.04), Vector3(0, 0.35, 0), RAILING_GREEN)
+	return k
+
+
+## Corbeille publique sur pied, couvercle bombé.
+static func street_bin() -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.04, 0.04, 0.5, Vector3(0, 0.25, 0), RAILING_GREEN, Vector3.ZERO, 6)
+	k.add_cyl(0.22, 0.2, 0.55, Vector3(0, 0.75, 0), Color(0.26, 0.46, 0.36), Vector3.ZERO, 10)
+	k.add_cyl(0.23, 0.23, 0.05, Vector3(0, 1.04, 0), Color(0.2, 0.36, 0.28), Vector3.ZERO, 10)
+	k.add_sphere(0.17, Vector3(0, 1.06, 0), Color(0.2, 0.36, 0.28), Vector3(1, 0.4, 1), 8)
+	return k
+
+
+## Poteau électrique en bois (8 m) avec traverse et isolateurs ; les câbles sont posés à part (StreetFurniture).
+static func power_pole() -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.11, 0.14, 8.0, Vector3(0, 4.0, 0), Color(0.42, 0.32, 0.22), Vector3.ZERO, 7)
+	k.add_box(Vector3(1.3, 0.1, 0.1), Vector3(0, 7.5, 0), Color(0.36, 0.27, 0.19))
+	for x in [-0.55, 0.0, 0.55]:
+		k.add_cyl(0.04, 0.05, 0.14, Vector3(x, 7.62, 0), Color(0.9, 0.9, 0.86), Vector3.ZERO, 6)
+	k.add_box(Vector3(0.22, 0.3, 0.12), Vector3(0, 3.2, 0.12), ZINC)                                           # boîtier
+	return k
+
+
+## Segment de câble électrique : 1 m le long de +Z, mis à l'échelle de la portée (sans contour).
+static func cable() -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(0.025, 0.025, 1.0), Vector3(0, 0, 0.5), Color(0.1, 0.1, 0.11))
+	return k
+
+
+## Plaque d'égout en fonte, au ras de la chaussée.
+static func manhole() -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.36, 0.36, 0.03, Vector3(0, 0.015, 0), Color(0.24, 0.24, 0.26), Vector3.ZERO, 12)
+	k.add_cyl(0.28, 0.28, 0.035, Vector3(0, 0.018, 0), Color(0.3, 0.3, 0.32), Vector3.ZERO, 12)
+	k.add_box(Vector3(0.4, 0.04, 0.04), Vector3(0, 0.02, 0), Color(0.2, 0.2, 0.22))
+	return k
+
+
+## Descente d'eau pluviale en zinc : 1 m de haut (mise à l'échelle de la hauteur du mur), dauphin en fonte au pied.
+static func downspout() -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.05, 0.05, 1.0, Vector3(0, 0.5, 0), ZINC, Vector3.ZERO, 6)
+	return k
+
+
+## Deux vélos garés le long du trottoir, parallèles à la rue (axe X), l'un avec un panier.
+static func bike_pair() -> PropKit:
+	var k := PropKit.new()
+	var cols := [Color(0.3, 0.52, 0.32), Color(0.72, 0.2, 0.18), Color(0.26, 0.38, 0.6)]
+	for i in 2:
+		var sub := PropKit.new()
+		_bike(sub, 0.0, cols[i], i == 0)
+		k.append(sub, Transform3D(Basis(Vector3.UP, PI / 2.0 + (0.0 if i == 0 else PI)) * Basis(Vector3.FORWARD, 0.06), Vector3(-0.95 + 1.9 * float(i), 0, 0)))
+	return k

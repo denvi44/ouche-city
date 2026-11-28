@@ -46,6 +46,28 @@ func _run() -> void:
 	cam.fov = 50.0
 	world.add_child(cam)
 	cam.make_current()
+	# Rue Sainte-Foy : densité de la rue (habillage), à hauteur d'homme et depuis un premier étage.
+	var street := PackedVector2Array()
+	for key in CityBuilder.load_manifest().tiles:
+		var td = CityBuilder.read_json("res://assets/city/tiles/%s.json" % key)
+		for r in td.roads:
+			var nm := str(r.get("name", "")).to_lower().replace("-", " ")
+			if nm == "rue sainte foy" and r.points.size() > street.size():
+				street = CityBuilder.to_ring(r.points)
+	if street.size() >= 3:
+		var i0 := mini(4, street.size() - 3)
+		var a: Vector2 = street[i0]
+		var b: Vector2 = street[mini(i0 + 2, street.size() - 1)]
+		var dir := (b - a).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		for v in [["rue_oeil", 1.7, 1.2, 40.0], ["rue_etage", 6.0, -2.0, 45.0]]:
+			var e: Vector2 = a + side * float(v[2])
+			var t: Vector2 = a + dir * float(v[3])
+			cam.fov = 65.0
+			cam.look_at_from_position(Vector3(e.x, world.builder.height_at(e.x, e.y) + float(v[1]), e.y), Vector3(t.x, world.builder.height_at(t.x, t.y) + 2.5, t.y), Vector3.UP)
+			await frames(20)
+			await shot(out_dir, v[0])
+	cam.fov = 50.0
 	# Église : modèle seul, posé sur une dalle au-dessus de la ville (aucune maison ne le masque), vue du portail à hauteur d'homme puis du clocher.
 	var stage := Node3D.new()
 	stage.position = world.spawn_point + Vector3(0, 400.0, 0)
