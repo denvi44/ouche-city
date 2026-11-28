@@ -56,7 +56,7 @@ func _run() -> void:
 			p._next_shot()
 			p._t = 2.0
 			var dur := float(p.def.shots[i].dur)
-			var at := 1.2 if i == p._card_shot else dur * 0.5
+			var at := 1.2 if p._cards.has(i) else dur * 0.5
 			p._shot_t = at
 			p._apply(at / dur)
 			if p._dial:

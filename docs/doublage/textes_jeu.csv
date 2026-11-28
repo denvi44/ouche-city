@@ -47,7 +47,6 @@ m01,journal de mission,mission_m01.gd,,Dernier checkpoint passé : le barrage es
 m01,journal de mission,mission_m01.gd,,"Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser."
 m01,journal de mission,mission_m01.gd,,Détour par les chemins de terre : +%d s au compteur.
 m01,journal de mission,mission_m01.gd,,"Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »"
-m01,journal de mission,mission_m01.gd,,Paulo : 
 m01,journal de mission,mission_m01.gd,,Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !
 m01,journal de mission,mission_m01.gd,,Le tracteur tourne dans un champ : la route est libre.
 m01,journal de mission,mission_m01.gd,,Les vaches ont dégagé la route. Bonne continuation !
@@ -55,6 +54,7 @@ m01,journal de mission,mission_m01.gd,,Livré ! %d bouteilles au stand du Comit�
 m01,journal de mission,mission_m01.gd,,"Nid-de-poule : vous passez doucement, rien de cassé."
 m01,journal de mission,mission_m01.gd,,Nid-de-poule à %d km/h : %d bouteille%s de moins !
 m01,journal de mission,mission_m01.gd,,Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.
+m01,journal de mission,mission_m01.gd,,Paulo : 
 m01,journal de mission,mission_m01.gd,,Personne ne dit rien : Ginette prend la parole.
 m01,journal de mission,mission_m01.gd,,Personne ne dit rien : on contourne par les chemins.
 m01,journal de mission,mission_m01.gd,,Pouet pouet !
@@ -91,7 +91,8 @@ m02,journal de mission,mission_m02.gd,,"La Fusée est prête ! Essai routier : p
 m02,journal de mission,mission_m02.gd,,La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.
 m02,journal de mission,mission_m02.gd,,La gendarmerie vous a oublié (recherché : 0).
 m02,journal de mission,mission_m02.gd,,"Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s"
-m02,journal de mission,mission_m02.gd,,"Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)"
+m02,journal de mission,mission_m02.gd,,Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)
+m02,journal de mission,mission_m02.gd,,"Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)"
 m02,journal de mission,mission_m02.gd,,Les moteurs rugissent ! Départ dans 3…
 m02,journal de mission,mission_m02.gd,,PARTEZ !
 m02,journal de mission,mission_m02.gd,,Perdu : Dylan passe en premier. Mais la Fusée a été présentée !
@@ -104,6 +105,7 @@ m02,journal de mission,mission_m02.gd,,TURBO TROP TÔT ! Le moteur a surchauffé
 m02,journal de mission,mission_m02.gd,,"Trop cher : %s coûte %d €, il vous reste %d €."
 m02,journal de mission,mission_m02.gd,,"VICTOIRE ! Vous passez la ligne en %.1f s, Dylan est derrière."
 m02,journal de mission,mission_m02.gd,,Vous avez déjà : %s.
+m02,réplique dans le texte,mission_m02.gd,Le père Bernard,Tu t'approches… mais pas assez.
 m02,réplique dans le texte,mission_m02.gd,Le père Bernard,"Pour ce prix-là, je le garde !"
 m03,carton de cinématique (subtitle),m03_bridge,,Chapitre 4 · Le méchoui de la Saint-Jean
 m03,carton de cinématique (subtitle),m03_intro,,Dimanche · 14 h 00 · lotissement des Pommiers
@@ -322,22 +324,23 @@ m13,carton de cinématique (title),m13_intro,,La nuit des lanternes
 m13,mission (done_text),m13_nuit_des_lanternes.json,,Mission accomplie : La nuit des lanternes.
 m13,mission (failed_text),m13_nuit_des_lanternes.json,,Mission ratée : La nuit des lanternes.
 m13,mission (intro_log),m13_nuit_des_lanternes.json,,La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède.
-m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là.
 m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Elle était déjà tiède. Étrange.
 m13,mission (items/act),m13_nuit_des_lanternes.json,,"Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier »."
-m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Une empreinte de bottes de mémé.
-m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Une trace de graisse de cuisine sur le verre.
+m13,mission (items/act),m13_nuit_des_lanternes.json,,"Lanterne allumée. Une empreinte de bottes de mémé, très loin du village."
+m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici.
 m13,mission (items/act),m13_nuit_des_lanternes.json,,Lanterne allumée. Ça sent le calva. Évidemment.
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de l'église
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de la cave
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de la mairie
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du Comité
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du pressoir
-m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du stand
-m13,mission (summary),m13_nuit_des_lanternes.json,,"Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?"
-m13,mission (text),m13_nuit_des_lanternes.json,,Allumez les six lanternes du village
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne de la haie
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du champ de blé
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du flanc de colline
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du pré
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du sentier
+m13,mission (items/label),m13_nuit_des_lanternes.json,,Lanterne du verger
+m13,mission (points/at/label),m13_nuit_des_lanternes.json,,Sommet de la colline
+m13,mission (summary),m13_nuit_des_lanternes.json,,"Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?"
+m13,mission (text),m13_nuit_des_lanternes.json,,Allumez les six lanternes des champs
 m13,mission (text),m13_nuit_des_lanternes.json,,Feu d'artifice : lancez les fusées au tempo (E)
-m13,mission (text),m13_nuit_des_lanternes.json,,Montez sur la colline du bûcher
+m13,mission (text),m13_nuit_des_lanternes.json,,Montez au sommet de la colline
 m14,carton de cinématique (subtitle),m14_intro,,discrètement
 m14,carton de cinématique (title),m14_intro,,Le tir de slip
 m14,mission (done_text),m14_tir_de_slip.json,,Mission accomplie : Le tir de slip.

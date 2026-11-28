@@ -6,7 +6,7 @@
   "studio": true,
   "shots": [
     {
-      "dur": 5.5,
+      "dur": 5.0,
       "cam": {
         "at": "studio_paulo",
         "off": [
@@ -34,11 +34,11 @@
       "fov": 50,
       "caption": {
         "who": "Paulo",
-        "text": "Radio Pommiers, 98.3, c'est Paulo aux platines ! Nouvelle du jour : le calva de Tonton Gégé est arrivé entier à la foire. Pas une goutte de perdue."
+        "text": "Radio Pommiers, 98.3, c'est Paulo aux platines ! Le calva de Tonton Gégé est arrivé entier à la foire. Pas une goutte de perdue."
       }
     },
     {
-      "dur": 3.5,
+      "dur": 3.0,
       "cam": {
         "at": "studio_platine",
         "off": [
@@ -63,11 +63,6 @@
           0
         ]
       },
-      "fov": 50,
-      "caption": {
-        "who": "Jingle",
-        "text": "♪ « Radio Pommiers… la radio qui a du jus ! »"
-      },
       "look_to": {
         "at": "studio_platine",
         "off": [
@@ -75,24 +70,29 @@
           0.7,
           0
         ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Jingle",
+        "text": "♪ « Radio Pommiers… la radio qui a du jus ! »"
       }
     },
     {
-      "dur": 5.5,
+      "dur": 5.0,
       "cam": {
         "at": "studio_paulo",
         "off": [
-          -1.8,
-          1.5,
-          3.0
+          -1.6,
+          1.7,
+          3.6
         ]
       },
       "cam_to": {
         "at": "studio_paulo",
         "off": [
-          -1.2,
-          1.55,
-          2.4
+          -0.9,
+          1.6,
+          2.8
         ]
       },
       "look": {
@@ -103,14 +103,14 @@
           0
         ]
       },
-      "fov": 48,
+      "fov": 50,
       "caption": {
         "who": "Paulo",
-        "text": "Et samedi soir, ça chauffe sur la place : tuning ! La Fusée de Kévin est en pièces, et Dylan rigole déjà. Moi, je dis : faut pas vendre la jante avant de l'avoir montée."
+        "text": "Samedi soir, tuning sur la place ! La Fusée de Kévin est en pièces et Dylan rigole déjà. Faut pas vendre la jante avant de l'avoir montée."
       }
     },
     {
-      "dur": 4.5,
+      "dur": 4.0,
       "wide": true,
       "cam": {
         "at": "studio_paulo",

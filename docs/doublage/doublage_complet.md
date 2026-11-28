@@ -39,11 +39,12 @@ Il est généré automatiquement par `tools/export_dialogues.py` (ne pas l'édit
 
 | Personnage | Répliques | Voix |
 | --- | ---: | --- |
+| Paulo | 166 | Paulo : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur. |
 | Gégé | 159 | Tonton Gégé : homme âgé (~70 ans), accent normand, exubérant, gouailleur, grand cœur ; parle fort. |
 | Ginette | 92 | Ginette : femme mûre (~60 ans), précise, autoritaire et rieuse, négociatrice ; débit net. |
 | Kévin | 77 | Kévin : jeune homme (~25 ans), nerveux, enthousiaste, un peu maladroit. |
-| Paulo | 76 | Paulo : speaker de Radio Pommiers, voix de radio, nerveux et pétillant, ton d'animateur. |
 | Mémé Odette | 40 | Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme. |
+| Jingle | 30 | voix secondaire, à définir selon le rôle |
 | Dylan | 24 | Dylan : rival, jeune, fanfaron, exubérant, ricaneur. |
 | Josette | 23 | Josette : commerçante, femme mûre, exubérante, bavarde. |
 | Vous | 20 | Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission). |
@@ -160,6 +161,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m01_intro_plan3` | intro | **Ginette** | Le Label, c'est des touristes, des subventions et peut-être un rond-point. Sans lui, c'est la poste qui ferme. Et l'épicerie. |
 | `m01_intro_plan4` | intro | **Gégé** | Six jours pour lui prouver que Frouch est vivant. Épreuve numéro un : vingt-quatre bouteilles de calva au Comité des fêtes. Discrètement. |
 | `m01_intro_plan5` | intro | **Ginette** | Et les gendarmes ont mis un barrage pile sur la route. Évidemment. |
+| `m01_radio_plan1` | radio | **Paulo** | Radio Pommiers, 98.3, c'est Paulo aux platines ! Le calva de Tonton Gégé est arrivé entier à la foire. Pas une goutte de perdue. |
+| `m01_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m01_radio_plan3` | radio | **Paulo** | Samedi soir, tuning sur la place ! La Fusée de Kévin est en pièces et Dylan rigole déjà. Faut pas vendre la jante avant de l'avoir montée. |
+| `m01_radio_plan4` | radio | **Paulo** | Restez sur la fréquence qui sent la pomme. On se retrouve après le disque ! |
 
 #### Dialogues en jeu
 
@@ -233,6 +238,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m02_intro_plan1` | intro | **Paulo** | Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne. |
 | `m02_intro_plan2` | intro | **Kévin** | La Fusée a besoin de jantes, d'un pot et de néons. Beaucoup de néons. |
 | `m02_intro_plan3` | intro | **Gégé** | Chez Dugenou, on trouve de tout. Surtout ce qu'on ne cherchait pas. |
+| `m02_radio_plan1` | radio | **Paulo** | Résultat du tuning : la Fusée de Kévin est officiellement la voiture la plus bruyante du canton. Les vitraux de l'église confirment. |
+| `m02_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m02_radio_plan3` | radio | **Paulo** | Prochain rendez-vous : battle de sono contre le Clos Fleuri. Et là, mes amis, c'est votre serviteur qui pousse les potards. |
+| `m02_radio_plan4` | radio | **Paulo** | Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite ! |
 
 #### Dialogues en jeu
 
@@ -267,7 +276,8 @@ Héros (voix de « Vous ») : **Kévin**
 
 | id | Type | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m02_replique_01` | réplique dans le texte | **Le père Bernard** | Pour ce prix-là, je le garde ! |
+| `m02_replique_01` | réplique dans le texte | **Le père Bernard** | Tu t'approches… mais pas assez. |
+| `m02_replique_02` | réplique dans le texte | **Le père Bernard** | Pour ce prix-là, je le garde ! |
 
 ### M03 — Battle de sono
 
@@ -285,6 +295,10 @@ Héros (voix de « Vous ») : **Paulo**
 | `m03_intro_plan1` | intro | **Paulo** | Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré. |
 | `m03_intro_plan2` | intro | **Kévin** | Les enceintes sont prêtes. Les voisins, un peu moins. |
 | `m03_intro_plan3` | intro | **Ginette** | Ils osent venir avec cette musique ? Dans notre lotissement ? |
+| `m03_radio_plan1` | radio | **Paulo** | Battle de sono gagnée ! Les poules du Clos Fleuri ont applaudi. Bon, elles applaudissent tout, mais ça compte. |
+| `m03_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m03_radio_plan3` | radio | **Paulo** | Ce soir, c'est la Saint-Jean : méchoui pour huit, grand feu, et les chiens du quartier ont déjà réservé leur place. |
+| `m03_radio_plan4` | radio | **Paulo** | Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique ! |
 
 #### Dialogues en jeu
 
@@ -331,6 +345,10 @@ Héros (voix de « Vous ») : **Ginette**
 | `m04_intro_plan1` | intro | **Paulo** | Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré. |
 | `m04_intro_plan2` | intro | **Gégé** | Ça sent déjà bon. Surtout, ne rien laisser brûler. |
 | `m04_intro_plan3` | intro | **Ginette** | Et le bûcher, on l'allume à la fin. À la fin, Gégé. |
+| `m04_radio_plan1` | radio | **Paulo** | Méchoui servi, feu allumé, pas un gigot volé. Les chiens du quartier dorment, le ventre plein de déception. |
+| `m04_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m04_radio_plan3` | radio | **Paulo** | Demain à l'aube, alerte : la barrière de Mémé Odette est restée ouverte. Huit vaches normandes visitent le village. |
+| `m04_radio_plan4` | radio | **Paulo** | Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique ! |
 
 #### Dialogues en jeu
 
@@ -367,6 +385,10 @@ Héros (voix de « Vous ») : **Mémé Odette**
 | `m05_intro_plan1` | intro | **Paulo** | Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit. |
 | `m05_intro_plan2` | intro | **Mémé Odette** | Ma barrière était ouverte ! Elles sont parties prendre l'air. |
 | `m05_intro_plan3` | intro | **Kévin** | Huit vaches, un sifflet et du courage. On y va. |
+| `m05_radio_plan1` | radio | **Paulo** | Les huit vaches sont rentrées avant le laitier. Mémé Odette distribue du fromage. Il sent fort, mais il est bon. |
+| `m05_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m05_radio_plan3` | radio | **Paulo** | Demain, huit heures, ouverture du Panier de Frouch. Six articles, un cabas à roulettes et des clients pressés. Courage. |
+| `m05_radio_plan4` | radio | **Paulo** | La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque ! |
 
 #### Dialogues en jeu
 
@@ -398,6 +420,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m06_intro_plan1` | intro | **Paulo** | Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps. |
 | `m06_intro_plan2` | intro | **Ginette** | Le caddie à deux à l'heure, la liste à rallonge, et la caisse un fermée. Comme d'habitude. |
 | `m06_intro_plan3` | intro | **Gégé** | On ne double pas Mme Hubert. On l'attend, avec le sourire. |
+| `m06_radio_plan1` | radio | **Paulo** | Courses faites, cabas plein, il est presque midi. Au Panier de Frouch, on parle déjà d'une plaque commémorative. |
+| `m06_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m06_radio_plan3` | radio | **Paulo** | Mercredi, fête de la pomme, et le jus maison de Tonton Gégé est… vif. Je n'en dis pas plus. Les toilettes non plus. |
+| `m06_radio_plan4` | radio | **Paulo** | C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon ! |
 
 #### Dialogues en jeu
 
@@ -449,6 +475,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m07_intro_plan2` | intro | **Gégé** | Goûte donc ! Il fermente doucement depuis mars. |
 | `m07_intro_plan3` | intro | **Paulo** | Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus… |
 | `m07_intro_plan4` | intro | **Paulo** | Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance. |
+| `m07_radio_plan1` | radio | **Paulo** | Tonton Gégé a atteint les toilettes à temps. La dignité du village est sauve. Le jus de pomme, lui, reste en observation. |
+| `m07_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m07_radio_plan3` | radio | **Paulo** | Vendredi, le Train des Vacances ramène les Parisiens. Et les oies de Mémé Odette ont préparé un comité d'accueil. |
+| `m07_radio_plan4` | radio | **Paulo** | Restez sur la fréquence qui sent la pomme. On se retrouve après le disque ! |
 
 #### Dialogues en jeu
 
@@ -511,6 +541,10 @@ Héros (voix de « Vous ») : **Mémé Odette**
 | `m08_intro_plan2` | intro | **Mémé Odette** | Mes oies font grève, mon p'tit. Et c'est toi qui les mènes. |
 | `m08_intro_plan3` | intro | **Gégé** | La gare du Pays de Frouch : trois quais imaginaires et un seul vrai. Le train s'y arrête rarement. Aujourd'hui, il n'aura pas le choix. |
 | `m08_intro_plan4` | intro | **Gégé** | Dix-sept heures quarante-deux, au passage à niveau. Pas une minute de retard. |
+| `m08_radio_plan1` | radio | **Paulo** | Les oies ont tenu la gare ! Les Parisiens ont trouvé ça élégant, ils restent. On ne sait pas encore si c'est une bonne nouvelle. |
+| `m08_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m08_radio_plan3` | radio | **Paulo** | Avis de tempête : des Bretons en ciré jaune approchent, armés de beurre salé. Sortez les camemberts. |
+| `m08_radio_plan4` | radio | **Paulo** | Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite ! |
 
 #### Dialogues en jeu
 
@@ -555,6 +589,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m09_launch_plan1` | launch | **Kévin** | Dix sur dix. Tout le monde derrière moi… feu ! _[CLAC !]_ |
 | `m09_launch_plan3` | launch | **Breton** | Mille sabords ! C'est du camembert d'avant-guerre, ça pique les yeux ! _[POUF !]_ |
 | `m09_launch_plan4` | launch | **Paulo** | Les Bretons rentrent chez eux sous la pluie, en toussant jaune. |
+| `m09_radio_plan1` | radio | **Paulo** | Le village a tenu le siège ! Ça sent le camembert jusqu'à la mer, mais Frouch est libre. Kenavo, les amis ! |
+| `m09_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m09_radio_plan3` | radio | **Paulo** | Prochain rendez-vous : la foire aux fromages. La fromagerie est en panne de froid et un espion breton rôde. Ça va couler. |
+| `m09_radio_plan4` | radio | **Paulo** | Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique ! |
 
 #### Dialogues en jeu
 
@@ -591,6 +629,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m10_intro_plan1` | intro | **Gégé** | Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand. |
 | `m10_intro_plan2` | intro | **Le speaker du stade** | La foire aux fromages ouvre dans quatre minutes. Le jury a faim. |
 | `m10_intro_plan3` | intro | **Ginette** | Regarde, là-bas, un ciré jaune. Les Bretons nous ont envoyé un espion. |
+| `m10_radio_plan1` | radio | **Paulo** | Premier prix pour le camembert de Gégé ! Cœur coulant, croûte fleurie. L'espion breton repart avec la recette… de la tartine. |
+| `m10_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m10_radio_plan3` | radio | **Paulo** | Ensuite, course de tracteurs : on gagne à la précision, pas à la vitesse. Dylan, lui, a monté un turbo à purin. |
+| `m10_radio_plan4` | radio | **Paulo** | Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique ! |
 
 #### Dialogues en jeu
 
@@ -624,6 +666,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m11_intro_plan1` | intro | **Dylan** | Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari. |
 | `m11_intro_plan2` | intro | **Gégé** | Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien. |
 | `m11_intro_plan3` | intro | **L'Inspectrice** | Propreté, sourire, et zéro poule écrasée. Je note tout. |
+| `m11_radio_plan1` | radio | **Paulo** | Sans-faute au concours de tracteurs ! Le turbo à purin de Dylan avait un défaut : il sentait trop fort pour gagner. |
+| `m11_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m11_radio_plan3` | radio | **Paulo** | Attention, l'Inspectrice Hautefeuille visite Frouch. L'alambic de Gégé et les oies du café doivent devenir invisibles. |
+| `m11_radio_plan4` | radio | **Paulo** | La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque ! |
 
 #### Dialogues en jeu
 
@@ -655,6 +701,10 @@ Héros (voix de « Vous ») : **Ginette**
 | `m12_intro_plan1` | intro | **L'Inspectrice** | Je viens contrôler les conditions de conservation du calva. Entièrement par hasard. |
 | `m12_intro_plan2` | intro | **Gégé** | Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ? |
 | `m12_intro_plan3` | intro | **Ginette** | Et il y a des oies dans la cuisine du café. Chut. |
+| `m12_radio_plan1` | radio | **Paulo** | Visite terminée : l'Inspectrice trouve tout en ordre. Elle trouve ça suspect, mais en ordre. On prend. |
+| `m12_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m12_radio_plan3` | radio | **Paulo** | Bientôt, la nuit des lanternes : six lanternes à allumer, une colline à grimper et un feu d'artifice en musique. |
+| `m12_radio_plan4` | radio | **Paulo** | C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon ! |
 
 #### Dialogues en jeu
 
@@ -686,6 +736,10 @@ Héros (voix de « Vous ») : **Ginette**
 | `m13_intro_plan1` | intro | **Ginette** | Ce soir, on lâche les lanternes. Doucement. Joliment. Sans Gégé. |
 | `m13_intro_plan2` | intro | **Mémé Odette** | On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant. |
 | `m13_intro_plan3` | intro | **Ginette** | Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement. |
+| `m13_radio_plan1` | radio | **Paulo** | Les lanternes ont brillé sur les champs. Mémé Odette en a allumé une en avance. Une seule : c'est un record de patience. |
+| `m13_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m13_radio_plan3` | radio | **Paulo** | Kermesse ! Kévin a parié qu'il remonterait le slip de cinq personnes sans se faire voir. Je décline toute responsabilité. |
+| `m13_radio_plan4` | radio | **Paulo** | Restez sur la fréquence qui sent la pomme. On se retrouve après le disque ! |
 
 #### Dialogues en jeu
 
@@ -719,6 +773,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m14_intro_plan1` | intro | **Kévin** | Cinq slips, cinq personnes, zéro témoin. Pari tenu. |
 | `m14_intro_plan2` | intro | **Dylan** | Je prends les paris. Mais je ne regarde pas : c'est une affaire entre adultes consentants. |
 | `m14_intro_plan3` | intro | **Ginette** | Et au repas du soir, tout le monde en rira. Ça, c'est la règle de Frouch. |
+| `m14_radio_plan1` | radio | **Paulo** | Cinq slips sur cinq : Kévin gagne son pari. Dylan est impressionné, mais il ne l'avouera jamais à l'antenne. |
+| `m14_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m14_radio_plan3` | radio | **Paulo** | La Cindy sortira avec celui qui a la plus belle voiture. Dylan a un kit complet… pour l'instant. Opération de nuit en vue. |
+| `m14_radio_plan4` | radio | **Paulo** | Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite ! |
 
 #### Dialogues en jeu
 
@@ -761,6 +819,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m15_intro_plan1` | intro | **Kévin** | La Cindy sortira avec celui qui aura la plus belle bagnole. Dylan a déjà monté son kit. |
 | `m15_intro_plan2` | intro | **Gégé** | Je suis en pyjama et j'ai un seau. Je suis prêt. |
 | `m15_intro_plan3` | intro | **Ginette** | Quatre pièces. Un chien. Zéro bruit. On y va. |
+| `m15_radio_plan1` | radio | **Paulo** | Les pièces de Dylan ont changé de garage cette nuit. La Fusée brille. Dylan, lui, cherche qui a bien pu s'en servir. |
+| `m15_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m15_radio_plan3` | radio | **Paulo** | Dylan a compris. Il revient de nuit avec deux copains. Kévin compte sur Marguerite, la vache. Et sur sa remorque. |
+| `m15_radio_plan4` | radio | **Paulo** | Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique ! |
 
 #### Dialogues en jeu
 
@@ -792,6 +854,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m16_intro_plan1` | intro | **Dylan** | Je viens récupérer mes pièces. Avec deux copains et un sac. |
 | `m16_intro_plan2` | intro | **Kévin** | J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue. |
 | `m16_intro_plan3` | intro | **Marguerite** | Meuh. |
+| `m16_radio_plan1` | radio | **Paulo** | Dylan abandonne : ça sentait trop fort pour continuer. Marguerite est élue meilleure artificière du canton. |
+| `m16_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m16_radio_plan3` | radio | **Paulo** | Au stade, l'AS Frouch est menée deux à zéro par le Picogny FC. Tonton Gégé a une idée. Et un fût. |
+| `m16_radio_plan4` | radio | **Paulo** | Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique ! |
 
 #### Dialogues en jeu
 
@@ -825,6 +891,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m17_intro_plan1` | intro | **Le speaker du stade** | Coupe de la commune : l'AS Frouch, menée 2 à 0 à la mi-temps, face au Picogny FC ! |
 | `m17_intro_plan2` | intro | **Tonton Gégé** | La buvette. Un fût, des gobelets et une idée. Ça va se voir. |
 | `m17_intro_plan3` | intro | **Ginette** | Regarde bien les maillots avant de servir. Rouge et noir, uniquement. |
+| `m17_radio_plan1` | radio | **Paulo** | L'AS Frouch renverse le Picogny FC ! Personne ne sait pourquoi. Le fût de la buvette est vide. Pure coïncidence. |
+| `m17_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m17_radio_plan3` | radio | **Paulo** | Le comité des fêtes sort son calendrier de charité pour le toit de l'église. Douze dames, douze poses, un photographe. |
+| `m17_radio_plan4` | radio | **Paulo** | La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque ! |
 | `m17_scene_second_half_plan1` | scene | **Le speaker du stade** | Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente. |
 | `m17_scene_second_half_plan2` | scene | **Paulo** | Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde. |
 | `m17_scene_second_half_plan3` | scene | **Le speaker du stade** | Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées. _[PROUT !]_ |
@@ -871,6 +941,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m18_intro_plan1` | intro | **Josette** | Pour le toit de l'église, on sort un calendrier. Douze dames, douze mois, un maillot à pois chacune. |
 | `m18_intro_plan2` | intro | **Gégé** | Je suis le photographe. J'ai un appareil, un cadre et une mission. |
 | `m18_intro_plan3` | intro | **Mémé Odette** | Dans le plus grand respect de notre dignité. Et de nos maillots. |
+| `m18_radio_plan1` | radio | **Paulo** | Le calendrier Miss Patelin est prêt, le toit de l'église est sauvé. Mémé Odette fait la couverture. Et la timide. |
+| `m18_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m18_radio_plan3` | radio | **Paulo** | Orage sur Frouch : Titine la vache traverse le village en démolissant tout. Il faut ressortir le drapeau rouge. |
+| `m18_radio_plan4` | radio | **Paulo** | C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon ! |
 
 #### Dialogues en jeu
 
@@ -915,6 +989,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m19_intro_plan1` | intro | **Le maire** | Mes chers administrés, Titine est sortie du pré. Elle est énervée. Elle sent l'orage. |
 | `m19_intro_plan2` | intro | **Gégé** | On doit aller chercher le drapeau rouge au café. C'est la tradition : top à la vachette ! |
 | `m19_intro_plan3` | intro | **Ginette** | Et après, on court. Beaucoup. |
+| `m19_radio_plan1` | radio | **Paulo** | Titine est rentrée au pré. Elle a mangé le drapeau. Gégé n'a jamais couru aussi vite. Ni aussi mal. |
+| `m19_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m19_radio_plan3` | radio | **Paulo** | Mystère au lavoir : un soutien-gorge rose sur le fil, et personne pour le réclamer. La Cindy ouvre l'enquête. |
+| `m19_radio_plan4` | radio | **Paulo** | Restez sur la fréquence qui sent la pomme. On se retrouve après le disque ! |
 
 #### Dialogues en jeu
 
@@ -947,6 +1025,10 @@ Héros (voix de « Vous ») : **La Cindy**
 | `m20_intro_plan1` | intro | **La Cindy** | Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire. |
 | `m20_intro_plan2` | intro | **Ginette** | Cindy, ce n'est qu'un soutien-gorge. |
 | `m20_intro_plan3` | intro | **La Cindy** | C'est ce qu'ils veulent nous faire croire. |
+| `m20_radio_plan1` | radio | **Paulo** | Affaire du soutif classée. Le propriétaire restera secret. Je peux juste vous dire qu'il a beaucoup voyagé. |
+| `m20_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m20_radio_plan3` | radio | **Paulo** | Les Bretons reviennent pour la Coupe des régions, avec un Mont-Saint-Michel gonflable et du chouchen plein la soute. |
+| `m20_radio_plan4` | radio | **Paulo** | Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite ! |
 
 #### Dialogues en jeu
 
@@ -988,6 +1070,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m21_intro_plan1` | intro | **Un Breton** | Kenavo, les Normands ! On remplace le calva par du chouchen, c'est vote du public. |
 | `m21_intro_plan2` | intro | **Gégé** | Le public ne va pas être d'accord. Je vais le convaincre. |
 | `m21_intro_plan3` | intro | **Le speaker du stade** | Mesdames et messieurs, la buvette du stade ouvre ses portes. Que le meilleur breuvage gagne. |
+| `m21_radio_plan1` | radio | **Paulo** | Le calva reste la boisson officielle de la saison ! Les Bretons repartent en promettant de revenir. Avec des crêpes. |
+| `m21_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m21_radio_plan3` | radio | **Paulo** | La Cindy a transformé le soutif de l'enquête en fronde géante. Munitions : des pastèques. Cible : devinez qui. |
+| `m21_radio_plan4` | radio | **Paulo** | Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique ! |
 
 #### Dialogues en jeu
 
@@ -1022,6 +1108,10 @@ Héros (voix de « Vous ») : **La Cindy**
 | `m22_intro_plan1` | intro | **La Cindy** | Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose. |
 | `m22_intro_plan2` | intro | **Paulo** | Une fronde géante, des pastèques et une voiture qui frime. Je commente. |
 | `m22_intro_plan3` | intro | **Dylan** | Je fais juste des allers-retours. Pour mon plaisir. |
+| `m22_radio_plan1` | radio | **Paulo** | Pare-brise de Dylan : rose pastèque. La Cindy appelle ça de la balistique de précision. Nous, on appelle ça du sport. |
+| `m22_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m22_radio_plan3` | radio | **Paulo** | Des cars de touristes envahissent l'aire de repos, et la harde de sangliers a décidé de défendre son territoire. |
+| `m22_radio_plan4` | radio | **Paulo** | Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique ! |
 
 #### Dialogues en jeu
 
@@ -1054,6 +1144,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m23_intro_plan1` | intro | **Un Parisien** | Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés. |
 | `m23_intro_plan2` | intro | **Gégé** | Ici, c'est chez les sangliers. Et ils vont le faire savoir. |
 | `m23_intro_plan3` | intro | **Une Parisienne** | Oh, un petit cochon, c'est mignon… il est gros, non ? |
+| `m23_radio_plan1` | radio | **Paulo** | L'aire de repos est libérée. Les sangliers ont gardé le pique-nique. Les cars sont repartis plus vite qu'ils sont venus. |
+| `m23_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m23_radio_plan3` | radio | **Paulo** | Samedi de rush au supermarché : Judith tient la caisse et la sécurité. Deux casquettes, un seul gilet. |
+| `m23_radio_plan4` | radio | **Paulo** | La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque ! |
 
 #### Dialogues en jeu
 
@@ -1085,6 +1179,10 @@ Héros (voix de « Vous ») : **Ginette**
 | `m24_intro_plan1` | intro | **Judith** | Caisse 3, samedi de rush, une casquette de caissière et une de sécurité. |
 | `m24_intro_plan2` | intro | **Paulo** | Une file interminable, un voleur par allée. Judith voit tout. |
 | `m24_intro_plan3` | intro | **Judith** | Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains. |
+| `m24_radio_plan1` | radio | **Paulo** | Caisse 3 fermée, rien volé, tout le monde a ri. Les gendarmes veulent décorer Judith. Elle préfère une prime. |
+| `m24_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m24_radio_plan3` | radio | **Paulo** | Descente de caisses à savon : la rampe du comité, la rue des Fontaines… et l'arrivée dans l'étang. Prévoyez une serviette. |
+| `m24_radio_plan4` | radio | **Paulo** | C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon ! |
 
 #### Dialogues en jeu
 
@@ -1123,6 +1221,10 @@ Héros (voix de « Vous ») : **Kévin**
 | `m25_intro_plan1` | intro | **Josette** | Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains. |
 | `m25_intro_plan2` | intro | **Kévin** | Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt. |
 | `m25_intro_plan3` | intro | **Mémé Odette** | On note la vitesse, le style et l'éclaboussure. |
+| `m25_radio_plan1` | radio | **Paulo** | Savonnette les Bains : dix sur dix pour l'éclaboussure ! Kévin n'a jamais été aussi propre. |
+| `m25_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m25_radio_plan3` | radio | **Paulo** | L'été arrive, et les Parisiens envahissent la plage du lac. Tonton Gégé a son avis sur la question. Et sur leurs serviettes. |
+| `m25_radio_plan4` | radio | **Paulo** | Restez sur la fréquence qui sent la pomme. On se retrouve après le disque ! |
 
 #### Dialogues en jeu
 
@@ -1155,6 +1257,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m26_intro_plan1` | intro | **Gégé** | La plage, c'est comme la cave : ça ne se partage pas. |
 | `m26_intro_plan2` | intro | **Un Parisien** | Chérie, mets de la crème, le soleil est fort. |
 | `m26_intro_plan3` | intro | **Gégé** | Quand ils vont à l'eau, on vide la plage. |
+| `m26_radio_plan1` | radio | **Paulo** | La plage du lac est redevenue calme. Les serviettes ont toutes disparu. Personne ne sait où, et Gégé sifflote. |
+| `m26_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m26_radio_plan3` | radio | **Paulo** | Fête régionale ! Trois cents personnes sur la place, et le DJ officiel, c'est… moi. Les mamies ont déjà des demandes. |
+| `m26_radio_plan4` | radio | **Paulo** | Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite ! |
 
 #### Dialogues en jeu
 
@@ -1186,6 +1292,10 @@ Héros (voix de « Vous ») : **Paulo**
 | `m27_intro_plan1` | intro | **Paulo** | Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire. |
 | `m27_intro_plan2` | intro | **Mémé Odette** | Mets Dalida, mon petit. |
 | `m27_intro_plan3` | intro | **Mémé Josette** | Mon petit-fils veut du rap. Et où sont mes lunettes ? |
+| `m27_radio_plan1` | radio | **Paulo** | Quelle soirée ! Feu d'artifice parfait, les mamies ont dansé, et Mémé Odette trouve que c'était un peu fort. Donc parfait. |
+| `m27_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m27_radio_plan3` | radio | **Paulo** | Alerte quinoa ! Des food-trucks parisiens débarquent place du marché. Et les Bretons viennent nous prêter main-forte. |
+| `m27_radio_plan4` | radio | **Paulo** | Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique ! |
 
 #### Dialogues en jeu
 
@@ -1224,6 +1334,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m28_intro_plan1` | intro | **Un vendeur de quinoa** | Mangez conscient ! Sans gluten, sans calva, sans âme ! |
 | `m28_intro_plan2` | intro | **Un Breton** | Kenavo, l'oppresseur ! Bretons et Normands, même combat ! |
 | `m28_intro_plan3` | intro | **Gégé** | On les convertit à la galette. Avec le sourire. |
+| `m28_radio_plan1` | radio | **Paulo** | Le quinoa a battu en retraite. Un vendeur a goûté la galette et change de métier. Merci les Bretons, kenavo ! |
+| `m28_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… la radio qui a du jus ! » |
+| `m28_radio_plan3` | radio | **Paulo** | L'Inspectrice contrôle la distillerie à l'aube. Le vieux fût de 1987 de Gégé doit déménager. Discrètement. |
+| `m28_radio_plan4` | radio | **Paulo** | Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique ! |
 
 #### Dialogues en jeu
 
@@ -1256,6 +1370,10 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m29_intro_plan1` | intro | **Gégé** | Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité. |
 | `m29_intro_plan2` | intro | **Ginette** | Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle. |
 | `m29_intro_plan3` | intro | **Paulo** | Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade. |
+| `m29_radio_plan1` | radio | **Paulo** | Rien dans la distillerie, rien dans la carrière. Le fût de 1987 vieillit tranquille. Trente-sept ans de patience. |
+| `m29_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
+| `m29_radio_plan3` | radio | **Paulo** | Dernière nouvelle : le maire veut bâtir une usine de fringues sur le pré de Mémé Odette. Les oies ont un plan. |
+| `m29_radio_plan4` | radio | **Paulo** | La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque ! |
 
 #### Dialogues en jeu
 
@@ -1295,6 +1413,10 @@ Héros (voix de « Vous ») : **Mémé Odette**
 | `m30_intro_plan1` | intro | **Mémé Odette** | Mes petites ! Le nouveau maire inaugure demain une usine de fripes à deux euros, sur mon pré. C'est la guerre. |
 | `m30_intro_plan2` | intro | **Le maire** | Chers administrés ! Une usine, c'est des emplois, des vêtements qui durent une semaine et un parking ! |
 | `m30_intro_plan3` | intro | **Ginette** | D'abord, le camembert. Ça donne du caractère. Et du volume. |
+| `m30_radio_plan1` | radio | **Paulo** | Le pré de Mémé Odette est sauvé ! L'usine a fondu sous les fientes. Le maire hésite entre démissionner et goûter. |
+| `m30_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers… même les vaches nous écoutent ! » |
+| `m30_radio_plan3` | radio | **Paulo** | Voilà, Frouch, c'était la dernière de la saison. Merci d'avoir écouté Radio Pommiers. Gardez le calva au frais. |
+| `m30_radio_plan4` | radio | **Paulo** | Bonne nuit, Frouch. Ici Paulo, je rends l'antenne. Et je garde les disques. |
 
 #### Dialogues en jeu
 
@@ -1363,7 +1485,6 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser.
 - _journal de mission_ : Détour par les chemins de terre : +%d s au compteur.
 - _journal de mission_ : Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »
-- _journal de mission_ : Paulo : 
 - _journal de mission_ : Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !
 - _journal de mission_ : Le tracteur tourne dans un champ : la route est libre.
 - _journal de mission_ : Les vaches ont dégagé la route. Bonne continuation !
@@ -1371,6 +1492,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : Nid-de-poule : vous passez doucement, rien de cassé.
 - _journal de mission_ : Nid-de-poule à %d km/h : %d bouteille%s de moins !
 - _journal de mission_ : Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.
+- _journal de mission_ : Paulo : 
 - _journal de mission_ : Personne ne dit rien : Ginette prend la parole.
 - _journal de mission_ : Personne ne dit rien : on contourne par les chemins.
 - _journal de mission_ : Pouet pouet !
@@ -1409,7 +1531,8 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.
 - _journal de mission_ : La gendarmerie vous a oublié (recherché : 0).
 - _journal de mission_ : Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s
-- _journal de mission_ : Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)
+- _journal de mission_ : Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)
+- _journal de mission_ : Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)
 - _journal de mission_ : Les moteurs rugissent ! Départ dans 3…
 - _journal de mission_ : PARTEZ !
 - _journal de mission_ : Perdu : Dylan passe en premier. Mais la Fusée a été présentée !
@@ -1664,22 +1787,23 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _mission (done_text)_ : Mission accomplie : La nuit des lanternes.
 - _mission (failed_text)_ : Mission ratée : La nuit des lanternes.
 - _mission (intro_log)_ : La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède.
-- _mission (items/act)_ : Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.
+- _mission (items/act)_ : Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là.
 - _mission (items/act)_ : Lanterne allumée. Elle était déjà tiède. Étrange.
 - _mission (items/act)_ : Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier ».
-- _mission (items/act)_ : Lanterne allumée. Une empreinte de bottes de mémé.
-- _mission (items/act)_ : Lanterne allumée. Une trace de graisse de cuisine sur le verre.
+- _mission (items/act)_ : Lanterne allumée. Une empreinte de bottes de mémé, très loin du village.
+- _mission (items/act)_ : Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici.
 - _mission (items/act)_ : Lanterne allumée. Ça sent le calva. Évidemment.
-- _mission (items/label)_ : Lanterne de l'église
-- _mission (items/label)_ : Lanterne de la cave
-- _mission (items/label)_ : Lanterne de la mairie
-- _mission (items/label)_ : Lanterne du Comité
-- _mission (items/label)_ : Lanterne du pressoir
-- _mission (items/label)_ : Lanterne du stand
-- _mission (summary)_ : Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?
-- _mission (text)_ : Allumez les six lanternes du village
+- _mission (items/label)_ : Lanterne de la haie
+- _mission (items/label)_ : Lanterne du champ de blé
+- _mission (items/label)_ : Lanterne du flanc de colline
+- _mission (items/label)_ : Lanterne du pré
+- _mission (items/label)_ : Lanterne du sentier
+- _mission (items/label)_ : Lanterne du verger
+- _mission (points/at/label)_ : Sommet de la colline
+- _mission (summary)_ : Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?
+- _mission (text)_ : Allumez les six lanternes des champs
 - _mission (text)_ : Feu d'artifice : lancez les fusées au tempo (E)
-- _mission (text)_ : Montez sur la colline du bûcher
+- _mission (text)_ : Montez au sommet de la colline
 
 ### M14 — Le tir de slip
 

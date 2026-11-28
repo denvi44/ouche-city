@@ -27,9 +27,9 @@ var _fade: ColorRect
 var _who: Label
 var _text: Label
 var _title: Label
-var _card: Control               # carton plein écran (logo de mission, « mission terminée / ratée », « À suivre », jingle radio), sur un plan sans légende
-var _card_shot := -1             # plan du carton (-1 : aucun)
-var _card_logos: Array = []      # TextureRect du carton (logo principal, puis logo de la mission suivante pour « À suivre »)
+var _cards := {}                 # plan -> carton plein écran (logo de mission, « mission terminée / ratée », jingle radio, « À suivre »), sur un plan sans légende
+var _card_logos := {}            # plan -> TextureRect du carton (logo principal, puis titre de la mission suivante pour « À suivre »)
+var _card_paths := {}            # plan -> chemins des logos (venant de plan_cards)
 var _studio: Node3D              # décor du studio de Radio Pommiers (scènes « studio »)
 var _dial: Control               # cadran FM des scènes radio
 var _sub: Label
@@ -185,7 +185,7 @@ static func total_duration(d: Dictionary) -> float:
 func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	var plan := plan_cards(definition)
 	def = plan.def
-	_card_shot = int(plan.card)
+	_card_paths = plan.cards
 	anchors = anchor_map
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -263,9 +263,9 @@ func _build_ui() -> void:
 	_sub.text = str(def.get("subtitle", ""))
 	_title.modulate.a = 0.0
 	_sub.modulate.a = 0.0
-	var logos := card_logos(def)
-	if _card_shot >= 0 and not logos.is_empty():
-		_build_card(logos)
+	for idx in _card_paths:
+		_build_card(int(idx), _card_paths[idx])
+	if not _cards.is_empty():
 		_title.visible = false
 		_sub.visible = false
 	if bool(def.get("studio", false)):
@@ -474,71 +474,96 @@ func _process(delta: float) -> void:
 			_next_shot()
 	# Fondus d'ouverture et de fermeture, bandes, carton de titre (premier plan).
 	_fade.color.a = clampf(1.0 - _t / FADE, 0.0, 1.0) if _t < FADE else clampf((_t - (_total - FADE)) / FADE, 0.0, 1.0)
-	if _shot == 0 and _card == null:
+	if _shot == 0 and _cards.is_empty():
 		var a := clampf((_shot_t - 0.5) / 0.8, 0.0, 1.0) * clampf((3.6 - _shot_t) / 0.8, 0.0, 1.0)
 		_title.modulate.a = a
 		_sub.modulate.a = a
 	else:
 		_title.modulate.a = 0.0
 		_sub.modulate.a = 0.0
-	if _card:
-		if _shot == _card_shot and _shot < shots.size():
+	for idx in _cards:
+		var card: Control = _cards[idx]
+		if _shot == idx and _shot < shots.size():
 			var dur := float(shots[_shot].dur) * _pace
-			_card.modulate.a = card_alpha(_shot_t, dur)
-			for i in _card_logos.size():
-				var tr: TextureRect = _card_logos[i]
-				tr.scale = Vector2.ONE * card_scale(_shot_t - 0.25 * i)          # arrivée en « tampon » : un peu trop grand, puis se pose ; le second logo suit
+			card.modulate.a = card_alpha(_shot_t, dur)
+			var logos: Array = _card_logos[idx]
+			for i in logos.size():
+				(logos[i] as TextureRect).scale = Vector2.ONE * card_scale(_shot_t - 0.25 * i)   # arrivée en « tampon » : un peu trop grand, puis se pose ; le second logo suit
 		else:
-			_card.modulate.a = 0.0
+			card.modulate.a = 0.0
 	_text.modulate.a = clampf(_shot_t / 0.4, 0.0, 1.0)
 
 
-## Cartons : un plan sans légende ajouté à la scène, où un logo plein écran se pose sur l'image assombrie. Introduction : le titre de la mission,
-## en ouverture ; réussite / échec : « mission terminée / ratée », en ouverture ; scène radio : le jingle de Radio Pommiers, en ouverture ;
-## liaison (bridge) : « À suivre » puis le titre de la mission suivante, en clôture. Renvoie {"def": scène avec le plan carton, "card": indice ou -1}.
+## Cartons : un plan sans légende ajouté à la scène, où un logo plein écran se pose sur l'image assombrie. En ouverture : le titre de la mission
+## (intro), « mission terminée / ratée » (done / failed), le jingle de Radio Pommiers (radio). En clôture de la dernière scène qui suit une
+## réussite (épilogue s'il y en a un, sinon liaison, sinon flash radio) : « À suivre » puis le titre de la mission suivante.
+## Renvoie {"def": scène avec les plans cartons, "cards": {indice du plan: [chemins des logos]}}.
 const CARD_DUR := 3.4
+const UI := "res://assets/ui/"
 
-static func card_logos(d: Dictionary) -> Array:
+static func opening_logo(d: Dictionary) -> String:
 	var m := str(d.get("mission", ""))
-	var paths: Array = []
 	match str(d.get("when", "")):
 		"intro":
-			paths = ["res://assets/ui/missions/%s_titre.png" % m]
+			return UI + "missions/%s_titre.png" % m
 		"done":
-			paths = ["res://assets/ui/missions/mission_terminee.png"]
+			return UI + "missions/mission_terminee.png"
 		"failed":
-			paths = ["res://assets/ui/missions/mission_ratee.png"]
+			return UI + "missions/mission_ratee.png"
 		"radio":
-			paths = ["res://assets/ui/radio_pommiers.png"]
-		"bridge":
-			paths = ["res://assets/ui/missions/a_suivre.png", "res://assets/ui/missions/%s_titre.png" % str(d.get("next", next_mission(m)))]
-	return paths.filter(func(p): return ResourceLoader.exists(p))
+			return UI + "radio_pommiers.png"
+	return ""
 
 
 static func next_mission(m: String) -> String:
 	return "m%02d" % (int(m.substr(1)) + 1) if m.length() == 3 else ""
 
 
+## Dernière scène jouée après la réussite de la mission `m` : celle qui porte le carton « À suivre ».
+static func last_after_done(m: String) -> String:
+	for w in ["epilogue", "bridge", "radio"]:
+		if FileAccess.file_exists(DIR + "%s_%s.json" % [m, w]):
+			return w
+	return ""
+
+
+static func closing_logos(d: Dictionary) -> Array:
+	var m := str(d.get("mission", ""))
+	var when := str(d.get("when", ""))
+	if not when in ["epilogue", "bridge", "radio"] or last_after_done(m) != when:
+		return []
+	var nxt := UI + "missions/%s_titre.png" % str(d.get("next", next_mission(m)))
+	if not ResourceLoader.exists(nxt) or not ResourceLoader.exists(UI + "missions/a_suivre.png"):
+		return []
+	return [UI + "missions/a_suivre.png", nxt]
+
+
 static func plan_cards(d: Dictionary) -> Dictionary:
 	var shots: Array = d.get("shots", [])
-	var when := str(d.get("when", ""))
-	if shots.is_empty() or not when in ["intro", "done", "failed", "radio", "bridge"] or not ResourceLoader.exists(card_logos(d)[0] if not card_logos(d).is_empty() else ""):
-		return {"def": d, "card": -1}
+	if shots.is_empty():
+		return {"def": d, "cards": {}}
+	var open := opening_logo(d)
+	var close := closing_logos(d)
+	if not ResourceLoader.exists(open):
+		open = ""
+	if open == "" and close.is_empty():
+		return {"def": d, "cards": {}}
 	var out := d.duplicate(true)
 	var all: Array = out.shots
-	if when == "bridge":                    # en clôture : la caméra reste sur la fin du dernier plan
+	var cards := {}
+	if open != "":
+		var first: Dictionary = all[0]
+		var card := {"dur": CARD_DUR, "cam": first.cam, "look": first.look, "fov": float(first.get("fov", 55.0)), "card": true}
+		for k in ["cam_to", "look_to"]:
+			if first.has(k):
+				card[k] = first[k]
+		all.insert(0, card)
+		cards[0] = [open]
+	if not close.is_empty():                # en clôture : la caméra reste sur la fin du dernier plan
 		var last: Dictionary = all[all.size() - 1]
-		var cam: Dictionary = last.get("cam_to", last.cam)
-		var look: Dictionary = last.get("look_to", last.look)
-		all.append({"dur": CARD_DUR + 0.6, "cam": cam, "look": look, "fov": float(last.get("fov", 55.0)), "card": true})
-		return {"def": out, "card": all.size() - 1}
-	var first: Dictionary = all[0]
-	var card := {"dur": CARD_DUR, "cam": first.cam, "look": first.look, "fov": float(first.get("fov", 55.0)), "card": true}
-	for k in ["cam_to", "look_to"]:
-		if first.has(k):
-			card[k] = first[k]
-	all.insert(0, card)
-	return {"def": out, "card": 0}
+		all.append({"dur": CARD_DUR + 0.6, "cam": last.get("cam_to", last.cam), "look": last.get("look_to", last.look), "fov": float(last.get("fov", 55.0)), "card": true})
+		cards[all.size() - 1] = close
+	return {"def": out, "cards": cards}
 
 
 ## Opacité du carton pendant son plan : arrivée rapide, tenue, sortie en fondu.
@@ -554,28 +579,30 @@ static func card_scale(t: float) -> float:
 	return 1.0 + 0.18 * (1.0 - k) * cos(k * PI * 1.5)
 
 
-func _build_card(paths: Array) -> void:
-	_card = Control.new()
-	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.modulate.a = 0.0
-	add_child(_card)
+func _build_card(idx: int, paths: Array) -> void:
+	var card := Control.new()
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.modulate.a = 0.0
+	add_child(card)
+	_cards[idx] = card
+	_card_logos[idx] = []
 	var dim := ColorRect.new()
 	dim.color = Color(0.04, 0.02, 0.06, 0.55)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_child(dim)
+	card.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_child(center)
+	card.add_child(center)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 18)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(box)
 	var m := str(def.get("mission", ""))
-	if str(def.get("when", "")) == "intro" and m.length() == 3:
+	if idx == 0 and str(def.get("when", "")) == "intro" and m.length() == 3:
 		var num := _label(box, 34, Color(1.0, 0.85, 0.4))
 		num.text = "MISSION %d" % int(m.substr(1))
 	for i in paths.size():
@@ -590,7 +617,7 @@ func _build_card(paths: Array) -> void:
 		tr.custom_minimum_size = Vector2(h * tex.get_width() / tex.get_height(), h)
 		tr.pivot_offset = tr.custom_minimum_size * 0.5
 		box.add_child(tr)
-		_card_logos.append(tr)
+		(_card_logos[idx] as Array).append(tr)
 
 
 ## Cadran de poste à lampes dans la bande du haut (scènes radio) : l'aiguille rouge balaie la bande FM et se cale sur 98.3,

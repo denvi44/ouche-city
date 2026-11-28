@@ -19,183 +19,208 @@ M01-04,m01,28.9,m01_done_plan2,Paulo,"Et sur Radio Pommiers : merci Gégé. Enfi
 M01-04,m01,28.9,m01_failed_plan1,Gégé,Ben… on dira que c'était pour la science.
 M01-04,m01,28.9,m01_intro_plan1,Paulo,"Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme."
 M01-04,m01,28.9,m01_intro_plan2,Inspectrice Hautefeuille,"À Frouch : je viendrai vendredi, par le train de 17 h 42, juger si votre village mérite le Label « Village Enchanté ». Surprenez-moi."
-M01-05,m01,28.5,m01_intro_plan3,Ginette,"Le Label, c'est des touristes, des subventions et peut-être un rond-point. Sans lui, c'est la poste qui ferme. Et l'épicerie."
-M01-05,m01,28.5,m01_intro_plan4,Gégé,Six jours pour lui prouver que Frouch est vivant. Épreuve numéro un : vingt-quatre bouteilles de calva au Comité des fêtes. Discrètement.
-M01-05,m01,28.5,m01_intro_plan5,Ginette,Et les gendarmes ont mis un barrage pile sur la route. Évidemment.
-M01-05,m01,28.5,m01_intro_01,Gégé,"Mon p'tit, vingt-quatre bouteilles de calva de dix-huit ans d'âge, et la foire ouvre à six heures !"
-M01-06,m01,21.6,m01_intro_02,Ginette,"Et pas une de cassée, hein ! Ma cousine Odette l'a dit : « le calva, ça se transporte comme un nouveau-né. »"
-M01-06,m01,21.6,m01_intro_03,Kévin,Moi je fais diversion si les gendarmes s'en mêlent. J'ai un fanion.
-M01-06,m01,21.6,m01_intro_04,Gégé,Un fanion ? Mais qu'est-ce que tu veux faire avec un fanion ?
-M01-06,m01,21.6,m01_intro_05,Kévin,Je ne sais pas encore. Mais il est très grand.
-M01-07,m01,23.5,m01_crates_01,Gégé,"Les caisses sont dans la cave, la grange, le poulailler et… oui, le fumier. Ne me regarde pas comme ça."
-M01-07,m01,23.5,m01_crates_02,Paulo,"Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet."
-M01-07,m01,23.5,m01_road_01,Gégé,"Doucement dans les nids-de-poule, mon gars. Un cahot, et c'est une bouteille qui se meurt."
-M01-07,m01,23.5,m01_road_02,Ginette,Il roule comme ma belle-mère en solex !
-M01-08,m01,29.0,m01_checkpoint_01,Ginette,Un barrage ! De l'avenue du Bosc-Tenney ! On est cuits.
-M01-08,m01,29.0,m01_checkpoint_02,Kévin,Ou alors on fait diversion. Je sors mon fanion.
-M01-08,m01,29.0,m01_checkpoint_03,Gégé,Surtout pas le fanion.
-M01-08,m01,29.0,m01_fair_01,Gégé,"Voilà la foire ! Plus que le stand du Comité, et qu'on ne nous voie pas."
-M01-08,m01,29.0,m01_done_01,Gégé,"Alors, ça c'est de la livraison ! Le Comité des fêtes va nous porter en triomphe. !"
-M01-08,m01,29.0,m01_done_02,Ginette,"Du calme, Gégé, c'est le calva qui parle."
-M01-08,m01,29.0,m01_failed_01,Gégé,Ben… on dira que c'était pour la science.
-M01-09,m01,26.3,m01_pothole_hit_01,Gégé,Aïe ! Une bouteille de moins. Ça fait mal comme une dent. !
-M01-09,m01,26.3,m01_pothole_hit_02,Ginette,"Ralentis, mon garçon !"
-M01-09,m01,26.3,m01_tractor_01,Gégé,"Un tracteur. À cette vitesse-là, on est à la foire pour la Toussaint."
-M01-09,m01,26.3,m01_tractor_02,Kévin,On le double ?
-M01-09,m01,26.3,m01_tractor_03,Gégé,"Avec un chargement fragile ? Patience, mon gars, patience."
-M01-09,m01,26.3,m01_cows_01,Ginette,"Des vaches ! Normandes, en plus. Elles ont le droit de passer, c'est leur route. !"
-M01-09,m01,26.3,m01_cows_02,Kévin,Je klaxonne ?
-M01-09,m01,26.3,m01_horn_01,Kévin,"Pouet pouet ! Ça marche, elles filent !"
-M01-10,m01,25.9,m01_bluff_ok_01,Ginette,"Bonjour, monsieur l'agent ! C'est pour la bonne cause !"
-M01-10,m01,25.9,m01_bluff_ok_02,Gendarme,"Allez, circulez, et bonne foire à tous."
-M01-10,m01,25.9,m01_bluff_fail_01,Gendarme,"Je goûte pour vérifier. Pour la science, vous comprenez. GLOU"
-M01-10,m01,25.9,m01_bluff_fail_02,Gégé,Mon calva…
-M01-10,m01,25.9,m01_diversion_01,Kévin,"AU FEU ! AU FEU ! Je ne sais pas où, mais au feu ! !"
-M01-10,m01,25.9,m01_diversion_02,Gendarme,Où ça ?! Où ça ?!
-M01-10,m01,25.9,m01_bottles_broken_01,Gégé,Ça sent le calva jusqu'à Lisieux. !
-M01-10,m01,25.9,m01_crate_pickup_01,Gégé,"Ça pèse comme un nouveau-né, mais ça se transporte mieux."
-M01-11,m01,28.9,m01_guide_01,Gégé,"Suis la balise, mon p'tit : on y va ensemble, mais c'est toi qui portes !"
-M01-11,m01,28.9,m01_radio_01,Paulo,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
-M01-11,m01,28.9,m01_radio_02,Paulo,"Dernier checkpoint ! Le barrage est devant vous, doucement."
-M01-11,m01,28.9,m01_radio_03,Paulo,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
-M01-11,m01,28.9,m01_radio_04,Paulo,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
-M01-12,m01,27.0,m01_radio_05,Paulo,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
-M01-12,m01,27.0,m01_radio_06,Paulo,Plus que trois minutes avant la fin de la foire !
-M01-12,m01,27.0,m01_radio_07,Paulo,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
-M01-12,m01,27.0,m01_radio_08,Paulo,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
-M01-12,m01,27.0,m01_radio_09,Paulo,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
-M01-13,m01,3.9,m01_replique_01,Ginette,"Bonjour mon p'tit gars, c'est pour la bonne cause !"
+M01-05,m01,21.6,m01_intro_plan3,Ginette,"Le Label, c'est des touristes, des subventions et peut-être un rond-point. Sans lui, c'est la poste qui ferme. Et l'épicerie."
+M01-05,m01,21.6,m01_intro_plan4,Gégé,Six jours pour lui prouver que Frouch est vivant. Épreuve numéro un : vingt-quatre bouteilles de calva au Comité des fêtes. Discrètement.
+M01-05,m01,21.6,m01_intro_plan5,Ginette,Et les gendarmes ont mis un barrage pile sur la route. Évidemment.
+M01-06,m01,29.3,m01_radio_plan1,Paulo,"Radio Pommiers, 98.3, c'est Paulo aux platines ! Le calva de Tonton Gégé est arrivé entier à la foire. Pas une goutte de perdue."
+M01-06,m01,29.3,m01_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M01-06,m01,29.3,m01_radio_plan3,Paulo,"Samedi soir, tuning sur la place ! La Fusée de Kévin est en pièces et Dylan rigole déjà. Faut pas vendre la jante avant de l'avoir montée."
+M01-06,m01,29.3,m01_radio_plan4,Paulo,Restez sur la fréquence qui sent la pomme. On se retrouve après le disque !
+M01-07,m01,28.5,m01_intro_01,Gégé,"Mon p'tit, vingt-quatre bouteilles de calva de dix-huit ans d'âge, et la foire ouvre à six heures !"
+M01-07,m01,28.5,m01_intro_02,Ginette,"Et pas une de cassée, hein ! Ma cousine Odette l'a dit : « le calva, ça se transporte comme un nouveau-né. »"
+M01-07,m01,28.5,m01_intro_03,Kévin,Moi je fais diversion si les gendarmes s'en mêlent. J'ai un fanion.
+M01-07,m01,28.5,m01_intro_04,Gégé,Un fanion ? Mais qu'est-ce que tu veux faire avec un fanion ?
+M01-07,m01,28.5,m01_intro_05,Kévin,Je ne sais pas encore. Mais il est très grand.
+M01-08,m01,23.5,m01_crates_01,Gégé,"Les caisses sont dans la cave, la grange, le poulailler et… oui, le fumier. Ne me regarde pas comme ça."
+M01-08,m01,23.5,m01_crates_02,Paulo,"Ici Radio Pommiers, il est dix-sept heures. Le fumier, c'est très bon pour le bouquet."
+M01-08,m01,23.5,m01_road_01,Gégé,"Doucement dans les nids-de-poule, mon gars. Un cahot, et c'est une bouteille qui se meurt."
+M01-08,m01,23.5,m01_road_02,Ginette,Il roule comme ma belle-mère en solex !
+M01-09,m01,29.0,m01_checkpoint_01,Ginette,Un barrage ! De l'avenue du Bosc-Tenney ! On est cuits.
+M01-09,m01,29.0,m01_checkpoint_02,Kévin,Ou alors on fait diversion. Je sors mon fanion.
+M01-09,m01,29.0,m01_checkpoint_03,Gégé,Surtout pas le fanion.
+M01-09,m01,29.0,m01_fair_01,Gégé,"Voilà la foire ! Plus que le stand du Comité, et qu'on ne nous voie pas."
+M01-09,m01,29.0,m01_done_01,Gégé,"Alors, ça c'est de la livraison ! Le Comité des fêtes va nous porter en triomphe. !"
+M01-09,m01,29.0,m01_done_02,Ginette,"Du calme, Gégé, c'est le calva qui parle."
+M01-09,m01,29.0,m01_failed_01,Gégé,Ben… on dira que c'était pour la science.
+M01-10,m01,26.3,m01_pothole_hit_01,Gégé,Aïe ! Une bouteille de moins. Ça fait mal comme une dent. !
+M01-10,m01,26.3,m01_pothole_hit_02,Ginette,"Ralentis, mon garçon !"
+M01-10,m01,26.3,m01_tractor_01,Gégé,"Un tracteur. À cette vitesse-là, on est à la foire pour la Toussaint."
+M01-10,m01,26.3,m01_tractor_02,Kévin,On le double ?
+M01-10,m01,26.3,m01_tractor_03,Gégé,"Avec un chargement fragile ? Patience, mon gars, patience."
+M01-10,m01,26.3,m01_cows_01,Ginette,"Des vaches ! Normandes, en plus. Elles ont le droit de passer, c'est leur route. !"
+M01-10,m01,26.3,m01_cows_02,Kévin,Je klaxonne ?
+M01-10,m01,26.3,m01_horn_01,Kévin,"Pouet pouet ! Ça marche, elles filent !"
+M01-11,m01,25.9,m01_bluff_ok_01,Ginette,"Bonjour, monsieur l'agent ! C'est pour la bonne cause !"
+M01-11,m01,25.9,m01_bluff_ok_02,Gendarme,"Allez, circulez, et bonne foire à tous."
+M01-11,m01,25.9,m01_bluff_fail_01,Gendarme,"Je goûte pour vérifier. Pour la science, vous comprenez. GLOU"
+M01-11,m01,25.9,m01_bluff_fail_02,Gégé,Mon calva…
+M01-11,m01,25.9,m01_diversion_01,Kévin,"AU FEU ! AU FEU ! Je ne sais pas où, mais au feu ! !"
+M01-11,m01,25.9,m01_diversion_02,Gendarme,Où ça ?! Où ça ?!
+M01-11,m01,25.9,m01_bottles_broken_01,Gégé,Ça sent le calva jusqu'à Lisieux. !
+M01-11,m01,25.9,m01_crate_pickup_01,Gégé,"Ça pèse comme un nouveau-né, mais ça se transporte mieux."
+M01-12,m01,28.9,m01_guide_01,Gégé,"Suis la balise, mon p'tit : on y va ensemble, mais c'est toi qui portes !"
+M01-12,m01,28.9,m01_radio_01,Paulo,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
+M01-12,m01,28.9,m01_radio_02,Paulo,"Dernier checkpoint ! Le barrage est devant vous, doucement."
+M01-12,m01,28.9,m01_radio_03,Paulo,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
+M01-12,m01,28.9,m01_radio_04,Paulo,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
+M01-13,m01,27.0,m01_radio_05,Paulo,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
+M01-13,m01,27.0,m01_radio_06,Paulo,Plus que trois minutes avant la fin de la foire !
+M01-13,m01,27.0,m01_radio_07,Paulo,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
+M01-13,m01,27.0,m01_radio_08,Paulo,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
+M01-13,m01,27.0,m01_radio_09,Paulo,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
+M01-14,m01,3.9,m01_replique_01,Ginette,"Bonjour mon p'tit gars, c'est pour la bonne cause !"
 M02-01,m02,24.7,m02_bridge_plan1,Dylan,"Bravo, vous avez gagné la course. Ça arrive. Mais demain, le Clos Fleuri vous coupe le son. On verra qui fait danser l'inspectrice."
 M02-01,m02,24.7,m02_bridge_plan2,Ginette,"Le Clos Fleuri a loué un camion de baffles. Chez nous, on a une rallonge de vingt mètres et mon tablier de combat."
 M02-01,m02,24.7,m02_bridge_plan3,Kévin,Et le caisson de la Fusée. Il fait vibrer les verres. Surtout ceux des gendarmes.
-M02-02,m02,26.6,m02_done_plan1,Paulo,Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
-M02-02,m02,26.6,m02_done_plan2,Kévin,"Dylan a promis sa revanche. Dimanche, après la messe."
-M02-02,m02,26.6,m02_failed_plan1,Paulo,La Fusée cale au feu vert. Dylan applaudit poliment.
-M02-02,m02,26.6,m02_intro_plan1,Paulo,"Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne."
-M02-02,m02,26.6,m02_intro_plan2,Kévin,"La Fusée a besoin de jantes, d'un pot et de néons. Beaucoup de néons."
-M02-03,m02,24.3,m02_intro_plan3,Gégé,"Chez Dugenou, on trouve de tout. Surtout ce qu'on ne cherchait pas."
-M02-03,m02,24.3,m02_intro_01,Kévin,"La Fusée, c'est ma bête, mais là elle est pas prête pour le samedi soir."
-M02-03,m02,24.3,m02_intro_02,Gégé,"Dylan t'a défié ? Dylan, le fils du garagiste, avec sa Sapristi GT ?"
-M02-03,m02,24.3,m02_intro_03,Kévin,"Quatre cents mètres. À vingt et une heures sur la piste. Il me faut des jantes, un pot, des néons…"
-M02-04,m02,26.2,m02_intro_04,Ginette,"Et du bon goût, surtout. Je te marchande ça en deux coups de cuillère à pot."
-M02-04,m02,26.2,m02_parts_01,Ginette,"La casse Dugenou, le père Bernard, le magasin Auto Bling. Et la cour de Dylan, mais ça, c'est entre nous."
-M02-04,m02,26.2,m02_assembly_01,Kévin,"Pas de panique, j'ai le cric. Et un bout de ficelle, au cas où. !"
-M02-04,m02,26.2,m02_test_drive_01,Kévin,"Doucement devant le radar, c'est un coin à retraités. Soixante, pas un de plus !"
-M02-05,m02,28.6,m02_drag_01,Dylan,"Alors, Kévin, ta tondeuse démarre ? !"
-M02-05,m02,28.6,m02_drag_02,Kévin,"Elle ronronne, Dylan. Elle ronronne."
-M02-05,m02,28.6,m02_done_win_01,Kévin,On a gagné ! On a gagné contre Dylan ! !
-M02-05,m02,28.6,m02_done_win_02,Gégé,Quel bel engin. Et dire que c'était une tondeuse.
-M02-05,m02,28.6,m02_done_lose_01,Dylan,"Retourne à la ferme, Kévin !"
-M02-05,m02,28.6,m02_done_lose_02,Kévin,"La prochaine fois, c'est moi qui ris."
-M02-05,m02,28.6,m02_failed_01,Kévin,"Vingt et une heures, et la Fusée dort au garage. Ça m'apprendra à fouiller dans les casses."
-M02-05,m02,28.6,m02_haggle_ok_01,Ginette,"Tope là, père Bernard ! Et un pot pour la route ! !"
-M02-06,m02,29.7,m02_haggle_no_01,Père Bernard,"Pour ce prix-là, je le garde, mon pot."
-M02-06,m02,29.7,m02_steal_01,Kévin,"Les néons de Dylan ! Ils vont lui manquer, hein."
-M02-06,m02,29.7,m02_steal_02,Ginette,"Kévin, on ne vole pas, on emprunte."
-M02-06,m02,29.7,m02_casse_bingo_01,Kévin,"Des jantes quasi neuves ! Personne dans la casse, personne ne saura. !"
-M02-06,m02,29.7,m02_assembly_fail_01,Kévin,Elle est de travers. Un peu. Elle a un petit côté artisanal. !
-M02-06,m02,29.7,m02_flash_01,Gégé,"Flash ! Un radar ! Ben mon vieux, c'est la Fusée ou le TGV ? !"
-M02-06,m02,29.7,m02_jury_01,Ginette,"Le jury délibère. Je me tiens bien droite, au cas où."
-M02-07,m02,11.2,m02_turbo_early_01,Kévin,Mon moteur ! Il a fait « pfffffff » !
-M02-07,m02,11.2,m02_guide_01,Ginette,"Par ici, mon grand ! La balise te montre le chemin, moi je te suis."
-M02-07,m02,11.2,m02_replique_01,Le père Bernard,"Pour ce prix-là, je le garde !"
+M02-02,m02,12.7,m02_done_plan1,Paulo,Verdict du jury : la Fusée est officiellement la plus bruyante du canton.
+M02-02,m02,12.7,m02_done_plan2,Kévin,"Dylan a promis sa revanche. Dimanche, après la messe."
+M02-02,m02,12.7,m02_failed_plan1,Paulo,La Fusée cale au feu vert. Dylan applaudit poliment.
+M02-03,m02,18.9,m02_intro_plan1,Paulo,"Samedi, dix-neuf heures. Dylan a défié tout le quartier : drag à vingt et une heures, sur la route de campagne."
+M02-03,m02,18.9,m02_intro_plan2,Kévin,"La Fusée a besoin de jantes, d'un pot et de néons. Beaucoup de néons."
+M02-03,m02,18.9,m02_intro_plan3,Gégé,"Chez Dugenou, on trouve de tout. Surtout ce qu'on ne cherchait pas."
+M02-04,m02,27.8,m02_radio_plan1,Paulo,Résultat du tuning : la Fusée de Kévin est officiellement la voiture la plus bruyante du canton. Les vitraux de l'église confirment.
+M02-04,m02,27.8,m02_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M02-04,m02,27.8,m02_radio_plan3,Paulo,"Prochain rendez-vous : battle de sono contre le Clos Fleuri. Et là, mes amis, c'est votre serviteur qui pousse les potards."
+M02-04,m02,27.8,m02_radio_plan4,Paulo,"Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+M02-05,m02,25.8,m02_intro_01,Kévin,"La Fusée, c'est ma bête, mais là elle est pas prête pour le samedi soir."
+M02-05,m02,25.8,m02_intro_02,Gégé,"Dylan t'a défié ? Dylan, le fils du garagiste, avec sa Sapristi GT ?"
+M02-05,m02,25.8,m02_intro_03,Kévin,"Quatre cents mètres. À vingt et une heures sur la piste. Il me faut des jantes, un pot, des néons…"
+M02-05,m02,25.8,m02_intro_04,Ginette,"Et du bon goût, surtout. Je te marchande ça en deux coups de cuillère à pot."
+M02-06,m02,24.3,m02_parts_01,Ginette,"La casse Dugenou, le père Bernard, le magasin Auto Bling. Et la cour de Dylan, mais ça, c'est entre nous."
+M02-06,m02,24.3,m02_assembly_01,Kévin,"Pas de panique, j'ai le cric. Et un bout de ficelle, au cas où. !"
+M02-06,m02,24.3,m02_test_drive_01,Kévin,"Doucement devant le radar, c'est un coin à retraités. Soixante, pas un de plus !"
+M02-06,m02,24.3,m02_drag_01,Dylan,"Alors, Kévin, ta tondeuse démarre ? !"
+M02-06,m02,24.3,m02_drag_02,Kévin,"Elle ronronne, Dylan. Elle ronronne."
+M02-07,m02,27.4,m02_done_win_01,Kévin,On a gagné ! On a gagné contre Dylan ! !
+M02-07,m02,27.4,m02_done_win_02,Gégé,Quel bel engin. Et dire que c'était une tondeuse.
+M02-07,m02,27.4,m02_done_lose_01,Dylan,"Retourne à la ferme, Kévin !"
+M02-07,m02,27.4,m02_done_lose_02,Kévin,"La prochaine fois, c'est moi qui ris."
+M02-07,m02,27.4,m02_failed_01,Kévin,"Vingt et une heures, et la Fusée dort au garage. Ça m'apprendra à fouiller dans les casses."
+M02-07,m02,27.4,m02_haggle_ok_01,Ginette,"Tope là, père Bernard ! Et un pot pour la route ! !"
+M02-07,m02,27.4,m02_haggle_no_01,Père Bernard,"Pour ce prix-là, je le garde, mon pot."
+M02-08,m02,29.0,m02_steal_01,Kévin,"Les néons de Dylan ! Ils vont lui manquer, hein."
+M02-08,m02,29.0,m02_steal_02,Ginette,"Kévin, on ne vole pas, on emprunte."
+M02-08,m02,29.0,m02_casse_bingo_01,Kévin,"Des jantes quasi neuves ! Personne dans la casse, personne ne saura. !"
+M02-08,m02,29.0,m02_assembly_fail_01,Kévin,Elle est de travers. Un peu. Elle a un petit côté artisanal. !
+M02-08,m02,29.0,m02_flash_01,Gégé,"Flash ! Un radar ! Ben mon vieux, c'est la Fusée ou le TGV ? !"
+M02-08,m02,29.0,m02_jury_01,Ginette,"Le jury délibère. Je me tiens bien droite, au cas où."
+M02-08,m02,29.0,m02_turbo_early_01,Kévin,Mon moteur ! Il a fait « pfffffff » !
+M02-09,m02,10.8,m02_guide_01,Ginette,"Par ici, mon grand ! La balise te montre le chemin, moi je te suis."
+M02-09,m02,10.8,m02_replique_01,Le père Bernard,Tu t'approches… mais pas assez.
+M02-09,m02,10.8,m02_replique_02,Le père Bernard,"Pour ce prix-là, je le garde !"
 M03-01,m03,29.7,m03_bridge_plan1,Paulo,Résultat de la battle : les Pommiers l'emportent. Le Clos Fleuri promet de ne plus jamais prêter ses baffles.
 M03-01,m03,29.7,m03_bridge_plan2,Gégé,"L'inspectrice aime la bonne table, paraît-il. Le Comité des fêtes organise un méchoui pour la Saint-Jean !"
 M03-01,m03,29.7,m03_bridge_plan3,Ginette,"Un agneau entier, une broche, du charbon. Le village va sentir bon jusqu'à Paris."
 M03-01,m03,29.7,m03_done_plan1,Paulo,"Les Pommiers l'emportent. Les poules du Clos Fleuri applaudissent, par politesse."
 M03-01,m03,29.7,m03_failed_plan1,Ginette,"La sono est saisie. Elle sera rendue lundi, après la sieste du gendarme."
-M03-02,m03,25.8,m03_intro_plan1,Paulo,"Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré."
-M03-02,m03,25.8,m03_intro_plan2,Kévin,"Les enceintes sont prêtes. Les voisins, un peu moins."
-M03-02,m03,25.8,m03_intro_plan3,Ginette,Ils osent venir avec cette musique ? Dans notre lotissement ?
-M03-02,m03,25.8,m03_intro_01,Gégé,"Le Clos Fleuri veut nous couper le son ! Cette année, on gagne la battle de sono."
-M03-02,m03,25.8,m03_intro_02,Ginette,"J'ai ma rallonge de vingt mètres, et mon tablier de combat."
-M03-03,m03,11.2,m03_intro_03,Kévin,"Moi j'ai le caisson de la Fusée. Il fait vibrer les verres, c'est dire."
-M03-03,m03,11.2,m03_setup_01,Gégé,"Un caisson, une rallonge, un groupe électrogène. Rien d'autre, pas de baguette magique."
-M03-04,m03,28.2,m03_round_01,Gégé,"Allez les jeunes, on balance la musette ! Les anciens suivent, les jeunes aussi, si on est bons. BOUM BOUM"
-M03-04,m03,28.2,m03_round_02,Gégé,"Écoute bien : tu montes sur la scène, puis tu tapes la flèche pile quand elle touche la ligne."
-M03-04,m03,28.2,m03_round_03,Ginette,"Et tu restes près de la sono, sinon personne n'entend !"
-M03-04,m03,28.2,m03_done_win_01,Gégé,Le Clos Fleuri range ses enceintes ! Victoire pour le lotissement des Pommiers ! !
-M03-04,m03,28.2,m03_done_lose_01,Ginette,Ils nous ont eus. Mais on a bien rigolé.
-M03-05,m03,22.0,m03_failed_seized_01,Gendarme,"Je saisis la sono. Au nom de la tranquillité, de la loi et de la sieste. !"
-M03-05,m03,22.0,m03_failed_late_01,Gégé,"Trop tard. La nuit est tombée, pas la sono."
-M03-05,m03,22.0,m03_sabotage_blocked_01,Ginette,Pas touche à ma rallonge ! !
-M03-05,m03,22.0,m03_sabotage_hit_01,Kévin,"C'est quoi, cette fausse note ? On dirait un accordéon qui se rhume. !"
-M03-05,m03,22.0,m03_lemoine_01,Lemoine,Il est dix heures du soir ! Les gens normaux dorment ! !
-M03-06,m03,18.1,m03_police_01,Gendarme,On nous a signalé du bruit. Beaucoup de bruit. Une sono très… musette.
-M03-06,m03,18.1,m03_police_02,Gégé,"Un barbecue, monsieur le gendarme ? Les merguez sont bien chaudes."
-M03-06,m03,18.1,m03_guide_01,Kévin,"La balise, là-bas ! Je te montre, mais c'est toi le DJ."
-M03-06,m03,18.1,m03_replique_01,Personne,C'est bien chez vous que ça fait du bruit !
+M03-02,m03,14.7,m03_intro_plan1,Paulo,"Battle de sono entre les Pommiers et le Clos Fleuri : trois manches, tapage nocturne tout juste toléré."
+M03-02,m03,14.7,m03_intro_plan2,Kévin,"Les enceintes sont prêtes. Les voisins, un peu moins."
+M03-02,m03,14.7,m03_intro_plan3,Ginette,Ils osent venir avec cette musique ? Dans notre lotissement ?
+M03-03,m03,23.9,m03_radio_plan1,Paulo,"Battle de sono gagnée ! Les poules du Clos Fleuri ont applaudi. Bon, elles applaudissent tout, mais ça compte."
+M03-03,m03,23.9,m03_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M03-03,m03,23.9,m03_radio_plan3,Paulo,"Ce soir, c'est la Saint-Jean : méchoui pour huit, grand feu, et les chiens du quartier ont déjà réservé leur place."
+M03-03,m03,23.9,m03_radio_plan4,Paulo,"Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique !"
+M03-04,m03,22.4,m03_intro_01,Gégé,"Le Clos Fleuri veut nous couper le son ! Cette année, on gagne la battle de sono."
+M03-04,m03,22.4,m03_intro_02,Ginette,"J'ai ma rallonge de vingt mètres, et mon tablier de combat."
+M03-04,m03,22.4,m03_intro_03,Kévin,"Moi j'ai le caisson de la Fusée. Il fait vibrer les verres, c'est dire."
+M03-04,m03,22.4,m03_setup_01,Gégé,"Un caisson, une rallonge, un groupe électrogène. Rien d'autre, pas de baguette magique."
+M03-05,m03,28.2,m03_round_01,Gégé,"Allez les jeunes, on balance la musette ! Les anciens suivent, les jeunes aussi, si on est bons. BOUM BOUM"
+M03-05,m03,28.2,m03_round_02,Gégé,"Écoute bien : tu montes sur la scène, puis tu tapes la flèche pile quand elle touche la ligne."
+M03-05,m03,28.2,m03_round_03,Ginette,"Et tu restes près de la sono, sinon personne n'entend !"
+M03-05,m03,28.2,m03_done_win_01,Gégé,Le Clos Fleuri range ses enceintes ! Victoire pour le lotissement des Pommiers ! !
+M03-05,m03,28.2,m03_done_lose_01,Ginette,Ils nous ont eus. Mais on a bien rigolé.
+M03-06,m03,22.0,m03_failed_seized_01,Gendarme,"Je saisis la sono. Au nom de la tranquillité, de la loi et de la sieste. !"
+M03-06,m03,22.0,m03_failed_late_01,Gégé,"Trop tard. La nuit est tombée, pas la sono."
+M03-06,m03,22.0,m03_sabotage_blocked_01,Ginette,Pas touche à ma rallonge ! !
+M03-06,m03,22.0,m03_sabotage_hit_01,Kévin,"C'est quoi, cette fausse note ? On dirait un accordéon qui se rhume. !"
+M03-06,m03,22.0,m03_lemoine_01,Lemoine,Il est dix heures du soir ! Les gens normaux dorment ! !
+M03-07,m03,18.1,m03_police_01,Gendarme,On nous a signalé du bruit. Beaucoup de bruit. Une sono très… musette.
+M03-07,m03,18.1,m03_police_02,Gégé,"Un barbecue, monsieur le gendarme ? Les merguez sont bien chaudes."
+M03-07,m03,18.1,m03_guide_01,Kévin,"La balise, là-bas ! Je te montre, mais c'est toi le DJ."
+M03-07,m03,18.1,m03_replique_01,Personne,C'est bien chez vous que ça fait du bruit !
 M04-01,m04,29.3,m04_bridge_plan1,Mémé Odette,"Votre méchoui sentait si bon que mes vaches ont voulu goûter. J'ai laissé la barrière ouverte une minute, mon p'tit. Une minute."
 M04-01,m04,29.3,m04_bridge_plan2,Ginette,"Huit vaches dans le pré avant l'aube. L'inspectrice adore la campagne, tant que la campagne reste de l'autre côté de la barrière."
 M04-01,m04,29.3,m04_bridge_plan3,Kévin,"Je les garde en rêve. Vous, rabattez-les en vrai."
 M04-01,m04,29.3,m04_done_plan1,Gégé,Quatre tables servies et pas un gigot volé. Un record cantonal.
 M04-01,m04,29.3,m04_done_plan2,Paulo,"Les flammes montent, les chiens dorment enfin."
-M04-02,m04,26.6,m04_failed_plan1,Gégé,Le méchoui est… très croustillant. On dira que c'est voulu.
-M04-02,m04,26.6,m04_intro_plan1,Paulo,"Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré."
-M04-02,m04,26.6,m04_intro_plan2,Gégé,"Ça sent déjà bon. Surtout, ne rien laisser brûler."
-M04-02,m04,26.6,m04_intro_plan3,Ginette,"Et le bûcher, on l'allume à la fin. À la fin, Gégé."
-M04-02,m04,26.6,m04_intro_01,Gégé,"Le Comité des fêtes veut un méchoui pour la Saint-Jean. Huit convives, un agneau, pas un de raté."
-M04-03,m04,28.9,m04_intro_02,Ginette,"Moi je sers. Ma serviette sur le bras, et le sourire jusqu'aux oreilles."
-M04-03,m04,28.9,m04_intro_03,Kévin,"Moi je garde le feu des chiens. Enfin, les chiens du feu. Enfin, vous voyez."
-M04-03,m04,28.9,m04_gather_01,Gégé,"L'agneau à la ferme, la broche chez moi, le charbon chez Lebrun-Dupré. Rien que de très simple."
-M04-03,m04,28.9,m04_fire_01,Gégé,"Le secret, c'est la braise. Ni trop chaude, ni trop froide. Comme un bon café."
-M04-03,m04,28.9,m04_serve_01,Ginette,"À table ! À table, mesdames et messieurs, c'est tout chaud ! !"
-M04-04,m04,29.0,m04_bonfire_01,Gégé,"Et maintenant, le bûcher ! Un grand feu pour saluer l'été !"
-M04-04,m04,29.0,m04_done_01,Ginette,Quel méchoui ! Même Mémé Odette a demandé du rab. ! PSCHIIIT
-M04-04,m04,29.0,m04_failed_burnt_01,Gégé,Il est… noir. Noir comme mon chapeau.
-M04-04,m04,29.0,m04_failed_late_01,Ginette,Trop tard. Les invités ont pris des sandwichs.
-M04-04,m04,29.0,m04_dog_comes_01,Kévin,Un chien ! Il a flairé l'agneau ! OUAF !
-M04-04,m04,29.0,m04_dog_shooed_01,Kévin,"Fous le camp, saucisson ! !"
-M04-04,m04,29.0,m04_dog_stole_01,Gégé,Mon gigot ! Il s'est enfui avec mon gigot ! !
-M04-04,m04,29.0,m04_guide_01,Gégé,"Suis la balise, je marche devant. Le méchoui, c'est toi qui le fais !"
+M04-02,m04,19.3,m04_failed_plan1,Gégé,Le méchoui est… très croustillant. On dira que c'est voulu.
+M04-02,m04,19.3,m04_intro_plan1,Paulo,"Saint-Jean : méchoui géant sur la place. L'agneau est à la ferme, le charbon chez Lebrun-Dupré."
+M04-02,m04,19.3,m04_intro_plan2,Gégé,"Ça sent déjà bon. Surtout, ne rien laisser brûler."
+M04-02,m04,19.3,m04_intro_plan3,Ginette,"Et le bûcher, on l'allume à la fin. À la fin, Gégé."
+M04-03,m04,24.3,m04_radio_plan1,Paulo,"Méchoui servi, feu allumé, pas un gigot volé. Les chiens du quartier dorment, le ventre plein de déception."
+M04-03,m04,24.3,m04_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M04-03,m04,24.3,m04_radio_plan3,Paulo,"Demain à l'aube, alerte : la barrière de Mémé Odette est restée ouverte. Huit vaches normandes visitent le village."
+M04-03,m04,24.3,m04_radio_plan4,Paulo,Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !
+M04-04,m04,25.8,m04_intro_01,Gégé,"Le Comité des fêtes veut un méchoui pour la Saint-Jean. Huit convives, un agneau, pas un de raté."
+M04-04,m04,25.8,m04_intro_02,Ginette,"Moi je sers. Ma serviette sur le bras, et le sourire jusqu'aux oreilles."
+M04-04,m04,25.8,m04_intro_03,Kévin,"Moi je garde le feu des chiens. Enfin, les chiens du feu. Enfin, vous voyez."
+M04-04,m04,25.8,m04_gather_01,Gégé,"L'agneau à la ferme, la broche chez moi, le charbon chez Lebrun-Dupré. Rien que de très simple."
+M04-05,m04,28.6,m04_fire_01,Gégé,"Le secret, c'est la braise. Ni trop chaude, ni trop froide. Comme un bon café."
+M04-05,m04,28.6,m04_serve_01,Ginette,"À table ! À table, mesdames et messieurs, c'est tout chaud ! !"
+M04-05,m04,28.6,m04_bonfire_01,Gégé,"Et maintenant, le bûcher ! Un grand feu pour saluer l'été !"
+M04-05,m04,28.6,m04_done_01,Ginette,Quel méchoui ! Même Mémé Odette a demandé du rab. ! PSCHIIIT
+M04-05,m04,28.6,m04_failed_burnt_01,Gégé,Il est… noir. Noir comme mon chapeau.
+M04-05,m04,28.6,m04_failed_late_01,Ginette,Trop tard. Les invités ont pris des sandwichs.
+M04-05,m04,28.6,m04_dog_comes_01,Kévin,Un chien ! Il a flairé l'agneau ! OUAF !
+M04-06,m04,10.8,m04_dog_shooed_01,Kévin,"Fous le camp, saucisson ! !"
+M04-06,m04,10.8,m04_dog_stole_01,Gégé,Mon gigot ! Il s'est enfui avec mon gigot ! !
+M04-06,m04,10.8,m04_guide_01,Gégé,"Suis la balise, je marche devant. Le méchoui, c'est toi qui le fais !"
 M05-01,m05,27.8,m05_bridge_plan1,Mémé Odette,"Merci, les enfants. En remerciement, voilà un camembert qui marche tout seul. Ne le laissez pas près de l'inspectrice."
 M05-01,m05,27.8,m05_bridge_plan2,Ginette,"Pour le banquet d'accueil, il faut des courses. Le Panier de Frouch ouvre à huit heures, avec Josette et sa file."
 M05-01,m05,27.8,m05_bridge_plan3,Gégé,"À deux à l'heure, sans courir. Comme Mme Hubert qui cause devant les yaourts."
 M05-01,m05,27.8,m05_done_plan1,Mémé Odette,"Les huit sont rentrées ! Tiens, un fromage. Il sent fort, mais il est bon."
-M05-02,m05,5.8,m05_failed_plan1,Mémé Odette,Elles ont préféré la liberté. On les reverra à la fête de la pomme.
-M05-03,m05,27.8,m05_intro_plan1,Paulo,Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
-M05-03,m05,27.8,m05_intro_plan2,Mémé Odette,Ma barrière était ouverte ! Elles sont parties prendre l'air.
-M05-03,m05,27.8,m05_intro_plan3,Kévin,"Huit vaches, un sifflet et du courage. On y va."
-M05-03,m05,27.8,m05_intro_01,Ginette,Mémé Odette a laissé la barrière ouverte. Huit vaches se baladent dans le pré.
-M05-03,m05,27.8,m05_intro_02,Kévin,Huit ! Elles sont au moins quarante dans mon rêve.
-M05-03,m05,27.8,m05_intro_03,Gégé,"Tu rêves toujours de vaches ? Allez, rabats-moi ça avant le laitier."
-M05-04,m05,25.5,m05_herd_01,Ginette,"Elles vous fuient si vous courez dessus. Placez-vous derrière elles, et sifflez ! !"
-M05-04,m05,25.5,m05_herd_02,Marguerite,Meuuuh. (Je ne rentre pas.) !
-M05-04,m05,25.5,m05_gate_01,Gégé,"Fermez la barrière, que Mémé Odette ne nous cherche pas des noises."
-M05-04,m05,25.5,m05_done_01,Ginette,"Toutes rentrées, jusqu'à Marguerite ! Quel troupeau, mes amis. !"
-M05-04,m05,25.5,m05_cow_in_01,Kévin,Une de plus à l'abri. Et elle n'a même pas dit merci.
-M05-04,m05,25.5,m05_guide_01,Ginette,Les vaches sont de ce côté ! Place-toi derrière elles et siffle.
+M05-02,m05,19.3,m05_failed_plan1,Mémé Odette,Elles ont préféré la liberté. On les reverra à la fête de la pomme.
+M05-02,m05,19.3,m05_intro_plan1,Paulo,Alerte à Frouch : huit vaches se sont fait la malle pendant la nuit.
+M05-02,m05,19.3,m05_intro_plan2,Mémé Odette,Ma barrière était ouverte ! Elles sont parties prendre l'air.
+M05-02,m05,19.3,m05_intro_plan3,Kévin,"Huit vaches, un sifflet et du courage. On y va."
+M05-03,m05,28.1,m05_radio_plan1,Paulo,"Les huit vaches sont rentrées avant le laitier. Mémé Odette distribue du fromage. Il sent fort, mais il est bon."
+M05-03,m05,28.1,m05_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M05-03,m05,28.1,m05_radio_plan3,Paulo,"Demain, huit heures, ouverture du Panier de Frouch. Six articles, un cabas à roulettes et des clients pressés. Courage."
+M05-03,m05,28.1,m05_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
+M05-04,m05,26.6,m05_intro_01,Ginette,Mémé Odette a laissé la barrière ouverte. Huit vaches se baladent dans le pré.
+M05-04,m05,26.6,m05_intro_02,Kévin,Huit ! Elles sont au moins quarante dans mon rêve.
+M05-04,m05,26.6,m05_intro_03,Gégé,"Tu rêves toujours de vaches ? Allez, rabats-moi ça avant le laitier."
+M05-04,m05,26.6,m05_herd_01,Ginette,"Elles vous fuient si vous courez dessus. Placez-vous derrière elles, et sifflez ! !"
+M05-04,m05,26.6,m05_herd_02,Marguerite,Meuuuh. (Je ne rentre pas.) !
+M05-04,m05,26.6,m05_gate_01,Gégé,"Fermez la barrière, que Mémé Odette ne nous cherche pas des noises."
+M05-05,m05,13.1,m05_done_01,Ginette,"Toutes rentrées, jusqu'à Marguerite ! Quel troupeau, mes amis. !"
+M05-05,m05,13.1,m05_cow_in_01,Kévin,Une de plus à l'abri. Et elle n'a même pas dit merci.
+M05-05,m05,13.1,m05_guide_01,Ginette,Les vaches sont de ce côté ! Place-toi derrière elles et siffle.
 M06-01,m06,26.6,m06_bridge_plan1,Josette,"Courses faites, caddie plein. Dites à Gégé que la caisse dix reste ouverte pour les héros du banquet."
 M06-01,m06,26.6,m06_bridge_plan2,Gégé,"Pour fêter ça, ma cuvée spéciale de jus de pomme. Un petit verre, juste pour goûter, hein !"
 M06-01,m06,26.6,m06_bridge_plan3,Ginette,"Moi, je garde la clé de secours. On ne sait jamais."
 M06-01,m06,26.6,m06_done_plan1,Paulo,"Courses faites, caddie plein, il est presque midi. C'est la gloire."
 M06-01,m06,26.6,m06_failed_plan1,Ginette,Le magasin ferme. Le frigo attendra demain.
-M06-02,m06,28.5,m06_intro_plan1,Paulo,Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
-M06-02,m06,28.5,m06_intro_plan2,Ginette,"Le caddie à deux à l'heure, la liste à rallonge, et la caisse un fermée. Comme d'habitude."
-M06-02,m06,28.5,m06_intro_plan3,Gégé,"On ne double pas Mme Hubert. On l'attend, avec le sourire."
-M06-02,m06,28.5,m06_intro_01,Josette,"Bonjour ! C'est ouvert, madame ! Prenez votre temps, on a toute la matinée. !"
-M06-02,m06,28.5,m06_intro_02,Vous,"J'ai ma liste, mon cabas, et mes lunettes de près. Je ne me presse pas."
-M06-03,m06,28.9,m06_intro_03,Gégé,"Ginette papote déjà avec Mme Hubert, moi je prends le cidre et les palets. À deux à l'heure, c'est du sport !"
-M06-03,m06,28.9,m06_shop_01,Josette,"N'oubliez pas, c'est à droite pour le camembert, à gauche pour la litière. Ou l'inverse."
-M06-03,m06,28.9,m06_pay_01,Josette,"Alors, ça fait dix-sept euros quarante-trois. Vous avez la monnaie ?"
-M06-03,m06,28.9,m06_pay_02,Vous,"Attendez, je dois avoir ça au fond du sac… !"
-M06-03,m06,28.9,m06_exit_01,Josette,"Merci, à demain ! Et bonne journée, madame !"
-M06-03,m06,28.9,m06_done_01,Vous,"Voilà, le cabas est plein. Quelle matinée ! !"
-M06-04,m06,29.0,m06_failed_evicted_01,Lebrun,"Madame, je vous raccompagne gentiment. Revenez à dix heures, il y aura moins de monde."
-M06-04,m06,29.0,m06_failed_late_01,Josette,"Nous fermons pour la pause de midi, madame. Revenez cet après-midi."
-M06-04,m06,29.0,m06_incident_01,Client pressé,"Dites donc, vous allez bouger ?! J'ai un train, moi ! !"
-M06-04,m06,29.0,m06_pass_01,Vous,"Après vous, je vous en prie. Moi, j'ai le temps. !"
-M06-04,m06,29.0,m06_pass_02,Client pressé,"Merci, madame. Vraiment."
-M06-04,m06,29.0,m06_coin_fail_01,Vous,"Pas cette pièce-là… celle-là… ah, non. ?"
-M06-04,m06,29.0,m06_coin_fail_02,Josette,"Prenez votre temps, madame."
-M06-04,m06,29.0,m06_hubert_01,Mme Hubert,"Ah, mais c'est vous ! Alors, ma hanche, figurez-vous qu'hier…"
-M06-05,m06,24.3,m06_chat_cut_01,Vous,"Bon, faut que j'y aille, Mme Hubert, mon camembert m'attend."
-M06-05,m06,24.3,m06_chat_cut_02,Mme Hubert,"Elle est toujours pressée, celle-là…"
-M06-05,m06,24.3,m06_item_01,Vous,"Sans conservateurs, sans colorants, sans prise de tête."
-M06-05,m06,24.3,m06_guide_01,Gégé,"Tout doux : la balise te dit où aller, et on y va à deux à l'heure !"
-M06-05,m06,24.3,m06_replique_01,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
-M06-05,m06,24.3,m06_replique_02,Pièce,"Voilà, voilà."
-M06-05,m06,24.3,m06_replique_03,Un,"Dites donc, vous allez bouger ?!"
+M06-02,m06,17.4,m06_intro_plan1,Paulo,Huit heures pile : l'heure des courses… et des anciens qui ont tout leur temps.
+M06-02,m06,17.4,m06_intro_plan2,Ginette,"Le caddie à deux à l'heure, la liste à rallonge, et la caisse un fermée. Comme d'habitude."
+M06-02,m06,17.4,m06_intro_plan3,Gégé,"On ne double pas Mme Hubert. On l'attend, avec le sourire."
+M06-03,m06,26.2,m06_radio_plan1,Paulo,"Courses faites, cabas plein, il est presque midi. Au Panier de Frouch, on parle déjà d'une plaque commémorative."
+M06-03,m06,26.2,m06_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M06-03,m06,26.2,m06_radio_plan3,Paulo,"Mercredi, fête de la pomme, et le jus maison de Tonton Gégé est… vif. Je n'en dis pas plus. Les toilettes non plus."
+M06-03,m06,26.2,m06_radio_plan4,Paulo,"C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon !"
+M06-04,m06,25.8,m06_intro_01,Josette,"Bonjour ! C'est ouvert, madame ! Prenez votre temps, on a toute la matinée. !"
+M06-04,m06,25.8,m06_intro_02,Vous,"J'ai ma liste, mon cabas, et mes lunettes de près. Je ne me presse pas."
+M06-04,m06,25.8,m06_intro_03,Gégé,"Ginette papote déjà avec Mme Hubert, moi je prends le cidre et les palets. À deux à l'heure, c'est du sport !"
+M06-04,m06,25.8,m06_shop_01,Josette,"N'oubliez pas, c'est à droite pour le camembert, à gauche pour la litière. Ou l'inverse."
+M06-05,m06,29.0,m06_pay_01,Josette,"Alors, ça fait dix-sept euros quarante-trois. Vous avez la monnaie ?"
+M06-05,m06,29.0,m06_pay_02,Vous,"Attendez, je dois avoir ça au fond du sac… !"
+M06-05,m06,29.0,m06_exit_01,Josette,"Merci, à demain ! Et bonne journée, madame !"
+M06-05,m06,29.0,m06_done_01,Vous,"Voilà, le cabas est plein. Quelle matinée ! !"
+M06-05,m06,29.0,m06_failed_evicted_01,Lebrun,"Madame, je vous raccompagne gentiment. Revenez à dix heures, il y aura moins de monde."
+M06-05,m06,29.0,m06_failed_late_01,Josette,"Nous fermons pour la pause de midi, madame. Revenez cet après-midi."
+M06-05,m06,29.0,m06_incident_01,Client pressé,"Dites donc, vous allez bouger ?! J'ai un train, moi ! !"
+M06-06,m06,24.4,m06_pass_01,Vous,"Après vous, je vous en prie. Moi, j'ai le temps. !"
+M06-06,m06,24.4,m06_pass_02,Client pressé,"Merci, madame. Vraiment."
+M06-06,m06,24.4,m06_coin_fail_01,Vous,"Pas cette pièce-là… celle-là… ah, non. ?"
+M06-06,m06,24.4,m06_coin_fail_02,Josette,"Prenez votre temps, madame."
+M06-06,m06,24.4,m06_hubert_01,Mme Hubert,"Ah, mais c'est vous ! Alors, ma hanche, figurez-vous qu'hier…"
+M06-06,m06,24.4,m06_chat_cut_01,Vous,"Bon, faut que j'y aille, Mme Hubert, mon camembert m'attend."
+M06-06,m06,24.4,m06_chat_cut_02,Mme Hubert,"Elle est toujours pressée, celle-là…"
+M06-06,m06,24.4,m06_item_01,Vous,"Sans conservateurs, sans colorants, sans prise de tête."
+M06-07,m06,14.3,m06_guide_01,Gégé,"Tout doux : la balise te dit où aller, et on y va à deux à l'heure !"
+M06-07,m06,14.3,m06_replique_01,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
+M06-07,m06,14.3,m06_replique_02,Pièce,"Voilà, voilà."
+M06-07,m06,14.3,m06_replique_03,Un,"Dites donc, vous allez bouger ?!"
 M07-01,m07,24.3,m07_bridge_plan1,Vous,"Porte refermée, dignité sauve. Il paraît que la radio a une nouvelle."
 M07-01,m07,24.3,m07_bridge_plan2,Paulo,"Flash : le Train des Vacances de 17 h 42 est annoncé, Parisiens à bord… et l'inspectrice Hautefeuille. Les oies de Mémé Odette ont un projet."
 M07-01,m07,24.3,m07_bridge_plan3,Mémé Odette,"Elles ont décidé de faire grève. À la gare, mes p'tits, tout de suite."
@@ -205,37 +230,41 @@ M07-02,m07,29.7,m07_intro_plan1,Paulo,"Fête de la pomme, seize heures. Le jus d
 M07-02,m07,29.7,m07_intro_plan2,Gégé,Goûte donc ! Il fermente doucement depuis mars.
 M07-02,m07,29.7,m07_intro_plan3,Paulo,"Les toilettes publiques, là. Premier réflexe : y aller. Sauf que tout le village a goûté le même jus…"
 M07-02,m07,29.7,m07_intro_plan4,Paulo,"Et si c'est la queue, direction chez vous, là-bas, tout au bout. Bonne chance."
-M07-03,m07,22.4,m07_intro_01,Gégé,"Un petit verre de mon jus de pomme, mon p'tit ? Cuvée spéciale, un peu… vive."
-M07-03,m07,22.4,m07_intro_02,Vous,"Merci, c'est très bon. Ça pique un peu. Ça gargouille, aussi. !"
-M07-03,m07,22.4,m07_intro_03,Gégé,"Ah ben ça, c'est qu'il travaille ! Cours aux toilettes publiques, tiens. Vite. Et sinon, chez toi."
-M07-03,m07,22.4,m07_intro_04,Ginette,"Je file ouvrir ta porte. J'ai la clé de secours, comme toujours."
-M07-04,m07,29.0,m07_run_01,Vous,"Les toilettes publiques, tout de suite. Tenir, tenir, tenir."
-M07-04,m07,29.0,m07_run_02,Gégé,"Serre, mon gars, serre ! Mais pas trop longtemps, les muscles, ça se fatigue !"
-M07-04,m07,29.0,m07_done_home_01,Vous,AAAAAH. Voilà. La vie est belle. !
-M07-04,m07,29.0,m07_done_home_02,Ginette,"Eh ben dis donc, tu l'as échappé belle."
-M07-04,m07,29.0,m07_done_wc_01,Vous,"Les toilettes publiques… Pas très glorieux, mais je suis sauvé. !"
-M07-04,m07,29.0,m07_done_wc_02,Ginette,"L'essentiel, c'est la dignité."
-M07-04,m07,29.0,m07_failed_accident_01,Gégé,Ben… je t'avais dit que mon jus était vif. !
-M07-04,m07,29.0,m07_failed_accident_02,Vous,On ne parle plus jamais de cette journée.
-M07-05,m07,23.2,m07_failed_late_01,Gégé,"Trop tard, mon garçon. La nuit est tombée sur ton ventre."
-M07-05,m07,23.2,m07_spasm_01,Vous,"Aïe ! Une crampe ! Ne pas lâcher, ne pas lâcher… !"
-M07-05,m07,23.2,m07_clench_01,Vous,"Les fesses serrées, les genoux en dedans. Marche de crabe."
-M07-05,m07,23.2,m07_released_01,Vous,Mes muscles ! Ils lâchent ! Pas maintenant ! !
-M07-05,m07,23.2,m07_hubert_01,Mme Hubert,"Ah, mais c'est vous ! Alors, ma hanche, figurez-vous qu'hier…"
-M07-05,m07,23.2,m07_hubert_02,Vous,"Mme Hubert, c'est que… je suis un peu pressé."
-M07-06,m07,25.1,m07_hubert_diverted_01,Kévin,"Ma tante, vous avez vu mon fanion ? Il est très grand !"
-M07-06,m07,25.1,m07_hubert_diverted_02,Mme Hubert,"Ah, ça, mon garçon, le fanion…"
-M07-06,m07,25.1,m07_dog_01,Vous,Ouaf ?! Mon cœur ! Et le reste ! OUAF !
-M07-06,m07,25.1,m07_queue_01,Client,Occupé ! Il y en a pour un moment ! TOC !
-M07-06,m07,25.1,m07_wc_full_01,Client,"Ma p'tite dame, y'a la queue depuis midi ! Tout le monde a goûté le jus de Gégé ! !"
-M07-06,m07,25.1,m07_wc_full_02,Vous,"Ah non, non, non… Chez moi, alors. Courir. Serrer."
-M07-07,m07,25.5,m07_door_locked_01,Vous,"La porte est fermée à clé ! Où est la clé ? Sous le pot de fleurs, peut-être !"
-M07-07,m07,25.5,m07_door_open_01,Ginette,"La porte est ouverte ! Cours, cours, cours ! !"
-M07-07,m07,25.5,m07_guide_01,Ginette,"Vite, vite, par là ! Moi je suis derrière, je ne te lâche pas."
-M07-07,m07,25.5,m07_replique_01,Ginette,J'ai la clé !
-M07-07,m07,25.5,m07_replique_02,Kévin,"Dites donc, ma tante, vous avez vu mon fanion ?"
-M07-07,m07,25.5,m07_replique_03,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
-M07-07,m07,25.5,m07_replique_04,Toilettes,Occupé !
+M07-03,m07,25.8,m07_radio_plan1,Paulo,"Tonton Gégé a atteint les toilettes à temps. La dignité du village est sauve. Le jus de pomme, lui, reste en observation."
+M07-03,m07,25.8,m07_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M07-03,m07,25.8,m07_radio_plan3,Paulo,"Vendredi, le Train des Vacances ramène les Parisiens. Et les oies de Mémé Odette ont préparé un comité d'accueil."
+M07-03,m07,25.8,m07_radio_plan4,Paulo,Restez sur la fréquence qui sent la pomme. On se retrouve après le disque !
+M07-04,m07,22.4,m07_intro_01,Gégé,"Un petit verre de mon jus de pomme, mon p'tit ? Cuvée spéciale, un peu… vive."
+M07-04,m07,22.4,m07_intro_02,Vous,"Merci, c'est très bon. Ça pique un peu. Ça gargouille, aussi. !"
+M07-04,m07,22.4,m07_intro_03,Gégé,"Ah ben ça, c'est qu'il travaille ! Cours aux toilettes publiques, tiens. Vite. Et sinon, chez toi."
+M07-04,m07,22.4,m07_intro_04,Ginette,"Je file ouvrir ta porte. J'ai la clé de secours, comme toujours."
+M07-05,m07,29.0,m07_run_01,Vous,"Les toilettes publiques, tout de suite. Tenir, tenir, tenir."
+M07-05,m07,29.0,m07_run_02,Gégé,"Serre, mon gars, serre ! Mais pas trop longtemps, les muscles, ça se fatigue !"
+M07-05,m07,29.0,m07_done_home_01,Vous,AAAAAH. Voilà. La vie est belle. !
+M07-05,m07,29.0,m07_done_home_02,Ginette,"Eh ben dis donc, tu l'as échappé belle."
+M07-05,m07,29.0,m07_done_wc_01,Vous,"Les toilettes publiques… Pas très glorieux, mais je suis sauvé. !"
+M07-05,m07,29.0,m07_done_wc_02,Ginette,"L'essentiel, c'est la dignité."
+M07-05,m07,29.0,m07_failed_accident_01,Gégé,Ben… je t'avais dit que mon jus était vif. !
+M07-05,m07,29.0,m07_failed_accident_02,Vous,On ne parle plus jamais de cette journée.
+M07-06,m07,23.2,m07_failed_late_01,Gégé,"Trop tard, mon garçon. La nuit est tombée sur ton ventre."
+M07-06,m07,23.2,m07_spasm_01,Vous,"Aïe ! Une crampe ! Ne pas lâcher, ne pas lâcher… !"
+M07-06,m07,23.2,m07_clench_01,Vous,"Les fesses serrées, les genoux en dedans. Marche de crabe."
+M07-06,m07,23.2,m07_released_01,Vous,Mes muscles ! Ils lâchent ! Pas maintenant ! !
+M07-06,m07,23.2,m07_hubert_01,Mme Hubert,"Ah, mais c'est vous ! Alors, ma hanche, figurez-vous qu'hier…"
+M07-06,m07,23.2,m07_hubert_02,Vous,"Mme Hubert, c'est que… je suis un peu pressé."
+M07-07,m07,25.1,m07_hubert_diverted_01,Kévin,"Ma tante, vous avez vu mon fanion ? Il est très grand !"
+M07-07,m07,25.1,m07_hubert_diverted_02,Mme Hubert,"Ah, ça, mon garçon, le fanion…"
+M07-07,m07,25.1,m07_dog_01,Vous,Ouaf ?! Mon cœur ! Et le reste ! OUAF !
+M07-07,m07,25.1,m07_queue_01,Client,Occupé ! Il y en a pour un moment ! TOC !
+M07-07,m07,25.1,m07_wc_full_01,Client,"Ma p'tite dame, y'a la queue depuis midi ! Tout le monde a goûté le jus de Gégé ! !"
+M07-07,m07,25.1,m07_wc_full_02,Vous,"Ah non, non, non… Chez moi, alors. Courir. Serrer."
+M07-08,m07,25.5,m07_door_locked_01,Vous,"La porte est fermée à clé ! Où est la clé ? Sous le pot de fleurs, peut-être !"
+M07-08,m07,25.5,m07_door_open_01,Ginette,"La porte est ouverte ! Cours, cours, cours ! !"
+M07-08,m07,25.5,m07_guide_01,Ginette,"Vite, vite, par là ! Moi je suis derrière, je ne te lâche pas."
+M07-08,m07,25.5,m07_replique_01,Ginette,J'ai la clé !
+M07-08,m07,25.5,m07_replique_02,Kévin,"Dites donc, ma tante, vous avez vu mon fanion ?"
+M07-08,m07,25.5,m07_replique_03,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
+M07-08,m07,25.5,m07_replique_04,Toilettes,Occupé !
 M08-01,m08,27.8,m08_done_plan1,Parisien,Pourquoi on s'arrête avant la gare ? Ah. Un comité d'accueil. Avec des plumes. Et un très bon sens de l'organisation.
 M08-01,m08,27.8,m08_done_plan2,Parisienne,"Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement."
 M08-01,m08,27.8,m08_done_plan3,Paulo,Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
@@ -248,182 +277,218 @@ M08-03,m08,27.0,m08_intro_plan1,Paulo,"Vendredi, dix-sept heures : le Train des 
 M08-03,m08,27.0,m08_intro_plan2,Mémé Odette,"Mes oies font grève, mon p'tit. Et c'est toi qui les mènes."
 M08-03,m08,27.0,m08_intro_plan3,Gégé,"La gare du Pays de Frouch : trois quais imaginaires et un seul vrai. Le train s'y arrête rarement. Aujourd'hui, il n'aura pas le choix."
 M08-03,m08,27.0,m08_intro_plan4,Gégé,"Dix-sept heures quarante-deux, au passage à niveau. Pas une minute de retard."
-M08-04,m08,20.4,m08_intro_01,Mémé Odette,"Mes oies ont décidé de faire grève, mon p'tit. Contre le train de dix-sept heures quarante-deux."
-M08-04,m08,20.4,m08_intro_02,Gégé,Elles ont raison : ces Parisiens arrivent toujours en retard pour les vendanges et en avance pour la sieste.
-M08-04,m08,20.4,m08_intro_03,Mémé Odette,Tu es l'oie meneuse. Un « HONK ! » et elles te suivent. Deux « HONK ! » et elles tiennent bon. !
-M08-05,m08,28.5,m08_gather_01,Ginette,Approche-toi de la mare et crie ! Celles qui t'entendent te suivront en file. !
-M08-05,m08,28.5,m08_gather_02,Kévin,"Il faut en emmener au moins cinq. Dix, c'est la médaille d'or. Douze, c'est Mémé Odette qui pleure."
-M08-05,m08,28.5,m08_block_01,Paulo,Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.
-M08-05,m08,28.5,m08_block_02,Ginette,"Installez-les sur la voie, bien alignées. Et ne bougez plus, mesdames !"
-M08-05,m08,28.5,m08_honk_recruit_01,Kévin,"Ça marche : elles te suivent en file indienne. Enfin, en file oie-ienne. !"
-M08-06,m08,27.0,m08_train_stops_01,Parisien,Euh… Il y a des oies sur la voie. Beaucoup d'oies. Une oie nous regarde.
-M08-06,m08,27.0,m08_train_stops_02,Gégé,"Tenez bon ! Il y a la sécurité, le train freine toujours. Vous ne risquez rien, mes chéries. POUUUT !"
-M08-06,m08,27.0,m08_master_01,Garde-barrière,"Hé ! Ouste ! Pas sur ma voie ! C'est une voie ferrée, pas une mare !"
-M08-06,m08,27.0,m08_master_02,Ginette,Fais-lui un grand « HONK ! » dans les oreilles. Il adore ça. !
-M08-06,m08,27.0,m08_done_01,Mémé Odette,"Les oies ont gagné ! Et toi aussi, ma grande."
-M08-07,m08,26.6,m08_done_win_01,Parisienne,"Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement."
-M08-07,m08,26.6,m08_done_win_02,Parisien,Ça sent bon la pomme et le foin. Quelqu'un a un pique-nique ?
-M08-07,m08,26.6,m08_done_win_03,Gégé,On a même du calva pour les nerfs.
-M08-07,m08,26.6,m08_done_lose_01,Garde-barrière,"Elles ne tiennent pas longtemps, vos oies. Le train repartira à la première sieste."
-M08-07,m08,26.6,m08_failed_01,Parisien,On a vu des oies à la fenêtre. Ce n'était pas les vacances que je pensais.
-M08-08,m08,8.1,m08_failed_lose_01,Mémé Odette,Il est passé… Les oies ont boudé jusqu'à l'apéro.
-M08-08,m08,8.1,m08_guide_01,Kévin,"HONK ! La mare, c'est par là : je te suis, meneuse !"
+M08-04,m08,27.4,m08_radio_plan1,Paulo,"Les oies ont tenu la gare ! Les Parisiens ont trouvé ça élégant, ils restent. On ne sait pas encore si c'est une bonne nouvelle."
+M08-04,m08,27.4,m08_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M08-04,m08,27.4,m08_radio_plan3,Paulo,"Avis de tempête : des Bretons en ciré jaune approchent, armés de beurre salé. Sortez les camemberts."
+M08-04,m08,27.4,m08_radio_plan4,Paulo,"Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+M08-05,m08,20.4,m08_intro_01,Mémé Odette,"Mes oies ont décidé de faire grève, mon p'tit. Contre le train de dix-sept heures quarante-deux."
+M08-05,m08,20.4,m08_intro_02,Gégé,Elles ont raison : ces Parisiens arrivent toujours en retard pour les vendanges et en avance pour la sieste.
+M08-05,m08,20.4,m08_intro_03,Mémé Odette,Tu es l'oie meneuse. Un « HONK ! » et elles te suivent. Deux « HONK ! » et elles tiennent bon. !
+M08-06,m08,28.5,m08_gather_01,Ginette,Approche-toi de la mare et crie ! Celles qui t'entendent te suivront en file. !
+M08-06,m08,28.5,m08_gather_02,Kévin,"Il faut en emmener au moins cinq. Dix, c'est la médaille d'or. Douze, c'est Mémé Odette qui pleure."
+M08-06,m08,28.5,m08_block_01,Paulo,Ici Radio Pommiers : le Train des Vacances approche du passage à niveau. Prévoyez des oies.
+M08-06,m08,28.5,m08_block_02,Ginette,"Installez-les sur la voie, bien alignées. Et ne bougez plus, mesdames !"
+M08-06,m08,28.5,m08_honk_recruit_01,Kévin,"Ça marche : elles te suivent en file indienne. Enfin, en file oie-ienne. !"
+M08-07,m08,27.0,m08_train_stops_01,Parisien,Euh… Il y a des oies sur la voie. Beaucoup d'oies. Une oie nous regarde.
+M08-07,m08,27.0,m08_train_stops_02,Gégé,"Tenez bon ! Il y a la sécurité, le train freine toujours. Vous ne risquez rien, mes chéries. POUUUT !"
+M08-07,m08,27.0,m08_master_01,Garde-barrière,"Hé ! Ouste ! Pas sur ma voie ! C'est une voie ferrée, pas une mare !"
+M08-07,m08,27.0,m08_master_02,Ginette,Fais-lui un grand « HONK ! » dans les oreilles. Il adore ça. !
+M08-07,m08,27.0,m08_done_01,Mémé Odette,"Les oies ont gagné ! Et toi aussi, ma grande."
+M08-08,m08,26.6,m08_done_win_01,Parisienne,"Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement."
+M08-08,m08,26.6,m08_done_win_02,Parisien,Ça sent bon la pomme et le foin. Quelqu'un a un pique-nique ?
+M08-08,m08,26.6,m08_done_win_03,Gégé,On a même du calva pour les nerfs.
+M08-08,m08,26.6,m08_done_lose_01,Garde-barrière,"Elles ne tiennent pas longtemps, vos oies. Le train repartira à la première sieste."
+M08-08,m08,26.6,m08_failed_01,Parisien,On a vu des oies à la fenêtre. Ce n'était pas les vacances que je pensais.
+M08-09,m08,8.1,m08_failed_lose_01,Mémé Odette,Il est passé… Les oies ont boudé jusqu'à l'apéro.
+M08-09,m08,8.1,m08_guide_01,Kévin,"HONK ! La mare, c'est par là : je te suis, meneuse !"
 M09-01,m09,20.1,m09_done_plan1,Ginette,"Le village est sauvé. Il sent fort, mais il est sauvé."
 M09-01,m09,20.1,m09_epilogue_plan1,Inspectrice Hautefeuille,Des cirés jaunes qui fuient dans la brume verte… Je note : Frouch défend son patrimoine.
 M09-01,m09,20.1,m09_epilogue_plan2,Paulo,Merci à tous. Saison 2 : on a gardé quelques camemberts pour la suite.
 M09-01,m09,20.1,m09_failed_plan1,Tonton Gégé,Tout est beurré. On nettoiera demain. Au savon noir.
-M09-02,m09,20.0,m09_intro_plan1,Paulo,"Ici Paulo : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé."
-M09-02,m09,20.0,m09_intro_plan2,Tonton Gégé,La catapulte de la Saint-Camembert. Elle n'a pas servi depuis le méchoui de 87.
-M09-02,m09,20.0,m09_intro_plan3,Ginette,"Dix camemberts bien faits dans le panier, et on les renvoie chez eux. Courez, ça glisse !"
-M09-03,m09,27.0,m09_launch_plan1,Kévin,Dix sur dix. Tout le monde derrière moi… feu !
-M09-03,m09,27.0,m09_launch_plan3,Breton,"Mille sabords ! C'est du camembert d'avant-guerre, ça pique les yeux !"
-M09-03,m09,27.0,m09_launch_plan4,Paulo,"Les Bretons rentrent chez eux sous la pluie, en toussant jaune."
-M09-03,m09,27.0,m09_intro_01,Paulo,"Alerte météo : averse de Bretons, avec risque de beurre salé."
-M09-03,m09,27.0,m09_intro_02,Gégé,"Ils visent les façades ! Ginette, le camembert ! Kévin, la catapulte !"
-M09-03,m09,27.0,m09_intro_03,Ginette,"Dix camemberts, et ça ne plaisante plus. Attention aux flaques de beurre, ça glisse."
-M09-04,m09,27.0,m09_defend_01,Kévin,"Un camembert à l'étal, un camembert dans la catapulte. Pas de réclamation !"
-M09-04,m09,27.0,m09_defend_02,Breton,"Kénavo, les Normands ! Voilà du demi-sel pour vos volets ! !"
-M09-04,m09,27.0,m09_take_01,Ginette,"Un bon camembert, coulant à cœur. Ne le serrez pas trop !"
-M09-04,m09,27.0,m09_load_01,Kévin,"Dans le godet ! Il en reste, il en reste."
-M09-04,m09,27.0,m09_butter_01,Gégé,Encore une façade au beurre salé ! Ils n'ont pas honte. !
-M09-04,m09,27.0,m09_slick_01,Paulo,"Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !"
-M09-05,m09,28.2,m09_half_01,Gégé,"La moitié ! Les Bretons commencent à sentir le gruyère… enfin, le camembert."
-M09-05,m09,28.2,m09_launch_01,Kévin,Tout le monde derrière moi. Visez les cirés jaunes ! !
-M09-05,m09,28.2,m09_launch_02,Breton,"Aaah ! Ça sent le pied de géant ! Repli, repli ! !"
-M09-05,m09,28.2,m09_done_01,Ginette,"Fumée verte, fumée jaune, et plus un Breton en vue. Frouch est sauvée !"
-M09-05,m09,28.2,m09_failed_01,Gégé,"Tout est beurré ! Les volets collent, les poules aussi. On nettoiera demain."
-M09-05,m09,28.2,m09_guide_01,Ginette,"Les étals de camembert sont de ce côté ! Puis la catapulte, là-bas."
+M09-02,m09,19.7,m09_intro_plan1,Paulo,"Ici Paulo : des cirés jaunes sur la plage ! Les Bretons débarquent, et ils ont apporté du beurre salé."
+M09-02,m09,19.7,m09_intro_plan2,Tonton Gégé,La catapulte de la Saint-Camembert. Elle n'a pas servi depuis le méchoui de 87.
+M09-02,m09,19.7,m09_intro_plan3,Ginette,"Dix camemberts bien faits dans le panier, et on les renvoie chez eux. Courez, ça glisse !"
+M09-03,m09,12.7,m09_launch_plan1,Kévin,Dix sur dix. Tout le monde derrière moi… feu !
+M09-03,m09,12.7,m09_launch_plan3,Breton,"Mille sabords ! C'est du camembert d'avant-guerre, ça pique les yeux !"
+M09-03,m09,12.7,m09_launch_plan4,Paulo,"Les Bretons rentrent chez eux sous la pluie, en toussant jaune."
+M09-04,m09,25.1,m09_radio_plan1,Paulo,"Le village a tenu le siège ! Ça sent le camembert jusqu'à la mer, mais Frouch est libre. Kenavo, les amis !"
+M09-04,m09,25.1,m09_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M09-04,m09,25.1,m09_radio_plan3,Paulo,Prochain rendez-vous : la foire aux fromages. La fromagerie est en panne de froid et un espion breton rôde. Ça va couler.
+M09-04,m09,25.1,m09_radio_plan4,Paulo,"Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique !"
+M09-05,m09,27.8,m09_intro_01,Paulo,"Alerte météo : averse de Bretons, avec risque de beurre salé."
+M09-05,m09,27.8,m09_intro_02,Gégé,"Ils visent les façades ! Ginette, le camembert ! Kévin, la catapulte !"
+M09-05,m09,27.8,m09_intro_03,Ginette,"Dix camemberts, et ça ne plaisante plus. Attention aux flaques de beurre, ça glisse."
+M09-05,m09,27.8,m09_defend_01,Kévin,"Un camembert à l'étal, un camembert dans la catapulte. Pas de réclamation !"
+M09-05,m09,27.8,m09_defend_02,Breton,"Kénavo, les Normands ! Voilà du demi-sel pour vos volets ! !"
+M09-05,m09,27.8,m09_take_01,Ginette,"Un bon camembert, coulant à cœur. Ne le serrez pas trop !"
+M09-06,m09,26.2,m09_load_01,Kévin,"Dans le godet ! Il en reste, il en reste."
+M09-06,m09,26.2,m09_butter_01,Gégé,Encore une façade au beurre salé ! Ils n'ont pas honte. !
+M09-06,m09,26.2,m09_slick_01,Paulo,"Flaque de beurre à gauche, flaque de beurre à droite : le sol patine ! !"
+M09-06,m09,26.2,m09_half_01,Gégé,"La moitié ! Les Bretons commencent à sentir le gruyère… enfin, le camembert."
+M09-06,m09,26.2,m09_launch_01,Kévin,Tout le monde derrière moi. Visez les cirés jaunes ! !
+M09-06,m09,26.2,m09_launch_02,Breton,"Aaah ! Ça sent le pied de géant ! Repli, repli ! !"
+M09-07,m09,15.4,m09_done_01,Ginette,"Fumée verte, fumée jaune, et plus un Breton en vue. Frouch est sauvée !"
+M09-07,m09,15.4,m09_failed_01,Gégé,"Tout est beurré ! Les volets collent, les poules aussi. On nettoiera demain."
+M09-07,m09,15.4,m09_guide_01,Ginette,"Les étals de camembert sont de ce côté ! Puis la catapulte, là-bas."
 M10-01,m10,17.0,m10_done_plan1,Josette,"Cœur coulant, croûte fleurie : première place pour Gégé !"
 M10-01,m10,17.0,m10_done_plan2,Gégé,"Je ne le dis pas souvent, mais là, j'ai mérité ma tartine."
 M10-01,m10,17.0,m10_failed_plan1,Josette,"Ce jury est mou, comme les camemberts. Recommençons demain."
 M10-01,m10,17.0,m10_failed_plan2,Gégé,Un camembert ne se bouscule pas. J'aurais dû prendre la brouette.
-M10-02,m10,25.1,m10_intro_plan1,Gégé,"Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand."
-M10-02,m10,25.1,m10_intro_plan2,Le speaker du stade,La foire aux fromages ouvre dans quatre minutes. Le jury a faim.
-M10-02,m10,25.1,m10_intro_plan3,Ginette,"Regarde, là-bas, un ciré jaune. Les Bretons nous ont envoyé un espion."
-M10-02,m10,25.1,m10_intro_01,Gégé,"Dix camemberts pour le jury, et la fromagerie qui tombe en panne de froid. Pile le bon jour."
-M10-02,m10,25.1,m10_intro_02,Ginette,"Dépêche-toi, ils coulent déjà."
-M10-03,m10,29.8,m10_fromages_01,Paulo,Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.
-M10-03,m10,29.8,m10_fromages_02,Gégé,On les porte comme des œufs. Des œufs qui sentent.
-M10-03,m10,29.8,m10_oups_01,Gégé,Mon camembert ! Il se répand !
-M10-03,m10,29.8,m10_repel_01,Gégé,"Ouste, l'espion ! Ici, on goûte en dernier."
-M10-03,m10,29.8,m10_item_01,Gégé,Un de plus.
-M10-03,m10,29.8,m10_catch_01,Gégé,Pris.
-M10-03,m10,29.8,m10_hit_01,Gégé,Touché !
-M10-03,m10,29.8,m10_jury_01,Josette,"Voyons voir ça de près. Du nez d'abord, de la bouche ensuite."
-M10-03,m10,29.8,m10_done_01,Josette,"Cœur coulant, croûte fleurie. Gégé gagne la foire."
-M10-03,m10,29.8,m10_failed_01,Josette,Trop mou. Même le chien n'en veut pas.
-M11-01,m11,25.8,m11_done_plan1,L'Inspectrice,Un sans-faute. Je le dirai à Dylan avec tact.
-M11-01,m11,25.8,m11_done_plan2,Dylan,Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.
-M11-01,m11,25.8,m11_failed_plan1,Dylan,"Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
-M11-01,m11,25.8,m11_failed_plan2,Gégé,"On s'est fait battre par un turbo à purin. Ça, c'est dur."
-M11-01,m11,25.8,m11_intro_plan1,Dylan,"Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
-M11-02,m11,24.3,m11_intro_plan2,Gégé,"Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
-M11-02,m11,24.3,m11_intro_plan3,L'Inspectrice,"Propreté, sourire, et zéro poule écrasée. Je note tout."
-M11-02,m11,24.3,m11_intro_01,Dylan,"Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."
-M11-02,m11,24.3,m11_intro_02,Gégé,"Huit à l'heure, on a le temps de voir les poules."
-M11-03,m11,19.4,m11_course_01,Gégé,"Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette."
-M11-03,m11,19.4,m11_oups_01,L'Inspectrice,"Une poule, monsieur. Une."
-M11-03,m11,19.4,m11_repel_01,Gégé,"Pousse-toi, la poule, c'est un concours officiel."
-M11-03,m11,19.4,m11_item_01,Gégé,Balise validée.
-M11-03,m11,19.4,m11_catch_01,Gégé,Hop.
-M11-03,m11,19.4,m11_hit_01,Gégé,Hop.
-M11-03,m11,19.4,m11_done_01,L'Inspectrice,Un sans-faute. Je suis presque émue.
-M11-03,m11,19.4,m11_failed_01,Dylan,Mon tracteur a gagné. Quelle surprise.
+M10-02,m10,15.8,m10_intro_plan1,Gégé,"Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand."
+M10-02,m10,15.8,m10_intro_plan2,Le speaker du stade,La foire aux fromages ouvre dans quatre minutes. Le jury a faim.
+M10-02,m10,15.8,m10_intro_plan3,Ginette,"Regarde, là-bas, un ciré jaune. Les Bretons nous ont envoyé un espion."
+M10-03,m10,26.2,m10_radio_plan1,Paulo,"Premier prix pour le camembert de Gégé ! Cœur coulant, croûte fleurie. L'espion breton repart avec la recette… de la tartine."
+M10-03,m10,26.2,m10_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M10-03,m10,26.2,m10_radio_plan3,Paulo,"Ensuite, course de tracteurs : on gagne à la précision, pas à la vitesse. Dylan, lui, a monté un turbo à purin."
+M10-03,m10,26.2,m10_radio_plan4,Paulo,Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !
+M10-04,m10,27.1,m10_intro_01,Gégé,"Dix camemberts pour le jury, et la fromagerie qui tombe en panne de froid. Pile le bon jour."
+M10-04,m10,27.1,m10_intro_02,Ginette,"Dépêche-toi, ils coulent déjà."
+M10-04,m10,27.1,m10_fromages_01,Paulo,Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons.
+M10-04,m10,27.1,m10_fromages_02,Gégé,On les porte comme des œufs. Des œufs qui sentent.
+M10-04,m10,27.1,m10_oups_01,Gégé,Mon camembert ! Il se répand !
+M10-04,m10,27.1,m10_repel_01,Gégé,"Ouste, l'espion ! Ici, on goûte en dernier."
+M10-04,m10,27.1,m10_item_01,Gégé,Un de plus.
+M10-04,m10,27.1,m10_catch_01,Gégé,Pris.
+M10-04,m10,27.1,m10_hit_01,Gégé,Touché !
+M10-05,m10,12.0,m10_jury_01,Josette,"Voyons voir ça de près. Du nez d'abord, de la bouche ensuite."
+M10-05,m10,12.0,m10_done_01,Josette,"Cœur coulant, croûte fleurie. Gégé gagne la foire."
+M10-05,m10,12.0,m10_failed_01,Josette,Trop mou. Même le chien n'en veut pas.
+M11-01,m11,19.3,m11_done_plan1,L'Inspectrice,Un sans-faute. Je le dirai à Dylan avec tact.
+M11-01,m11,19.3,m11_done_plan2,Dylan,Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.
+M11-01,m11,19.3,m11_failed_plan1,Dylan,"Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
+M11-01,m11,19.3,m11_failed_plan2,Gégé,"On s'est fait battre par un turbo à purin. Ça, c'est dur."
+M11-02,m11,19.7,m11_intro_plan1,Dylan,"Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
+M11-02,m11,19.7,m11_intro_plan2,Gégé,"Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
+M11-02,m11,19.7,m11_intro_plan3,L'Inspectrice,"Propreté, sourire, et zéro poule écrasée. Je note tout."
+M11-03,m11,27.0,m11_radio_plan1,Paulo,Sans-faute au concours de tracteurs ! Le turbo à purin de Dylan avait un défaut : il sentait trop fort pour gagner.
+M11-03,m11,27.0,m11_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M11-03,m11,27.0,m11_radio_plan3,Paulo,"Attention, l'Inspectrice Hautefeuille visite Frouch. L'alambic de Gégé et les oies du café doivent devenir invisibles."
+M11-03,m11,27.0,m11_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
+M11-04,m11,27.8,m11_intro_01,Dylan,"Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."
+M11-04,m11,27.8,m11_intro_02,Gégé,"Huit à l'heure, on a le temps de voir les poules."
+M11-04,m11,27.8,m11_course_01,Gégé,"Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette."
+M11-04,m11,27.8,m11_oups_01,L'Inspectrice,"Une poule, monsieur. Une."
+M11-04,m11,27.8,m11_repel_01,Gégé,"Pousse-toi, la poule, c'est un concours officiel."
+M11-04,m11,27.8,m11_item_01,Gégé,Balise validée.
+M11-04,m11,27.8,m11_catch_01,Gégé,Hop.
+M11-04,m11,27.8,m11_hit_01,Gégé,Hop.
+M11-04,m11,27.8,m11_done_01,L'Inspectrice,Un sans-faute. Je suis presque émue.
+M11-05,m11,2.7,m11_failed_01,Dylan,Mon tracteur a gagné. Quelle surprise.
 M12-01,m12,15.1,m12_done_plan1,L'Inspectrice,"Tout est en ordre. C'est suspect, mais c'est en ordre."
 M12-01,m12,15.1,m12_done_plan2,Gégé,"Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus."
 M12-01,m12,15.1,m12_failed_plan1,L'Inspectrice,Une oie. Dans la cuisine. Avec un tablier.
 M12-01,m12,15.1,m12_failed_plan2,Ginette,Elle voulait juste aider.
-M12-02,m12,28.6,m12_intro_plan1,L'Inspectrice,Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
-M12-02,m12,28.6,m12_intro_plan2,Gégé,Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
-M12-02,m12,28.6,m12_intro_plan3,Ginette,Et il y a des oies dans la cuisine du café. Chut.
-M12-02,m12,28.6,m12_intro_01,Ginette,"L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé."
-M12-02,m12,28.6,m12_intro_02,Gégé,Je suis très caché. C'est juste moi qui dépasse.
-M12-02,m12,28.6,m12_cacher_01,Paulo,Inspectrice en approche : cône de vision large. Restez derrière les murs !
-M12-03,m12,16.6,m12_oups_01,L'Inspectrice,Pardon ? Qu'est-ce que c'est que ce bruit de cloche ?
-M12-03,m12,16.6,m12_repel_01,Ginette,"Rien à voir, madame."
-M12-03,m12,16.6,m12_item_01,Ginette,Planqué. Ni vu ni connu.
-M12-03,m12,16.6,m12_catch_01,Ginette,Voilà.
-M12-03,m12,16.6,m12_hit_01,Ginette,Voilà.
-M12-03,m12,16.6,m12_done_01,L'Inspectrice,"Tout est en ordre. C'est suspect, mais en ordre."
-M12-03,m12,16.6,m12_failed_01,L'Inspectrice,Une oie avec un tablier. Je note.
-M13-01,m13,13.5,m13_done_plan1,Mémé Odette,Que c'est beau. Et je n'ai allumé qu'une seule lanterne en avance.
-M13-01,m13,13.5,m13_done_plan2,Ginette,"Fin de saison. Bonne nuit, Frouch."
-M13-01,m13,13.5,m13_failed_plan1,Ginette,Les lanternes sont éteintes. On les rallumera demain.
-M13-01,m13,13.5,m13_failed_plan2,Mémé Odette,"Demain, c'est très bien aussi."
-M13-02,m13,29.3,m13_intro_plan1,Ginette,"Ce soir, on lâche les lanternes. Doucement. Joliment. Sans Gégé."
-M13-02,m13,29.3,m13_intro_plan2,Mémé Odette,On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant.
-M13-02,m13,29.3,m13_intro_plan3,Ginette,"Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement."
-M13-02,m13,29.3,m13_intro_01,Ginette,"Ce soir, on est calmes. Pas de calva, pas de cris."
-M13-02,m13,29.3,m13_intro_02,Gégé,"Je ne dis rien, mais je pense très fort."
-M13-02,m13,29.3,m13_lanternes_01,Ginette,Six lanternes à allumer. Et une qui l'était déjà. Ça m'intrigue.
-M13-03,m13,18.2,m13_colline_01,Ginette,Montons sur la colline. On verra toutes les lumières.
-M13-03,m13,18.2,m13_feu_01,Paulo,"Feu d'artifice dans trois, deux, un. Au rythme !"
-M13-03,m13,18.2,m13_oups_01,Ginette,"Oups, pas grave."
-M13-03,m13,18.2,m13_repel_01,Ginette,Pas ce soir.
-M13-03,m13,18.2,m13_item_01,Ginette,Allumée.
-M13-03,m13,18.2,m13_catch_01,Ginette,Voilà.
-M13-03,m13,18.2,m13_hit_01,Ginette,Voilà.
-M13-03,m13,18.2,m13_done_01,Mémé Odette,"Que c'est beau. Je n'en avais allumé qu'une, promis."
-M13-03,m13,18.2,m13_failed_01,Ginette,On rallumera demain.
+M12-02,m12,16.2,m12_intro_plan1,L'Inspectrice,Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
+M12-02,m12,16.2,m12_intro_plan2,Gégé,Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
+M12-02,m12,16.2,m12_intro_plan3,Ginette,Et il y a des oies dans la cuisine du café. Chut.
+M12-03,m12,23.9,m12_radio_plan1,Paulo,"Visite terminée : l'Inspectrice trouve tout en ordre. Elle trouve ça suspect, mais en ordre. On prend."
+M12-03,m12,23.9,m12_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M12-03,m12,23.9,m12_radio_plan3,Paulo,"Bientôt, la nuit des lanternes : six lanternes à allumer, une colline à grimper et un feu d'artifice en musique."
+M12-03,m12,23.9,m12_radio_plan4,Paulo,"C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon !"
+M12-04,m12,29.0,m12_intro_01,Ginette,"L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé."
+M12-04,m12,29.0,m12_intro_02,Gégé,Je suis très caché. C'est juste moi qui dépasse.
+M12-04,m12,29.0,m12_cacher_01,Paulo,Inspectrice en approche : cône de vision large. Restez derrière les murs !
+M12-04,m12,29.0,m12_oups_01,L'Inspectrice,Pardon ? Qu'est-ce que c'est que ce bruit de cloche ?
+M12-04,m12,29.0,m12_repel_01,Ginette,"Rien à voir, madame."
+M12-04,m12,29.0,m12_item_01,Ginette,Planqué. Ni vu ni connu.
+M12-04,m12,29.0,m12_catch_01,Ginette,Voilà.
+M12-04,m12,29.0,m12_hit_01,Ginette,Voilà.
+M12-04,m12,29.0,m12_done_01,L'Inspectrice,"Tout est en ordre. C'est suspect, mais en ordre."
+M12-04,m12,29.0,m12_failed_01,L'Inspectrice,Une oie avec un tablier. Je note.
+M13-01,m13,29.7,m13_done_plan1,Mémé Odette,Que c'est beau. Et je n'ai allumé qu'une seule lanterne en avance.
+M13-01,m13,29.7,m13_done_plan2,Ginette,"Fin de saison. Bonne nuit, Frouch."
+M13-01,m13,29.7,m13_failed_plan1,Ginette,Les lanternes sont éteintes. On les rallumera demain.
+M13-01,m13,29.7,m13_failed_plan2,Mémé Odette,"Demain, c'est très bien aussi."
+M13-01,m13,29.7,m13_intro_plan1,Ginette,"Ce soir, on lâche les lanternes. Doucement. Joliment. Sans Gégé."
+M13-01,m13,29.7,m13_intro_plan2,Mémé Odette,On dit toujours que c'est le dernier soir de l'été. Moi je dis que c'est le premier du suivant.
+M13-01,m13,29.7,m13_intro_plan3,Ginette,"Quelqu'un a déjà allumé une lanterne. Je mène l'enquête, doucement."
+M13-02,m13,25.8,m13_radio_plan1,Paulo,Les lanternes ont brillé sur les champs. Mémé Odette en a allumé une en avance. Une seule : c'est un record de patience.
+M13-02,m13,25.8,m13_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M13-02,m13,25.8,m13_radio_plan3,Paulo,Kermesse ! Kévin a parié qu'il remonterait le slip de cinq personnes sans se faire voir. Je décline toute responsabilité.
+M13-02,m13,25.8,m13_radio_plan4,Paulo,Restez sur la fréquence qui sent la pomme. On se retrouve après le disque !
+M13-03,m13,29.8,m13_intro_01,Ginette,"Ce soir, on est calmes. Pas de calva, pas de cris."
+M13-03,m13,29.8,m13_intro_02,Gégé,"Je ne dis rien, mais je pense très fort."
+M13-03,m13,29.8,m13_lanternes_01,Ginette,Six lanternes à allumer. Et une qui l'était déjà. Ça m'intrigue.
+M13-03,m13,29.8,m13_colline_01,Ginette,Montons sur la colline. On verra toutes les lumières.
+M13-03,m13,29.8,m13_feu_01,Paulo,"Feu d'artifice dans trois, deux, un. Au rythme !"
+M13-03,m13,29.8,m13_oups_01,Ginette,"Oups, pas grave."
+M13-03,m13,29.8,m13_repel_01,Ginette,Pas ce soir.
+M13-03,m13,29.8,m13_item_01,Ginette,Allumée.
+M13-03,m13,29.8,m13_catch_01,Ginette,Voilà.
+M13-03,m13,29.8,m13_hit_01,Ginette,Voilà.
+M13-03,m13,29.8,m13_done_01,Mémé Odette,"Que c'est beau. Je n'en avais allumé qu'une, promis."
+M13-04,m13,1.6,m13_failed_01,Ginette,On rallumera demain.
 M14-01,m14,15.8,m14_done_plan1,Kévin,Cinq sur cinq. J'ai gagné mon pari. Et mes ennuis commencent.
 M14-01,m14,15.8,m14_done_plan2,Dylan,Impressionnant. Je ne l'avouerai jamais.
 M14-01,m14,15.8,m14_failed_plan1,Le gendarme,"Jeune homme, on ne tire pas sur le slip des gens. Même pour un pari."
 M14-01,m14,15.8,m14_failed_plan2,Kévin,"Au moins, j'ai eu des applaudissements."
-M14-02,m14,26.6,m14_intro_plan1,Kévin,"Cinq slips, cinq personnes, zéro témoin. Pari tenu."
-M14-02,m14,26.6,m14_intro_plan2,Dylan,Je prends les paris. Mais je ne regarde pas : c'est une affaire entre adultes consentants.
-M14-02,m14,26.6,m14_intro_plan3,Ginette,"Et au repas du soir, tout le monde en rira. Ça, c'est la règle de Frouch."
-M14-02,m14,26.6,m14_intro_01,Kévin,Cinq slips à remonter. Sans me faire repérer. Facile.
-M14-02,m14,26.6,m14_intro_02,Ginette,"Facile, il dit."
-M14-02,m14,26.6,m14_tirs_01,Paulo,"Attention, deux témoins sur la place. Cône de vision rouge au sol."
-M14-03,m14,23.3,m14_oups_01,Gendarme,"Jeune homme, qu'est-ce que vous faites derrière ce monsieur ?"
-M14-03,m14,23.3,m14_repel_01,Kévin,Rien du tout.
-M14-03,m14,23.3,m14_item_01,Kévin,"Un de plus. OUILLE, c'était beau."
-M14-03,m14,23.3,m14_catch_01,Kévin,Voilà.
-M14-03,m14,23.3,m14_hit_01,Kévin,Voilà.
-M14-03,m14,23.3,m14_done_01,Dylan,Cinq sur cinq. Je suis presque fier de toi.
-M14-03,m14,23.3,m14_failed_01,Gendarme,"Même pour un pari, on ne fait pas ça."
-M14-03,m14,23.3,m14_replique_01,Gégé,OUILLE !
-M14-03,m14,23.3,m14_replique_02,Puis,"Bien joué, mon grand."
-M14-03,m14,23.3,m14_replique_03,Josette,OUILLE !
-M14-03,m14,23.3,m14_replique_04,Le gendarme,OUILLE !
-M14-03,m14,23.3,m14_replique_05,Mme Hubert,OUILLE !
-M14-03,m14,23.3,m14_replique_06,Père Bernard,OUILLE !
+M14-02,m14,16.2,m14_intro_plan1,Kévin,"Cinq slips, cinq personnes, zéro témoin. Pari tenu."
+M14-02,m14,16.2,m14_intro_plan2,Dylan,Je prends les paris. Mais je ne regarde pas : c'est une affaire entre adultes consentants.
+M14-02,m14,16.2,m14_intro_plan3,Ginette,"Et au repas du soir, tout le monde en rira. Ça, c'est la règle de Frouch."
+M14-03,m14,27.8,m14_radio_plan1,Paulo,"Cinq slips sur cinq : Kévin gagne son pari. Dylan est impressionné, mais il ne l'avouera jamais à l'antenne."
+M14-03,m14,27.8,m14_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M14-03,m14,27.8,m14_radio_plan3,Paulo,La Cindy sortira avec celui qui a la plus belle voiture. Dylan a un kit complet… pour l'instant. Opération de nuit en vue.
+M14-03,m14,27.8,m14_radio_plan4,Paulo,"Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+M14-04,m14,27.8,m14_intro_01,Kévin,Cinq slips à remonter. Sans me faire repérer. Facile.
+M14-04,m14,27.8,m14_intro_02,Ginette,"Facile, il dit."
+M14-04,m14,27.8,m14_tirs_01,Paulo,"Attention, deux témoins sur la place. Cône de vision rouge au sol."
+M14-04,m14,27.8,m14_oups_01,Gendarme,"Jeune homme, qu'est-ce que vous faites derrière ce monsieur ?"
+M14-04,m14,27.8,m14_repel_01,Kévin,Rien du tout.
+M14-04,m14,27.8,m14_item_01,Kévin,"Un de plus. OUILLE, c'était beau."
+M14-04,m14,27.8,m14_catch_01,Kévin,Voilà.
+M14-04,m14,27.8,m14_hit_01,Kévin,Voilà.
+M14-04,m14,27.8,m14_done_01,Dylan,Cinq sur cinq. Je suis presque fier de toi.
+M14-04,m14,27.8,m14_failed_01,Gendarme,"Même pour un pari, on ne fait pas ça."
+M14-05,m14,5.9,m14_replique_01,Gégé,OUILLE !
+M14-05,m14,5.9,m14_replique_02,Puis,"Bien joué, mon grand."
+M14-05,m14,5.9,m14_replique_03,Josette,OUILLE !
+M14-05,m14,5.9,m14_replique_04,Le gendarme,OUILLE !
+M14-05,m14,5.9,m14_replique_05,Mme Hubert,OUILLE !
+M14-05,m14,5.9,m14_replique_06,Père Bernard,OUILLE !
 M15-01,m15,18.5,m15_done_plan1,Kévin,Mission accomplie. Ma Fusée va faire pâlir la Sapristi GT.
 M15-01,m15,18.5,m15_done_plan2,Dylan,Qui a volé mes jantes ? Je veux dire : qui a bien pu s'en servir ?
 M15-01,m15,18.5,m15_failed_plan1,Dylan,Le chien vous a vus. Moi aussi. Tout le monde m'a vu vous voir.
 M15-01,m15,18.5,m15_failed_plan2,Kévin,"On a des opinions, nous aussi."
-M15-02,m15,22.4,m15_intro_plan1,Kévin,La Cindy sortira avec celui qui aura la plus belle bagnole. Dylan a déjà monté son kit.
-M15-02,m15,22.4,m15_intro_plan2,Gégé,Je suis en pyjama et j'ai un seau. Je suis prêt.
-M15-02,m15,22.4,m15_intro_plan3,Ginette,Quatre pièces. Un chien. Zéro bruit. On y va.
-M15-02,m15,22.4,m15_intro_01,Kévin,"On entre, on prend, on sort. Quatre pièces, chacun son rôle."
-M15-02,m15,22.4,m15_intro_02,Gégé,Moi je garde le seau.
-M15-03,m15,24.4,m15_casse_01,Paulo,"Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre."
-M15-03,m15,24.4,m15_oups_01,Dylan,Qui est là ? Je sens une odeur de calva !
-M15-03,m15,24.4,m15_repel_01,Kévin,Chut.
-M15-03,m15,24.4,m15_item_01,Kévin,Une pièce. Trois à aller.
-M15-03,m15,24.4,m15_catch_01,Kévin,Voilà.
-M15-03,m15,24.4,m15_hit_01,Kévin,Voilà.
-M15-03,m15,24.4,m15_done_01,Kévin,"Ma Fusée est prête. La Cindy, tu vas voir."
-M15-03,m15,24.4,m15_failed_01,Dylan,Le chien vous a vus. Il a des opinions.
-M16-01,m16,28.2,m16_done_plan1,Dylan,J'abandonne. Ça sent trop fort pour continuer.
-M16-01,m16,28.2,m16_done_plan2,Kévin,"Marguerite, tu es la meilleure artificière du canton."
-M16-01,m16,28.2,m16_failed_plan1,Dylan,Mes pièces ! Et merci pour le parfum de la vache.
-M16-01,m16,28.2,m16_failed_plan2,Kévin,"Marguerite, la prochaine fois, vise."
-M16-01,m16,28.2,m16_intro_plan1,Dylan,Je viens récupérer mes pièces. Avec deux copains et un sac.
-M16-01,m16,28.2,m16_intro_plan2,Kévin,"J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."
-M16-01,m16,28.2,m16_intro_plan3,Marguerite,Meuh.
-M16-01,m16,28.2,m16_intro_01,Kévin,"Marguerite, en position. Une seule touche pour lever la queue."
-M16-01,m16,28.2,m16_intro_02,Marguerite,Meuh.
-M16-02,m16,18.6,m16_voleurs_01,Paulo,"Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !"
-M16-02,m16,18.6,m16_salve_01,Paulo,Dernière salve ! Tenez le tempo !
-M16-02,m16,18.6,m16_oups_01,Kévin,Oups.
-M16-02,m16,18.6,m16_repel_01,Marguerite,Meuh !
-M16-02,m16,18.6,m16_repel_02,Dylan,"Ouille, mes narines !"
-M16-02,m16,18.6,m16_item_01,Kévin,Voilà.
-M16-02,m16,18.6,m16_catch_01,Kévin,Voilà.
-M16-02,m16,18.6,m16_hit_01,Kévin,Voilà.
-M16-02,m16,18.6,m16_done_01,Dylan,J'abandonne. Même les pièces sentent la vache.
-M16-02,m16,18.6,m16_failed_01,Dylan,Mes pièces ! Et merci pour le parfum.
+M15-02,m15,15.4,m15_intro_plan1,Kévin,La Cindy sortira avec celui qui aura la plus belle bagnole. Dylan a déjà monté son kit.
+M15-02,m15,15.4,m15_intro_plan2,Gégé,Je suis en pyjama et j'ai un seau. Je suis prêt.
+M15-02,m15,15.4,m15_intro_plan3,Ginette,Quatre pièces. Un chien. Zéro bruit. On y va.
+M15-03,m15,25.4,m15_radio_plan1,Paulo,"Les pièces de Dylan ont changé de garage cette nuit. La Fusée brille. Dylan, lui, cherche qui a bien pu s'en servir."
+M15-03,m15,25.4,m15_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M15-03,m15,25.4,m15_radio_plan3,Paulo,"Dylan a compris. Il revient de nuit avec deux copains. Kévin compte sur Marguerite, la vache. Et sur sa remorque."
+M15-03,m15,25.4,m15_radio_plan4,Paulo,"Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique !"
+M15-04,m15,27.4,m15_intro_01,Kévin,"On entre, on prend, on sort. Quatre pièces, chacun son rôle."
+M15-04,m15,27.4,m15_intro_02,Gégé,Moi je garde le seau.
+M15-04,m15,27.4,m15_casse_01,Paulo,"Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre."
+M15-04,m15,27.4,m15_oups_01,Dylan,Qui est là ? Je sens une odeur de calva !
+M15-04,m15,27.4,m15_repel_01,Kévin,Chut.
+M15-04,m15,27.4,m15_item_01,Kévin,Une pièce. Trois à aller.
+M15-04,m15,27.4,m15_catch_01,Kévin,Voilà.
+M15-04,m15,27.4,m15_hit_01,Kévin,Voilà.
+M15-04,m15,27.4,m15_done_01,Kévin,"Ma Fusée est prête. La Cindy, tu vas voir."
+M15-05,m15,3.9,m15_failed_01,Dylan,Le chien vous a vus. Il a des opinions.
+M16-01,m16,23.2,m16_done_plan1,Dylan,J'abandonne. Ça sent trop fort pour continuer.
+M16-01,m16,23.2,m16_done_plan2,Kévin,"Marguerite, tu es la meilleure artificière du canton."
+M16-01,m16,23.2,m16_failed_plan1,Dylan,Mes pièces ! Et merci pour le parfum de la vache.
+M16-01,m16,23.2,m16_failed_plan2,Kévin,"Marguerite, la prochaine fois, vise."
+M16-01,m16,23.2,m16_intro_plan1,Dylan,Je viens récupérer mes pièces. Avec deux copains et un sac.
+M16-01,m16,23.2,m16_intro_plan2,Kévin,"J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."
+M16-01,m16,23.2,m16_intro_plan3,Marguerite,Meuh.
+M16-02,m16,29.3,m16_radio_plan1,Paulo,Dylan abandonne : ça sentait trop fort pour continuer. Marguerite est élue meilleure artificière du canton.
+M16-02,m16,29.3,m16_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M16-02,m16,29.3,m16_radio_plan3,Paulo,"Au stade, l'AS Frouch est menée deux à zéro par le Picogny FC. Tonton Gégé a une idée. Et un fût."
+M16-02,m16,29.3,m16_radio_plan4,Paulo,Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !
+M16-02,m16,29.3,m16_intro_01,Kévin,"Marguerite, en position. Une seule touche pour lever la queue."
+M16-02,m16,29.3,m16_intro_02,Marguerite,Meuh.
+M16-03,m16,18.6,m16_voleurs_01,Paulo,"Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !"
+M16-03,m16,18.6,m16_salve_01,Paulo,Dernière salve ! Tenez le tempo !
+M16-03,m16,18.6,m16_oups_01,Kévin,Oups.
+M16-03,m16,18.6,m16_repel_01,Marguerite,Meuh !
+M16-03,m16,18.6,m16_repel_02,Dylan,"Ouille, mes narines !"
+M16-03,m16,18.6,m16_item_01,Kévin,Voilà.
+M16-03,m16,18.6,m16_catch_01,Kévin,Voilà.
+M16-03,m16,18.6,m16_hit_01,Kévin,Voilà.
+M16-03,m16,18.6,m16_done_01,Dylan,J'abandonne. Même les pièces sentent la vache.
+M16-03,m16,18.6,m16_failed_01,Dylan,Mes pièces ! Et merci pour le parfum.
 M17-01,m17,16.6,m17_done_plan1,Le speaker du stade,Fin du match ! L'AS Frouch renverse le Picogny FC. Personne ne sait pourquoi.
 M17-01,m17,16.6,m17_done_plan2,Tonton Gégé,Je ne dis rien. Mais le fût est vide.
 M17-01,m17,16.6,m17_failed_plan1,Le speaker du stade,Fin du match : le Picogny FC l'emporte. Les buvettes servent des regrets.
@@ -431,282 +496,338 @@ M17-01,m17,16.6,m17_failed_plan2,Tonton Gégé,J'ai dû rater la dose.
 M17-02,m17,17.0,m17_intro_plan1,Le speaker du stade,"Coupe de la commune : l'AS Frouch, menée 2 à 0 à la mi-temps, face au Picogny FC !"
 M17-02,m17,17.0,m17_intro_plan2,Tonton Gégé,"La buvette. Un fût, des gobelets et une idée. Ça va se voir."
 M17-02,m17,17.0,m17_intro_plan3,Ginette,"Regarde bien les maillots avant de servir. Rouge et noir, uniquement."
-M17-03,m17,16.6,m17_scene_second_half_plan1,Le speaker du stade,Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente.
-M17-03,m17,16.6,m17_scene_second_half_plan2,Paulo,Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
-M17-03,m17,16.6,m17_scene_second_half_plan3,Le speaker du stade,Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.
-M17-04,m17,28.6,m17_intro_01,Le speaker du stade,"Mesdames et messieurs, mi-temps : l'AS Frouch mène... enfin, perd 2 à 0."
-M17-04,m17,28.6,m17_intro_02,Gégé,Deux à zéro ! Il me faut une idée. Une très bonne idée. Ou un fût.
-M17-04,m17,28.6,m17_intro_03,Ginette,"Gégé, ne dis pas « idée » quand tu penses « fût »."
-M17-04,m17,28.6,m17_prep_01,Gégé,"Des prunes, du calva, du sucre. Le secret de famille tient en trois mots."
-M17-04,m17,28.6,m17_prep_02,Paulo,Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.
-M17-04,m17,28.6,m17_pour_01,Gégé,"Dans le fût ! Doucement, c'est du précieux."
-M17-05,m17,25.1,m17_service_01,Gégé,"Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village."
-M17-05,m17,25.1,m17_service_02,Ginette,"Rouge et noir seulement, Gégé. Les bleus, c'est les nôtres."
-M17-05,m17,25.1,m17_service_03,Paulo,Maillots rouges en approche. Regardez les couleurs avant de servir !
-M17-05,m17,25.1,m17_serve_pic_01,Joueur du Picogny,"C'est quoi, ce truc ? Ça sent la prune qui a de la rancune."
-M17-05,m17,25.1,m17_serve_gk_01,Gégé,"Le gardien ! Le gardien du Picogny ! Celui-là, il va avoir des surprises. !"
-M17-06,m17,25.1,m17_serve_medic_01,Le soigneur,"Je distribue, je distribue. C'est de la tisane, non ?"
-M17-06,m17,25.1,m17_serve_medic_02,Gégé,Absolument. De la tisane.
-M17-06,m17,25.1,m17_serve_asf_01,Ginette,"Gégé, celui-là est de chez nous !"
-M17-06,m17,25.1,m17_serve_asf_02,Gégé,Ah. Je me disais qu'il avait le teint trop sain.
-M17-06,m17,25.1,m17_serve_ref_01,L'arbitre,"Monsieur Gégé, vous me servez un breuvage ?!"
-M17-06,m17,25.1,m17_serve_ref_02,Gégé,"C'est pour l'hydratation, monsieur l'arbitre."
-M17-06,m17,25.1,m17_serve_ref_03,L'arbitre,Carton. !
-M17-06,m17,25.1,m17_scene_01,Le speaker du stade,Information importante : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.
-M17-07,m17,16.2,m17_done_win_01,Gégé,Quatre à deux. On ne dira pas pourquoi. Mais on dira que j'ai de la suite dans les idées.
-M17-07,m17,16.2,m17_done_win_02,Ginette,"Gégé, on t'a vu. Tout le stade t'a vu."
-M17-07,m17,16.2,m17_failed_lose_01,Gégé,J'ai dû rater la dose. Ou les joueurs. Ou le fût.
+M17-03,m17,28.1,m17_radio_plan1,Paulo,L'AS Frouch renverse le Picogny FC ! Personne ne sait pourquoi. Le fût de la buvette est vide. Pure coïncidence.
+M17-03,m17,28.1,m17_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M17-03,m17,28.1,m17_radio_plan3,Paulo,"Le comité des fêtes sort son calendrier de charité pour le toit de l'église. Douze dames, douze poses, un photographe."
+M17-03,m17,28.1,m17_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
+M17-04,m17,16.6,m17_scene_second_half_plan1,Le speaker du stade,Reprise du jeu ! On dirait que certains joueurs du Picogny ont une démarche… prudente.
+M17-04,m17,16.6,m17_scene_second_half_plan2,Paulo,Bruits suspects côté rouge et noir. Je répète : bruits suspects. Ça gronde.
+M17-04,m17,16.6,m17_scene_second_half_plan3,Le speaker du stade,Information : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.
+M17-05,m17,28.6,m17_intro_01,Le speaker du stade,"Mesdames et messieurs, mi-temps : l'AS Frouch mène... enfin, perd 2 à 0."
+M17-05,m17,28.6,m17_intro_02,Gégé,Deux à zéro ! Il me faut une idée. Une très bonne idée. Ou un fût.
+M17-05,m17,28.6,m17_intro_03,Ginette,"Gégé, ne dis pas « idée » quand tu penses « fût »."
+M17-05,m17,28.6,m17_prep_01,Gégé,"Des prunes, du calva, du sucre. Le secret de famille tient en trois mots."
+M17-05,m17,28.6,m17_prep_02,Paulo,Alerte buvette : un fût attend ses ingrédients. Je répète : un fût.
+M17-05,m17,28.6,m17_pour_01,Gégé,"Dans le fût ! Doucement, c'est du précieux."
+M17-06,m17,25.1,m17_service_01,Gégé,"Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village."
+M17-06,m17,25.1,m17_service_02,Ginette,"Rouge et noir seulement, Gégé. Les bleus, c'est les nôtres."
+M17-06,m17,25.1,m17_service_03,Paulo,Maillots rouges en approche. Regardez les couleurs avant de servir !
+M17-06,m17,25.1,m17_serve_pic_01,Joueur du Picogny,"C'est quoi, ce truc ? Ça sent la prune qui a de la rancune."
+M17-06,m17,25.1,m17_serve_gk_01,Gégé,"Le gardien ! Le gardien du Picogny ! Celui-là, il va avoir des surprises. !"
+M17-07,m17,25.1,m17_serve_medic_01,Le soigneur,"Je distribue, je distribue. C'est de la tisane, non ?"
+M17-07,m17,25.1,m17_serve_medic_02,Gégé,Absolument. De la tisane.
+M17-07,m17,25.1,m17_serve_asf_01,Ginette,"Gégé, celui-là est de chez nous !"
+M17-07,m17,25.1,m17_serve_asf_02,Gégé,Ah. Je me disais qu'il avait le teint trop sain.
+M17-07,m17,25.1,m17_serve_ref_01,L'arbitre,"Monsieur Gégé, vous me servez un breuvage ?!"
+M17-07,m17,25.1,m17_serve_ref_02,Gégé,"C'est pour l'hydratation, monsieur l'arbitre."
+M17-07,m17,25.1,m17_serve_ref_03,L'arbitre,Carton. !
+M17-07,m17,25.1,m17_scene_01,Le speaker du stade,Information importante : les toilettes sèches sont à gauche. Elles sont occupées. Elles sont toutes occupées.
+M17-08,m17,16.2,m17_done_win_01,Gégé,Quatre à deux. On ne dira pas pourquoi. Mais on dira que j'ai de la suite dans les idées.
+M17-08,m17,16.2,m17_done_win_02,Ginette,"Gégé, on t'a vu. Tout le stade t'a vu."
+M17-08,m17,16.2,m17_failed_lose_01,Gégé,J'ai dû rater la dose. Ou les joueurs. Ou le fût.
 M18-01,m18,15.1,m18_done_plan1,Josette,Le calendrier est prêt. Le toit de l'église est sauvé !
 M18-01,m18,15.1,m18_done_plan2,Mémé Odette,Et dire qu'on me trouvait trop timide.
 M18-01,m18,15.1,m18_failed_plan1,Josette,Le calendrier n'est pas fini. L'église aura un toit en 2028.
 M18-01,m18,15.1,m18_failed_plan2,Gégé,Les mémés avaient plus d'idées que moi.
-M18-02,m18,25.1,m18_intro_plan1,Josette,"Pour le toit de l'église, on sort un calendrier. Douze dames, douze mois, un maillot à pois chacune."
-M18-02,m18,25.1,m18_intro_plan2,Gégé,"Je suis le photographe. J'ai un appareil, un cadre et une mission."
-M18-02,m18,25.1,m18_intro_plan3,Mémé Odette,Dans le plus grand respect de notre dignité. Et de nos maillots.
-M18-02,m18,25.1,m18_intro_01,Josette,"Douze Miss, douze mois. Les poses, c'est elles qui les choisissent."
-M18-02,m18,25.1,m18_intro_02,Gégé,"Et moi, je n'ai rien à dire."
-M18-03,m18,17.4,m18_calendrier_01,Paulo,"Douze Miss à photographier. Je les ai repérées sur la carte, une par mois."
-M18-03,m18,17.4,m18_oups_01,Gégé,Raté.
-M18-03,m18,17.4,m18_repel_01,Gégé,"Dylan, hors du cadre !"
-M18-03,m18,17.4,m18_item_01,Gégé,Flash !
-M18-03,m18,17.4,m18_catch_01,Gégé,Flash !
-M18-03,m18,17.4,m18_hit_01,Gégé,Flash !
-M18-03,m18,17.4,m18_done_01,Josette,"Le toit de l'église est sauvé. Et le calendrier, magnifique."
-M18-03,m18,17.4,m18_failed_01,Josette,On fera mieux l'an prochain.
-M18-04,m18,20.9,m18_replique_01,Miss Avril,Ça fait vacances.
-M18-04,m18,20.9,m18_replique_02,Miss Février,"Mon bonnet de bain à fleurs, il est parfait ?"
-M18-04,m18,20.9,m18_replique_03,Miss Janvier,Pose du phoque sur la serviette. Flash !
-M18-04,m18,20.9,m18_replique_04,Miss Juin,Faites-moi un petit air de dignité.
-M18-04,m18,20.9,m18_replique_05,Miss Mars,On ne voit pas assez ma fierté.
-M18-04,m18,20.9,m18_replique_06,Miss Novembre,Il fait frisquet pour les maillots.
-M18-04,m18,20.9,m18_replique_07,Miss Octobre,Quel est mon bon profil ?
-M18-04,m18,20.9,m18_replique_08,Miss Septembre,Pas de commentaire.
+M18-02,m18,17.4,m18_intro_plan1,Josette,"Pour le toit de l'église, on sort un calendrier. Douze dames, douze mois, un maillot à pois chacune."
+M18-02,m18,17.4,m18_intro_plan2,Gégé,"Je suis le photographe. J'ai un appareil, un cadre et une mission."
+M18-02,m18,17.4,m18_intro_plan3,Mémé Odette,Dans le plus grand respect de notre dignité. Et de nos maillots.
+M18-03,m18,25.1,m18_radio_plan1,Paulo,"Le calendrier Miss Patelin est prêt, le toit de l'église est sauvé. Mémé Odette fait la couverture. Et la timide."
+M18-03,m18,25.1,m18_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M18-03,m18,25.1,m18_radio_plan3,Paulo,Orage sur Frouch : Titine la vache traverse le village en démolissant tout. Il faut ressortir le drapeau rouge.
+M18-03,m18,25.1,m18_radio_plan4,Paulo,"C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon !"
+M18-04,m18,25.2,m18_intro_01,Josette,"Douze Miss, douze mois. Les poses, c'est elles qui les choisissent."
+M18-04,m18,25.2,m18_intro_02,Gégé,"Et moi, je n'ai rien à dire."
+M18-04,m18,25.2,m18_calendrier_01,Paulo,"Douze Miss à photographier. Je les ai repérées sur la carte, une par mois."
+M18-04,m18,25.2,m18_oups_01,Gégé,Raté.
+M18-04,m18,25.2,m18_repel_01,Gégé,"Dylan, hors du cadre !"
+M18-04,m18,25.2,m18_item_01,Gégé,Flash !
+M18-04,m18,25.2,m18_catch_01,Gégé,Flash !
+M18-04,m18,25.2,m18_hit_01,Gégé,Flash !
+M18-04,m18,25.2,m18_done_01,Josette,"Le toit de l'église est sauvé. Et le calendrier, magnifique."
+M18-04,m18,25.2,m18_failed_01,Josette,On fera mieux l'an prochain.
+M18-05,m18,20.9,m18_replique_01,Miss Avril,Ça fait vacances.
+M18-05,m18,20.9,m18_replique_02,Miss Février,"Mon bonnet de bain à fleurs, il est parfait ?"
+M18-05,m18,20.9,m18_replique_03,Miss Janvier,Pose du phoque sur la serviette. Flash !
+M18-05,m18,20.9,m18_replique_04,Miss Juin,Faites-moi un petit air de dignité.
+M18-05,m18,20.9,m18_replique_05,Miss Mars,On ne voit pas assez ma fierté.
+M18-05,m18,20.9,m18_replique_06,Miss Novembre,Il fait frisquet pour les maillots.
+M18-05,m18,20.9,m18_replique_07,Miss Octobre,Quel est mon bon profil ?
+M18-05,m18,20.9,m18_replique_08,Miss Septembre,Pas de commentaire.
 M19-01,m19,17.4,m19_done_plan1,Mémé Odette,Titine est rentrée au pré. Elle a mangé le drapeau. Ce n'est pas grave.
 M19-01,m19,17.4,m19_done_plan2,Gégé,Je n'avais jamais couru aussi vite. Ni aussi mal.
 M19-01,m19,17.4,m19_failed_plan1,Le maire,Titine a gagné. La place est à refaire. Les tables aussi.
 M19-01,m19,17.4,m19_failed_plan2,Gégé,Je crois que j'ai perdu une chaussure.
-M19-02,m19,28.9,m19_intro_plan1,Le maire,"Mes chers administrés, Titine est sortie du pré. Elle est énervée. Elle sent l'orage."
-M19-02,m19,28.9,m19_intro_plan2,Gégé,On doit aller chercher le drapeau rouge au café. C'est la tradition : top à la vachette !
-M19-02,m19,28.9,m19_intro_plan3,Ginette,"Et après, on court. Beaucoup."
-M19-02,m19,28.9,m19_intro_01,Le maire,"Titine est lâchée. Il lui faut un drapeau rouge. Au café, tout au fond du village."
-M19-02,m19,28.9,m19_intro_02,Gégé,C'est parti pour la course de ma vie.
-M19-02,m19,28.9,m19_drapeau_01,Paulo,"Titine détruit les terrasses. Le drapeau est au café, vite !"
-M19-03,m19,17.0,m19_course_01,Paulo,"Elle arrive derrière vous. Agitez le drapeau, ou courez !"
-M19-03,m19,17.0,m19_oups_01,Gégé,Aïe.
-M19-03,m19,17.0,m19_repel_01,Gégé,Top à la vachette !
-M19-03,m19,17.0,m19_item_01,Gégé,Ouf.
-M19-03,m19,17.0,m19_catch_01,Gégé,Ouf.
-M19-03,m19,17.0,m19_hit_01,Gégé,Ouf.
-M19-03,m19,17.0,m19_done_01,Mémé Odette,Titine est rentrée. Elle a mangé le drapeau. Rien de grave.
-M19-03,m19,17.0,m19_failed_01,Le maire,Titine a gagné. Les tables sont à refaire.
-M20-01,m20,16.6,m20_done_plan1,La Cindy,L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous.
-M20-01,m20,16.6,m20_done_plan2,Mémé Odette,Il était à moi. Mais chut.
-M20-01,m20,16.6,m20_failed_plan1,La Cindy,L'enquête est au point mort. Les lunettes me glissent du nez.
-M20-01,m20,16.6,m20_failed_plan2,Ginette,"La vérité est ailleurs, Cindy. Vraiment ailleurs."
-M20-02,m20,27.8,m20_intro_plan1,La Cindy,Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire.
-M20-02,m20,27.8,m20_intro_plan2,Ginette,"Cindy, ce n'est qu'un soutien-gorge."
-M20-02,m20,27.8,m20_intro_plan3,La Cindy,C'est ce qu'ils veulent nous faire croire.
-M20-02,m20,27.8,m20_intro_01,La Cindy,"Un soutien-gorge rose, un fil à linge, un village muet. J'enquête."
-M20-02,m20,27.8,m20_intro_02,Ginette,Elle a mis ses lunettes de soleil. C'est sérieux.
-M20-02,m20,27.8,m20_indices_01,La Cindy,Interrogez tout le monde. Même les bottes de paille.
-M20-02,m20,27.8,m20_lavoir_01,La Cindy,Retournons sur les lieux du crime. Au ralenti.
-M20-03,m20,15.1,m20_revelation_01,Paulo,Musique de générique. Lunettes au ralenti. Au rythme !
-M20-03,m20,15.1,m20_oups_01,La Cindy,Hm.
-M20-03,m20,15.1,m20_repel_01,La Cindy,Pas maintenant.
-M20-03,m20,15.1,m20_item_01,La Cindy,Un indice. La vérité est ailleurs.
-M20-03,m20,15.1,m20_catch_01,La Cindy,Intéressant.
-M20-03,m20,15.1,m20_hit_01,La Cindy,Intéressant.
-M20-03,m20,15.1,m20_done_01,La Cindy,Affaire classée. Il était à Odette. Chut.
-M20-03,m20,15.1,m20_failed_01,La Cindy,L'enquête continue. Les lunettes aussi.
-M20-04,m20,15.4,m20_replique_01,Gégé,"Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy."
-M20-04,m20,15.4,m20_replique_02,Josette,J'ai vu quelque chose de rose. Et fier.
-M20-04,m20,15.4,m20_replique_03,Kévin,J'étais en train de réparer ma Fusée. Avec un fer à repasser.
+M19-02,m19,14.7,m19_intro_plan1,Le maire,"Mes chers administrés, Titine est sortie du pré. Elle est énervée. Elle sent l'orage."
+M19-02,m19,14.7,m19_intro_plan2,Gégé,On doit aller chercher le drapeau rouge au café. C'est la tradition : top à la vachette !
+M19-02,m19,14.7,m19_intro_plan3,Ginette,"Et après, on court. Beaucoup."
+M19-03,m19,24.3,m19_radio_plan1,Paulo,Titine est rentrée au pré. Elle a mangé le drapeau. Gégé n'a jamais couru aussi vite. Ni aussi mal.
+M19-03,m19,24.3,m19_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M19-03,m19,24.3,m19_radio_plan3,Paulo,"Mystère au lavoir : un soutien-gorge rose sur le fil, et personne pour le réclamer. La Cindy ouvre l'enquête."
+M19-03,m19,24.3,m19_radio_plan4,Paulo,Restez sur la fréquence qui sent la pomme. On se retrouve après le disque !
+M19-04,m19,27.8,m19_intro_01,Le maire,"Titine est lâchée. Il lui faut un drapeau rouge. Au café, tout au fond du village."
+M19-04,m19,27.8,m19_intro_02,Gégé,C'est parti pour la course de ma vie.
+M19-04,m19,27.8,m19_drapeau_01,Paulo,"Titine détruit les terrasses. Le drapeau est au café, vite !"
+M19-04,m19,27.8,m19_course_01,Paulo,"Elle arrive derrière vous. Agitez le drapeau, ou courez !"
+M19-04,m19,27.8,m19_oups_01,Gégé,Aïe.
+M19-04,m19,27.8,m19_repel_01,Gégé,Top à la vachette !
+M19-04,m19,27.8,m19_item_01,Gégé,Ouf.
+M19-04,m19,27.8,m19_catch_01,Gégé,Ouf.
+M19-04,m19,27.8,m19_hit_01,Gégé,Ouf.
+M19-04,m19,27.8,m19_done_01,Mémé Odette,Titine est rentrée. Elle a mangé le drapeau. Rien de grave.
+M19-05,m19,3.5,m19_failed_01,Le maire,Titine a gagné. Les tables sont à refaire.
+M20-01,m20,28.6,m20_done_plan1,La Cindy,L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous.
+M20-01,m20,28.6,m20_done_plan2,Mémé Odette,Il était à moi. Mais chut.
+M20-01,m20,28.6,m20_failed_plan1,La Cindy,L'enquête est au point mort. Les lunettes me glissent du nez.
+M20-01,m20,28.6,m20_failed_plan2,Ginette,"La vérité est ailleurs, Cindy. Vraiment ailleurs."
+M20-01,m20,28.6,m20_intro_plan1,La Cindy,Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire.
+M20-01,m20,28.6,m20_intro_plan2,Ginette,"Cindy, ce n'est qu'un soutien-gorge."
+M20-01,m20,28.6,m20_intro_plan3,La Cindy,C'est ce qu'ils veulent nous faire croire.
+M20-02,m20,25.4,m20_radio_plan1,Paulo,Affaire du soutif classée. Le propriétaire restera secret. Je peux juste vous dire qu'il a beaucoup voyagé.
+M20-02,m20,25.4,m20_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M20-02,m20,25.4,m20_radio_plan3,Paulo,"Les Bretons reviennent pour la Coupe des régions, avec un Mont-Saint-Michel gonflable et du chouchen plein la soute."
+M20-02,m20,25.4,m20_radio_plan4,Paulo,"Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+M20-03,m20,28.6,m20_intro_01,La Cindy,"Un soutien-gorge rose, un fil à linge, un village muet. J'enquête."
+M20-03,m20,28.6,m20_intro_02,Ginette,Elle a mis ses lunettes de soleil. C'est sérieux.
+M20-03,m20,28.6,m20_indices_01,La Cindy,Interrogez tout le monde. Même les bottes de paille.
+M20-03,m20,28.6,m20_lavoir_01,La Cindy,Retournons sur les lieux du crime. Au ralenti.
+M20-03,m20,28.6,m20_revelation_01,Paulo,Musique de générique. Lunettes au ralenti. Au rythme !
+M20-03,m20,28.6,m20_oups_01,La Cindy,Hm.
+M20-03,m20,28.6,m20_repel_01,La Cindy,Pas maintenant.
+M20-03,m20,28.6,m20_item_01,La Cindy,Un indice. La vérité est ailleurs.
+M20-03,m20,28.6,m20_catch_01,La Cindy,Intéressant.
+M20-03,m20,28.6,m20_hit_01,La Cindy,Intéressant.
+M20-03,m20,28.6,m20_done_01,La Cindy,Affaire classée. Il était à Odette. Chut.
+M20-04,m20,17.8,m20_failed_01,La Cindy,L'enquête continue. Les lunettes aussi.
+M20-04,m20,17.8,m20_replique_01,Gégé,"Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy."
+M20-04,m20,17.8,m20_replique_02,Josette,J'ai vu quelque chose de rose. Et fier.
+M20-04,m20,17.8,m20_replique_03,Kévin,J'étais en train de réparer ma Fusée. Avec un fer à repasser.
 M21-01,m21,16.2,m21_done_plan1,Le speaker du stade,Le public a voté : le calva reste la boisson officielle de la saison.
 M21-01,m21,16.2,m21_done_plan2,Un Breton,On reviendra. Avec des crêpes.
 M21-01,m21,16.2,m21_failed_plan1,Le speaker du stade,Le public a voté : le chouchen est la boisson officielle de la saison.
 M21-01,m21,16.2,m21_failed_plan2,Gégé,Ça sent la crêpe. Et la défaite.
-M21-02,m21,25.8,m21_intro_plan1,Un Breton,"Kenavo, les Normands ! On remplace le calva par du chouchen, c'est vote du public."
-M21-02,m21,25.8,m21_intro_plan2,Gégé,Le public ne va pas être d'accord. Je vais le convaincre.
-M21-02,m21,25.8,m21_intro_plan3,Le speaker du stade,"Mesdames et messieurs, la buvette du stade ouvre ses portes. Que le meilleur breuvage gagne."
-M21-02,m21,25.8,m21_intro_01,Gégé,Le Mont-Saint-Michel gonflable à l'entrée du stade. Ils ne doutent de rien.
-M21-02,m21,25.8,m21_intro_02,Un Breton,Il est à nous. Il est à vous. On verra.
-M21-03,m21,21.7,m21_buvette_01,Paulo,"Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !"
-M21-03,m21,21.7,m21_pour_01,Gégé,Plein à ras bord.
-M21-03,m21,21.7,m21_serve_01,Gégé,Un calva pour le monsieur !
-M21-03,m21,21.7,m21_breton_serve_01,Un Breton,"Kenavo, un chouchen !"
-M21-03,m21,21.7,m21_oups_01,Gégé,Raté.
-M21-03,m21,21.7,m21_repel_01,Gégé,Un calva pour le monsieur !
-M21-03,m21,21.7,m21_item_01,Gégé,Voilà.
-M21-03,m21,21.7,m21_catch_01,Gégé,Voilà.
-M21-03,m21,21.7,m21_hit_01,Gégé,Voilà.
-M21-03,m21,21.7,m21_done_01,Le speaker du stade,Le public a voté : le calva reste officiel.
-M21-03,m21,21.7,m21_failed_01,Le speaker du stade,Le public a voté : chouchen.
-M22-01,m22,13.9,m22_done_plan1,La Cindy,"Ça, c'est de la balistique de précision."
-M22-01,m22,13.9,m22_done_plan2,Dylan,Mon pare-brise est rose. Je ne sais pas pourquoi.
-M22-01,m22,13.9,m22_failed_plan1,La Cindy,On a manqué de pastèques. Ou de visée.
-M22-01,m22,13.9,m22_failed_plan2,Paulo,Dylan a continué à frimer. Un triste constat.
-M22-02,m22,29.7,m22_intro_plan1,La Cindy,Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose.
-M22-02,m22,29.7,m22_intro_plan2,Paulo,"Une fronde géante, des pastèques et une voiture qui frime. Je commente."
-M22-02,m22,29.7,m22_intro_plan3,Dylan,Je fais juste des allers-retours. Pour mon plaisir.
-M22-02,m22,29.7,m22_intro_01,La Cindy,"Une fronde, des pastèques, une cible. La science, c'est simple."
-M22-02,m22,29.7,m22_intro_02,Paulo,Je suis le commentateur et le chargeur.
-M22-02,m22,29.7,m22_pasteques_01,Paulo,Trois pastèques à rapporter à la fronde.
-M22-02,m22,29.7,m22_tir_01,Paulo,"La voiture passe. Tir au repère depuis la fronde. Trois, deux, un."
-M22-02,m22,29.7,m22_oups_01,Paulo,Raté.
-M22-03,m22,8.2,m22_repel_01,Paulo,Hop.
-M22-03,m22,8.2,m22_item_01,Paulo,Pastèque en main.
-M22-03,m22,8.2,m22_catch_01,Paulo,Hop.
-M22-03,m22,8.2,m22_hit_01,Dylan,Mon pare-brise !
-M22-03,m22,8.2,m22_done_01,La Cindy,Pastèque en piqué : réussi.
-M22-03,m22,8.2,m22_failed_01,La Cindy,Pas assez de pastèques.
-M23-01,m23,12.0,m23_done_plan1,Un Parisien,On reviendra… peut-être pas. Les cars repartent.
-M23-01,m23,12.0,m23_done_plan2,Gégé,Les sangliers ont déclaré l'aire libre.
-M23-01,m23,12.0,m23_failed_plan1,Une Parisienne,Quelle ambiance conviviale. On reste déjeuner !
-M23-01,m23,12.0,m23_failed_plan2,Gégé,Les touristes ont gagné. Ce sont des durs.
-M23-02,m23,28.2,m23_intro_plan1,Un Parisien,"Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."
-M23-02,m23,28.2,m23_intro_plan2,Gégé,"Ici, c'est chez les sangliers. Et ils vont le faire savoir."
-M23-02,m23,28.2,m23_intro_plan3,Une Parisienne,"Oh, un petit cochon, c'est mignon… il est gros, non ?"
-M23-02,m23,28.2,m23_intro_01,Gégé,Les sangliers contre-attaquent. Vous êtes le meneur de harde.
-M23-02,m23,28.2,m23_intro_02,Un Parisien,"Oh, la jolie nature. Prenez une photo."
-M23-02,m23,28.2,m23_pique_nique_01,Paulo,"Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls."
-M23-02,m23,28.2,m23_oups_01,Gégé,Raté.
-M23-02,m23,28.2,m23_repel_01,Gégé,Hop.
-M23-02,m23,28.2,m23_item_01,Gégé,Hop.
-M23-03,m23,8.9,m23_catch_01,Un Parisien,Au secours ! Mon sandwich !
-M23-03,m23,8.9,m23_hit_01,Gégé,Hop.
-M23-03,m23,8.9,m23_done_01,Un Parisien,Les cars repartent. On a oublié les chaises.
-M23-03,m23,8.9,m23_failed_01,Une Parisienne,On reste déjeuner. L'ambiance est conviviale.
-M24-01,m24,13.5,m24_done_plan1,Judith,"Caisse 3 fermée. Rien volé, tout le monde a ri."
-M24-01,m24,13.5,m24_done_plan2,Le gendarme,"Judith, vous nous faites gagner un temps fou."
-M24-01,m24,13.5,m24_failed_plan1,Judith,Trop de voleurs. Pas assez de mains.
-M24-01,m24,13.5,m24_failed_plan2,Le gendarme,On fera une enquête. Sans lunettes.
-M24-02,m24,29.3,m24_intro_plan1,Judith,"Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."
-M24-02,m24,29.3,m24_intro_plan2,Paulo,"Une file interminable, un voleur par allée. Judith voit tout."
-M24-02,m24,29.3,m24_intro_plan3,Judith,"Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains."
-M24-02,m24,29.3,m24_intro_01,Judith,Un samedi de rush. J'aime ça comme on aime un orage.
-M24-02,m24,29.3,m24_intro_02,Paulo,"Judith, vous avez trois files et quatre voleurs."
-M24-02,m24,29.3,m24_caisse_01,Judith,"Scanner, ensacher, encaisser. Tout est dans le rythme."
-M24-02,m24,29.3,m24_vol_01,Judith,Un voleur ! Un autre ! Ils sont tous mal cachés !
-M24-03,m24,13.2,m24_oups_01,Judith,Raté.
-M24-03,m24,13.2,m24_repel_01,Gendarme,"Rangez ça, jeune homme."
-M24-03,m24,13.2,m24_item_01,Judith,Voilà.
-M24-03,m24,13.2,m24_catch_01,Judith,Voilà.
-M24-03,m24,13.2,m24_hit_01,Judith,Voilà.
-M24-03,m24,13.2,m24_done_01,Judith,Rien volé. Tout le monde a ri.
-M24-03,m24,13.2,m24_failed_01,Judith,"Trop de voleurs, pas assez de mains."
-M24-03,m24,13.2,m24_replique_01,Alerte,"Rangez ça, jeune homme."
-M25-01,m25,12.0,m25_done_plan1,Josette,Quelle éclaboussure ! Dix sur dix pour le style.
-M25-01,m25,12.0,m25_done_plan2,Kévin,Plouf. Je n'ai jamais été aussi propre.
-M25-01,m25,12.0,m25_failed_plan1,Josette,La caisse s'est arrêtée. À mi-pente.
-M25-01,m25,12.0,m25_failed_plan2,Kévin,"Au moins, j'ai séché sur place."
-M25-02,m25,26.2,m25_intro_plan1,Josette,"Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains."
-M25-02,m25,26.2,m25_intro_plan2,Kévin,Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt.
-M25-02,m25,26.2,m25_intro_plan3,Mémé Odette,"On note la vitesse, le style et l'éclaboussure."
-M25-02,m25,26.2,m25_intro_01,Kévin,"Caisse à savon. Je pousse, je descends, je plonge."
-M25-02,m25,26.2,m25_intro_02,Mémé Odette,"Style, vitesse, éclaboussure. Dans cet ordre."
-M25-02,m25,26.2,m25_poussee_01,Paulo,"Poussée de départ ! Au tempo, les amis !"
-M25-03,m25,14.7,m25_descente_01,Paulo,"Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite."
-M25-03,m25,14.7,m25_oups_01,Kévin,Aïe.
-M25-03,m25,14.7,m25_repel_01,Kévin,Pas le temps.
-M25-03,m25,14.7,m25_item_01,Kévin,Voilà.
-M25-03,m25,14.7,m25_catch_01,Kévin,Voilà.
-M25-03,m25,14.7,m25_hit_01,Kévin,Voilà.
-M25-03,m25,14.7,m25_done_01,Josette,Quelle éclaboussure. Dix sur dix.
-M25-03,m25,14.7,m25_failed_01,Josette,La caisse s'est arrêtée à mi-pente.
-M26-01,m26,13.5,m26_done_plan1,Un Parisien,"Où est ma serviette ? Bon, tant pis, je rentre."
-M26-01,m26,13.5,m26_done_plan2,Gégé,Plage vide. Tout le monde est poli.
-M26-01,m26,13.5,m26_failed_plan1,Le maître-nageur,"Monsieur, on ne vole pas les serviettes. Même poliment."
-M26-01,m26,13.5,m26_failed_plan2,Gégé,Je reviens avec une meilleure méthode.
-M26-02,m26,29.4,m26_intro_plan1,Gégé,"La plage, c'est comme la cave : ça ne se partage pas."
-M26-02,m26,29.4,m26_intro_plan2,Un Parisien,"Chérie, mets de la crème, le soleil est fort."
-M26-02,m26,29.4,m26_intro_plan3,Gégé,"Quand ils vont à l'eau, on vide la plage."
-M26-02,m26,29.4,m26_intro_01,Gégé,"La plage, c'est une cave sans toit. Je défends mon territoire."
-M26-02,m26,29.4,m26_intro_02,Un Parisien,Je vais piquer une tête. Mes affaires ne risquent rien.
-M26-02,m26,29.4,m26_serviettes_01,Paulo,"Cinq serviettes, trois surveillants. Cônes de vision rouges au sol."
-M26-02,m26,29.4,m26_oups_01,Le maître-nageur,"Hé, monsieur !"
-M26-02,m26,29.4,m26_repel_01,Gégé,Je range.
-M26-02,m26,29.4,m26_item_01,Gégé,Une de moins.
-M26-03,m26,8.1,m26_catch_01,Gégé,Voilà.
-M26-03,m26,8.1,m26_hit_01,Gégé,Voilà.
-M26-03,m26,8.1,m26_done_01,Un Parisien,"Où est ma serviette ? Tant pis, je rentre."
-M26-03,m26,8.1,m26_failed_01,Le maître-nageur,"Monsieur, on ne vole pas les serviettes."
-M27-01,m27,13.1,m27_done_plan1,Paulo,Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
-M27-01,m27,13.1,m27_done_plan2,Mémé Odette,"Un peu fort, mais bien."
-M27-01,m27,13.1,m27_failed_plan1,Paulo,Panne de tempo. Les fusées ont été tirées dans le désordre.
-M27-01,m27,13.1,m27_failed_plan2,Mémé Josette,"C'était trop fort, mon petit."
-M27-02,m27,29.8,m27_intro_plan1,Paulo,"Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire."
-M27-02,m27,29.8,m27_intro_plan2,Mémé Odette,"Mets Dalida, mon petit."
-M27-02,m27,29.8,m27_intro_plan3,Mémé Josette,Mon petit-fils veut du rap. Et où sont mes lunettes ?
-M27-02,m27,29.8,m27_intro_01,Paulo,"Je suis le DJ, l'artificier et la cible des mamies."
-M27-02,m27,29.8,m27_intro_02,Mémé Odette,Mets Dalida.
-M27-02,m27,29.8,m27_mix_01,Paulo,Il faut mixer au tempo et esquiver les mamies. Facile.
-M27-02,m27,29.8,m27_feu_01,Paulo,Feu d'artifice dans dix temps. Prêt ?
-M27-02,m27,29.8,m27_oups_01,Mémé Josette,"Mon petit, où sont mes lunettes ?"
-M27-02,m27,29.8,m27_repel_01,Paulo,Voilà.
-M27-02,m27,29.8,m27_item_01,Paulo,Voilà.
-M27-03,m27,7.8,m27_catch_01,Paulo,Voilà.
-M27-03,m27,7.8,m27_hit_01,Paulo,Voilà.
-M27-03,m27,7.8,m27_done_01,Mémé Odette,"Un peu fort, mais bien."
-M27-03,m27,7.8,m27_failed_01,Mémé Josette,"C'était trop fort, mon petit."
-M27-03,m27,7.8,m27_replique_01,Les,c'est trop fort
-M28-01,m28,28.2,m28_done_plan1,Un vendeur de quinoa,J'ai goûté la galette. Je change de métier.
-M28-01,m28,28.2,m28_done_plan2,Un Breton,"Kenavo, Frouch ! Et merci pour le calva."
-M28-01,m28,28.2,m28_failed_plan1,Un vendeur de quinoa,Dégustation de quinoa pour tout le monde !
-M28-01,m28,28.2,m28_failed_plan2,Gégé,On se rattrapera. Avec une bonne galette.
-M28-01,m28,28.2,m28_intro_plan1,Un vendeur de quinoa,"Mangez conscient ! Sans gluten, sans calva, sans âme !"
-M28-01,m28,28.2,m28_intro_plan2,Un Breton,"Kenavo, l'oppresseur ! Bretons et Normands, même combat !"
-M28-01,m28,28.2,m28_intro_plan3,Gégé,On les convertit à la galette. Avec le sourire.
-M28-01,m28,28.2,m28_intro_01,Gégé,Un convoi de food-trucks. Du quinoa. Place du marché.
-M28-01,m28,28.2,m28_intro_02,Un Breton,"Kenavo, l'oppresseur !"
-M28-02,m28,14.4,m28_vague1_01,Paulo,Trois food-trucks en approche. Galettes prêtes !
-M28-02,m28,14.4,m28_vague2_01,Paulo,"Seconde vague, plus rapide. Tenez bon."
-M28-02,m28,14.4,m28_oups_01,Gégé,Raté.
-M28-02,m28,14.4,m28_repel_01,Gégé,Galette !
-M28-02,m28,14.4,m28_item_01,Gégé,Voilà.
-M28-02,m28,14.4,m28_catch_01,Gégé,Voilà.
-M28-02,m28,14.4,m28_hit_01,Gégé,Voilà.
-M28-02,m28,14.4,m28_done_01,Un Breton,"Kenavo, Frouch. Merci pour le calva."
-M28-02,m28,14.4,m28_failed_01,Un vendeur de quinoa,Dégustation pour tout le monde !
+M21-02,m21,16.6,m21_intro_plan1,Un Breton,"Kenavo, les Normands ! On remplace le calva par du chouchen, c'est vote du public."
+M21-02,m21,16.6,m21_intro_plan2,Gégé,Le public ne va pas être d'accord. Je vais le convaincre.
+M21-02,m21,16.6,m21_intro_plan3,Le speaker du stade,"Mesdames et messieurs, la buvette du stade ouvre ses portes. Que le meilleur breuvage gagne."
+M21-03,m21,23.1,m21_radio_plan1,Paulo,Le calva reste la boisson officielle de la saison ! Les Bretons repartent en promettant de revenir. Avec des crêpes.
+M21-03,m21,23.1,m21_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M21-03,m21,23.1,m21_radio_plan3,Paulo,La Cindy a transformé le soutif de l'enquête en fronde géante. Munitions : des pastèques. Cible : devinez qui.
+M21-03,m21,23.1,m21_radio_plan4,Paulo,"Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique !"
+M21-04,m21,28.6,m21_intro_01,Gégé,Le Mont-Saint-Michel gonflable à l'entrée du stade. Ils ne doutent de rien.
+M21-04,m21,28.6,m21_intro_02,Un Breton,Il est à nous. Il est à vous. On verra.
+M21-04,m21,28.6,m21_buvette_01,Paulo,"Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !"
+M21-04,m21,28.6,m21_pour_01,Gégé,Plein à ras bord.
+M21-04,m21,28.6,m21_serve_01,Gégé,Un calva pour le monsieur !
+M21-04,m21,28.6,m21_breton_serve_01,Un Breton,"Kenavo, un chouchen !"
+M21-04,m21,28.6,m21_oups_01,Gégé,Raté.
+M21-04,m21,28.6,m21_repel_01,Gégé,Un calva pour le monsieur !
+M21-04,m21,28.6,m21_item_01,Gégé,Voilà.
+M21-04,m21,28.6,m21_catch_01,Gégé,Voilà.
+M21-04,m21,28.6,m21_hit_01,Gégé,Voilà.
+M21-04,m21,28.6,m21_done_01,Le speaker du stade,Le public a voté : le calva reste officiel.
+M21-05,m21,2.3,m21_failed_01,Le speaker du stade,Le public a voté : chouchen.
+M22-01,m22,27.4,m22_done_plan1,La Cindy,"Ça, c'est de la balistique de précision."
+M22-01,m22,27.4,m22_done_plan2,Dylan,Mon pare-brise est rose. Je ne sais pas pourquoi.
+M22-01,m22,27.4,m22_failed_plan1,La Cindy,On a manqué de pastèques. Ou de visée.
+M22-01,m22,27.4,m22_failed_plan2,Paulo,Dylan a continué à frimer. Un triste constat.
+M22-01,m22,27.4,m22_intro_plan1,La Cindy,Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose.
+M22-01,m22,27.4,m22_intro_plan2,Paulo,"Une fronde géante, des pastèques et une voiture qui frime. Je commente."
+M22-01,m22,27.4,m22_intro_plan3,Dylan,Je fais juste des allers-retours. Pour mon plaisir.
+M22-02,m22,25.4,m22_radio_plan1,Paulo,"Pare-brise de Dylan : rose pastèque. La Cindy appelle ça de la balistique de précision. Nous, on appelle ça du sport."
+M22-02,m22,25.4,m22_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M22-02,m22,25.4,m22_radio_plan3,Paulo,"Des cars de touristes envahissent l'aire de repos, et la harde de sangliers a décidé de défendre son territoire."
+M22-02,m22,25.4,m22_radio_plan4,Paulo,Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !
+M22-03,m22,24.4,m22_intro_01,La Cindy,"Une fronde, des pastèques, une cible. La science, c'est simple."
+M22-03,m22,24.4,m22_intro_02,Paulo,Je suis le commentateur et le chargeur.
+M22-03,m22,24.4,m22_pasteques_01,Paulo,Trois pastèques à rapporter à la fronde.
+M22-03,m22,24.4,m22_tir_01,Paulo,"La voiture passe. Tir au repère depuis la fronde. Trois, deux, un."
+M22-03,m22,24.4,m22_oups_01,Paulo,Raté.
+M22-03,m22,24.4,m22_repel_01,Paulo,Hop.
+M22-03,m22,24.4,m22_item_01,Paulo,Pastèque en main.
+M22-03,m22,24.4,m22_catch_01,Paulo,Hop.
+M22-03,m22,24.4,m22_hit_01,Dylan,Mon pare-brise !
+M22-03,m22,24.4,m22_done_01,La Cindy,Pastèque en piqué : réussi.
+M22-03,m22,24.4,m22_failed_01,La Cindy,Pas assez de pastèques.
+M23-01,m23,26.3,m23_done_plan1,Un Parisien,On reviendra… peut-être pas. Les cars repartent.
+M23-01,m23,26.3,m23_done_plan2,Gégé,Les sangliers ont déclaré l'aire libre.
+M23-01,m23,26.3,m23_failed_plan1,Une Parisienne,Quelle ambiance conviviale. On reste déjeuner !
+M23-01,m23,26.3,m23_failed_plan2,Gégé,Les touristes ont gagné. Ce sont des durs.
+M23-01,m23,26.3,m23_intro_plan1,Un Parisien,"Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."
+M23-01,m23,26.3,m23_intro_plan2,Gégé,"Ici, c'est chez les sangliers. Et ils vont le faire savoir."
+M23-01,m23,26.3,m23_intro_plan3,Une Parisienne,"Oh, un petit cochon, c'est mignon… il est gros, non ?"
+M23-02,m23,27.4,m23_radio_plan1,Paulo,L'aire de repos est libérée. Les sangliers ont gardé le pique-nique. Les cars sont repartis plus vite qu'ils sont venus.
+M23-02,m23,27.4,m23_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M23-02,m23,27.4,m23_radio_plan3,Paulo,"Samedi de rush au supermarché : Judith tient la caisse et la sécurité. Deux casquettes, un seul gilet."
+M23-02,m23,27.4,m23_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
+M23-03,m23,22.8,m23_intro_01,Gégé,Les sangliers contre-attaquent. Vous êtes le meneur de harde.
+M23-03,m23,22.8,m23_intro_02,Un Parisien,"Oh, la jolie nature. Prenez une photo."
+M23-03,m23,22.8,m23_pique_nique_01,Paulo,"Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls."
+M23-03,m23,22.8,m23_oups_01,Gégé,Raté.
+M23-03,m23,22.8,m23_repel_01,Gégé,Hop.
+M23-03,m23,22.8,m23_item_01,Gégé,Hop.
+M23-03,m23,22.8,m23_catch_01,Un Parisien,Au secours ! Mon sandwich !
+M23-03,m23,22.8,m23_hit_01,Gégé,Hop.
+M23-03,m23,22.8,m23_done_01,Un Parisien,Les cars repartent. On a oublié les chaises.
+M23-03,m23,22.8,m23_failed_01,Une Parisienne,On reste déjeuner. L'ambiance est conviviale.
+M24-01,m24,27.4,m24_done_plan1,Judith,"Caisse 3 fermée. Rien volé, tout le monde a ri."
+M24-01,m24,27.4,m24_done_plan2,Le gendarme,"Judith, vous nous faites gagner un temps fou."
+M24-01,m24,27.4,m24_failed_plan1,Judith,Trop de voleurs. Pas assez de mains.
+M24-01,m24,27.4,m24_failed_plan2,Le gendarme,On fera une enquête. Sans lunettes.
+M24-01,m24,27.4,m24_intro_plan1,Judith,"Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."
+M24-01,m24,27.4,m24_intro_plan2,Paulo,"Une file interminable, un voleur par allée. Judith voit tout."
+M24-01,m24,27.4,m24_intro_plan3,Judith,"Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains."
+M24-02,m24,25.4,m24_radio_plan1,Paulo,"Caisse 3 fermée, rien volé, tout le monde a ri. Les gendarmes veulent décorer Judith. Elle préfère une prime."
+M24-02,m24,25.4,m24_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M24-02,m24,25.4,m24_radio_plan3,Paulo,"Descente de caisses à savon : la rampe du comité, la rue des Fontaines… et l'arrivée dans l'étang. Prévoyez une serviette."
+M24-02,m24,25.4,m24_radio_plan4,Paulo,"C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon !"
+M24-03,m24,28.6,m24_intro_01,Judith,Un samedi de rush. J'aime ça comme on aime un orage.
+M24-03,m24,28.6,m24_intro_02,Paulo,"Judith, vous avez trois files et quatre voleurs."
+M24-03,m24,28.6,m24_caisse_01,Judith,"Scanner, ensacher, encaisser. Tout est dans le rythme."
+M24-03,m24,28.6,m24_vol_01,Judith,Un voleur ! Un autre ! Ils sont tous mal cachés !
+M24-03,m24,28.6,m24_oups_01,Judith,Raté.
+M24-03,m24,28.6,m24_repel_01,Gendarme,"Rangez ça, jeune homme."
+M24-03,m24,28.6,m24_item_01,Judith,Voilà.
+M24-03,m24,28.6,m24_catch_01,Judith,Voilà.
+M24-03,m24,28.6,m24_hit_01,Judith,Voilà.
+M24-03,m24,28.6,m24_done_01,Judith,Rien volé. Tout le monde a ri.
+M24-03,m24,28.6,m24_failed_01,Judith,"Trop de voleurs, pas assez de mains."
+M24-03,m24,28.6,m24_replique_01,Alerte,"Rangez ça, jeune homme."
+M25-01,m25,28.6,m25_done_plan1,Josette,Quelle éclaboussure ! Dix sur dix pour le style.
+M25-01,m25,28.6,m25_done_plan2,Kévin,Plouf. Je n'ai jamais été aussi propre.
+M25-01,m25,28.6,m25_failed_plan1,Josette,La caisse s'est arrêtée. À mi-pente.
+M25-01,m25,28.6,m25_failed_plan2,Kévin,"Au moins, j'ai séché sur place."
+M25-01,m25,28.6,m25_intro_plan1,Josette,"Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains."
+M25-01,m25,28.6,m25_intro_plan2,Kévin,Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt.
+M25-01,m25,28.6,m25_intro_plan3,Mémé Odette,"On note la vitesse, le style et l'éclaboussure."
+M25-02,m25,23.9,m25_radio_plan1,Paulo,Savonnette les Bains : dix sur dix pour l'éclaboussure ! Kévin n'a jamais été aussi propre.
+M25-02,m25,23.9,m25_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M25-02,m25,23.9,m25_radio_plan3,Paulo,"L'été arrive, et les Parisiens envahissent la plage du lac. Tonton Gégé a son avis sur la question. Et sur leurs serviettes."
+M25-02,m25,23.9,m25_radio_plan4,Paulo,Restez sur la fréquence qui sent la pomme. On se retrouve après le disque !
+M25-03,m25,24.4,m25_intro_01,Kévin,"Caisse à savon. Je pousse, je descends, je plonge."
+M25-03,m25,24.4,m25_intro_02,Mémé Odette,"Style, vitesse, éclaboussure. Dans cet ordre."
+M25-03,m25,24.4,m25_poussee_01,Paulo,"Poussée de départ ! Au tempo, les amis !"
+M25-03,m25,24.4,m25_descente_01,Paulo,"Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite."
+M25-03,m25,24.4,m25_oups_01,Kévin,Aïe.
+M25-03,m25,24.4,m25_repel_01,Kévin,Pas le temps.
+M25-03,m25,24.4,m25_item_01,Kévin,Voilà.
+M25-03,m25,24.4,m25_catch_01,Kévin,Voilà.
+M25-03,m25,24.4,m25_hit_01,Kévin,Voilà.
+M25-03,m25,24.4,m25_done_01,Josette,Quelle éclaboussure. Dix sur dix.
+M25-03,m25,24.4,m25_failed_01,Josette,La caisse s'est arrêtée à mi-pente.
+M26-01,m26,25.9,m26_done_plan1,Un Parisien,"Où est ma serviette ? Bon, tant pis, je rentre."
+M26-01,m26,25.9,m26_done_plan2,Gégé,Plage vide. Tout le monde est poli.
+M26-01,m26,25.9,m26_failed_plan1,Le maître-nageur,"Monsieur, on ne vole pas les serviettes. Même poliment."
+M26-01,m26,25.9,m26_failed_plan2,Gégé,Je reviens avec une meilleure méthode.
+M26-01,m26,25.9,m26_intro_plan1,Gégé,"La plage, c'est comme la cave : ça ne se partage pas."
+M26-01,m26,25.9,m26_intro_plan2,Un Parisien,"Chérie, mets de la crème, le soleil est fort."
+M26-01,m26,25.9,m26_intro_plan3,Gégé,"Quand ils vont à l'eau, on vide la plage."
+M26-02,m26,27.0,m26_radio_plan1,Paulo,"La plage du lac est redevenue calme. Les serviettes ont toutes disparu. Personne ne sait où, et Gégé sifflote."
+M26-02,m26,27.0,m26_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M26-02,m26,27.0,m26_radio_plan3,Paulo,"Fête régionale ! Trois cents personnes sur la place, et le DJ officiel, c'est… moi. Les mamies ont déjà des demandes."
+M26-02,m26,27.0,m26_radio_plan4,Paulo,"Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+M26-03,m26,25.2,m26_intro_01,Gégé,"La plage, c'est une cave sans toit. Je défends mon territoire."
+M26-03,m26,25.2,m26_intro_02,Un Parisien,Je vais piquer une tête. Mes affaires ne risquent rien.
+M26-03,m26,25.2,m26_serviettes_01,Paulo,"Cinq serviettes, trois surveillants. Cônes de vision rouges au sol."
+M26-03,m26,25.2,m26_oups_01,Le maître-nageur,"Hé, monsieur !"
+M26-03,m26,25.2,m26_repel_01,Gégé,Je range.
+M26-03,m26,25.2,m26_item_01,Gégé,Une de moins.
+M26-03,m26,25.2,m26_catch_01,Gégé,Voilà.
+M26-03,m26,25.2,m26_hit_01,Gégé,Voilà.
+M26-03,m26,25.2,m26_done_01,Un Parisien,"Où est ma serviette ? Tant pis, je rentre."
+M26-03,m26,25.2,m26_failed_01,Le maître-nageur,"Monsieur, on ne vole pas les serviettes."
+M27-01,m27,26.3,m27_done_plan1,Paulo,Feu d'artifice parfait. La foule applaudit. Les mamies aussi.
+M27-01,m27,26.3,m27_done_plan2,Mémé Odette,"Un peu fort, mais bien."
+M27-01,m27,26.3,m27_failed_plan1,Paulo,Panne de tempo. Les fusées ont été tirées dans le désordre.
+M27-01,m27,26.3,m27_failed_plan2,Mémé Josette,"C'était trop fort, mon petit."
+M27-01,m27,26.3,m27_intro_plan1,Paulo,"Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire."
+M27-01,m27,26.3,m27_intro_plan2,Mémé Odette,"Mets Dalida, mon petit."
+M27-01,m27,26.3,m27_intro_plan3,Mémé Josette,Mon petit-fils veut du rap. Et où sont mes lunettes ?
+M27-02,m27,28.6,m27_radio_plan1,Paulo,"Quelle soirée ! Feu d'artifice parfait, les mamies ont dansé, et Mémé Odette trouve que c'était un peu fort. Donc parfait."
+M27-02,m27,28.6,m27_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M27-02,m27,28.6,m27_radio_plan3,Paulo,Alerte quinoa ! Des food-trucks parisiens débarquent place du marché. Et les Bretons viennent nous prêter main-forte.
+M27-02,m27,28.6,m27_radio_plan4,Paulo,"Vous êtes sur Radio Pommiers. Si vous entendez des vaches, c'est normal. Musique !"
+M27-02,m27,28.6,m27_intro_01,Paulo,"Je suis le DJ, l'artificier et la cible des mamies."
+M27-02,m27,28.6,m27_intro_02,Mémé Odette,Mets Dalida.
+M27-03,m27,19.0,m27_mix_01,Paulo,Il faut mixer au tempo et esquiver les mamies. Facile.
+M27-03,m27,19.0,m27_feu_01,Paulo,Feu d'artifice dans dix temps. Prêt ?
+M27-03,m27,19.0,m27_oups_01,Mémé Josette,"Mon petit, où sont mes lunettes ?"
+M27-03,m27,19.0,m27_repel_01,Paulo,Voilà.
+M27-03,m27,19.0,m27_item_01,Paulo,Voilà.
+M27-03,m27,19.0,m27_catch_01,Paulo,Voilà.
+M27-03,m27,19.0,m27_hit_01,Paulo,Voilà.
+M27-03,m27,19.0,m27_done_01,Mémé Odette,"Un peu fort, mais bien."
+M27-03,m27,19.0,m27_failed_01,Mémé Josette,"C'était trop fort, mon petit."
+M27-03,m27,19.0,m27_replique_01,Les,c'est trop fort
+M28-01,m28,23.2,m28_done_plan1,Un vendeur de quinoa,J'ai goûté la galette. Je change de métier.
+M28-01,m28,23.2,m28_done_plan2,Un Breton,"Kenavo, Frouch ! Et merci pour le calva."
+M28-01,m28,23.2,m28_failed_plan1,Un vendeur de quinoa,Dégustation de quinoa pour tout le monde !
+M28-01,m28,23.2,m28_failed_plan2,Gégé,On se rattrapera. Avec une bonne galette.
+M28-01,m28,23.2,m28_intro_plan1,Un vendeur de quinoa,"Mangez conscient ! Sans gluten, sans calva, sans âme !"
+M28-01,m28,23.2,m28_intro_plan2,Un Breton,"Kenavo, l'oppresseur ! Bretons et Normands, même combat !"
+M28-01,m28,23.2,m28_intro_plan3,Gégé,On les convertit à la galette. Avec le sourire.
+M28-02,m28,29.3,m28_radio_plan1,Paulo,"Le quinoa a battu en retraite. Un vendeur a goûté la galette et change de métier. Merci les Bretons, kenavo !"
+M28-02,m28,29.3,m28_radio_plan2,Jingle,♪ « Radio Pommiers… la radio qui a du jus ! »
+M28-02,m28,29.3,m28_radio_plan3,Paulo,L'Inspectrice contrôle la distillerie à l'aube. Le vieux fût de 1987 de Gégé doit déménager. Discrètement.
+M28-02,m28,29.3,m28_radio_plan4,Paulo,Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !
+M28-02,m28,29.3,m28_intro_01,Gégé,Un convoi de food-trucks. Du quinoa. Place du marché.
+M28-02,m28,29.3,m28_intro_02,Un Breton,"Kenavo, l'oppresseur !"
+M28-03,m28,14.4,m28_vague1_01,Paulo,Trois food-trucks en approche. Galettes prêtes !
+M28-03,m28,14.4,m28_vague2_01,Paulo,"Seconde vague, plus rapide. Tenez bon."
+M28-03,m28,14.4,m28_oups_01,Gégé,Raté.
+M28-03,m28,14.4,m28_repel_01,Gégé,Galette !
+M28-03,m28,14.4,m28_item_01,Gégé,Voilà.
+M28-03,m28,14.4,m28_catch_01,Gégé,Voilà.
+M28-03,m28,14.4,m28_hit_01,Gégé,Voilà.
+M28-03,m28,14.4,m28_done_01,Un Breton,"Kenavo, Frouch. Merci pour le calva."
+M28-03,m28,14.4,m28_failed_01,Un vendeur de quinoa,Dégustation pour tout le monde !
 M29-01,m29,17.8,m29_done_plan1,L'Inspectrice,"Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."
 M29-01,m29,17.8,m29_done_plan2,Gégé,Trente-sept ans de patience. Et une bonne cave.
 M29-01,m29,17.8,m29_failed_plan1,L'Inspectrice,"Un fût de 1987, sans déclaration. Je vais devoir noter ça."
 M29-01,m29,17.8,m29_failed_plan2,Gégé,Je n'étais pas là. Le fût non plus.
-M29-02,m29,28.2,m29_intro_plan1,Gégé,Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité.
-M29-02,m29,28.2,m29_intro_plan2,Ginette,"Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."
-M29-02,m29,28.2,m29_intro_plan3,Paulo,Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
-M29-02,m29,28.2,m29_intro_01,Gégé,"Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air."
-M29-02,m29,28.2,m29_intro_02,Ginette,À pied. Sur sept cents mètres. En roulant un fût.
-M29-03,m29,29.8,m29_fut_01,Paulo,"Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid."
-M29-03,m29,29.8,m29_inspection_01,Paulo,Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?
-M29-03,m29,29.8,m29_trinquer_01,L'Inspectrice,Un petit verre ? Strictement pour le contrôle.
-M29-03,m29,29.8,m29_oups_01,L'Inspectrice,"Ça sent la pomme, ici. Beaucoup."
-M29-03,m29,29.8,m29_repel_01,Gégé,Un jus de pomme ? C'est la maison qui offre.
-M29-03,m29,29.8,m29_item_01,Gégé,"Il est lourd, mais il est vieux, il a le droit."
-M29-03,m29,29.8,m29_catch_01,Gégé,Voilà.
-M29-03,m29,29.8,m29_hit_01,Gégé,Voilà.
-M29-03,m29,29.8,m29_done_01,L'Inspectrice,Rien à signaler. Strictement rien. Vraiment rien.
-M29-04,m29,5.0,m29_failed_01,L'Inspectrice,Un fût sans déclaration. Je note.
-M29-04,m29,5.0,m29_replique_01,Le contrôleur renifle le fût,"Ça sent la pomme, monsieur."
-M30-01,m30,25.8,m30_done_plan1,Le maire,Le ruban a fondu. L'usine aussi. Je ne sais plus s'il faut démissionner ou goûter.
-M30-01,m30,25.8,m30_done_plan2,Mémé Odette,"Un pré, ça ne se bétonne pas. Ça se broute."
-M30-01,m30,25.8,m30_failed_plan1,Le maire,Cérémonie réussie ! Merci à nos amies les oies pour l'ambiance.
-M30-01,m30,25.8,m30_failed_plan2,Mémé Odette,On recommence demain. Avec plus de camembert.
-M30-01,m30,25.8,m30_intro_plan1,Mémé Odette,"Mes petites ! Le nouveau maire inaugure demain une usine de fripes à deux euros, sur mon pré. C'est la guerre."
-M30-02,m30,29.3,m30_intro_plan2,Le maire,"Chers administrés ! Une usine, c'est des emplois, des vêtements qui durent une semaine et un parking !"
-M30-02,m30,29.3,m30_intro_plan3,Ginette,"D'abord, le camembert. Ça donne du caractère. Et du volume."
-M30-02,m30,29.3,m30_intro_01,Mémé Odette,Mes petites ! Une usine de fripes à deux euros sur mon pré : on riposte par les airs.
-M30-02,m30,29.3,m30_intro_02,Ginette,Je prends les poules. Elles ont des comptes à régler avec le ruban.
-M30-02,m30,29.3,m30_camembert_01,Mémé Odette,Une oie qui n'a pas mangé de camembert ne largue que du blanc de poule.
-M30-03,m30,29.4,m30_piste_01,Mémé Odette,"À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent."
-M30-03,m30,29.4,m30_decollage_01,Mémé Odette,"Décollage ! Honk honk, mes aviatrices !"
-M30-03,m30,29.4,m30_bombe_01,Paulo,"Cap sur l'usine. Les fientes sont à volonté, le vent est de face."
-M30-03,m30,29.4,m30_largage_01,Mémé Odette,Larguez ! Qu'il pleuve du solide !
-M30-03,m30,29.4,m30_fonte_01,Le maire,"Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours !"
-M30-03,m30,29.4,m30_oups_01,Le maire,Mes vigiles ! À moi !
-M30-03,m30,29.4,m30_repel_01,Mémé Odette,"Un honk bien placé, ma fille."
-M30-03,m30,29.4,m30_item_01,Mémé Odette,Miam. Un de plus.
-M30-03,m30,29.4,m30_catch_01,Mémé Odette,Voilà.
-M30-03,m30,29.4,m30_hit_01,Mémé Odette,Voilà.
-M30-04,m30,10.0,m30_done_01,Le maire,Le ruban a fondu. L'usine aussi.
-M30-04,m30,10.0,m30_done_02,Mémé Odette,"Un pré, ça ne se bétonne pas. Ça se broute."
-M30-04,m30,10.0,m30_failed_01,Le maire,Cérémonie réussie ! Merci aux oies pour l'ambiance.
+M29-02,m29,18.5,m29_intro_plan1,Gégé,Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité.
+M29-02,m29,18.5,m29_intro_plan2,Ginette,"Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."
+M29-02,m29,18.5,m29_intro_plan3,Paulo,Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.
+M29-03,m29,28.1,m29_radio_plan1,Paulo,"Rien dans la distillerie, rien dans la carrière. Le fût de 1987 vieillit tranquille. Trente-sept ans de patience."
+M29-03,m29,28.1,m29_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+M29-03,m29,28.1,m29_radio_plan3,Paulo,Dernière nouvelle : le maire veut bâtir une usine de fringues sur le pré de Mémé Odette. Les oies ont un plan.
+M29-03,m29,28.1,m29_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
+M29-04,m29,26.2,m29_intro_01,Gégé,"Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air."
+M29-04,m29,26.2,m29_intro_02,Ginette,À pied. Sur sept cents mètres. En roulant un fût.
+M29-04,m29,26.2,m29_fut_01,Paulo,"Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid."
+M29-04,m29,26.2,m29_inspection_01,Paulo,Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?
+M29-04,m29,26.2,m29_trinquer_01,L'Inspectrice,Un petit verre ? Strictement pour le contrôle.
+M29-04,m29,26.2,m29_oups_01,L'Inspectrice,"Ça sent la pomme, ici. Beaucoup."
+M29-05,m29,18.2,m29_repel_01,Gégé,Un jus de pomme ? C'est la maison qui offre.
+M29-05,m29,18.2,m29_item_01,Gégé,"Il est lourd, mais il est vieux, il a le droit."
+M29-05,m29,18.2,m29_catch_01,Gégé,Voilà.
+M29-05,m29,18.2,m29_hit_01,Gégé,Voilà.
+M29-05,m29,18.2,m29_done_01,L'Inspectrice,Rien à signaler. Strictement rien. Vraiment rien.
+M29-05,m29,18.2,m29_failed_01,L'Inspectrice,Un fût sans déclaration. Je note.
+M29-05,m29,18.2,m29_replique_01,Le contrôleur renifle le fût,"Ça sent la pomme, monsieur."
+M30-01,m30,17.8,m30_done_plan1,Le maire,Le ruban a fondu. L'usine aussi. Je ne sais plus s'il faut démissionner ou goûter.
+M30-01,m30,17.8,m30_done_plan2,Mémé Odette,"Un pré, ça ne se bétonne pas. Ça se broute."
+M30-01,m30,17.8,m30_failed_plan1,Le maire,Cérémonie réussie ! Merci à nos amies les oies pour l'ambiance.
+M30-01,m30,17.8,m30_failed_plan2,Mémé Odette,On recommence demain. Avec plus de camembert.
+M30-02,m30,18.9,m30_intro_plan1,Mémé Odette,"Mes petites ! Le nouveau maire inaugure demain une usine de fripes à deux euros, sur mon pré. C'est la guerre."
+M30-02,m30,18.9,m30_intro_plan2,Le maire,"Chers administrés ! Une usine, c'est des emplois, des vêtements qui durent une semaine et un parking !"
+M30-02,m30,18.9,m30_intro_plan3,Ginette,"D'abord, le camembert. Ça donne du caractère. Et du volume."
+M30-03,m30,23.9,m30_radio_plan1,Paulo,Le pré de Mémé Odette est sauvé ! L'usine a fondu sous les fientes. Le maire hésite entre démissionner et goûter.
+M30-03,m30,23.9,m30_radio_plan2,Jingle,♪ « Radio Pommiers… même les vaches nous écoutent ! »
+M30-03,m30,23.9,m30_radio_plan3,Paulo,"Voilà, Frouch, c'était la dernière de la saison. Merci d'avoir écouté Radio Pommiers. Gardez le calva au frais."
+M30-03,m30,23.9,m30_radio_plan4,Paulo,"Bonne nuit, Frouch. Ici Paulo, je rends l'antenne. Et je garde les disques."
+M30-04,m30,27.0,m30_intro_01,Mémé Odette,Mes petites ! Une usine de fripes à deux euros sur mon pré : on riposte par les airs.
+M30-04,m30,27.0,m30_intro_02,Ginette,Je prends les poules. Elles ont des comptes à régler avec le ruban.
+M30-04,m30,27.0,m30_camembert_01,Mémé Odette,Une oie qui n'a pas mangé de camembert ne largue que du blanc de poule.
+M30-04,m30,27.0,m30_piste_01,Mémé Odette,"À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent."
+M30-04,m30,27.0,m30_decollage_01,Mémé Odette,"Décollage ! Honk honk, mes aviatrices !"
+M30-05,m30,27.8,m30_bombe_01,Paulo,"Cap sur l'usine. Les fientes sont à volonté, le vent est de face."
+M30-05,m30,27.8,m30_largage_01,Mémé Odette,Larguez ! Qu'il pleuve du solide !
+M30-05,m30,27.8,m30_fonte_01,Le maire,"Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours !"
+M30-05,m30,27.8,m30_oups_01,Le maire,Mes vigiles ! À moi !
+M30-05,m30,27.8,m30_repel_01,Mémé Odette,"Un honk bien placé, ma fille."
+M30-05,m30,27.8,m30_item_01,Mémé Odette,Miam. Un de plus.
+M30-05,m30,27.8,m30_catch_01,Mémé Odette,Voilà.
+M30-05,m30,27.8,m30_hit_01,Mémé Odette,Voilà.
+M30-05,m30,27.8,m30_done_01,Le maire,Le ruban a fondu. L'usine aussi.
+M30-05,m30,27.8,m30_done_02,Mémé Odette,"Un pré, ça ne se bétonne pas. Ça se broute."
+M30-06,m30,3.1,m30_failed_01,Le maire,Cérémonie réussie ! Merci aux oies pour l'ambiance.

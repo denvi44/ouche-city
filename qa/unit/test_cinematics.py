@@ -21,7 +21,7 @@ def _lieux_de_jeu(mission):
         return set()
     return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
 DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
-STUDIO = {"studio_paulo", "studio_platine", "studio_lampe", "studio_fenetre"}      # décor du studio de Radio Pommiers (scènes « studio »)
+STUDIO = set(re.findall(r'"(studio_[a-z_]+)": \{"pos"', (ROOT / "game/scripts/cinematic/radio_studio.gd").read_text(encoding="utf-8")))      # ancres du studio de Radio Pommiers (scènes « studio »)
 
 
 def load(p):
@@ -44,6 +44,16 @@ def test_histoire_liee_entre_les_missions():
         suivante = json.loads(next((ROOT / "missions").glob(f"m0{i + 1}_*.json")).read_text(encoding="utf-8"))["title"]
         assert b["subtitle"] == f"Chapitre {i + 1} · {suivante}", f"m0{i}_bridge annonce « {b['subtitle']} », la suite est « {suivante} »"
     assert "m08_epilogue" in names, "la dernière mission a un épilogue"
+
+
+def test_flash_radio_apres_chaque_mission():
+    """Paulo présente l'action entre deux missions : une scène radio au studio pour chacune."""
+    names = {p.stem for p in FILES}
+    assert len(STUDIO) >= 5
+    for m in MISSIONS:
+        assert f"{m}_radio" in names, f"{m} : pas de flash de Radio Pommiers"
+        d = load(ROOT / f"narrative/cinematics/{m}_radio.json")
+        assert d.get("studio") and any(s.get("caption", {}).get("who") == "Paulo" for s in d["shots"])
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)

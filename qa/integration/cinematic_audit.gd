@@ -3,7 +3,7 @@ extends SceneTree
 ## le sujet, le lecteur joue réellement une scène complète (travelling, légendes, fondus, passage, rétablissement de la caméra
 ## et du jeu). Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
-const IDS := ["intro", "launch", "done", "failed", "bridge", "epilogue", "barrage_bluff_ok", "barrage_bluff_fail", "barrage_detour", "barrage_diversion", "scene_second_half"]
+const IDS := ["intro", "launch", "done", "failed", "radio", "bridge", "epilogue", "barrage_bluff_ok", "barrage_bluff_fail", "barrage_detour", "barrage_diversion", "scene_second_half"]
 var fails := 0
 
 
@@ -63,9 +63,10 @@ func _run() -> void:
 			var ok := true
 			var why := ""
 			var shots: Array = d.shots
+			var anc: Dictionary = anchors.merged(RadioStudio.anchors()) if bool(d.get("studio", false)) else anchors      # scènes radio : ancres du studio
 			for i in shots.size():
 				for u in [0.0, 0.5, 1.0]:
-					var st = CinematicPlayer.shot_state(shots[i], u, anchors)
+					var st = CinematicPlayer.shot_state(shots[i], u, anc)
 					if st == null:
 						ok = false
 						why = "plan %d : lieu inconnu" % (i + 1)

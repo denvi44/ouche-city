@@ -75,7 +75,6 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser.  `mission_m01.gd`
 - Détour par les chemins de terre : +%d s au compteur.  `mission_m01.gd`
 - Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »  `mission_m01.gd`
-- Paulo :   `mission_m01.gd`
 - Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !  `mission_m01.gd`
 - Le tracteur tourne dans un champ : la route est libre.  `mission_m01.gd`
 - Les vaches ont dégagé la route. Bonne continuation !  `mission_m01.gd`
@@ -83,6 +82,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Nid-de-poule : vous passez doucement, rien de cassé.  `mission_m01.gd`
 - Nid-de-poule à %d km/h : %d bouteille%s de moins !  `mission_m01.gd`
 - Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.  `mission_m01.gd`
+- Paulo :   `mission_m01.gd`
 - Personne ne dit rien : Ginette prend la parole.  `mission_m01.gd`
 - Personne ne dit rien : on contourne par les chemins.  `mission_m01.gd`
 - Pouet pouet !  `mission_m01.gd`
@@ -137,7 +137,8 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.  `mission_m02.gd`
 - La gendarmerie vous a oublié (recherché : 0).  `mission_m02.gd`
 - Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s  `mission_m02.gd`
-- Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)  `mission_m02.gd`
+- Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)  `mission_m02.gd`
+- Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)  `mission_m02.gd`
 - Les moteurs rugissent ! Départ dans 3…  `mission_m02.gd`
 - PARTEZ !  `mission_m02.gd`
 - Perdu : Dylan passe en premier. Mais la Fusée a été présentée !  `mission_m02.gd`
@@ -153,6 +154,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### réplique dans le texte
 
+- **Le père Bernard** : Tu t'approches… mais pas assez.  `mission_m02.gd`
 - **Le père Bernard** : Pour ce prix-là, je le garde !  `mission_m02.gd`
 
 ## M03 — Battle de sono
@@ -641,31 +643,35 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (items/act)
 
-- Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. Elle était déjà tiède. Étrange.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier ».  `m13_nuit_des_lanternes.json`
-- Lanterne allumée. Une empreinte de bottes de mémé.  `m13_nuit_des_lanternes.json`
-- Lanterne allumée. Une trace de graisse de cuisine sur le verre.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Une empreinte de bottes de mémé, très loin du village.  `m13_nuit_des_lanternes.json`
+- Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici.  `m13_nuit_des_lanternes.json`
 - Lanterne allumée. Ça sent le calva. Évidemment.  `m13_nuit_des_lanternes.json`
 
 ### mission (items/label)
 
-- Lanterne de l'église  `m13_nuit_des_lanternes.json`
-- Lanterne de la cave  `m13_nuit_des_lanternes.json`
-- Lanterne de la mairie  `m13_nuit_des_lanternes.json`
-- Lanterne du Comité  `m13_nuit_des_lanternes.json`
-- Lanterne du pressoir  `m13_nuit_des_lanternes.json`
-- Lanterne du stand  `m13_nuit_des_lanternes.json`
+- Lanterne de la haie  `m13_nuit_des_lanternes.json`
+- Lanterne du champ de blé  `m13_nuit_des_lanternes.json`
+- Lanterne du flanc de colline  `m13_nuit_des_lanternes.json`
+- Lanterne du pré  `m13_nuit_des_lanternes.json`
+- Lanterne du sentier  `m13_nuit_des_lanternes.json`
+- Lanterne du verger  `m13_nuit_des_lanternes.json`
+
+### mission (points/at/label)
+
+- Sommet de la colline  `m13_nuit_des_lanternes.json`
 
 ### mission (summary)
 
-- Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?  `m13_nuit_des_lanternes.json`
+- Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?  `m13_nuit_des_lanternes.json`
 
 ### mission (text)
 
-- Allumez les six lanternes du village  `m13_nuit_des_lanternes.json`
+- Allumez les six lanternes des champs  `m13_nuit_des_lanternes.json`
 - Feu d'artifice : lancez les fusées au tempo (E)  `m13_nuit_des_lanternes.json`
-- Montez sur la colline du bûcher  `m13_nuit_des_lanternes.json`
+- Montez au sommet de la colline  `m13_nuit_des_lanternes.json`
 
 ## M14 — Le tir de slip
 
