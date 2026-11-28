@@ -1,6 +1,6 @@
 # 03 — Commandes et tests
 
-Godot 4.4.1 doit être dans le PATH (`godot`). Python 3 avec `pytest jsonschema shapely pyproj numpy`.
+Godot 4.7.2 (décision 0022) doit être dans le PATH (`godot`). Python 3 avec `pytest jsonschema shapely pyproj numpy`.
 
 ## Commandes (Makefile)
 | Commande | Effet |

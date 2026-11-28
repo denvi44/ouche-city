@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.4.1-stable
-  GODOT_TEMPLATES_DIR_NAME: 4.4.1.stable
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES_DIR_NAME: 4.7.2.stable
 
 jobs:
   tests:

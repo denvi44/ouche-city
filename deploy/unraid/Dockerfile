@@ -1,5 +1,5 @@
 FROM debian:bookworm-slim
-ARG GODOT_VERSION=4.4.1-stable
+ARG GODOT_VERSION=4.7.2-stable
 ENV GODOT_VERSION=${GODOT_VERSION}
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl unzip git git-lfs make rsync python3 python3-pip \
