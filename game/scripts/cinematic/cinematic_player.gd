@@ -343,6 +343,10 @@ func _spawn_actors(shot: Dictionary) -> void:
 	var spot = actor_spot(shot, anchors, a)
 	if spot == null:
 		spot = speaker_spot(shot, anchors)          # plan large : l'orateur est quand même posé là, la caméra viendra le cadrer
+		var host0 := get_parent()
+		if spot != null and host0 != null and host0.get("builder") != null:
+			var sp: Vector3 = spot
+			spot = Vector3(sp.x, float(host0.builder.height_at(sp.x, sp.z)), sp.z)      # au sol réel (ex. Dylan dans la rue, trente mètres sous le point d'ancrage)
 	var who := str(shot.get("caption", {}).get("who", ""))
 	if spot == null:
 		_last_who = ""

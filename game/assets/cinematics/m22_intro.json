@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m22_intro",
   "mission": "m22",
   "when": "intro",
@@ -11,20 +11,28 @@
       "cam": {
         "at": "mairie",
         "off": [
-          15.0,
-          9.0,
-          -26.0
+          -42.6,
+          5.26,
+          39.9
+        ]
+      },
+      "cam_to": {
+        "at": "mairie",
+        "off": [
+          -38.9,
+          3.76,
+          36.5
         ]
       },
       "look": {
         "at": "mairie",
         "off": [
-          0.0,
-          2.0,
-          0.0
+          -31.5,
+          1.66,
+          29.8
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "La Cindy",
         "text": "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."
@@ -35,20 +43,28 @@
       "cam": {
         "at": "mairie",
         "off": [
-          15.0,
-          9.0,
-          -26.0
+          -31.8,
+          4.85,
+          30.3
+        ]
+      },
+      "cam_to": {
+        "at": "mairie",
+        "off": [
+          -35.0,
+          3.55,
+          27.9
         ]
       },
       "look": {
         "at": "mairie",
         "off": [
-          0.0,
-          2.0,
-          0.0
+          -42.9,
+          1.75,
+          21.8
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "Paulo",
         "text": "Une fronde géante, des pastèques et une voiture qui frime. Je commente."
@@ -59,20 +75,28 @@
       "cam": {
         "at": "mairie",
         "off": [
-          15.0,
-          9.0,
-          -26.0
+          -52.8,
+          -24.9,
+          97.7
+        ]
+      },
+      "cam_to": {
+        "at": "mairie",
+        "off": [
+          -49.2,
+          -25.2,
+          96.1
         ]
       },
       "look": {
         "at": "mairie",
         "off": [
-          0.0,
-          2.0,
-          0.0
+          -40.0,
+          -26.4,
+          92.2
         ]
       },
-      "fov": 55.0,
+      "fov": 50,
       "caption": {
         "who": "Dylan",
         "text": "Je fais juste des allers-retours. Pour mon plaisir."

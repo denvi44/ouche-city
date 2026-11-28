@@ -1,7 +1,7 @@
 extends SceneTree
 ## Captures des cartons de cinématique (titre de mission, « À suivre », jingle radio) et des scènes radio de Paulo : un cadre par plan,
 ## cartons compris (pris 1,2 s après leur début, logo posé).
-## Usage : godot --path game -s ../qa/screenshots/capture_cartons.gd -- --out=DIR [--only=m01_radio]   (Vulkan requis : xvfb + lavapipe en CI)
+## Usage : godot --path game -s ../qa/screenshots/capture_cartons.gd -- --out=DIR [--only=m01_radio] [--u=0.5]   (Vulkan requis : xvfb + lavapipe en CI)
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 const DEFAULT := ["m01_intro", "m01_radio", "m01_bridge"]
 
@@ -56,7 +56,7 @@ func _run() -> void:
 			p._next_shot()
 			p._t = 2.0
 			var dur := float(p.def.shots[i].dur)
-			var at := 1.2 if p._cards.has(i) else dur * 0.5
+			var at := 1.2 if p._cards.has(i) else dur * float(args.get("u", 0.5))      # --u=0.15 : début du plan (plan large avant le gros plan)
 			p._shot_t = at
 			p._apply(at / dur)
 			if p._dial:

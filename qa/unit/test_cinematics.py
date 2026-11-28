@@ -90,7 +90,7 @@ def test_lieux_existent_et_appartiennent_a_la_mission(path):
         if "cam_to" in s:
             assert s["cam_to"]["at"] == s["cam"]["at"], "le travelling reste autour d'un même lieu"
         # La caméra ne se pose jamais dans le sol et ne regarde pas son propre point.
-        assert s["cam"]["off"][1] >= 1.0
+        assert s["cam"]["off"][1] >= 1.0 or s["cam"]["off"][1] > s["look"]["off"][1] + 0.5      # sous le point d'ancrage : seulement pour un sujet encore plus bas (m22 : la rue en contrebas)
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
