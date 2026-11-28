@@ -83,7 +83,7 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 static func make_actor(who: String) -> CharacterModel:
 	var m: CharacterModel
 	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
-		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "headgear": "none", "feminine": true, "glasses": true, "stamp": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
+		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "headgear": "none", "feminine": true, "glasses": true, "stamp": true, "crop": false, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
 	elif OUTFIT_OF.has(who):
 		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
 		var st: Dictionary = (o.style as Dictionary).duplicate()
