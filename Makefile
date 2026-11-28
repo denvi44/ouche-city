@@ -70,6 +70,7 @@ test-godot:
 	bash qa/integration/m09_online.sh || bash qa/integration/m09_online.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hud_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/after_mission_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/after_mission_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m17_flow.gd -- --mission=m17 --no-companions
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m21_flow.gd -- --mission=m21 --no-companions || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m21_flow.gd -- --mission=m21 --no-companions
 	$(GODOT) --headless --path game -s ../qa/unit/run_stealth_tests.gd

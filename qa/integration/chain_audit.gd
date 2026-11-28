@@ -1,5 +1,6 @@
 extends SceneTree
-## Enchaînement des missions en solo : Entrée après une victoire lance la mission suivante (de la 1 à la 30), après un échec rejoue la même, sans repasser par le menu.
+## Enchaînement des missions en solo, sans touche Entrée : après une victoire le point de rendez-vous de la mission suivante apparaît (de la 1 à la 30),
+## après un échec celui de la même ; l'atteindre (à pied, en voiture, ou en vol pour l'oie) charge la mission, sans repasser par le menu.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 var fails := 0
@@ -18,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	create_timer(300.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
+	create_timer(1200.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
 	var net = root.get_node("Net")
 	for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 28, 29, 30]:       # 1 à 9 : scripts dédiés ; 10, 16, 17, 28, 29, 30 : moteur générique et mission 17 (stade)
 		var key := "m%02d" % i
@@ -33,23 +34,47 @@ func _run() -> void:
 		world.add_child(hud)
 		await physics_frame
 		check(hud != null and world.mission != null, "%s : monde et interface présents" % key)
-		world.mission.step = "done"
 		var want := "m%02d" % (i + 1) if i < 30 else ""
-		check(hud._next_key(world.mission) == want, "%s gagnée : suite = %s" % [key, want if want != "" else "aucune (dernière mission)"])
-		world.mission.step = "failed"
-		check(hud._next_key(world.mission) == key, "%s ratée : on rejoue %s" % [key, key])
-		world.mission.step = "defend" if i == 9 else "parts"
-		check(hud._next_key(world.mission) == "", "%s en cours : pas de raccourci" % key)
+		check(world.after.next_key_for(key, "done") == want, "%s gagnée : suite = %s" % [key, want if want != "" else "aucune (dernière mission)"])
+		check(world.after.next_key_for(key, "failed") == key, "%s ratée : on rejoue %s" % [key, key])
+		check(world.after.next_key_for(key, "defend" if i == 9 else "parts") == "", "%s en cours : pas de rendez-vous" % key)
+		var after = world.after
+		var me = after.local_player()
+		check(after != null and me != null and not after.active, "%s : balade fermée pendant la mission" % key)
+		world.mission.step = "done"
+		for f in 200:                    # le bandeau se lit (DELAY) puis la balade s'ouvre seule
+			await physics_frame
+			if after.active:
+				break
+		check(after.active, "%s : balade ouverte après la victoire" % key)
+		check(hud._next.text != "" and not ("Entrée" in hud._next.text), "%s : bandeau sans Entrée : %s" % [key, hud._next.text])
 		if want != "":
-			world.mission.step = "done"
-			var ev := InputEventKey.new()
-			ev.keycode = KEY_ENTER
-			ev.pressed = true
-			hud._unhandled_input(ev)
+			check(after.markers().size() == 1 and after.rdv != Vector3.ZERO, "%s : balise du rendez-vous posée" % key)
+			check(me.avatar == "oie" or after._vehicle() != null, "%s : un véhicule est disponible pour l'humain" % key)
+			me.global_position = after.rdv + Vector3(0, 1.0, 40.0)          # hors du cercle, puis dedans
+			for f in 3:
+				await physics_frame
+			me.global_position = after.rdv + Vector3(0, 1.0, 0)
+			if me.avatar == "oie":
+				for f in 10:
+					await physics_frame
+				check(net.mission_id == key, "%s : l'oie à pied au rendez-vous ne lance rien" % key)
+				after.interact(1)
+				check(me.flying, "%s : l'oie s'envole (E)" % key)
 			for f in 10:
 				await physics_frame
-			check(net.mission_id == want, "%s : Entrée charge %s (mission_id = %s)" % [key, want, net.mission_id])
-		world.queue_free()
-		await physics_frame
+			check(net.mission_id == want, "%s : le rendez-vous charge %s (mission_id = %s)" % [key, want, net.mission_id])
+			for f in 30:                 # laisse le chargement aboutir avant de passer à la suite
+				await physics_frame
+			var nw = current_scene
+			if nw != null and nw.get("spawn_point") != null:          # la table générée (MissionStarts) suit le vrai départ : sinon tools/gen_mission_starts.gd
+				var sp: Vector3 = nw.spawn_point
+				check(Vector2(sp.x - after.rdv.x, sp.z - after.rdv.z).length() < 3.0, "%s : le rendez-vous est bien le départ de %s (écart %.1f m)" % [key, want, Vector2(sp.x - after.rdv.x, sp.z - after.rdv.z).length()])
+		for c in root.get_children():          # l'ancien monde et celui que le rendez-vous vient de charger
+			if c.get("mission") != null or c == world:
+				c.queue_free()
+		current_scene = null
+		for f in 3:
+			await physics_frame
 	print("--- chain_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails > 0 else 0)

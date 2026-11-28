@@ -403,32 +403,12 @@ func _build_pause(root: Control) -> void:
 	ThemeUtil.align_bars(box)
 
 
-## Fin de mission en solo : mission suivante (victoire) ou nouvel essai (échec), sans repasser par le menu.
-func _next_key(mission: MissionBase) -> String:
-	if Net.mode != Net.Mode.SOLO or CinematicPlayer.active or not (str(mission.step) in ["done", "failed"]):
-		return ""
-	var key := str(get_parent().get("mission_key"))
-	if str(mission.step) == "failed":
-		return key
-	var next := "m%02d" % (int(key.substr(1)) + 1)
-	return next if (int(next.substr(1)) <= 9 or MissionRegistry.has(next)) else ""
-
-
-func _next_hint(mission: MissionBase) -> String:
-	var k := _next_key(mission)
-	if k == "":
-		return ""
-	return "[Entrée] Rejouer la mission" if k == str(get_parent().get("mission_key")) else "[Entrée] Mission suivante (mission %d)" % int(k.substr(1))
+## Fin de mission en solo : plus de touche Entrée, le joueur va au point de rendez-vous (voir AfterMission).
+func _after() -> AfterMission:
+	return get_parent().get("after") as AfterMission
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		var m := get_parent().get("mission") as MissionBase
-		var k := _next_key(m) if m else ""
-		if k != "":
-			get_viewport().set_input_as_handled()
-			Net.go_to_mission(k)
-			return
 	if event.is_action_pressed("map_toggle"):
 		_bigmap.visible = not _bigmap.visible
 		_bigmap.reset_view()
@@ -483,6 +463,10 @@ func _process(_delta: float) -> void:
 		_status_chip.visible = _status.text != ""
 		_card.visible = true
 		var markers := mission.focus_markers()
+		var af := _after()
+		if af and af.active:
+			markers = markers.duplicate()
+			markers.append_array(af.markers())
 		_markers.markers = markers
 		_markers.text_scale = Settings.text_scale
 		_markers.queue_redraw()
@@ -513,6 +497,8 @@ func _process(_delta: float) -> void:
 		_speed_box.visible = false
 		if me:
 			var r := mission.resolve(me.peer_id, me.global_position)
+			if not r.has("label") and af and af.active:
+				r = af.resolve(me.peer_id, me.global_position)
 			if r.has("label"):
 				_prompt.visible = true
 				_key.get_parent().visible = r.kind != "none"
@@ -522,7 +508,9 @@ func _process(_delta: float) -> void:
 				_speed_box.visible = true
 				_speed.text = "%d km/h" % int(me.vehicle.speed_kmh())
 		_result.text = mission.result_text()
-		_next.text = _next_hint(mission)
+		_next.text = af.hint_text() if af else ""
+		_result.visible = not _bigmap.visible          # la grande carte reste lisible
+		_next.visible = not _bigmap.visible
 	_captions.text = caption_text(_caption_lines, Time.get_ticks_msec() / 1000.0) if Settings.subtitles else ""
 	if _dialogue and Time.get_ticks_msec() / 1000.0 > _dialogue_until:
 		_dialogue.text = ""

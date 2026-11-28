@@ -16,6 +16,8 @@ var sun: DirectionalLight3D
 var van: Vehicle
 var mission: MissionBase
 var mission_key := "m01"
+## Après la mission (solo) : balade libre jusqu'au point de rendez-vous de la suivante (remplace la touche Entrée).
+var after: AfterMission
 ## Héros incarné par le joueur de cette mission (0 : aucun) ; voir Heroes.
 var hero_id := 0
 
@@ -64,6 +66,10 @@ func _ready() -> void:
 	add_child(OnomaLayer.new())
 	CityBuilder.prof("joueurs, dialogues")
 	_build_van_and_mission()
+	after = AfterMission.new()
+	after.name = "ApresMission"
+	after.world = self
+	add_child(after)
 	CityBuilder.prof("camionnette + mission")
 	var amb := Ambiance.new()
 	amb.name = "Ambiance"
@@ -258,7 +264,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
 		mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":
-		mission.request_interact()
+		if after and after.active and Net.is_server():
+			after.interact(multiplayer.get_unique_id())
+		else:
+			mission.request_interact()
 
 
 func _build_environment() -> void:

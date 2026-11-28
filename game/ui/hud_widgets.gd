@@ -363,8 +363,15 @@ class BigMap:
 		for m in markers:
 			var mp := HudWidgets.to_map(Vector2(m.pos.x, m.pos.z), centre_world, k, c)
 			if frame.has_point(mp):
-				draw_circle(mp, 9.0, HudWidgets.INK)
-				draw_circle(mp, 6.5, m.color)
+				if bool(m.get("big", false)):          # point de rendez-vous de la mission suivante : gros repère et son nom
+					draw_circle(mp, 15.0, HudWidgets.INK)
+					draw_circle(mp, 11.5, m.color)
+					draw_circle(mp, 4.5, HudWidgets.INK)
+					draw_string_outline(font, mp + Vector2(19.0, 7.0), str(m.get("map_label", m.label)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, HudWidgets.INK)
+					draw_string(font, mp + Vector2(19.0, 7.0), str(m.get("map_label", m.label)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, m.color)
+				else:
+					draw_circle(mp, 9.0, HudWidgets.INK)
+					draw_circle(mp, 6.5, m.color)
 		var pp := HudWidgets.to_map(player_pos, centre_world, k, c)
 		var f := Vector2(-sin(player_yaw), -cos(player_yaw))
 		var sd := Vector2(-f.y, f.x)
