@@ -753,9 +753,9 @@ func _apply_pose() -> void:
 			_head.rotation.z = 0.22 + wob
 		"epaule":
 			# De dos, regard par-dessus l'épaule : le bassin tourne le dos, le buste et la tête reviennent vers l'objectif, main sur la hanche.
-			_hips.rotation.y = 2.05
-			_torso.rotation.y = -0.5
-			_head.rotation.y = -0.95 + wob
+			_hips.rotation.y = 2.8
+			_torso.rotation.y = -0.45
+			_head.rotation.y = -1.3 + wob
 			_head.rotation.z = -0.15
 			_arm_r.rotation.z = 0.85
 			_elbow_r.rotation.z = -1.95
@@ -806,10 +806,12 @@ func _apply_pose() -> void:
 			# Saut de joie sur la serviette : bras en V, une jambe repliée derrière.
 			var hop := absf(sin(_t * 3.4))
 			_hips.position.y = HIP_Y + hop * 0.32
-			_arm_l.rotation.z = -2.5
-			_arm_r.rotation.z = 2.5
-			_elbow_l.rotation.z = 0.2
-			_elbow_r.rotation.z = -0.2
+			_arm_l.rotation.z = -2.35
+			_arm_r.rotation.z = 2.35
+			_arm_l.rotation.x = -0.35          # bras en V un peu en arrière : le visage reste dégagé, même de profil
+			_arm_r.rotation.x = -0.35
+			_elbow_l.rotation.z = 0.25
+			_elbow_r.rotation.z = -0.25
 			_leg_l.rotation.x = 0.35 * hop
 			_knee_l.rotation.x = -1.6 * hop - 0.2
 			_leg_r.rotation.x = -0.15

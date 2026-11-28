@@ -199,7 +199,8 @@
             "look": {
               "motif": "pois",
               "bonnet": "#7fd6f5"
-            }
+            },
+            "yaw": 90.0
           },
           {
             "at": {

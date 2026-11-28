@@ -48,13 +48,14 @@ func _run() -> void:
 			continue
 		var fwd: Vector3 = n.global_transform.basis.z.normalized()
 		var right: Vector3 = n.global_transform.basis.x.normalized()
-		var c: Vector3 = n.global_position + Vector3(0, 0.6, 0)
+		var pose := str(e.get("pose", ""))
+		var c: Vector3 = n.global_position + Vector3(0, 1.05 if pose == "saut" else 0.6, 0)      # la sauteuse : on vise plus haut, la tête reste dans le cadre
 		# Objectif devant la Miss, de trois quarts ; si un mur coupe la vue, on essaie d'autres angles.
 		var space: PhysicsDirectSpaceState3D = cam.get_world_3d().direct_space_state
 		var best := c + fwd * 4.2 + right * 1.4 + Vector3(0, 0.9, 0)
 		for ang in [0.32, -0.32, 0.9, -0.9, 1.5, -1.5]:
 			var dir: Vector3 = (fwd * cos(ang) + right * sin(ang)).normalized()
-			var cand := c + dir * 4.8 + Vector3(0, 1.0, 0)
+			var cand := c + dir * (5.6 if pose == "saut" else 4.8) + Vector3(0, 1.0, 0)
 			var q := PhysicsRayQueryParameters3D.create(c + dir * 0.9, cand)
 			if space.intersect_ray(q).is_empty():
 				best = cand
