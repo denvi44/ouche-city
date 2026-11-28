@@ -463,13 +463,19 @@ func _headgear(kind: String, color: Color) -> void:
 ## Vêtements : col, boutons, poches, ceinture à boucle, gilet, tablier, foulard.
 func _dress(shirt: Color, trousers: Color) -> void:
 	var belt: Color = _style.get("belt", Color(0.22, 0.15, 0.1))
-	_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
-	_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
+	# Haut court (silhouette féminine) : le ventre est nu jusqu'à 0,2 m ; ni ceinture de veste, ni poches, ni bouton du bas
+	# (ils flottaient sur la peau). La jupe porte sa propre ceinture.
+	var crop := bool(_style.get("feminine", false)) and bool(_style.get("crop", true))
+	if not crop:
+		_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
+		_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
 	_d(_torso, "box", Vector3(0.24, 0.05, 0.12), shirt.lightened(0.3), Vector3(0, 0.76, -0.05), Vector3(0.25, 0, 0))   # col
 	for k in 3:
-		_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
+		if not (crop and k == 0):
+			_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
 	for sx in [-1.0, 1.0]:
-		_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
+		if not crop:
+			_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
 	var tsh = _style.get("tshirt")
 	if tsh is Color:
 		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
