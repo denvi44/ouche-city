@@ -5,7 +5,7 @@
 contracts/        schémas JSON versionnés : tile (v2), poi (v14), mission, save, cinematic (v1)
 gis/              pipeline Python : build.py (orchestration), nivelage.py (routes nivelées, carrière), vegetation.py (arbres, vergers),
                   fiction.py (noms et lieux fictifs, missions 1-8, édifices publics), config.py, fetch*.py (données ouvertes)
-game/             projet Godot 4.4.1 (GDScript seul)
+game/             projet Godot 4.7.2 (GDScript seul)
   scripts/core      settings, progress (sauvegarde solo), input_bindings (remappage)
   scripts/net       network_manager (autoload Net), net_body (prédiction/réconciliation)
   scripts/world     city_builder, mission_base + mission_m01…m09, prop_kit, landmarks, street_furniture, building_details, smoke_puff, day_night…

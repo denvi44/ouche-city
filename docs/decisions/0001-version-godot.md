@@ -1,7 +1,7 @@
 # 0001 — Version du moteur : Godot 4.4.1-stable
 
 - **Date** : 2026-11-20
-- **Statut** : acceptée (orchestrateur)
+- **Statut** : remplacée par 0022 (passage en 4.7.2-stable, 2026-11-28)
 
 ## Contexte
 

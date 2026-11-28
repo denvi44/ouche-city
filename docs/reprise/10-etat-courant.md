@@ -92,6 +92,7 @@ Le code doit tester leur présence (`FileAccess.file_exists` / `ResourceLoader.e
 Décor de détail du pack Swamp Remake (plan `tools/plan_vegetation.py`, catégories `branche`, `racine`, `caillou`, `planche`, `pieu`, `pomme` : branches et racines en sous-bois, cailloux au bord des champs, planches au bord de l'eau, piquets et pommes tombées dans les vergers). Non utilisés : les `EA_Swamp_Wall` (falaises de 10 à 30 m, trop grosses sans mise en scène), lianes, îlots, UAL (personnages restés cartoon).
 
 ## Dépôts, builds, droits
+- **Godot 4.7.2 (28 nov. 2026, décision 0022)** : migration faite sur la branche `claude/project-thread-zhwov6` (pas encore sur `claude/blissful-meitner-cywnil`, que surveille le builder). Import sans erreur, 319 tests unitaires et `make test-godot` complet verts en 4.7.2 sur le Mac (34 min), captures 4.4/4.7 identiques au bruit près. Après fusion : `docker compose up -d --build` sur Unraid (builder ET gameserver), sinon le builder reste en 4.4.1. Scènes non réenregistrées au format 4.6+ (gros diff au premier enregistrement dans l'éditeur, attendu).
 - GitHub `denvi44/ouche-city` (CI GitHub Actions) et **Gitea** sur le serveur Unraid du propriétaire (`http://192.168.1.28:3001`, SSH port 2222, remote `gitea`).
   Le builder Unraid interroge Gitea toutes les 5 min et publie les zips Windows/macOS sur `http://192.168.1.28:8080`.
 - **GitHub abandonné (28 nov. 2026)** : GitHub Actions est bloqué par l'abonnement ; on ne pousse plus sur `origin`. Seul le builder Unraid fait foi.

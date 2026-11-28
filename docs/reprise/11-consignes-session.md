@@ -18,7 +18,7 @@ Mis à jour le 27 novembre 2026. À lire avec `10-etat-courant.md` et `CLAUDE.md
 | Branche de travail | `claude/blissful-meitner-cywnil` (fusionnée dans `main` au commit 075ae1d) |
 | Remote du jeu | `gitea` = `ssh://git@192.168.1.28:2222/leepoko/ouche-city.git` (clé `~/.ssh/id_ed25519_gitea`) ; `origin` = GitHub |
 | Builder | Unraid http://192.168.1.28:8080 : construit chaque commit poussé sur Gitea |
-| Godot | **4.4.1**, copie durable : `/Users/vincentdenise/Projets/outils/Godot.app/Contents/MacOS/Godot` (le Makefile attend `godot` : `make GODOT=<chemin> …`) |
+| Godot | **4.7.2** (décision 0022), copie durable : `/Users/vincentdenise/Projets/outils/Godot-4.7.2.app/Contents/MacOS/Godot` ; `outils/Godot.app` est l'ancienne 4.4.1, gardée pour un retour arrière (le Makefile attend `godot` : `make GODOT=<chemin> …`, et exporter aussi `GODOT` pour les scripts `qa/integration/*.sh`) |
 | Python | un venv avec `pip install -r gis/requirements*.txt` + pytest (si le venv est cassé, en recréer un) |
 | Gitea | parfois injoignable (timeout) : réessayer plus tard |
 
@@ -26,7 +26,7 @@ Mis à jour le 27 novembre 2026. À lire avec `10-etat-courant.md` et `CLAUDE.md
 
 ## 3. Commandes utiles (depuis la racine du dépôt)
 ```bash
-G=/Users/vincentdenise/Projets/outils/Godot.app/Contents/MacOS/Godot
+G=/Users/vincentdenise/Projets/outils/Godot-4.7.2.app/Contents/MacOS/Godot
 make city                      # recopie gis/out, missions, narrative dans game/assets (à relancer après toute modif de ces dossiers)
 $G --headless --path game -s ../qa/integration/props_audit.gd        # décors : pas sur la route ni dans un mur
 $G --headless --path game -s ../qa/integration/cinematic_audit.gd   # caméras des cinématiques : sujet visible
