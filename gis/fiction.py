@@ -13,28 +13,48 @@ import math
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import nearest_points
 
-# Catégorie -> enseignes inventées.
+# Catégorie (métier) -> enseignes inventées. Assez de noms pour que chaque commerce de la ville ait le sien
+# (plus de « … Bis », « … Le Retour » : deux boutiques ne portent jamais le même nom de base).
+# Le métier part dans le POI (`trade`, contrat v19) : il choisit l'enseigne, la devanture et ce qui est posé devant la porte.
 ENSEIGNES = {
     "boulangerie": ["Au Fournil de Mémère", "La Mie du Bocage", "Boulangerie du Pressoir", "Le Pain Bénit",
-                    "Aux Croûtes Dorées"],
-    "boucherie": ["Boucherie Lecochon", "Charcuterie Andouille & Fils", "Au Jambon Qui Chante"],
+                    "Aux Croûtes Dorées", "Le Croissant Penché", "Fournil des Trois Moulins", "Pains & Pommes",
+                    "La Baguette du Clocher"],
+    "boucherie": ["Boucherie Lecochon", "Charcuterie Andouille & Fils", "Au Jambon Qui Chante",
+                  "Au Bœuf Bocager", "Boucherie des Prés Salés", "Charcuterie La Tripière"],
     "cafe": ["Le Bistrot du Bocage", "Café de la Mare aux Canards", "Bar-Tabac Le Pommier Penché",
-             "Le Petit Trou Normand", "Café des Sports et du Tiercé"],
-    "epicerie": ["Épicerie Chez Raymonde", "Supérette du Rond-Point", "L'Épicerie des Quatre Vaches"],
-    "coiffure": ["Tif'Frouch", "Le Bigoudi d'Or", "Hair du Bocage"],
-    "fleuriste": ["Les Pétales Pressés", "Au Bouquet de Pommiers"],
-    "pharmacie": ["Pharmacie de la Pomme Verte", "Pharmacie du Donjon"],
-    "garage": ["Garage Bielle et Pistons", "Mécanique Gaston Frères"],
-    "presse": ["Presse L'Écho du Bocage", "Le Kiosque à Ragots"],
-    "creperie": ["Crêperie Bolée & Galette", "La Galette Qui Roule"],
-    "brocante": ["Brocante Tout Doit Disparaître (depuis 1987)", "Le Grenier de Tata Odette"],
-    "banque": ["Caisse Mutuelle du Pays de Frouch", "Crédit Pommier"],
-    "immobilier": ["Immo Colombages", "Agence Clé des Champs"],
-    "fromagerie": ["Fromagerie La Croûte Fleurie", "Au Plateau du Dimanche"],
-    "quincaillerie": ["Quincaillerie Clou & Cie", "Bricol'Frouch"],
-    "restaurant": ["Restaurant L'Auberge du Cidre Doux", "La Table de Fernand", "Pizzeria Mamma Normandia"],
-    "vetements": ["Boutique Laine et Bottes", "Mode Bocage Chic"],
-    "opticien": ["Optique Yeux de Lynx"],
+             "Le Petit Trou Normand", "Café des Sports et du Tiercé", "Le Tonneau Bavard", "Café du Lavoir",
+             "Bar Le Cidre Qui Mousse"],
+    "epicerie": ["Épicerie Chez Raymonde", "Supérette du Rond-Point", "L'Épicerie des Quatre Vaches",
+                 "Alimentation Lebocage", "Le Garde-Manger Normand", "Épicerie du Coin de la Rue"],
+    "coiffure": ["Tif'Frouch", "Le Bigoudi d'Or", "Hair du Bocage", "Coupe & Calva", "Les Ciseaux d'Argent",
+                 "Salon Brushing des Pommiers"],
+    "fleuriste": ["Les Pétales Pressés", "Au Bouquet de Pommiers", "Fleurs des Haies", "L'Herbe Folle",
+                  "Au Pot de Géranium"],
+    "pharmacie": ["Pharmacie de la Pomme Verte", "Pharmacie du Donjon", "Pharmacie des Remparts",
+                  "Pharmacie du Puits"],
+    "garage": ["Garage Bielle et Pistons", "Mécanique Gaston Frères", "Garage du Carrefour",
+               "Carrosserie Tôle Froissée"],
+    "presse": ["Presse L'Écho du Bocage", "Le Kiosque à Ragots", "Tabac-Presse La Gazette du Bourg",
+               "La Feuille de Chou des Halles"],
+    "creperie": ["Crêperie Bolée & Galette", "La Galette Qui Roule", "Crêperie Blé Noir", "Le Billig Gourmand"],
+    "brocante": ["Brocante Tout Doit Disparaître (depuis 1987)", "Le Grenier de Tata Odette",
+                 "Antiquités Vieux Buffet", "Le Bric-à-Brac du Bourg"],
+    "banque": ["Caisse Mutuelle du Pays de Frouch", "Crédit Pommier", "Banque du Bocage",
+               "Comptoir Normand de Crédit"],
+    "immobilier": ["Immo Colombages", "Agence Clé des Champs", "Pierres & Toits Normands", "Agence du Clocher"],
+    "fromagerie": ["Fromagerie La Croûte Fleurie", "Au Plateau du Dimanche", "Le Comptoir à Fromages",
+                   "Aux Mille Croûtes"],
+    "quincaillerie": ["Quincaillerie Clou & Cie", "Bricol'Frouch", "Droguerie du Marché", "Au Tournevis d'Or"],
+    "restaurant": ["Restaurant L'Auberge du Cidre Doux", "La Table de Fernand", "Pizzeria Mamma Normandia",
+                   "Le Relais des Pommiers", "Brasserie de la Halle", "Le Coq Pensif"],
+    "vetements": ["Boutique Laine et Bottes", "Mode Bocage Chic", "Au Tricot de Laine", "Bottes & Cirés",
+                  "La Mercerie du Bourg"],
+    "opticien": ["Optique Yeux de Lynx", "Lunettes & Compagnie", "Optique du Clocher"],
+    "cordonnerie": ["Cordonnerie Talon Pressé", "Le Talon d'Achille"],
+    "librairie": ["Librairie La Page Cornée", "Le Marque-Page"],
+    "cave": ["La Cave à Cidre", "Cidres & Poirés du Bourg", "Le Pressoir d'Antan"],
+    "poissonnerie": ["Poissonnerie La Marée du Matin", "Aux Filets Normands"],
 }
 
 # Qualificatifs pour décliner une enseigne déjà prise (la ville compte plus de commerces que de noms).
@@ -47,6 +67,9 @@ LIEUX_MISSION = [
     ("auto_bling_27", "shop", "Auto Bling 27", ["m02_tuning_samedi"]),
     ("comite_fetes", "mission_start", "Comité des fêtes", ["m01_calva_gege"]),
 ]
+
+# Métier des lieux de mission qui portent une enseigne (la boutique de tuning est une casse-garage, le comité une association).
+METIER_MISSION = {"auto_bling_27": "garage", "comite_fetes": "comite"}
 
 MONUMENTS = {
     "eglise": "Église Notre-Dame-du-Bocage",
@@ -158,20 +181,22 @@ def lieux_fictifs(tuiles: dict, taille: float) -> list[dict]:
     pois: list[dict] = []
     deja: set[str] = set()
 
-    def ajout(b, pid, kind, label, missions=None):
+    def ajout(b, pid, kind, label, missions=None, trade=None):
         (x, z), facing = emplacement_enseigne(b["footprint"], routes, min(5.5, max(1.4, len(label) * 0.16 + 0.4)))
         poi = {"id": pid, "kind": kind, "label": label, "position": [_r(x), _r(z)],
                "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 4.0, "source": "design",
                "building": b["id"], "facing": _r(facing)}
         if missions:
             poi["missions"] = missions
+        if trade:
+            poi["trade"] = trade
         pois.append(poi)
 
     # Lieux de mission d'abord, sur les premiers commerces de l'ordre déterministe.
     restants = list(commerces)
     for pid, kind, label, missions in LIEUX_MISSION:
         if restants:
-            ajout(restants.pop(0), pid, kind, label, missions)
+            ajout(restants.pop(0), pid, kind, label, missions, METIER_MISSION.get(pid))
             if pid == "auto_bling_27":
                 pois[-1]["step"] = "parts"       # boutique de pièces de la mission 2 (prix ×1,5)
             deja.add(label)
@@ -182,12 +207,14 @@ def lieux_fictifs(tuiles: dict, taille: float) -> list[dict]:
         noms = ENSEIGNES[cat]
         start = _h("nom", b["id"]) % len(noms)
         label = None
+        metier = cat
         # Une enseigne n'apparaît qu'une fois ; sinon on change de catégorie, puis on numérote.
         for k in range(len(categories)):
             c = categories[(categories.index(cat) + k) % len(categories)]
             libres = [n for n in ENSEIGNES[c] if n not in deja]
             if libres:
                 label = libres[(start + k) % len(libres)]
+                metier = c
                 break
         if label is None:
             # Toutes les enseignes de base sont prises : on décline avec un qualificatif de quartier.
@@ -199,7 +226,7 @@ def lieux_fictifs(tuiles: dict, taille: float) -> list[dict]:
             if label is None:
                 label = f"{noms[start]} {len(deja)}"
         deja.add(label)
-        ajout(b, f"commerce_{b['id'][2:]}", "shop", label)
+        ajout(b, f"commerce_{b['id'][2:]}", "shop", label, trade=metier)
 
     for typo, label in MONUMENTS.items():
         candidats = [b for b in batiments if b["typology"] == typo]

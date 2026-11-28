@@ -74,42 +74,71 @@
               "poi": "comite_fetes",
               "off": [
                 -6.0,
-                -8.0
+                -12.0
               ]
             },
             "label": "Miss Janvier",
             "k": "npc",
             "shape": "mamie",
             "col": "#c0392b",
-            "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"
+            "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »",
+            "pose": "phoque",
+            "look": {
+              "motif": "pois",
+              "perles": true,
+              "decor": [
+                "parasol",
+                "projecteur"
+              ]
+            },
+            "yaw": 2.0
           },
           {
             "at": {
               "poi": "mairie",
               "off": [
-                14.0,
-                10.0
+                27.3,
+                18.9
               ]
             },
             "label": "Miss Février",
             "k": "npc",
             "shape": "mamie",
             "col": "#d35400",
-            "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
+            "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »",
+            "pose": "hanche",
+            "look": {
+              "bonnet": "#f6a5c0",
+              "decor": [
+                "fleurs",
+                "projecteur"
+              ]
+            },
+            "yaw": -75.0
           },
           {
             "at": {
               "poi": "eglise",
               "off": [
-                -7.0,
-                13.2
+                19.0,
+                43.6
               ]
             },
             "label": "Miss Mars",
             "k": "npc",
             "shape": "mamie",
             "col": "#16a085",
-            "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"
+            "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »",
+            "pose": "epaule",
+            "look": {
+              "motif": "rayures",
+              "perles": true,
+              "decor": [
+                "fond",
+                "projecteur"
+              ]
+            },
+            "yaw": 152.0
           },
           {
             "at": {
@@ -123,13 +152,23 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#8e44ad",
-            "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »"
+            "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »",
+            "pose": "penchee",
+            "look": {
+              "lunettes": true,
+              "bouee": "#f7d23e",
+              "decor": [
+                "caddie",
+                "parasol"
+              ]
+            },
+            "yaw": -52.0
           },
           {
             "at": {
               "poi": "place_fete",
               "off": [
-                12.0,
+                34.0,
                 -4.0
               ]
             },
@@ -137,13 +176,22 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#2980b9",
-            "act": "Miss Mai a apporté son propre transat. Flash !"
+            "act": "Miss Mai a apporté son propre transat. Et sa piscine. Flash !",
+            "pose": "transat",
+            "look": {
+              "lunettes": true,
+              "decor": [
+                "piscine",
+                "transat"
+              ]
+            },
+            "yaw": -53.0
           },
           {
             "at": {
               "poi": "cave_gege",
               "off": [
-                8.0,
+                38.0,
                 6.0
               ]
             },
@@ -151,49 +199,86 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#27ae60",
-            "act": "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait."
+            "act": "Miss Juin, au bord de l'étang : « Faites-moi un petit air de dignité. » Les oies, elles, refusent.",
+            "pose": "assise",
+            "look": {
+              "capeline": "#f5e6c4",
+              "perles": true,
+              "decor": [
+                "etang"
+              ]
+            },
+            "yaw": 7.0
           },
           {
             "at": {
               "poi": "fete_pomme",
               "off": [
                 -9.4,
-                8.6
+                4.6
               ]
             },
             "label": "Miss Juillet",
             "k": "npc",
             "shape": "mamie",
             "col": "#f39c12",
-            "act": "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
+            "act": "Miss Juillet saute sous les fanions. Photo floue, mais joyeuse.",
+            "pose": "saut",
+            "look": {
+              "motif": "pois",
+              "bonnet": "#7fd6f5",
+              "decor": [
+                "fanions",
+                "parasol"
+              ]
+            },
+            "yaw": 103.0
           },
           {
             "at": {
               "poi": "poulailler_ginette",
               "off": [
-                3.2,
-                -5.2
+                1.8,
+                -3.8
               ]
             },
             "label": "Miss Août",
             "k": "npc",
             "shape": "mamie",
             "col": "#e84393",
-            "act": "Miss Août pose avec une poule. La poule a l'air consentante."
+            "act": "Miss Août pose avec une poule. La poule a l'air consentante.",
+            "pose": "allongee",
+            "look": {
+              "motif": "fleurs",
+              "decor": [
+                "poule",
+                "foin"
+              ]
+            },
+            "yaw": -135.0
           },
           {
             "at": {
               "poi": "wc_publics",
               "off": [
-                -6.0,
-                -6.0
+                5.6,
+                -9.1
               ]
             },
             "label": "Miss Septembre",
             "k": "npc",
             "shape": "mamie",
             "col": "#00b894",
-            "act": "Miss Septembre pose à côté des WC : « Pas de commentaire. »"
+            "act": "Miss Septembre, en maillot vache, pose contre le tracteur : « Pas de commentaire. »",
+            "pose": "hanche",
+            "look": {
+              "motif": "vache",
+              "lunettes": true,
+              "decor": [
+                "tracteur"
+              ]
+            },
+            "yaw": -135.0
           },
           {
             "at": {
@@ -207,35 +292,64 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#e17055",
-            "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux."
+            "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux.",
+            "pose": "profil",
+            "look": {
+              "motif": "fleurs",
+              "perles": true,
+              "decor": [
+                "fond",
+                "projecteur"
+              ]
+            },
+            "yaw": 75.0
           },
           {
             "at": {
               "poi": "stand_comite",
               "off": [
-                -2.0,
-                -8.0
+                13.3,
+                26.8
               ]
             },
             "label": "Miss Novembre",
             "k": "npc",
             "shape": "mamie",
             "col": "#0984e3",
-            "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"
+            "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »",
+            "pose": "assise",
+            "look": {
+              "motif": "rayures",
+              "decor": [
+                "paravent",
+                "thermos"
+              ]
+            },
+            "yaw": -94.0
           },
           {
             "at": {
               "poi": "garage_kevin",
               "off": [
-                -8.0,
-                -8.0
+                -5.0,
+                -13.2
               ]
             },
             "label": "Miss Décembre",
             "k": "npc",
             "shape": "mamie",
             "col": "#6c5ce7",
-            "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !"
+            "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !",
+            "pose": "epaule",
+            "look": {
+              "motif": "pois",
+              "bonnet": "noel",
+              "decor": [
+                "sapin",
+                "projecteur"
+              ]
+            },
+            "yaw": 0.0
           }
         ],
         "time": 600,

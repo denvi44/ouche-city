@@ -96,6 +96,22 @@ func _run() -> void:
 	check(not sn.is_empty() and (sn.pos as Vector2).distance_to(Vector2(5, -0.07)) < 0.01 and absf(float(sn.yaw) - PI) < 0.01, "enseigne flottante : ramenée sur le mur sud, tournée vers l'extérieur")
 	check(CityBuilder.snap_to_wall(Vector2(5, 5), carre, 30.0).has("pos"), "enseigne dans le bâtiment : ramenée sur le mur le plus proche")
 	check(CityBuilder.snap_to_wall(Vector2(100, 100), carre, 30.0).is_empty() and CityBuilder.snap_to_wall(Vector2(1, 1), PackedVector2Array(), 30.0).is_empty(), "enseigne trop loin ou sans contour : inchangée")
+	check(CityBuilder.wants_sign({"kind": "shop", "building": "b1", "facing": 0.0}), "commerce : enseigne")
+	check(not CityBuilder.wants_sign({"kind": "hideout", "building": "b2", "facing": 0.0}) and not CityBuilder.wants_sign({"kind": "mission_target", "building": "b3", "facing": 0.0}), "garage de Kévin, maison, cave, cour : pas de pancarte")
+	check(Landmarks._sub_label("Mairie de Frouch City", "MAIRIE") == "DE FROUCH CITY" and Landmarks._sub_label("Mairie", "MAIRIE") == "", "façade de la mairie : « MAIRIE » écrit une seule fois")
+	check(ShopFronts.split_label("Charcuterie Andouille & Fils", "boucherie") == ["CHARCUTERIE", "Andouille & Fils"] and ShopFronts.split_label("La Mie du Bocage", "boulangerie") == ["BOULANGERIE", "La Mie du Bocage"], "bandeau : le métier se lit avant le nom")
+	var shop_names := {}
+	var trades_ok := true
+	for sp in CityBuilder.read_json("res://assets/city/poi.json").pois:
+		if CityBuilder.wants_sign(sp):
+			shop_names[str(sp.label)] = shop_names.get(str(sp.label), 0) + 1
+			trades_ok = trades_ok and ShopFronts.FAMILY.has(str(sp.get("trade", ""))) and ShopFronts.AWNING.has(str(sp.get("trade", "")))
+	check(trades_ok and shop_names.size() > 90 and shop_names.values().max() == 1, "chaque commerce a son métier, son enseigne et un nom unique")
+	var MG = load("res://scripts/world/missions/mission_generic.gd")
+	var hop_max := 0.0
+	for i in 400:
+		hop_max = maxf(hop_max, MG.hurt_hop(float(i) * 0.025))
+	check(hop_max > 0.9 and hop_max <= 1.3 and MG.hurt_hop(10.0) < 0.1, "tir de slip : la victime saute haut (%.2f m) puis se pose, sans s'envoler" % hop_max)
 	# --- Personnage articulé ---
 	var CM = load("res://scripts/player/character_model.gd")
 	var cm = CM.make(Color(0.8, 0.2, 0.2))

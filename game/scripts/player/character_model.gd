@@ -28,6 +28,9 @@ const SKIN := Color(0.96, 0.8, 0.66)
 var pose_override := {}
 ## Assis (jury, spectateurs) : cuisses à l'horizontale, bassin posé sur une assise à 0,47 m. Le modèle doit être posé sur le sol, la chaise est à part.
 var seated := false
+## Pose de mannequin, figée (mission 18, calendrier des Miss) : "", "hanche", "epaule", "profil", "allongee", "phoque", "assise", "transat", "saut", "penchee".
+## Appliquée après l'animation, comme `seated` ; le modèle reste posé sur le sol (serviette, transat : accessoires à part).
+var pose := ""
 
 var _hips: Node3D
 var _torso: Node3D
@@ -112,7 +115,7 @@ var held_kind := "camembert":
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
-## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
+## glasses (bool), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
 ## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
 func _seg(n: int) -> int:
@@ -133,15 +136,28 @@ var _style := {}
 var detail_parts := 0               ## nombre de parties de détail (visage, vêtements, accessoires) : lisible par les tests
 
 
+## Couleurs peintes « peau » et « tissu » de ce personnage (renseignées au début de `_build`).
+var _skin_col := Color(-1, -1, -1)
+var _cloth_cols: Array[Color] = []
+
+
 ## Matériau toon partagé par couleur ; les petits détails (yeux, boutons) n'ont pas de contour.
+## La peau reçoit la bande chaude au bord de l'ombre, la chemise et le pantalon la trame de tissu (toon.gdshader).
 func _mat(color: Color, outline := true) -> ShaderMaterial:
-	var key := "%s|%s" % [color.to_html(false), outline]
+	var kind := ""
+	if color.is_equal_approx(_skin_col):
+		kind = "peau"
+	elif outline and _cloth_cols.any(func(c: Color) -> bool: return c.is_equal_approx(color)):
+		kind = "tissu"
+	var key := "%s|%s|%s" % [color.to_html(false), outline, kind]
 	if _mats.has(key):
 		return _mats[key]
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
 	mat.set_shader_parameter("couleur", color)
 	mat.set_shader_parameter("rim_force", 0.15)
+	if kind != "":
+		mat.set_shader_parameter(kind, 1.0)
 	if outline:
 		mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
 	_mats[key] = mat
@@ -156,6 +172,21 @@ func _plaid_mat(color: Color, color2: Color) -> ShaderMaterial:
 	mat.set_shader_parameter("couleur2", color2)
 	mat.set_shader_parameter("carreaux", 0.075)
 	mat.set_shader_parameter("rim_force", 0.15)
+	mat.set_shader_parameter("tissu", 1.0)
+	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	return mat
+
+
+## Imprimé léopard (jupe de la Cindy) : fond fauve `color`, taches en rosettes brun-noir à cœur caramel, peint par le toon shader.
+func _leopard_mat(color: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.set_shader_parameter("couleur", color)
+	mat.set_shader_parameter("couleur2", Color(0.13, 0.09, 0.06))
+	mat.set_shader_parameter("couleur3", color.darkened(0.32))
+	mat.set_shader_parameter("leopard", 0.07)
+	mat.set_shader_parameter("rim_force", 0.15)
+	mat.set_shader_parameter("tissu", 1.0)
 	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
 	return mat
 
@@ -245,6 +276,12 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var ankle := Node3D.new()
 	ankle.position = Vector3(0, -SHIN, 0)
 	knee.add_child(ankle)
+	if str(_style.get("footwear", "")) == "claquettes":
+		_claquettes(ankle, shoe)
+		return [hip, knee, ankle]
+	if str(_style.get("footwear", "")) == "tongs":
+		_tongs(ankle, shoe)
+		return [hip, knee, ankle]
 	_d(ankle, "cyl", Vector3(0.14, 0.09, 0.17), cuff, Vector3(0, 0.08, 0), Vector3.ZERO, true)
 	var foot := SphereMesh.new()
 	foot.radius = 0.14
@@ -255,6 +292,25 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	_d(ankle, "sphere", Vector3(0.1, 0.07, 0.1), shoe.lightened(0.35), Vector3(0, 0.02, -0.19))  # bout renforcé
 	_d(ankle, "box", Vector3(0.235, 0.02, 0.07), shoe.lightened(0.45), Vector3(0, 0.01, -0.01))   # lacets
 	return [hip, knee, ankle]
+
+
+## Claquettes-chaussettes (style `footwear: "claquettes"`) : chaussette de sport blanche bien remontée à deux rayures (`socks`, `sock_stripes`),
+## semelle épaisse et large bride de la couleur `shoe`, frappée d'une petite pomme (marque inventée, aucun logo réel).
+func _claquettes(ankle: Node3D, strap: Color) -> void:
+	var sock: Color = _style.get("socks", Color(0.97, 0.97, 0.95))
+	var stripes: Array = _style.get("sock_stripes", [Color(0.85, 0.15, 0.2), Color(0.15, 0.25, 0.6)])
+	_d(ankle, "cyl", Vector3(0.13, 0.28, 0.135), sock, Vector3(0, 0.13, 0), Vector3.ZERO, true)                    # tige remontée haut
+	for i in stripes.size():
+		_d(ankle, "cyl", Vector3(0.134, 0.028, 0.134), stripes[i], Vector3(0, 0.22 + 0.045 * float(i), 0))
+	_d(ankle, "sphere", Vector3(0.13, 0.095, 0.23), sock, Vector3(0, 0.0, -0.08), Vector3.ZERO, true)            # pied en chaussette
+	var sole := strap.darkened(0.35)
+	_d(ankle, "box", Vector3(0.3, 0.06, 0.58), sole, Vector3(0, -0.115, -0.08), Vector3.ZERO, true)               # semelle épaisse
+	_d(ankle, "box", Vector3(0.28, 0.015, 0.54), sole.lightened(0.25), Vector3(0, -0.08, -0.08))                  # semelle intérieure
+	_d(ankle, "box", Vector3(0.32, 0.045, 0.19), strap, Vector3(0, 0.08, -0.16), Vector3.ZERO, true)             # large bride, posée sur le cou-de-pied
+	for sx in [-1.0, 1.0]:
+		_d(ankle, "box", Vector3(0.02, 0.17, 0.19), strap, Vector3(sx * 0.15, -0.01, -0.16))
+	_d(ankle, "sphere", Vector3(0.032, 0.03, 0.012), Color(0.85, 0.15, 0.15), Vector3(0, 0.08, -0.257))           # petite pomme rouge sur la bride
+	_d(ankle, "box", Vector3(0.02, 0.01, 0.006), Color(0.3, 0.6, 0.25), Vector3(0.012, 0.115, -0.257), Vector3(0, 0, 0.5))
 
 
 ## Bras à deux segments : épaule (bras), coude, poignet (main) ; renvoie [épaule, coude].
@@ -302,9 +358,14 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	add_child(_hips)
 	# Jambes (pivot à la hanche, relatif au monde du modèle : on les range sous le bassin).
 	var skin: Color = _style.get("skin", SKIN)
+	_skin_col = skin
+	_cloth_cols = [shirt, trousers]
 	var shoes: Color = _style.get("shoes", Color(0.18, 0.12, 0.1))
-	var ll := _leg(_hips, Vector3(-0.15, 0.0, 0), trousers, shoes, trousers.darkened(0.2))
-	var lr := _leg(_hips, Vector3(0.15, 0.0, 0), trousers, shoes, trousers.darkened(0.2))
+	var swim = _style.get("swimsuit")
+	var swimming := swim is Color          # maillot une pièce : bras et jambes nus, la peau remplace chemise et pantalon
+	var limb := skin if swimming else trousers
+	var ll := _leg(_hips, Vector3(-0.15, 0.0, 0), limb, shoes, skin if swimming else trousers.darkened(0.2))
+	var lr := _leg(_hips, Vector3(0.15, 0.0, 0), limb, shoes, skin if swimming else trousers.darkened(0.2))
 	_leg_l = ll[0]
 	_knee_l = ll[1]
 	_ankle_l = ll[2]
@@ -320,9 +381,10 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	body.height = 0.84
 	body.radial_segments = _seg(10)
 	body.rings = _seg(3)
-	_mesh(_torso, body, shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
-	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
-	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), shirt, skin, shirt.lightened(0.25))
+	_mesh(_torso, body, skin if swimming else shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
+	var sleeve := skin if swimming else shirt
+	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
+	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
 	_arm_l = al[0]
 	_elbow_l = al[1]
 	_arm_r = ar[0]
@@ -349,10 +411,13 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	nose.height = 0.1
 	nose.radial_segments = _seg(6)
 	nose.rings = _seg(3)
-	_mesh(_head, nose, Color(0.93, 0.65, 0.55), Vector3(0, -0.01, -0.2))
+	_mesh(_head, nose, skin.darkened(0.04).lerp(Color(0.9, 0.5, 0.45), 0.22), Vector3(0, -0.01, -0.195), Vector3(0.85, 0.95, 1.2))      # nez du ton de la peau, un peu allongé
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
-	_dress(shirt, trousers)
+	if swimming:
+		_swimsuit(swim, skin)
+	else:
+		_dress(shirt, trousers)
 	if _style.get("plaid") is Color:
 		_plaidify(shirt, _style.plaid)
 	if bool(_style.get("feminine", false)):
@@ -364,12 +429,21 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 func _face(skin: Color) -> void:
 	var hair: Color = _style.get("hair", Color(0.32, 0.22, 0.14))
 	var hs: String = str(_style.get("hair_style", "short"))
+	var iris: Color = _style.get("eyes", Color(0.36, 0.25, 0.15))
 	for sx in [-1.0, 1.0]:
-		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.178)))
-		_d(_head, "sphere", Vector3(0.018, 0.02, 0.012), Color(0.1, 0.09, 0.1), Vector3(sx * 0.075, 0.035, -0.194))
+		# Œil : blanc, iris coloré, pupille, et un reflet blanc décalé vers le haut et l'extérieur (le regard paraît vivant).
+		# Tous suivent le clignement (`_eyes`).
+		# Enfoncés dans le visage (ils ne dépassent plus que de 5 mm) : de profil, les yeux sortaient de la tête.
+		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.17)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.022, 0.024, 0.01), iris, Vector3(sx * 0.075, 0.034, -0.183)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), Vector3(sx * 0.075, 0.034, -0.189)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), Vector3(sx * 0.075 + sx * 0.007, 0.043, -0.195)))
+		# Joues : touche rosée, aplatie contre la joue.
+		_d(_head, "sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), Vector3(sx * 0.112, -0.035, -0.158), Vector3(0, sx * 0.62, 0))
 		_d(_head, "box", Vector3(0.08, 0.014, 0.012), hair.darkened(0.15), Vector3(sx * 0.075, 0.095, -0.182), Vector3(0, 0, sx * -0.12))
 		_d(_head, "sphere", Vector3(0.035, 0.05, 0.02), skin.darkened(0.06), Vector3(sx * 0.195, 0.0, 0.0))
 	_d(_head, "box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), Vector3(0, -0.085, -0.185))
+	_d(_head, "sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), Vector3(0, -0.1, -0.173))     # lèvre inférieure
 	if hs != "bald":
 		# Calotte de cheveux, légèrement en arrière du front.
 		_d(_head, "sphere", Vector3(0.214, 0.175, 0.214), hair, Vector3(0, 0.06, 0.028))      # rayon 0,214 > crâne 0,2 : plus de surfaces confondues
@@ -388,6 +462,8 @@ func _face(skin: Color) -> void:
 		for sx in [-1.0, 1.0]:
 			_d(_head, "torus", Vector3(0.034, 0.05, 0.0), Color(0.15, 0.13, 0.12), Vector3(sx * 0.075, 0.035, -0.2), Vector3(PI / 2, 0, 0))
 		_d(_head, "box", Vector3(0.04, 0.01, 0.01), Color(0.15, 0.13, 0.12), Vector3(0, 0.04, -0.2))
+		for sx in [-1.0, 1.0]:      # branches jusqu'aux oreilles : les lunettes tiennent sur la tête au lieu de flotter devant
+			_d(_head, "box", Vector3(0.01, 0.01, 0.19), Color(0.15, 0.13, 0.12), Vector3(sx * 0.118, 0.04, -0.1), Vector3(0, sx * -0.18, 0))
 
 
 ## Couvre-chef : béret (par défaut, signe distinctif des Normands), casquette (visière devant ou derrière), casque audio,
@@ -432,19 +508,30 @@ func _headgear(kind: String, color: Color) -> void:
 ## Vêtements : col, boutons, poches, ceinture à boucle, gilet, tablier, foulard.
 func _dress(shirt: Color, trousers: Color) -> void:
 	var belt: Color = _style.get("belt", Color(0.22, 0.15, 0.1))
-	_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
-	_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
+	# Haut court (silhouette féminine) : le ventre est nu jusqu'à 0,2 m ; ni ceinture de veste, ni poches, ni bouton du bas
+	# (ils flottaient sur la peau). La jupe porte sa propre ceinture.
+	var crop := bool(_style.get("feminine", false)) and bool(_style.get("crop", true))
+	if not crop:
+		_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
+		_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
 	_d(_torso, "box", Vector3(0.24, 0.05, 0.12), shirt.lightened(0.3), Vector3(0, 0.76, -0.05), Vector3(0.25, 0, 0))   # col
 	for k in 3:
-		_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
+		if not (crop and k == 0):
+			_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
 	for sx in [-1.0, 1.0]:
-		_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
+		if not crop:
+			_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
 	var tsh = _style.get("tshirt")
 	if tsh is Color:
 		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
-		_d(_torso, "sphere", Vector3(0.2, 0.34, 0.1), tsh, Vector3(0, 0.38, -0.16), Vector3.ZERO, true)            # le T-shirt monte jusqu'au col, entre les pans de la veste ouverte
-		_d(_torso, "sphere", Vector3(0.28, 0.25, 0.25), tsh, Vector3(0, 0.07, -0.12), Vector3.ZERO, true)           # le ventre sort de la veste ouverte du bas
-		_d(_torso, "sphere", Vector3(0.2, 0.05, 0.1), _style.get("skin", SKIN), Vector3(0, -0.07, -0.27))        # ourlet du T-shirt qui remonte : un croissant de peau
+		# Bedaine : un ventre rond, couleur peau, qui dépasse sous un T-shirt trop court ; le T-shirt couvre le haut du ventre et s'arrête net.
+		var skin_c: Color = _style.get("skin", SKIN)
+		_d(_torso, "sphere", Vector3(0.2, 0.3, 0.1), tsh, Vector3(0, 0.42, -0.16), Vector3.ZERO, true)             # T-shirt entre les pans de la veste ouverte
+		_d(_torso, "sphere", Vector3(0.27, 0.23, 0.25), skin_c, Vector3(0, 0.05, -0.13), Vector3.ZERO, true)        # le ventre
+		_d(_torso, "sphere", Vector3(0.285, 0.17, 0.262), tsh, Vector3(0, 0.2, -0.125), Vector3.ZERO, true)        # bas du T-shirt tendu sur le haut du ventre
+		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, -0.377))          # nombril
+		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres
+			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.05, -0.37), Vector3(0, 0, sx * 0.4))
 		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
 	var vest = _style.get("vest")
 	if vest is Color:
@@ -461,15 +548,16 @@ func _dress(shirt: Color, trousers: Color) -> void:
 			_d(_torso, "box", Vector3(0.09, 0.14, 0.03), vest.darkened(0.2), Vector3(sx * 0.13, 0.1, -0.2))
 	var apron = _style.get("apron")
 	if apron is Color:
-		_d(_torso, "box", Vector3(0.36, 0.6, 0.025), apron, Vector3(0, 0.2, -0.205), Vector3.ZERO, true)
-		_d(_torso, "box", Vector3(0.26, 0.17, 0.025), apron, Vector3(0, 0.55, -0.2))      # bavette : s'arrête sous le menton
-		_d(_torso, "box", Vector3(0.28, 0.12, 0.03), apron.darkened(0.1), Vector3(0, 0.05, -0.21))
+		# Tablier : un pan bombé qui épouse le ventre (sphère aplatie) au lieu d'une planche plate qui dépassait de profil.
+		_d(_torso, "sphere", Vector3(0.19, 0.31, 0.06), apron, Vector3(0, 0.2, -0.165), Vector3.ZERO, true)
+		_d(_torso, "sphere", Vector3(0.13, 0.09, 0.04), apron, Vector3(0, 0.55, -0.168))      # bavette : s'arrête sous le menton
+		_d(_torso, "sphere", Vector3(0.12, 0.06, 0.03), apron.darkened(0.1), Vector3(0, 0.08, -0.21))      # poche
 		for sx in [-1.0, 1.0]:      # bretelles : courtes, sous le menton (elles montaient dans le visage)
 			_d(_torso, "box", Vector3(0.04, 0.16, 0.02), apron.darkened(0.15), Vector3(sx * 0.11, 0.66, -0.175), Vector3(0, 0, sx * -0.25))
 	var sc = _style.get("scarf")
 	if sc is Color:
 		_d(_torso, "torus", Vector3(0.1, 0.17, 0.0), sc, Vector3(0, 0.69, 0.0), Vector3.ZERO, true)      # autour du cou, sous le menton (le tore coupait la tête)
-		_d(_torso, "box", Vector3(0.09, 0.24, 0.03), sc, Vector3(0.09, 0.53, -0.235))                    # bout qui pend, DEVANT le tablier (même plan avant : les deux se mélangeaient)
+		_d(_torso, "box", Vector3(0.08, 0.22, 0.025), sc, Vector3(0.09, 0.54, -0.222), Vector3(0.12, 0, 0))     # bout qui pend, devant le tablier, plaqué contre la poitrine
 
 
 ## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,
@@ -482,11 +570,16 @@ func _feminine(shirt: Color, skin: Color) -> void:
 	for sx in [-1.0, 1.0]:
 		_d(_torso, "sphere", Vector3(0.105, 0.1, 0.1), shirt, Vector3(sx * 0.1, 0.52, -0.165))          # buste
 	if bool(_style.get("crop", true)):
-		_d(_torso, "cyl", Vector3(0.292, 0.17, 0.292), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.68)      # ventre nu sous le haut court
+		# Ventre nu sous le haut court : à peine plus large que le tronc (0,24 m × 0,185 m), resserré à la taille, pour ne pas déborder du haut.
+		_d(_torso, "cyl", Vector3(0.25, 0.17, 0.236), skin, Vector3(0, 0.12, 0.0)).scale = Vector3(1.0, 1.0, 0.82)
+		_d(_torso, "cyl", Vector3(0.258, 0.03, 0.258), shirt.darkened(0.08), Vector3(0, 0.215, 0.0)).scale = Vector3(1.0, 1.0, 0.8)   # ourlet du haut
 		_d(_torso, "sphere", Vector3(0.016, 0.016, 0.012), skin.darkened(0.25), Vector3(0, 0.12, -0.2))                   # nombril
 	var sk = _style.get("skirt")
 	if sk is Color:
-		_d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.85)
+		var jupe := _d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true)
+		jupe.scale = Vector3(1.0, 1.0, 0.85)
+		if str(_style.get("skirt_pattern", "")) == "leopard":
+			(jupe.mesh as PrimitiveMesh).material = _leopard_mat(sk)
 		_d(_hips, "cyl", Vector3(0.215, 0.035, 0.215), sk.darkened(0.25), Vector3(0, 0.06, 0.0)).scale = Vector3(1.0, 1.0, 0.85)       # ceinture de la jupe
 	if _style.has("lips"):
 		_d(_head, "box", Vector3(0.085, 0.022, 0.014), _style.lips, Vector3(0, -0.085, -0.186))
@@ -511,6 +604,114 @@ func _feminine(shirt: Color, skin: Color) -> void:
 		_d(_loupe, "cyl", Vector3(0.018, 0.16, 0.018), Color(0.3, 0.2, 0.12), Vector3(0, -0.04, 0))
 
 
+## Pied nu dans une tong : semelle fine de la couleur `shoe`, bride en V, ongles vernis (rouge).
+func _tongs(ankle: Node3D, strap: Color) -> void:
+	var skin: Color = _style.get("skin", SKIN)
+	_d(ankle, "sphere", Vector3(0.11, 0.075, 0.2), skin, Vector3(0, 0.0, -0.07), Vector3.ZERO, true)
+	_d(ankle, "box", Vector3(0.22, 0.035, 0.46), strap, Vector3(0, -0.08, -0.08), Vector3.ZERO, true)
+	for sx in [-1.0, 1.0]:
+		_d(ankle, "box", Vector3(0.02, 0.02, 0.16), strap.darkened(0.2), Vector3(sx * 0.06, -0.02, -0.15), Vector3(0.35, sx * 0.5, 0))
+	_d(ankle, "box", Vector3(0.12, 0.02, 0.02), Color(0.85, 0.15, 0.2), Vector3(0, -0.035, -0.255))
+
+
+## Maillot de bain une pièce rétro (mamies du calendrier, mission 18) : coque qui couvre le tronc jusqu'à la poitrine, bretelles larges,
+## petite jupette froncée, motif (`swim_pattern` : "pois", "rayures", "fleurs"), bonnet de bain (`swim_cap` : couleur, ou "noel"),
+## capeline (`capeline` : couleur), collier de perles (`pearls`), lunettes de soleil papillon (`sunglasses`), bouée canard (`ring`).
+## Tout reste stylisé et bon enfant : coupe couvrante, silhouette ronde de mamie, couleurs de carte postale.
+func _swimsuit(col: Color, skin: Color) -> void:
+	var cow := str(_style.get("swim_pattern", "")) == "vache"
+	if cow:
+		col = Color(0.97, 0.96, 0.93)          # maillot « vache normande » : fond blanc, taches noires
+	var shell := CapsuleMesh.new()
+	shell.radius = 0.262
+	shell.height = 0.7
+	shell.radial_segments = _seg(12)
+	shell.rings = _seg(3)
+	_mesh(_torso, shell, col, Vector3(0, 0.22, 0), Vector3(1.12, 1.0, 0.8))
+	detail_parts += 1
+	_d(_torso, "sphere", Vector3(0.24, 0.05, 0.17), col.darkened(0.12), Vector3(0, 0.555, -0.01), Vector3.ZERO, true)        # bord du décolleté (ourlet)
+	for sx in [-1.0, 1.0]:
+		_d(_torso, "box", Vector3(0.075, 0.24, 0.05), col.darkened(0.08), Vector3(sx * 0.19, 0.64, -0.02), Vector3(0, 0, sx * 0.16), true)   # bretelles larges
+	# Bas du maillot sur le bassin et jupette froncée, plus claire.
+	_d(_hips, "cyl", Vector3(0.275, 0.17, 0.25), col, Vector3(0, 0.02, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
+	var frill := col.lightened(0.18)
+	_d(_hips, "cyl", Vector3(0.28, 0.13, 0.34), frill, Vector3(0, -0.02, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.82)
+	for i in 10:
+		var a := TAU * float(i) / 10.0
+		_d(_hips, "box", Vector3(0.012, 0.11, 0.05), frill.darkened(0.15), Vector3(sin(a) * 0.3, -0.03, cos(a) * 0.25), Vector3(0, a, 0))   # plis
+	match str(_style.get("swim_pattern", "")):
+		"pois":
+			for p in [Vector2(-0.12, 0.42), Vector2(0.1, 0.36), Vector2(-0.02, 0.24), Vector2(0.17, 0.12), Vector2(-0.16, 0.1), Vector2(0.03, 0.0), Vector2(0.12, 0.5), Vector2(-0.05, 0.5)]:
+				_d(_torso, "sphere", Vector3(0.032, 0.032, 0.01), Color(0.98, 0.97, 0.93), Vector3(p.x, p.y, -0.205 - 0.03 * absf(p.x)))
+			for i in 8:
+				var a := TAU * float(i) / 8.0 + 0.3
+				_d(_hips, "sphere", Vector3(0.03, 0.03, 0.01), Color(0.98, 0.97, 0.93), Vector3(sin(a) * 0.335, -0.05, cos(a) * 0.278), Vector3(0, a, 0))
+		"rayures":
+			for k in 4:
+				_d(_torso, "cyl", Vector3(0.296, 0.035, 0.296), Color(0.98, 0.97, 0.93), Vector3(0, 0.02 + 0.13 * float(k), 0.0)).scale = Vector3(1.0, 1.0, 0.71)
+		"vache":
+			var spot := Color(0.1, 0.09, 0.1)
+			for p in [Vector3(-0.12, 0.42, 0.06), Vector3(0.14, 0.2, 0.05), Vector3(-0.08, 0.05, 0.04), Vector3(0.2, 0.48, 0.035)]:
+				_d(_torso, "sphere", Vector3(p.z * 1.6, p.z * 1.2, 0.012), spot, Vector3(p.x, p.y, -0.205 - 0.03 * absf(p.x)), Vector3(0, 0, p.x * 3.0))
+			for p in [Vector3(-0.25, 0.3, 0.07), Vector3(0.27, 0.05, 0.06)]:      # sur les flancs
+				_d(_torso, "sphere", Vector3(0.012, p.z * 1.2, p.z * 1.4), spot, Vector3(p.x * 1.18, p.y, 0.0))
+			_d(_torso, "sphere", Vector3(0.1, 0.08, 0.012), spot, Vector3(0.05, 0.3, 0.208))           # dans le dos
+			for a in [0.4, 2.2, 4.1]:
+				_d(_hips, "sphere", Vector3(0.06, 0.04, 0.012), spot, Vector3(sin(a) * 0.335, -0.04, cos(a) * 0.278), Vector3(0, a, 0))
+		"fleurs":
+			for p in [Vector2(-0.12, 0.4), Vector2(0.11, 0.28), Vector2(-0.06, 0.1), Vector2(0.15, 0.48)]:
+				_flower(_torso, Vector3(p.x, p.y, -0.21), Color(1.0, 0.95, 0.4), 0.045)
+	var cap = _style.get("swim_cap")
+	if cap is Color:
+		# Bonnet de bain en caoutchouc couvert de fleurs (il cache le chignon).
+		_d(_head, "sphere", Vector3(0.226, 0.2, 0.228), cap, Vector3(0, 0.055, 0.02), Vector3.ZERO, true)
+		_d(_head, "box", Vector3(0.03, 0.06, 0.02), cap.darkened(0.2), Vector3(0.2, -0.06, -0.02))
+		for p in [Vector3(-0.12, 0.17, -0.12), Vector3(0.1, 0.2, -0.1), Vector3(0.0, 0.24, 0.05), Vector3(-0.17, 0.08, 0.06), Vector3(0.17, 0.1, 0.05), Vector3(0.05, 0.13, 0.19)]:
+			_flower(_head, p * 1.04, cap.lightened(0.55) if p.y > 0.15 else Color(1.0, 0.6, 0.75), 0.05)
+	elif str(cap) == "noel":
+		# Bonnet de Noël : bord blanc, cône rouge qui retombe, pompon.
+		_d(_head, "torus", Vector3(0.18, 0.235, 0.0), Color(0.97, 0.97, 0.95), Vector3(0, 0.1, 0.01), Vector3.ZERO, true)
+		_d(_head, "cyl", Vector3(0.03, 0.34, 0.2), Color(0.82, 0.12, 0.15), Vector3(0.06, 0.28, 0.03), Vector3(0, 0, -0.45), true)
+		_d(_head, "sphere", Vector3(0.055, 0.055, 0.055), Color(0.97, 0.97, 0.95), Vector3(0.15, 0.42, 0.03), Vector3.ZERO, true)
+	var hatc = _style.get("capeline")
+	if hatc is Color:
+		# Capeline de plage : très large bord souple, ruban et fleur.
+		_d(_head, "cyl", Vector3(0.48, 0.022, 0.48), hatc, Vector3(0, 0.14, 0.0), Vector3(0.12, 0, 0.05), true)
+		_d(_head, "sphere", Vector3(0.2, 0.13, 0.2), hatc, Vector3(0, 0.17, 0.02), Vector3.ZERO, true)
+		_d(_head, "cyl", Vector3(0.205, 0.04, 0.205), Color(0.9, 0.25, 0.4), Vector3(0, 0.18, 0.02))
+		_flower(_head, Vector3(0.16, 0.2, -0.12), Color(1.0, 0.4, 0.55), 0.06)
+	if bool(_style.get("pearls", false)):
+		_d(_torso, "torus", Vector3(0.13, 0.15, 0.0), Color(0.96, 0.94, 0.88), Vector3(0, 0.7, -0.02), Vector3(0.35, 0, 0), true)
+	if bool(_style.get("sunglasses", false)):
+		# Lunettes papillon (œil de chat), monture colorée, branches jusqu'aux oreilles.
+		var fr := Color(0.92, 0.3, 0.55)
+		for sx in [-1.0, 1.0]:
+			_d(_head, "sphere", Vector3(0.06, 0.042, 0.02), Color(0.08, 0.08, 0.14), Vector3(sx * 0.078, 0.038, -0.205), Vector3(0, 0, sx * 0.25), true)
+			_d(_head, "box", Vector3(0.04, 0.02, 0.012), fr, Vector3(sx * 0.13, 0.07, -0.2), Vector3(0, 0, sx * -0.5))
+			_d(_head, "box", Vector3(0.01, 0.01, 0.19), fr, Vector3(sx * 0.13, 0.045, -0.1), Vector3(0, sx * -0.18, 0))
+		_d(_head, "box", Vector3(0.05, 0.012, 0.012), fr, Vector3(0, 0.045, -0.212))
+	var ring = _style.get("ring")
+	if ring is Color:
+		# Bouée canard à la taille : un gros boudin jaune, tête et bec devant.
+		_d(_hips, "torus", Vector3(0.27, 0.46, 0.0), ring, Vector3(0, 0.12, 0.0), Vector3.ZERO, true)
+		_d(_hips, "sphere", Vector3(0.12, 0.12, 0.12), ring, Vector3(0, 0.32, -0.42), Vector3.ZERO, true)
+		_d(_hips, "sphere", Vector3(0.07, 0.03, 0.08), Color(0.98, 0.55, 0.1), Vector3(0, 0.3, -0.54), Vector3.ZERO, true)
+		for sx in [-1.0, 1.0]:
+			_d(_hips, "sphere", Vector3(0.018, 0.018, 0.01), Color(0.08, 0.07, 0.08), Vector3(sx * 0.05, 0.36, -0.53))
+	_d(_head, "box", Vector3(0.08, 0.02, 0.014), Color(0.85, 0.2, 0.3), Vector3(0, -0.085, -0.187))           # rouge à lèvres des grands jours
+
+
+## Petite fleur stylisée : cinq pétales autour d'un cœur jaune, plaquée sur la surface (repère du parent).
+func _flower(parent: Node3D, pos: Vector3, petal: Color, r: float) -> void:
+	var nrm := pos.normalized() if pos.length() > 0.01 else Vector3(0, 0, -1)
+	var basis := Basis.looking_at(nrm, Vector3.UP if absf(nrm.y) < 0.95 else Vector3.FORWARD)
+	for i in 5:
+		var a := TAU * float(i) / 5.0
+		var off := basis * Vector3(cos(a) * r * 0.6, sin(a) * r * 0.6, 0.0)
+		_d(parent, "sphere", Vector3(r * 0.5, r * 0.5, r * 0.25), petal, pos + off, basis.get_euler())
+	_d(parent, "sphere", Vector3(r * 0.35, r * 0.35, r * 0.2), Color(1.0, 0.85, 0.2), pos + nrm * 0.006, basis.get_euler())
+
+
 func _process(delta: float) -> void:
 	var pos := global_position
 	var measured := Vector2(pos.x - _last_pos.x, pos.z - _last_pos.z).length() / maxf(delta, 0.0001)
@@ -526,6 +727,8 @@ func _process(delta: float) -> void:
 	animate(delta, target_speed)
 	if seated:
 		_apply_seated()
+	if pose != "":
+		_apply_pose()
 
 
 ## Pose assise : écrase les jambes et le bassin calculés par `animate`, avant-bras posés devant soi.
@@ -542,6 +745,170 @@ func _apply_seated() -> void:
 		arm.rotation.x = 0.7
 	for elbow in [_elbow_l, _elbow_r]:
 		elbow.rotation.x = 0.9
+
+
+## Poses de mannequin (calendrier de la mission 18). Repère du modèle : visage vers -Z, droite du personnage vers +X.
+## Bras : rotation.z négative écarte le bras gauche (positive le droit) ; coude : rotation.x plie l'avant-bras vers l'avant, rotation.z le ramène vers le corps.
+## Jambes : rotation.x positive avance la cuisse, genou négatif replie le tibia vers l'arrière. Le corps entier pivote par le bassin.
+func _apply_pose() -> void:
+	for n in [_hips, _torso, _head, _arm_l, _arm_r, _elbow_l, _elbow_r, _leg_l, _leg_r, _knee_l, _knee_r, _ankle_l, _ankle_r]:
+		n.rotation = Vector3.ZERO
+	_hips.position = Vector3(0, HIP_Y, 0)
+	_torso.scale = Vector3.ONE
+	var wob := sin(_t * 1.6) * 0.03         # petit balancement vivant : elles tiennent la pose, mais respirent
+	match pose:
+		"hanche":
+			# Debout déhanchée : une main sur la hanche, l'autre derrière la tête, genou droit croisé devant.
+			_hips.position.x = 0.05
+			_hips.rotation.z = 0.1
+			_torso.rotation.z = -0.16
+			_arm_l.rotation.z = -0.85
+			_elbow_l.rotation.z = 1.95
+			_elbow_l.rotation.x = 0.35
+			_arm_r.rotation.z = 2.75
+			_arm_r.rotation.x = -0.2
+			_elbow_r.rotation.z = 1.9
+			_leg_r.rotation.x = 0.28
+			_leg_r.rotation.z = -0.16
+			_knee_r.rotation.x = -0.55
+			_ankle_r.rotation.x = 0.4
+			_head.rotation.z = 0.22 + wob
+		"epaule":
+			# De dos, regard par-dessus l'épaule : le bassin tourne le dos, le buste et la tête reviennent vers l'objectif, main sur la hanche.
+			_hips.rotation.y = 2.8
+			_torso.rotation.y = -0.45
+			_head.rotation.y = -1.3 + wob
+			_head.rotation.z = -0.15
+			_arm_r.rotation.z = 0.85
+			_elbow_r.rotation.z = -1.95
+			_elbow_r.rotation.x = 0.35
+			_arm_l.rotation.z = -0.25
+			_arm_l.rotation.x = 0.25
+			_elbow_l.rotation.x = 0.4
+			_leg_l.rotation.x = 0.18
+			_knee_l.rotation.x = -0.45
+			_ankle_l.rotation.x = 0.35
+		"profil":
+			# De profil, main sous le menton, l'air inspiré : « quel est mon bon profil ? »
+			_hips.rotation.y = -PI / 2.0 + 0.25
+			_head.rotation.y = 0.15
+			_head.rotation.x = 0.2 + wob
+			_arm_r.rotation.x = 0.35
+			_arm_r.rotation.z = 0.15
+			_elbow_r.rotation.x = 2.35
+			_elbow_r.rotation.z = -0.3
+			_arm_l.rotation.z = -0.15
+			_arm_l.rotation.x = 0.55
+			_elbow_l.rotation.x = 1.3
+			_elbow_l.rotation.z = 0.8
+			_leg_r.rotation.x = 0.2
+			_knee_r.rotation.x = -0.35
+			_ankle_r.rotation.x = 0.5
+		"penchee":
+			# Penchée en avant de trois quarts, mains sur les genoux, tête relevée vers l'objectif : la pin-up de l'affiche.
+			_hips.position.y = HIP_Y - 0.1
+			_hips.rotation.y = 0.75
+			_torso.rotation.x = -0.62
+			_head.rotation.x = 0.75
+			_head.rotation.y = -0.45
+			_head.rotation.z = 0.15 + wob
+			for s in [-1.0, 1.0]:
+				var arm: Node3D = _arm_l if s < 0.0 else _arm_r
+				var elb: Node3D = _elbow_l if s < 0.0 else _elbow_r
+				arm.rotation.x = 0.95
+				arm.rotation.z = s * 0.1
+				elb.rotation.x = 0.1
+			_leg_l.rotation.x = 0.45
+			_leg_r.rotation.x = 0.15
+			_knee_l.rotation.x = -0.75
+			_knee_r.rotation.x = -0.45
+			_ankle_l.rotation.x = 0.3
+			_ankle_r.rotation.x = 0.3
+		"saut":
+			# Saut de joie sur la serviette : bras en V, une jambe repliée derrière.
+			var hop := absf(sin(_t * 3.4))
+			_hips.position.y = HIP_Y + hop * 0.32
+			_arm_l.rotation.z = -2.35
+			_arm_r.rotation.z = 2.35
+			_arm_l.rotation.x = -0.35          # bras en V un peu en arrière : le visage reste dégagé, même de profil
+			_arm_r.rotation.x = -0.35
+			_elbow_l.rotation.z = 0.25
+			_elbow_r.rotation.z = -0.25
+			_leg_l.rotation.x = 0.35 * hop
+			_knee_l.rotation.x = -1.6 * hop - 0.2
+			_leg_r.rotation.x = -0.15
+			_knee_r.rotation.x = -0.4 * hop
+			_head.rotation.x = 0.2
+		"allongee":
+			# Allongée sur le côté gauche, accoudée, jambe du dessus repliée : la pose de la baigneuse.
+			_hips.position = Vector3(0.1, 0.27, 0)
+			_hips.rotation.z = PI / 2.0
+			_torso.rotation.z = -0.5
+			_arm_l.rotation.z = -1.05
+			_elbow_l.rotation.x = 1.5
+			_arm_r.rotation.z = 0.2
+			_arm_r.rotation.x = 0.1
+			_elbow_r.rotation.z = -0.6
+			_leg_r.rotation.x = 0.7
+			_knee_r.rotation.x = -1.2
+			_leg_l.rotation.x = 0.08
+			_ankle_l.rotation.x = 0.5
+			_ankle_r.rotation.x = 0.5
+			_head.rotation.z = 0.35 + wob
+		"phoque":
+			# La « pose du phoque » : à plat ventre, buste relevé sur les coudes, menton dans les mains, les pieds qui battent en l'air.
+			_hips.position = Vector3(0, 0.22, 0.45)
+			_hips.rotation.x = -PI / 2.0
+			_torso.rotation.x = 0.62
+			for s in [-1.0, 1.0]:
+				var arm: Node3D = _arm_l if s < 0.0 else _arm_r
+				var elb: Node3D = _elbow_l if s < 0.0 else _elbow_r
+				arm.rotation.x = 1.0
+				arm.rotation.z = s * -0.05
+				elb.rotation.x = 1.75
+				elb.rotation.z = s * -0.25
+			_knee_l.rotation.x = -1.3 - 0.45 * sin(_t * 3.0)
+			_knee_r.rotation.x = -1.3 - 0.45 * sin(_t * 3.0 + PI)
+			_ankle_l.rotation.x = 0.6
+			_ankle_r.rotation.x = 0.6
+			_head.rotation.x = 0.85
+			_head.rotation.z = 0.12 + wob
+		"assise":
+			# Assise sur la serviette, genoux serrés et jambes repliées sur le côté, appuyée sur une main, l'autre dans les cheveux.
+			_hips.position.y = 0.17
+			_hips.rotation.y = 0.35
+			_torso.rotation.x = 0.22
+			_torso.rotation.y = -0.3
+			for leg in [_leg_l, _leg_r]:
+				leg.rotation.x = 1.9
+				leg.rotation.z = -0.55
+			_leg_r.rotation.x = 1.75
+			_knee_l.rotation.x = -2.2
+			_knee_r.rotation.x = -2.1
+			_ankle_l.rotation.x = 0.6
+			_ankle_r.rotation.x = 0.6
+			_arm_l.rotation.x = -0.55
+			_arm_l.rotation.z = -0.35
+			_arm_r.rotation.z = 2.75
+			_elbow_r.rotation.z = 1.9
+			_head.rotation.z = 0.2 + wob
+			_head.rotation.y = 0.15
+		"transat":
+			# Renversée dans son transat : buste en arrière, jambes allongées et croisées, mains derrière la tête.
+			_hips.position.y = 0.38
+			_torso.rotation.x = 0.95
+			_leg_l.rotation.x = 1.25
+			_leg_r.rotation.x = 1.3
+			_leg_r.rotation.z = 0.12
+			_knee_l.rotation.x = -0.35
+			_knee_r.rotation.x = -0.25
+			_ankle_l.rotation.x = 0.7
+			_ankle_r.rotation.x = 0.7
+			_arm_l.rotation.z = -2.7
+			_arm_r.rotation.z = 2.7
+			_elbow_l.rotation.z = -1.9
+			_elbow_r.rotation.z = 1.9
+			_head.rotation.x = -0.65 + wob
 
 
 ## Le « tir de slip » (slapstick, mission 14). La victime : `play_wedgie()` ; l'auteur : `play_pull()` (le bras part vers le haut).
@@ -909,6 +1276,8 @@ func animate(delta: float, speed: float) -> void:
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:
-		e.scale.y = 0.12 if closed else 1.0
+		if not e.has_meta("sy"):
+			e.set_meta("sy", e.scale.y)
+		e.scale.y = float(e.get_meta("sy")) * (0.12 if closed else 1.0)
 	if _blink_t < -0.13:
 		_blink_t = randf_range(2.5, 5.5)

@@ -41,7 +41,8 @@
    "missions": [
     "m02_tuning_samedi"
    ],
-   "step": "parts"
+   "step": "parts",
+   "trade": "garage"
   },
   {
    "id": "comite_fetes",
@@ -58,12 +59,13 @@
    "facing": 2.94,
    "missions": [
     "m01_calva_gege"
-   ]
+   ],
+   "trade": "comite"
   },
   {
    "id": "commerce_18587",
    "kind": "shop",
-   "label": "Au Plateau du Dimanche",
+   "label": "Le Talon d'Achille",
    "position": [
     1432.54,
     1470.69
@@ -72,12 +74,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18587",
-   "facing": -1.47
+   "facing": -1.47,
+   "trade": "cordonnerie"
   },
   {
    "id": "commerce_16989",
    "kind": "shop",
-   "label": "Pharmacie du Donjon",
+   "label": "Aux Filets Normands",
    "position": [
     1161.03,
     1637.89
@@ -86,12 +89,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16989",
-   "facing": 1.3
+   "facing": 1.3,
+   "trade": "poissonnerie"
   },
   {
    "id": "commerce_17595",
    "kind": "shop",
-   "label": "Supérette du Rond-Point",
+   "label": "Agence du Clocher",
    "position": [
     1407.69,
     1489.15
@@ -100,12 +104,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17595",
-   "facing": -1.45
+   "facing": -1.45,
+   "trade": "immobilier"
   },
   {
    "id": "commerce_5680",
    "kind": "shop",
-   "label": "Fromagerie La Croûte Fleurie",
+   "label": "Immo Colombages",
    "position": [
     1074.69,
     1649.08
@@ -114,12 +119,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5680",
-   "facing": -1.71
+   "facing": -1.71,
+   "trade": "immobilier"
   },
   {
    "id": "commerce_18113",
    "kind": "shop",
-   "label": "Presse L'Écho du Bocage",
+   "label": "Café des Sports et du Tiercé",
    "position": [
     1366.91,
     1351.3
@@ -128,12 +134,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18113",
-   "facing": 0.13
+   "facing": 0.13,
+   "trade": "cafe"
   },
   {
    "id": "commerce_9898",
    "kind": "shop",
-   "label": "Bar-Tabac Le Pommier Penché",
+   "label": "Crêperie Bolée & Galette",
    "position": [
     1569.62,
     1969.97
@@ -142,12 +149,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_9898",
-   "facing": 1.83
+   "facing": 1.83,
+   "trade": "creperie"
   },
   {
    "id": "commerce_17286",
    "kind": "shop",
-   "label": "Tif'Frouch",
+   "label": "Antiquités Vieux Buffet",
    "position": [
     1439.99,
     1643.33
@@ -156,12 +164,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17286",
-   "facing": -1.51
+   "facing": -1.51,
+   "trade": "brocante"
   },
   {
    "id": "commerce_18897",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette",
+   "label": "Cordonnerie Talon Pressé",
    "position": [
     1392.39,
     1339.69
@@ -170,12 +179,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18897",
-   "facing": -1.5
+   "facing": -1.5,
+   "trade": "cordonnerie"
   },
   {
    "id": "commerce_18240",
    "kind": "shop",
-   "label": "Caisse Mutuelle du Pays de Frouch",
+   "label": "Aux Croûtes Dorées",
    "position": [
     1338.55,
     1430.67
@@ -184,12 +194,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18240",
-   "facing": -1.46
+   "facing": -1.46,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_20361",
    "kind": "shop",
-   "label": "Aux Croûtes Dorées",
+   "label": "Le Marque-Page",
    "position": [
     1389.59,
     1165.02
@@ -198,12 +209,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20361",
-   "facing": -1.67
+   "facing": -1.67,
+   "trade": "librairie"
   },
   {
    "id": "commerce_20294",
    "kind": "shop",
-   "label": "Les Pétales Pressés",
+   "label": "Caisse Mutuelle du Pays de Frouch",
    "position": [
     1389.34,
     1219.58
@@ -212,12 +224,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20294",
-   "facing": -1.55
+   "facing": -1.55,
+   "trade": "banque"
   },
   {
    "id": "commerce_17957",
    "kind": "shop",
-   "label": "Optique Yeux de Lynx",
+   "label": "La Feuille de Chou des Halles",
    "position": [
     1426.32,
     1593.42
@@ -226,12 +239,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17957",
-   "facing": 1.71
+   "facing": 1.71,
+   "trade": "presse"
   },
   {
    "id": "commerce_18574",
    "kind": "shop",
-   "label": "Pharmacie de la Pomme Verte",
+   "label": "Le Pressoir d'Antan",
    "position": [
     1441.5,
     1472.03
@@ -240,12 +254,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18574",
-   "facing": 0.04
+   "facing": 0.04,
+   "trade": "cave"
   },
   {
    "id": "commerce_13863",
    "kind": "shop",
-   "label": "La Galette Qui Roule",
+   "label": "Le Croissant Penché",
    "position": [
     1538.13,
     1728.61
@@ -254,12 +269,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_13863",
-   "facing": -2.95
+   "facing": -2.95,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_1474",
    "kind": "shop",
-   "label": "Le Kiosque à Ragots",
+   "label": "La Mie du Bocage",
    "position": [
     1526.36,
     955.04
@@ -268,12 +284,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1474",
-   "facing": -2.8
+   "facing": -2.8,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_5531",
    "kind": "shop",
-   "label": "Bricol'Frouch",
+   "label": "Garage Bielle et Pistons",
    "position": [
     1028.04,
     1837.11
@@ -282,12 +299,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5531",
-   "facing": -1.82
+   "facing": -1.82,
+   "trade": "garage"
   },
   {
    "id": "commerce_1393",
    "kind": "shop",
-   "label": "Quincaillerie Clou & Cie",
+   "label": "Crêperie Blé Noir",
    "position": [
     1439.82,
     952.72
@@ -296,12 +314,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1393",
-   "facing": 1.03
+   "facing": 1.03,
+   "trade": "creperie"
   },
   {
    "id": "commerce_14762",
    "kind": "shop",
-   "label": "Crédit Pommier",
+   "label": "Pharmacie du Donjon",
    "position": [
     1445.6,
     1911.58
@@ -310,12 +329,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_14762",
-   "facing": -2.67
+   "facing": -2.67,
+   "trade": "pharmacie"
   },
   {
    "id": "commerce_5321",
    "kind": "shop",
-   "label": "Boutique Laine et Bottes",
+   "label": "Fromagerie La Croûte Fleurie",
    "position": [
     1086.2,
     1935.49
@@ -324,12 +344,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5321",
-   "facing": 1.32
+   "facing": 1.32,
+   "trade": "fromagerie"
   },
   {
    "id": "commerce_19044",
    "kind": "shop",
-   "label": "La Table de Fernand",
+   "label": "La Galette Qui Roule",
    "position": [
     1390.99,
     1289.98
@@ -338,12 +359,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_19044",
-   "facing": -1.55
+   "facing": -1.55,
+   "trade": "creperie"
   },
   {
    "id": "commerce_18126",
    "kind": "shop",
-   "label": "Charcuterie Andouille & Fils",
+   "label": "Restaurant L'Auberge du Cidre Doux",
    "position": [
     1317.35,
     1304.12
@@ -352,12 +374,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18126",
-   "facing": -1.32
+   "facing": -1.32,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_17632",
    "kind": "shop",
-   "label": "Le Pain Bénit",
+   "label": "Pharmacie des Remparts",
    "position": [
     1411.44,
     1513.25
@@ -366,12 +389,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17632",
-   "facing": -1.35
+   "facing": -1.35,
+   "trade": "pharmacie"
   },
   {
    "id": "commerce_17005",
    "kind": "shop",
-   "label": "Au Bouquet de Pommiers",
+   "label": "Mécanique Gaston Frères",
    "position": [
     1156.01,
     1606.37
@@ -380,12 +404,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17005",
-   "facing": 2.88
+   "facing": 2.88,
+   "trade": "garage"
   },
   {
    "id": "commerce_18934",
    "kind": "shop",
-   "label": "Mode Bocage Chic",
+   "label": "La Mercerie du Bourg",
    "position": [
     1393.89,
     1355.8
@@ -394,12 +419,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18934",
-   "facing": -1.41
+   "facing": -1.41,
+   "trade": "vetements"
   },
   {
    "id": "commerce_19952",
    "kind": "shop",
-   "label": "Restaurant L'Auberge du Cidre Doux",
+   "label": "Salon Brushing des Pommiers",
    "position": [
     1148.21,
     1161.69
@@ -408,12 +434,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_19952",
-   "facing": 2.47
+   "facing": 2.47,
+   "trade": "coiffure"
   },
   {
    "id": "commerce_18884",
    "kind": "shop",
-   "label": "Garage Bielle et Pistons",
+   "label": "Pierres & Toits Normands",
    "position": [
     1390.29,
     1242.19
@@ -422,12 +449,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18884",
-   "facing": -1.5
+   "facing": -1.5,
+   "trade": "immobilier"
   },
   {
    "id": "commerce_18663",
    "kind": "shop",
-   "label": "Mécanique Gaston Frères",
+   "label": "Hair du Bocage",
    "position": [
     1428.99,
     1403.19
@@ -436,12 +464,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18663",
-   "facing": -2.98
+   "facing": -2.98,
+   "trade": "coiffure"
   },
   {
    "id": "commerce_18431",
    "kind": "shop",
-   "label": "Épicerie Chez Raymonde",
+   "label": "Droguerie du Marché",
    "position": [
     1246.84,
     1266.49
@@ -450,12 +479,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18431",
-   "facing": -0.48
+   "facing": -0.48,
+   "trade": "quincaillerie"
   },
   {
    "id": "commerce_17602",
    "kind": "shop",
-   "label": "Boulangerie du Pressoir",
+   "label": "Librairie La Page Cornée",
    "position": [
     1408.99,
     1499.59
@@ -464,12 +494,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17602",
-   "facing": -1.45
+   "facing": -1.45,
+   "trade": "librairie"
   },
   {
    "id": "commerce_18926",
    "kind": "shop",
-   "label": "Pizzeria Mamma Normandia",
+   "label": "Le Grenier de Tata Odette",
    "position": [
     1391.74,
     1325.94
@@ -478,12 +509,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18926",
-   "facing": -1.53
+   "facing": -1.53,
+   "trade": "brocante"
   },
   {
    "id": "commerce_20544",
    "kind": "shop",
-   "label": "Boucherie Lecochon",
+   "label": "Optique du Clocher",
    "position": [
     1365.82,
     1210.74
@@ -492,12 +524,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20544",
-   "facing": 1.52
+   "facing": 1.52,
+   "trade": "opticien"
   },
   {
    "id": "commerce_17817",
    "kind": "shop",
-   "label": "Agence Clé des Champs",
+   "label": "Poissonnerie La Marée du Matin",
    "position": [
     1401.95,
     1512.97
@@ -506,12 +539,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17817",
-   "facing": 1.74
+   "facing": 1.74,
+   "trade": "poissonnerie"
   },
   {
    "id": "commerce_18851",
    "kind": "shop",
-   "label": "Au Jambon Qui Chante",
+   "label": "Le Bric-à-Brac du Bourg",
    "position": [
     1390.23,
     1257.93
@@ -520,7 +554,8 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18851",
-   "facing": -1.57
+   "facing": -1.57,
+   "trade": "brocante"
   },
   {
    "id": "commerce_16166",
@@ -534,12 +569,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16166",
-   "facing": -2.89
+   "facing": -2.89,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_18094",
    "kind": "shop",
-   "label": "Crêperie Bolée & Galette",
+   "label": "Le Pain Bénit",
    "position": [
     1373.88,
     1323.52
@@ -548,12 +584,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18094",
-   "facing": 1.74
+   "facing": 1.74,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_18388",
    "kind": "shop",
-   "label": "La Mie du Bocage",
+   "label": "Boulangerie du Pressoir",
    "position": [
     1342.89,
     1473.35
@@ -562,12 +599,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18388",
-   "facing": -1.41
+   "facing": -1.41,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_17918",
    "kind": "shop",
-   "label": "Brocante Tout Doit Disparaître (depuis 1987)",
+   "label": "Boutique Laine et Bottes",
    "position": [
     1419.22,
     1568.5
@@ -576,12 +614,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17918",
-   "facing": 1.92
+   "facing": 1.92,
+   "trade": "vetements"
   },
   {
    "id": "commerce_1551",
    "kind": "shop",
-   "label": "Immo Colombages",
+   "label": "Le Coq Pensif",
    "position": [
     1594.64,
     913.45
@@ -590,12 +629,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1551",
-   "facing": 1.74
+   "facing": 1.74,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_1469",
    "kind": "shop",
-   "label": "Le Petit Trou Normand",
+   "label": "Le Billig Gourmand",
    "position": [
     1587.82,
     934.9
@@ -604,12 +644,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1469",
-   "facing": -2.79
+   "facing": -2.79,
+   "trade": "creperie"
   },
   {
    "id": "commerce_17723",
    "kind": "shop",
-   "label": "Le Bistrot du Bocage",
+   "label": "Tif'Frouch",
    "position": [
     1426.9,
     1562.87
@@ -618,12 +659,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17723",
-   "facing": -0.99
+   "facing": -0.99,
+   "trade": "coiffure"
   },
   {
    "id": "commerce_13859",
    "kind": "shop",
-   "label": "Café des Sports et du Tiercé",
+   "label": "Le Garde-Manger Normand",
    "position": [
     1519.0,
     1732.31
@@ -632,12 +674,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_13859",
-   "facing": -2.96
+   "facing": -2.96,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_5687",
    "kind": "shop",
-   "label": "Café de la Mare aux Canards",
+   "label": "Aux Mille Croûtes",
    "position": [
     1071.54,
     1675.62
@@ -646,12 +689,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5687",
-   "facing": -1.84
+   "facing": -1.84,
+   "trade": "fromagerie"
   },
   {
    "id": "commerce_18267",
    "kind": "shop",
-   "label": "Le Bigoudi d'Or",
+   "label": "Fournil des Trois Moulins",
    "position": [
     1364.37,
     1241.19
@@ -660,12 +704,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18267",
-   "facing": 1.57
+   "facing": 1.57,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_1437",
    "kind": "shop",
-   "label": "L'Épicerie des Quatre Vaches",
+   "label": "Quincaillerie Clou & Cie",
    "position": [
     1470.92,
     907.08
@@ -674,12 +719,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1437",
-   "facing": -0.57
+   "facing": -0.57,
+   "trade": "quincaillerie"
   },
   {
    "id": "commerce_1482",
    "kind": "shop",
-   "label": "Hair du Bocage",
+   "label": "Épicerie Chez Raymonde",
    "position": [
     1541.73,
     951.22
@@ -688,12 +734,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1482",
-   "facing": -2.81
+   "facing": -2.81,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_16628",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette du Bas",
+   "label": "Au Tournevis d'Or",
    "position": [
     1495.46,
     1639.17
@@ -702,12 +749,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16628",
-   "facing": 2.34
+   "facing": 2.34,
+   "trade": "quincaillerie"
   },
   {
    "id": "commerce_18132",
    "kind": "shop",
-   "label": "Immo Colombages Express",
+   "label": "Mode Bocage Chic",
    "position": [
     1367.38,
     1290.47
@@ -716,12 +764,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18132",
-   "facing": 1.74
+   "facing": 1.74,
+   "trade": "vetements"
   },
   {
    "id": "commerce_17412",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette Le Retour",
+   "label": "Lunettes & Compagnie",
    "position": [
     1422.85,
     1676.38
@@ -730,12 +779,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17412",
-   "facing": -2.84
+   "facing": -2.84,
+   "trade": "opticien"
   },
   {
    "id": "commerce_17144",
    "kind": "shop",
-   "label": "Au Jambon Qui Chante de l'Église",
+   "label": "Optique Yeux de Lynx",
    "position": [
     1432.2,
     1643.68
@@ -744,12 +794,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17144",
-   "facing": 1.64
+   "facing": 1.64,
+   "trade": "opticien"
   },
   {
    "id": "commerce_17328",
    "kind": "shop",
-   "label": "L'Épicerie des Quatre Vaches Le Retour",
+   "label": "Au Jambon Qui Chante",
    "position": [
     1457.02,
     1726.41
@@ -758,12 +809,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17328",
-   "facing": 1.94
+   "facing": 1.94,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_18797",
    "kind": "shop",
-   "label": "Charcuterie Andouille & Fils Père et Fille",
+   "label": "Bricol'Frouch",
    "position": [
     1390.69,
     1277.93
@@ -772,12 +824,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18797",
-   "facing": -1.55
+   "facing": -1.55,
+   "trade": "quincaillerie"
   },
   {
    "id": "commerce_18482",
    "kind": "shop",
-   "label": "L'Épicerie des Quatre Vaches Express",
+   "label": "L'Épicerie des Quatre Vaches",
    "position": [
     1345.57,
     1257.74
@@ -786,12 +839,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18482",
-   "facing": 0.05
+   "facing": 0.05,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_18718",
    "kind": "shop",
-   "label": "La Table de Fernand & Fils",
+   "label": "Pizzeria Mamma Normandia",
    "position": [
     1423.26,
     1473.54
@@ -800,12 +854,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18718",
-   "facing": 0.11
+   "facing": 0.11,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_17847",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette Bis",
+   "label": "Tabac-Presse La Gazette du Bourg",
    "position": [
     1405.89,
     1532.36
@@ -814,12 +869,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17847",
-   "facing": 1.81
+   "facing": 1.81,
+   "trade": "presse"
   },
   {
    "id": "commerce_18746",
    "kind": "shop",
-   "label": "Garage Bielle et Pistons Express",
+   "label": "Presse L'Écho du Bocage",
    "position": [
     1384.38,
     1380.44
@@ -828,12 +884,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18746",
-   "facing": 1.72
+   "facing": 1.72,
+   "trade": "presse"
   },
   {
    "id": "commerce_17269",
    "kind": "shop",
-   "label": "Crêperie Bolée & Galette Bis",
+   "label": "Supérette du Rond-Point",
    "position": [
     1441.99,
     1657.89
@@ -842,12 +899,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17269",
-   "facing": -1.4
+   "facing": -1.4,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_18411",
    "kind": "shop",
-   "label": "Caisse Mutuelle du Pays de Frouch de la Place",
+   "label": "Le Kiosque à Ragots",
    "position": [
     1265.87,
     1245.95
@@ -856,12 +914,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18411",
-   "facing": 1.3
+   "facing": 1.3,
+   "trade": "presse"
   },
   {
    "id": "commerce_17707",
    "kind": "shop",
-   "label": "Boucherie Lecochon des Vergers",
+   "label": "Boucherie Lecochon",
    "position": [
     1420.58,
     1551.1
@@ -870,12 +929,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17707",
-   "facing": -1.23
+   "facing": -1.23,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_18756",
    "kind": "shop",
-   "label": "Les Pétales Pressés Chez Nous",
+   "label": "Le Bigoudi d'Or",
    "position": [
     1392.09,
     1448.64
@@ -884,12 +944,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18756",
-   "facing": 1.65
+   "facing": 1.65,
+   "trade": "coiffure"
   },
   {
    "id": "commerce_14715",
    "kind": "shop",
-   "label": "Charcuterie Andouille & Fils de la Place",
+   "label": "Charcuterie Andouille & Fils",
    "position": [
     1560.41,
     1887.9
@@ -898,12 +959,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_14715",
-   "facing": 2.09
+   "facing": 2.09,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_1485",
    "kind": "shop",
-   "label": "Le Pain Bénit des Vergers",
+   "label": "La Table de Fernand",
    "position": [
     1549.38,
     948.62
@@ -912,12 +974,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_1485",
-   "facing": -2.82
+   "facing": -2.82,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_20568",
    "kind": "shop",
-   "label": "Au Plateau du Dimanche Père et Fille",
+   "label": "Épicerie du Coin de la Rue",
    "position": [
     1366.17,
     1205.44
@@ -926,12 +989,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20568",
-   "facing": 1.49
+   "facing": 1.49,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_17415",
    "kind": "shop",
-   "label": "Mécanique Gaston Frères Chez Nous",
+   "label": "Au Pot de Géranium",
    "position": [
     1397.64,
     1715.47
@@ -940,12 +1004,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17415",
-   "facing": -1.42
+   "facing": -1.42,
+   "trade": "fleuriste"
   },
   {
    "id": "commerce_17236",
    "kind": "shop",
-   "label": "Quincaillerie Clou & Cie depuis 1962",
+   "label": "Bottes & Cirés",
    "position": [
     1397.97,
     1683.1
@@ -954,12 +1019,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17236",
-   "facing": -2.83
+   "facing": -2.83,
+   "trade": "vetements"
   },
   {
    "id": "commerce_13721",
    "kind": "shop",
-   "label": "Pharmacie de la Pomme Verte Bis",
+   "label": "Au Plateau du Dimanche",
    "position": [
     1389.51,
     1227.31
@@ -968,12 +1034,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_13721",
-   "facing": -1.54
+   "facing": -1.54,
+   "trade": "fromagerie"
   },
   {
    "id": "commerce_15122",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette de la Place",
+   "label": "Pharmacie de la Pomme Verte",
    "position": [
     1462.23,
     1743.65
@@ -982,12 +1049,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_15122",
-   "facing": -2.73
+   "facing": -2.73,
+   "trade": "pharmacie"
   },
   {
    "id": "commerce_18915",
    "kind": "shop",
-   "label": "Pharmacie du Donjon Chez Nous",
+   "label": "Cidres & Poirés du Bourg",
    "position": [
     1391.95,
     1331.22
@@ -996,12 +1064,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18915",
-   "facing": -1.54
+   "facing": -1.54,
+   "trade": "cave"
   },
   {
    "id": "commerce_17064",
    "kind": "shop",
-   "label": "Bar-Tabac Le Pommier Penché depuis 1962",
+   "label": "Alimentation Lebocage",
    "position": [
     1341.45,
     1591.35
@@ -1010,12 +1079,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17064",
-   "facing": -2.24
+   "facing": -2.24,
+   "trade": "epicerie"
   },
   {
    "id": "commerce_5693",
    "kind": "shop",
-   "label": "Tif'Frouch du Haut",
+   "label": "Au Bœuf Bocager",
    "position": [
     1092.04,
     1657.92
@@ -1024,12 +1094,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5693",
-   "facing": -0.27
+   "facing": -0.27,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_16675",
    "kind": "shop",
-   "label": "Boucherie Lecochon du Lavoir",
+   "label": "Boucherie des Prés Salés",
    "position": [
     1499.46,
     1697.13
@@ -1038,12 +1109,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16675",
-   "facing": 0.81
+   "facing": 0.81,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_18893",
    "kind": "shop",
-   "label": "Le Bigoudi d'Or Père et Fille",
+   "label": "Au Bouquet de Pommiers",
    "position": [
     1392.76,
     1344.92
@@ -1052,12 +1124,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18893",
-   "facing": -1.5
+   "facing": -1.5,
+   "trade": "fleuriste"
   },
   {
    "id": "commerce_18834",
    "kind": "shop",
-   "label": "Brocante Tout Doit Disparaître (depuis 1987) du Pont",
+   "label": "Agence Clé des Champs",
    "position": [
     1390.45,
     1268.08
@@ -1066,12 +1139,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18834",
-   "facing": -1.54
+   "facing": -1.54,
+   "trade": "immobilier"
   },
   {
    "id": "commerce_20255",
    "kind": "shop",
-   "label": "Boutique Laine et Bottes de l'Église",
+   "label": "Charcuterie La Tripière",
    "position": [
     1400.54,
     1126.3
@@ -1080,12 +1154,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20255",
-   "facing": -1.91
+   "facing": -1.91,
+   "trade": "boucherie"
   },
   {
    "id": "commerce_18155",
    "kind": "shop",
-   "label": "Immo Colombages du Marché",
+   "label": "Au Tricot de Laine",
    "position": [
     1365.38,
     1277.13
@@ -1094,12 +1169,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18155",
-   "facing": 1.64
+   "facing": 1.64,
+   "trade": "vetements"
   },
   {
    "id": "commerce_20749",
    "kind": "shop",
-   "label": "Quincaillerie Clou & Cie Chez Nous",
+   "label": "Pharmacie du Puits",
    "position": [
     1419.31,
     1062.32
@@ -1108,12 +1184,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_20749",
-   "facing": 1.0
+   "facing": 1.0,
+   "trade": "pharmacie"
   },
   {
    "id": "commerce_16798",
    "kind": "shop",
-   "label": "Pizzeria Mamma Normandia Chez Nous",
+   "label": "Le Relais des Pommiers",
    "position": [
     1096.53,
     1685.04
@@ -1122,12 +1199,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16798",
-   "facing": -0.27
+   "facing": -0.27,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_18180",
    "kind": "shop",
-   "label": "Épicerie Chez Raymonde Chez Nous",
+   "label": "Le Comptoir à Fromages",
    "position": [
     1333.52,
     1380.42
@@ -1136,12 +1214,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18180",
-   "facing": -1.46
+   "facing": -1.46,
+   "trade": "fromagerie"
   },
   {
    "id": "commerce_5711",
    "kind": "shop",
-   "label": "Caisse Mutuelle du Pays de Frouch du Pont",
+   "label": "La Baguette du Clocher",
    "position": [
     1085.82,
     1670.31
@@ -1150,12 +1229,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5711",
-   "facing": 1.29
+   "facing": 1.29,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_19016",
    "kind": "shop",
-   "label": "La Galette Qui Roule du Lavoir",
+   "label": "Brasserie de la Halle",
    "position": [
     1414.93,
     1365.1
@@ -1164,12 +1244,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_19016",
-   "facing": 0.22
+   "facing": 0.22,
+   "trade": "restaurant"
   },
   {
    "id": "commerce_18271",
    "kind": "shop",
-   "label": "Fromagerie La Croûte Fleurie des Vergers",
+   "label": "Pains & Pommes",
    "position": [
     1360.36,
     1257.12
@@ -1178,12 +1259,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18271",
-   "facing": 0.04
+   "facing": 0.04,
+   "trade": "boulangerie"
   },
   {
    "id": "commerce_15044",
    "kind": "shop",
-   "label": "Boulangerie du Pressoir Père et Fille",
+   "label": "Carrosserie Tôle Froissée",
    "position": [
     1439.7,
     1771.06
@@ -1192,12 +1274,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_15044",
-   "facing": -2.52
+   "facing": -2.52,
+   "trade": "garage"
   },
   {
    "id": "commerce_18584",
    "kind": "shop",
-   "label": "Le Kiosque à Ragots de la Gare",
+   "label": "Banque du Bocage",
    "position": [
     1434.66,
     1463.93
@@ -1206,12 +1289,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18584",
-   "facing": -1.54
+   "facing": -1.54,
+   "trade": "banque"
   },
   {
    "id": "commerce_18994",
    "kind": "shop",
-   "label": "Optique Yeux de Lynx des Halles",
+   "label": "Les Ciseaux d'Argent",
    "position": [
     1391.09,
     1295.55
@@ -1220,12 +1304,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_18994",
-   "facing": -1.55
+   "facing": -1.55,
+   "trade": "coiffure"
   },
   {
    "id": "commerce_13908",
    "kind": "shop",
-   "label": "La Mie du Bocage Le Retour",
+   "label": "Crédit Pommier",
    "position": [
     1184.27,
     1758.64
@@ -1234,12 +1319,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_13908",
-   "facing": -0.25
+   "facing": -0.25,
+   "trade": "banque"
   },
   {
    "id": "commerce_17439",
    "kind": "shop",
-   "label": "Brocante Tout Doit Disparaître (depuis 1987) du Lavoir",
+   "label": "Les Pétales Pressés",
    "position": [
     1480.78,
     1618.45
@@ -1248,12 +1334,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17439",
-   "facing": 2.29
+   "facing": 2.29,
+   "trade": "fleuriste"
   },
   {
    "id": "commerce_5704",
    "kind": "shop",
-   "label": "Le Bistrot du Bocage Chez Nous",
+   "label": "Comptoir Normand de Crédit",
    "position": [
     1153.04,
     1649.85
@@ -1262,12 +1349,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_5704",
-   "facing": 1.29
+   "facing": 1.29,
+   "trade": "banque"
   },
   {
    "id": "commerce_19719",
    "kind": "shop",
-   "label": "Crédit Pommier du Haut",
+   "label": "Brocante Tout Doit Disparaître (depuis 1987)",
    "position": [
     1796.03,
     1660.19
@@ -1276,12 +1364,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_19719",
-   "facing": 1.75
+   "facing": 1.75,
+   "trade": "brocante"
   },
   {
    "id": "commerce_19876",
    "kind": "shop",
-   "label": "Les Pétales Pressés Père et Fille",
+   "label": "Café du Lavoir",
    "position": [
     1828.6,
     1674.07
@@ -1290,12 +1379,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_19876",
-   "facing": -2.96
+   "facing": -2.96,
+   "trade": "cafe"
   },
   {
    "id": "commerce_16728",
    "kind": "shop",
-   "label": "Charcuterie Andouille & Fils du Pont",
+   "label": "Café de la Mare aux Canards",
    "position": [
     1395.83,
     1480.83
@@ -1304,12 +1394,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16728",
-   "facing": 1.77
+   "facing": 1.77,
+   "trade": "cafe"
   },
   {
    "id": "commerce_11768",
    "kind": "shop",
-   "label": "Mode Bocage Chic Saint-Michel",
+   "label": "Fleurs des Haies",
    "position": [
     1192.07,
     2001.25
@@ -1318,12 +1409,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_11768",
-   "facing": 0.21
+   "facing": 0.21,
+   "trade": "fleuriste"
   },
   {
    "id": "commerce_17404",
    "kind": "shop",
-   "label": "Le Petit Trou Normand du Pont",
+   "label": "L'Herbe Folle",
    "position": [
     1442.06,
     1686.65
@@ -1332,12 +1424,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17404",
-   "facing": 1.94
+   "facing": 1.94,
+   "trade": "fleuriste"
   },
   {
    "id": "commerce_17117",
    "kind": "shop",
-   "label": "Le Grenier de Tata Odette de la Mare",
+   "label": "Bar-Tabac Le Pommier Penché",
    "position": [
     1407.18,
     1610.98
@@ -1346,12 +1439,13 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_17117",
-   "facing": 2.88
+   "facing": 2.88,
+   "trade": "cafe"
   },
   {
    "id": "commerce_16828",
    "kind": "shop",
-   "label": "L'Épicerie des Quatre Vaches & Fils",
+   "label": "Garage du Carrefour",
    "position": [
     1154.67,
     1558.69
@@ -1360,7 +1454,8 @@
    "radius": 4.0,
    "source": "design",
    "building": "b_16828",
-   "facing": 1.32
+   "facing": 1.32,
+   "trade": "garage"
   },
   {
    "id": "eglise",

@@ -274,3 +274,167 @@ static func build_shops(pois: Array, height_at: Callable, rings: Array = [], roa
 	_collisions(root, spots.bench, Vector3(0, 0.45, 0), Vector3(1.75, 0.9, 0.6), Vector2.ZERO)
 	_collisions(root, spots.bollard, Vector3(0, 0.42, 0), null, Vector2(0.18, 0.85))
 	return root
+
+
+# --- Habillage de rue : densité d'objets du quotidien ---------------------------------------------------------------------------------------
+# Vélos à l'arceau, garde-corps de trottoir, corbeilles, poteaux électriques reliés par leurs câbles, plaques d'égout, descentes d'eau.
+# Tout est déterministe (positions tirées des routes et des bâtiments de la tuile) et instancié en MultiMesh par cellules.
+
+const TOWN_KINDS := ["residential", "tertiary", "secondary", "primary", "living_street", "unclassified"]
+const DRESS_RANGE := 140.0                     # m : distance de visibilité des petits objets
+
+
+## Anneaux et cercles englobants des bâtiments d'une tuile : [{ring, c, r}].
+static func _building_discs(data: Dictionary) -> Array:
+	var out := []
+	for b in data.buildings:
+		var ring := PackedVector2Array()
+		var c := Vector2.ZERO
+		for v in b.footprint:
+			ring.append(Vector2(v[0], v[1]))
+			c += Vector2(v[0], v[1])
+		c /= float(maxi(ring.size(), 1))
+		var r := 0.0
+		for p in ring:
+			r = maxf(r, p.distance_to(c))
+		out.append({"ring": ring, "c": c, "r": r, "h": float(b.get("height", 6.0))})
+	return out
+
+
+static func _in_town(q: Vector2, discs: Array, radius: float) -> bool:
+	for d in discs:
+		if q.distance_to(d.c) < float(d.r) + radius:
+			return true
+	return false
+
+
+static func _inside_any(q: Vector2, discs: Array, margin: float) -> bool:
+	for d in discs:
+		if q.distance_to(d.c) > float(d.r) + margin:
+			continue
+		var poly: PackedVector2Array = d.ring
+		if Geometry2D.is_point_in_polygon(q, poly):
+			return true
+		for k in 4:
+			if Geometry2D.is_point_in_polygon(q + Vector2.from_angle(k * PI / 2.0) * margin, poly):
+				return true
+	return false
+
+
+## Points le long des routes de bourg : `lateral(route) -> float` donne l'écart au centre de la chaussée (m, négatif = refus) ;
+## `side` : 0 = alterné, +1 / -1 = toujours le même côté. Cap : +Z vers la chaussée. Renvoie [[Transform3D, n° de route], ...].
+static func road_spots(data: Dictionary, discs: Array, height_at: Callable, spacing: float, phase: float, lateral: Callable, side := 0, town := 14.0, margin := 0.6, avoid: Array = []) -> Array:
+	var out := []
+	var sgn := 1.0 if side >= 0 else -1.0
+	for ri in data.roads.size():
+		var r: Dictionary = data.roads[ri]
+		if not (str(r.kind) in TOWN_KINDS):
+			continue
+		var lat: float = lateral.call(r)
+		if lat < -0.5:
+			continue
+		var pts := PackedVector2Array()
+		for v in r.points:
+			pts.append(Vector2(v[0], v[1]))
+		var total := 0.0
+		for i in pts.size() - 1:
+			total += pts[i].distance_to(pts[i + 1])
+		var walked := 0.0
+		var carry := phase
+		for i in pts.size() - 1:
+			var a := pts[i]
+			var b := pts[i + 1]
+			var seg := a.distance_to(b)
+			if seg < 0.01:
+				continue
+			var dir := (b - a) / seg
+			var normal := Vector2(-dir.y, dir.x)
+			var d := carry
+			while d < seg:
+				var along := walked + d
+				# Pas aux carrefours : les extrémités de la voie sont laissées libres.
+				if along > 7.0 and along < total - 7.0:
+					var p := a + dir * d
+					var q := p + normal * sgn * lat
+					var ok := (town <= 0.0 or _in_town(q, discs, town)) and (lat < 0.01 or not _inside_any(q, discs, margin))
+					for sp in avoid:
+						if q.distance_to(sp) < AVOID_RADIUS:
+							ok = false
+							break
+					if ok:
+						var to_road := -normal * sgn if lat > 0.01 else dir
+						out.append([Transform3D(Basis(Vector3.UP, atan2(to_road.x, to_road.y)), Vector3(q.x, height_at.call(q.x, q.y), q.y)), ri])
+				if side == 0:
+					sgn = -sgn
+				d += spacing
+			carry = d - seg
+			walked += seg
+	return out
+
+
+static func _xfs(spots: Array) -> Array:
+	return spots.map(func(s): return s[0])
+
+
+## Câbles entre poteaux successifs d'une même route : trois fils par portée, avec un léger ventre au milieu.
+static func _cable_xfs(poles: Array) -> Array:
+	var out := []
+	for i in poles.size() - 1:
+		if poles[i][1] != poles[i + 1][1]:
+			continue
+		var a: Transform3D = poles[i][0]
+		var b: Transform3D = poles[i + 1][0]
+		if a.origin.distance_to(b.origin) > 60.0:
+			continue
+		for x in [-0.55, 0.0, 0.55]:
+			var pa := a * Vector3(x, 7.7, 0)
+			var pb := b * Vector3(x, 7.7, 0)
+			var mid := (pa + pb) * 0.5 - Vector3(0, 0.45, 0)
+			for seg in [[pa, mid], [mid, pb]]:
+				var v: Vector3 = seg[1] - seg[0]
+				if v.length() < 0.1:
+					continue
+				var basis: Basis = Basis.looking_at(-v.normalized(), Vector3.UP) * Basis.from_scale(Vector3(1, 1, v.length()))
+				out.append(Transform3D(basis, seg[0]))
+	return out
+
+
+## Descentes d'eau : une à chaque angle saillant des maisons de bourg, de la gouttière au sol, à 7 cm du mur.
+static func _downspout_xfs(discs: Array, height_at: Callable) -> Array:
+	var out := []
+	for d in discs:
+		var ring: PackedVector2Array = d.ring
+		var h: float = d.h
+		if h < 3.5 or ring.size() < 4:
+			continue
+		for i in ring.size():
+			var p := ring[i]
+			var out_dir := (p - (d.c as Vector2)).normalized()
+			var q := p + out_dir * 0.1
+			out.append(Transform3D(Basis.from_scale(Vector3(1, h - 0.2, 1)), Vector3(q.x, height_at.call(q.x, q.y), q.y)))
+	return out
+
+
+## Habillage d'une tuile. `avoid` : enseignes à ne pas masquer.
+static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = []) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Habillage"
+	var discs := _building_discs(data)
+	var sw_of := func(r: Dictionary) -> float: return float(r.get("sidewalk", 0.0))
+	var rails := road_spots(data, discs, height_at, 15.0, 4.0, func(r): return float(r.width) / 2.0 + 0.3 if sw_of.call(r) >= 1.0 else -1.0, 0, 10.0, 0.3, avoid)
+	var bikes := road_spots(data, discs, height_at, 43.0, 21.0, func(r): return float(r.width) / 2.0 + sw_of.call(r) * 0.62 if sw_of.call(r) >= 1.2 else -1.0, 0, 10.0, 0.3, avoid)
+	var bins := road_spots(data, discs, height_at, 41.0, 31.0, func(r): return float(r.width) / 2.0 + maxf(sw_of.call(r) - 0.45, 0.9), 0, 12.0, 0.4, avoid)
+	var poles := road_spots(data, discs, height_at, 34.0, 11.0, func(r): return float(r.width) / 2.0 + maxf(sw_of.call(r), 0.0) + 0.7, 1, 30.0, 0.5, avoid)
+	var holes := road_spots(data, discs, height_at, 27.0, 9.0, func(r): return 0.0, 0, 14.0)
+	_multimesh_cells(root, "GardeCorps", kit("railing"), _xfs(rails), 60.0, DRESS_RANGE)
+	_multimesh_cells(root, "Velos", kit("bike_pair"), _xfs(bikes), 60.0, DRESS_RANGE)
+	_multimesh_cells(root, "Corbeilles", kit("street_bin"), _xfs(bins), 60.0, DRESS_RANGE)
+	_multimesh_cells(root, "Poteaux", kit("power_pole"), _xfs(poles), 80.0, 260.0)
+	_multimesh_cells(root, "Cables", kit("cable"), _cable_xfs(poles), 80.0, 220.0, false)
+	_multimesh_cells(root, "Regards", kit("manhole"), _xfs(holes), 60.0, DRESS_RANGE, false)
+	_multimesh_cells(root, "Descentes", kit("downspout"), _downspout_xfs(discs, height_at), 60.0, DRESS_RANGE, false)
+	# Collisions (couche mobilier : les piétons les heurtent, pas les véhicules) : garde-corps, arceaux, corbeilles, poteaux.
+	_collisions(root, _xfs(rails), Vector3(0, 0.5, 0), Vector3(2.5, 1.0, 0.12), Vector2.ZERO)
+	_collisions(root, _xfs(bins), Vector3(0, 0.55, 0), null, Vector2(0.24, 1.1))
+	_collisions(root, _xfs(poles), Vector3(0, 4.0, 0), null, Vector2(0.15, 8.0))
+	return root
