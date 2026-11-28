@@ -92,5 +92,21 @@ func _run() -> void:
 	aim(w, w.after.rdv)
 	await frames(20)
 	await shot("06_oie_en_vol")
+	# gros plans : l'oie vue de côté puis de face, ailes déployées (deux instants du battement), en montée
+	g.bot_input = func(_d): return {"move": Vector2.ZERO, "yaw": 0.0, "jump": true, "sprint": false}
+	var cam := Camera3D.new()
+	g.add_child(cam)
+	var side := Vector3(cos(g.facing), 0.0, -sin(g.facing))
+	var fwd := Vector3(-sin(g.facing), 0.0, -cos(g.facing))
+	cam.position = side * 4.0 + Vector3(0, 1.2, 0)
+	cam.current = true
+	cam.look_at(g.global_position + Vector3(0, 0.6, 0))
+	await frames(3)
+	await shot("07_oie_ailes_cote_a")
+	await frames(4)
+	await shot("08_oie_ailes_cote_b")
+	cam.position = fwd * 4.5 + Vector3(0, 1.0, 0)
+	cam.look_at(g.global_position + Vector3(0, 0.6, 0))
+	await shot("09_oie_ailes_face")
 	root.get_node("Net").leave()
 	quit(0)

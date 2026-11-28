@@ -9,7 +9,7 @@ extends Node3D
 
 const RADIUS := 7.0                 # rayon du point de rendez-vous (m), à pied, en voiture ou en vol
 const DELAY := 3.0                  # le bandeau « Mission terminée » se lit avant que la balade commence (s)
-const FLY_HEIGHT := 16.0            # altitude de vol au-dessus du sol (m)
+const TAKEOFF_ALT := 8.0            # hauteur atteinte au décollage (m) ; ensuite saut = monter, course = descendre
 const CAR_NAME := "VoitureLibre"
 const Bindings := preload("res://scripts/core/input_bindings.gd")
 
@@ -71,6 +71,9 @@ func start() -> void:
 	if me and me.avatar != "oie" and _vehicle() == null:
 		_park_car(me)
 	_armed = me == null or next_key == "" or distance(me) >= RADIUS
+	if me and me.avatar == "oie" and me.flying:          # mission finie en plein vol (m30) : on garde la main sur l'altitude
+		me.free_flight = true
+		me.fly_alt = clampf(me.global_position.y - _ground(me.global_position.x, me.global_position.z), 2.0, Player.FLY_ALT_MAX)
 	print("[apres] balade : rendez-vous %s en %s" % [next_key if next_key != "" else "aucun", rdv])
 
 
@@ -153,10 +156,31 @@ func interact(peer: int) -> void:
 			p.global_position = spot
 			p.velocity = Vector3.ZERO
 		"fly":
-			p.fly_y = p.global_position.y + FLY_HEIGHT
-			p.flying = true
+			take_off(p)
 		"land":
-			p.flying = false
+			land(p)
+
+
+func take_off(p: Player) -> void:
+	p.free_flight = true
+	p.fly_alt = TAKEOFF_ALT
+	p.fly_y = _ground(p.global_position.x, p.global_position.z) + TAKEOFF_ALT
+	p.flying = true
+
+
+func land(p: Player) -> void:
+	p.flying = false
+	p.free_flight = false
+	p.fly_climb = 0.0
+
+
+## Oie au sol : sauter, puis saut de nouveau en l'air = décoller (comme E).
+func _unhandled_input(event: InputEvent) -> void:
+	if not active or _leaving or not event.is_action_pressed("jump"):
+		return
+	var me := local_player()
+	if me and me.avatar == "oie" and not me.flying and not me.is_on_floor():
+		take_off(me)
 
 
 ## La mission garde parfois son propre « conducteur » (m01 : `driver`, missions bonus : `data.driver`) : on le tient à jour.
@@ -190,8 +214,11 @@ func _physics_process(_delta: float) -> void:
 	var me := local_player()
 	if me == null:
 		return
-	if me.flying:          # en vol, on suit le relief (collines, vallées) à hauteur constante
-		me.fly_y = _ground(me.global_position.x, me.global_position.z) + FLY_HEIGHT
+	if me.flying and me.free_flight:          # en vol, l'altitude choisie suit le relief (collines, vallées)
+		var g := _ground(me.global_position.x, me.global_position.z)
+		me.fly_y = g + me.fly_alt
+		if me.fly_alt <= 0.3 and me.global_position.y - g < 1.0:          # descendue jusqu'au sol : elle se pose
+			land(me)
 	if next_key == "":
 		return
 	if not _armed:
@@ -233,7 +260,12 @@ func hint_text() -> String:
 	var d := "%d m" % int(distance(me)) if me else ""
 	var how := "à pied ou en voiture"
 	if me and me.avatar == "oie":
-		how = ("en volant (%s pour s'envoler)" % Bindings.key_text(Bindings.key_of("interact"))) if not me.flying else "en volant"
+		how = "en volant"
+		var k := func(a: String) -> String: return Bindings.key_text(Bindings.key_of(a))
+		if me.flying:
+			return "%s : rendez-vous à %s, en volant\n%s monter · %s descendre · %s/%s tourner · %s/%s vitesse · %s se poser" % [next_title(), d,
+				k.call("jump"), k.call("sprint"), k.call("move_left"), k.call("move_right"), k.call("move_forward"), k.call("move_back"), k.call("interact")]
+		return "%s : rendez-vous à %s, en volant\nPour décoller : %s, ou sauter (%s) puis %s en l'air" % [next_title(), d, k.call("interact"), k.call("jump"), k.call("jump")]
 	return "%s : rendez-vous à %s, %s (repère jaune, carte : touche %s)" % [next_title(), d, how, Bindings.key_text(Bindings.key_of("map_toggle"))]
 
 

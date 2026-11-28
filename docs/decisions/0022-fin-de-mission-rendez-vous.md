@@ -23,3 +23,10 @@ En ligne : inchangé (pas d'enchaînement automatique, retour au menu par la pau
 ## Tests
 `qa/integration/chain_audit.gd` (rendez-vous de 1 à 30, oie qui doit voler, départ réel = rendez-vous) et `qa/integration/after_mission_audit.gd`
 (monter, rouler, descendre ; voiture garée ; pas de lancement automatique sur place ; vol et atterrissage de l'oie). Captures : `qa/screenshots/capture_apres_mission.gd`.
+
+## Vol libre de l'oie (ajout du 28/11)
+- Décoller : E, ou sauter puis saut de nouveau en l'air. Se poser : E, ou descendre jusqu'au sol.
+- En vol : saut maintenu = monter, course maintenue = descendre (0 à 60 m au-dessus du relief), gauche/droite = tourner, avant/arrière = vitesse.
+  Les commandes s'affichent dans le bandeau. Vitesse ×1,3 par rapport au vol en formation de la mission 30 (`Player.free_flight`, `fly_alt`).
+- Ailes : le modèle a désormais des ailes déployées en deux parties (bras, main) qui battent dès que l'oie est en l'air (vol ou saut) ;
+  plus vif en montée, plané en descente. Avant, l'aile repliée tournait sur elle-même et ne s'ouvrait pas.

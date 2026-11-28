@@ -16,6 +16,16 @@ var _leg_gr: Node3D
 var _honk_t := 0.0
 var _gphase := 0.0
 var _beak_g: Node3D
+## Ailes déployées (vol, saut) : bras (pivot à l'épaule) et main (pivot au coude) qui battent avec un léger retard ; repliées, on voit l'aile au repos.
+var _span_l: Node3D
+var _span_r: Node3D
+var _hand_l: Node3D
+var _hand_r: Node3D
+var _fold_l: Node3D
+var _fold_r: Node3D
+## Montée (+1) / descente (−1) en vol libre : battement plus vif en montée, ailes planées en descente.
+var climb := 0.0
+var _wphase := 0.0
 ## En vol de croisière (mission 30) : ailes grandes ouvertes qui battent lentement, cou tendu, pattes repliées.
 var flying := false
 
@@ -73,11 +83,34 @@ func _build_goose(variant: int) -> void:
 		_body_g.add_child(pivot)
 		var kw := PropKit.new()
 		kw.add_sphere(0.2, Vector3(side * 0.0, -0.08, -0.02), wing, Vector3(0.28, 0.6, 1.35), 7)
-		pivot.add_child(_kit_node(kw))
+		var folded := _kit_node(kw)
+		pivot.add_child(folded)
+		# Aile déployée : envergure ≈ 1,5 m à l'échelle de l'oie, bout des rémiges plus sombre.
+		var span := Node3D.new()
+		span.position = Vector3(side * 0.02, 0.0, 0.0)
+		_body_g.add_child(span)
+		span.position += pivot.position
+		var ka := PropKit.new()
+		ka.add_sphere(0.2, Vector3(side * 0.22, 0.0, -0.02), wing, Vector3(1.35, 0.16, 0.95), 7)
+		span.add_child(_kit_node(ka))
+		var hand := Node3D.new()
+		hand.position = Vector3(side * 0.46, 0.0, 0.0)
+		span.add_child(hand)
+		var kh := PropKit.new()
+		kh.add_sphere(0.2, Vector3(side * 0.2, 0.0, -0.06), wing, Vector3(1.25, 0.12, 0.75), 7)
+		kh.add_sphere(0.12, Vector3(side * 0.42, 0.0, -0.1), Color(0.55, 0.55, 0.55) if variant != 1 else Color(0.3, 0.3, 0.3), Vector3(1.2, 0.12, 0.9), 6)
+		hand.add_child(_kit_node(kh))
+		span.visible = false
 		if side < 0.0:
 			_wing_gl = pivot
+			_fold_l = folded
+			_span_l = span
+			_hand_l = hand
 		else:
 			_wing_gr = pivot
+			_fold_r = folded
+			_span_r = span
+			_hand_r = hand
 	# Pattes (pivots aux hanches).
 	for side in [-1.0, 1.0]:
 		var hip := Node3D.new()
@@ -134,7 +167,27 @@ func animate(delta: float, speed: float) -> void:
 	_neck_g.rotation.z = -sw * 0.12 * run
 	_beak_g.rotation.x = honk_pose * 0.5                                               # bec ouvert
 	# Ailes : battement en vol, à moitié ouvertes pendant le cri, repliées sinon.
-	var flap := sin(_t * (22.0 - 13.0 * cruise)) * (0.9 - 0.35 * cruise) * _air_blend
-	var open := 0.15 + 0.9 * honk_pose + (0.55 + 0.45 * cruise) * _air_blend
-	_wing_gl.rotation.z = open + flap
-	_wing_gr.rotation.z = -(open + flap)
+	var open := 0.15 + 0.9 * honk_pose
+	_wing_gl.rotation.z = open
+	_wing_gr.rotation.z = -open
+	# En l'air : ailes déployées qui battent (bras, puis main avec un temps de retard). Croisière : battement ample et régulier ;
+	# montée : plus vif ; descente : vol plané, ailes tenues un peu relevées. Saut : battements rapides et courts.
+	var spread := _air_blend > 0.35
+	_span_l.visible = spread
+	_span_r.visible = spread
+	_fold_l.visible = not spread
+	_fold_r.visible = not spread
+	if spread:
+		var c := clampf(climb, -1.0, 1.0)
+		var rate := lerpf(16.0, 7.5 + 3.0 * maxf(c, 0.0), cruise)
+		var amp := lerpf(0.75, 0.62 + 0.18 * maxf(c, 0.0), cruise) * (1.0 - 0.8 * maxf(-c, 0.0) * cruise)
+		_wphase += delta * rate
+		var arm := sin(_wphase) * amp + 0.12 + 0.18 * maxf(-c, 0.0) * cruise
+		var hand := sin(_wphase - 0.9) * amp * 0.7
+		_span_l.rotation.z = -arm          # +X du modèle à droite : l'aile gauche (−X) monte quand l'angle diminue
+		_span_r.rotation.z = arm
+		_hand_l.rotation.z = -hand
+		_hand_r.rotation.z = hand
+		_body_g.rotation.x = lerpf(_body_g.rotation.x, (-0.12 * c + 0.06 * sin(_wphase)) * cruise, clampf(6.0 * delta, 0.0, 1.0))
+	else:
+		_body_g.rotation.x = lerpf(_body_g.rotation.x, 0.0, clampf(8.0 * delta, 0.0, 1.0))

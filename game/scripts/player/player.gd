@@ -62,6 +62,14 @@ var fly_y := 0.0
 const FLY_SPEED := 11.0
 const FLY_TURN := 1.25              # rad/s à fond de manette
 const FLY_CLIMB := 5.0              # m/s de montée au décollage
+## Vol libre (balade d'après mission, oie) : saut = monter, course = descendre ; `fly_alt` = hauteur visée au-dessus du sol (le monde
+## en déduit `fly_y` d'après le relief). Mission 30 : vol en formation à altitude imposée, `free_flight` reste faux.
+var free_flight := false
+var fly_alt := 16.0
+var fly_climb := 0.0                # −1 descente, 0 palier, +1 montée (pour l'animation)
+const FLY_ALT_MIN := 0.0
+const FLY_ALT_MAX := 60.0
+const FLY_ALT_RATE := 6.0           # m/s de montée ou de descente à la commande
 
 var _shape: CollisionShape3D
 var _was_flying := false
@@ -263,9 +271,12 @@ func simulate(inp: Dictionary, delta: float) -> void:
 func _simulate_flight(inp: Dictionary, delta: float) -> void:
 	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
 	facing = wrapf(facing - mv.x * FLY_TURN * delta, -PI, PI)
-	var spd := FLY_SPEED * (1.0 - 0.3 * mv.y)
+	var spd := FLY_SPEED * (1.0 - 0.3 * mv.y) * (1.3 if free_flight else 1.0)
 	var fwd := Vector3(-sin(facing), 0.0, -cos(facing))
-	var ny := move_toward(global_position.y, fly_y, FLY_CLIMB * delta)
+	if free_flight:
+		fly_climb = (1.0 if inp.jump else 0.0) - (1.0 if inp.sprint else 0.0)
+		fly_alt = clampf(fly_alt + fly_climb * FLY_ALT_RATE * delta, FLY_ALT_MIN, FLY_ALT_MAX)
+	var ny := move_toward(global_position.y, fly_y, (FLY_ALT_RATE + 2.0 if free_flight else FLY_CLIMB) * delta)
 	velocity = Vector3(fwd.x * spd, (ny - global_position.y) / maxf(delta, 0.0001), fwd.z * spd)
 	global_position += velocity * delta
 
@@ -324,6 +335,7 @@ func _process(delta: float) -> void:
 		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
 		if model is GooseModel:
 			(model as GooseModel).flying = flying
+			(model as GooseModel).climb = fly_climb if free_flight else 0.0
 	if flying and camera_rig:          # en vol, la caméra reste derrière l'oie, un peu au-dessus
 		camera_rig.yaw = lerp_angle(camera_rig.yaw, facing, clampf(3.0 * delta, 0.0, 1.0))
 		camera_rig.pitch = lerpf(camera_rig.pitch, -0.3, clampf(3.0 * delta, 0.0, 1.0))

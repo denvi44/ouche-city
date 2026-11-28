@@ -99,12 +99,38 @@ func _run() -> void:
 	for f in 180:
 		await physics_frame
 	var ground: float = w.builder.height_at(g.global_position.x, g.global_position.z)
-	check(g.flying and g.global_position.y > ground + 8.0, "m08 : en vol à %.1f m du sol (départ %.1f)" % [g.global_position.y - ground, y0])
-	w.after.interact(1)
-	for f in 240:
+	check(g.flying and g.global_position.y > ground + 6.0, "m08 : décollage à %.1f m du sol (départ %.1f)" % [g.global_position.y - ground, y0])
+	var alt0: float = g.fly_alt
+	g.bot_input = func(_d): return {"move": Vector2(0.6, 0), "yaw": 0.0, "jump": true, "sprint": false}
+	for f in 120:
+		await physics_frame
+	check(g.fly_alt > alt0 + 8.0 and g.model.climb > 0.5, "m08 : saut maintenu = monter (%.1f → %.1f m)" % [alt0, g.fly_alt])
+	var f0: float = g.facing
+	g.bot_input = func(_d): return {"move": Vector2(0.6, 0), "yaw": 0.0, "jump": false, "sprint": false}
+	for f in 60:
+		await physics_frame
+	check(absf(angle_difference(f0, g.facing)) > 0.3, "m08 : gauche/droite = tourner (%.2f rad)" % angle_difference(f0, g.facing))
+	check(g.model._span_l.visible and not g.model._fold_l.visible, "m08 : ailes déployées en vol")
+	var r1: float = g.model._span_l.rotation.z
+	await physics_frame
+	await process_frame
+	await process_frame
+	check(absf(g.model._span_l.rotation.z - r1) > 0.01, "m08 : les ailes battent")
+	g.bot_input = func(_d): return {"move": Vector2.ZERO, "yaw": 0.0, "jump": false, "sprint": true}
+	for f in 600:
+		await physics_frame
+		if not g.flying:
+			break
+	g.bot_input = Callable()
+	for f in 60:
 		await physics_frame
 	ground = w.builder.height_at(g.global_position.x, g.global_position.z)
-	check(not g.flying and absf(g.global_position.y - ground) < 3.0, "m08 : posée (%.1f m du sol)" % (g.global_position.y - ground))
+	check(not g.flying and absf(g.global_position.y - ground) < 3.0, "m08 : course maintenue = descendre jusqu'au sol, elle se pose (%.1f m du sol)" % (g.global_position.y - ground))
+	check(not g.model._span_l.visible, "m08 : ailes repliées au sol")
+	w.after.interact(1)
+	check(g.flying, "m08 : E redécolle")
+	w.after.interact(1)
+	check(not g.flying, "m08 : E se pose")
 	await _close(w)
 	root.get_node("Net").leave()
 	print("--- after_mission_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
