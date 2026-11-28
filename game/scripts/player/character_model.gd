@@ -260,6 +260,9 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	var ankle := Node3D.new()
 	ankle.position = Vector3(0, -SHIN, 0)
 	knee.add_child(ankle)
+	if str(_style.get("footwear", "")) == "claquettes":
+		_claquettes(ankle, shoe)
+		return [hip, knee, ankle]
 	_d(ankle, "cyl", Vector3(0.14, 0.09, 0.17), cuff, Vector3(0, 0.08, 0), Vector3.ZERO, true)
 	var foot := SphereMesh.new()
 	foot.radius = 0.14
@@ -270,6 +273,25 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	_d(ankle, "sphere", Vector3(0.1, 0.07, 0.1), shoe.lightened(0.35), Vector3(0, 0.02, -0.19))  # bout renforcé
 	_d(ankle, "box", Vector3(0.235, 0.02, 0.07), shoe.lightened(0.45), Vector3(0, 0.01, -0.01))   # lacets
 	return [hip, knee, ankle]
+
+
+## Claquettes-chaussettes (style `footwear: "claquettes"`) : chaussette de sport blanche bien remontée à deux rayures (`socks`, `sock_stripes`),
+## semelle épaisse et large bride de la couleur `shoe`, frappée d'une petite pomme (marque inventée, aucun logo réel).
+func _claquettes(ankle: Node3D, strap: Color) -> void:
+	var sock: Color = _style.get("socks", Color(0.97, 0.97, 0.95))
+	var stripes: Array = _style.get("sock_stripes", [Color(0.85, 0.15, 0.2), Color(0.15, 0.25, 0.6)])
+	_d(ankle, "cyl", Vector3(0.13, 0.28, 0.135), sock, Vector3(0, 0.13, 0), Vector3.ZERO, true)                    # tige remontée haut
+	for i in stripes.size():
+		_d(ankle, "cyl", Vector3(0.134, 0.028, 0.134), stripes[i], Vector3(0, 0.22 + 0.045 * float(i), 0))
+	_d(ankle, "sphere", Vector3(0.13, 0.095, 0.23), sock, Vector3(0, 0.0, -0.08), Vector3.ZERO, true)            # pied en chaussette
+	var sole := strap.darkened(0.35)
+	_d(ankle, "box", Vector3(0.3, 0.06, 0.58), sole, Vector3(0, -0.115, -0.08), Vector3.ZERO, true)               # semelle épaisse
+	_d(ankle, "box", Vector3(0.28, 0.015, 0.54), sole.lightened(0.25), Vector3(0, -0.08, -0.08))                  # semelle intérieure
+	_d(ankle, "box", Vector3(0.32, 0.045, 0.19), strap, Vector3(0, 0.08, -0.16), Vector3.ZERO, true)             # large bride, posée sur le cou-de-pied
+	for sx in [-1.0, 1.0]:
+		_d(ankle, "box", Vector3(0.02, 0.17, 0.19), strap, Vector3(sx * 0.15, -0.01, -0.16))
+	_d(ankle, "sphere", Vector3(0.032, 0.03, 0.012), Color(0.85, 0.15, 0.15), Vector3(0, 0.08, -0.257))           # petite pomme rouge sur la bride
+	_d(ankle, "box", Vector3(0.02, 0.01, 0.006), Color(0.3, 0.6, 0.25), Vector3(0.012, 0.115, -0.257), Vector3(0, 0, 0.5))
 
 
 ## Bras à deux segments : épaule (bras), coude, poignet (main) ; renvoie [épaule, coude].
