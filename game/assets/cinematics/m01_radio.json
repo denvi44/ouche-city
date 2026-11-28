@@ -42,31 +42,39 @@
       "cam": {
         "at": "studio_platine",
         "off": [
-          0.45,
-          1.25,
-          0.45
+          0.3,
+          1.12,
+          0.42
         ]
       },
       "cam_to": {
         "at": "studio_platine",
         "off": [
-          0.3,
-          1.1,
-          0.32
+          0.45,
+          1.0,
+          0.3
         ]
       },
       "look": {
         "at": "studio_platine",
         "off": [
-          0,
-          0.74,
+          -0.05,
+          0.7,
           0
         ]
       },
-      "fov": 45,
+      "fov": 50,
       "caption": {
         "who": "Jingle",
         "text": "♪ « Radio Pommiers… la radio qui a du jus ! »"
+      },
+      "look_to": {
+        "at": "studio_platine",
+        "off": [
+          0.35,
+          0.7,
+          0
+        ]
       }
     },
     {
