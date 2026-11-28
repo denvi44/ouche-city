@@ -628,27 +628,28 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
            "done": [("Dylan", "J'abandonne. Même les pièces sentent la vache.")], "failed": [("Dylan", "Mes pièces ! Et merci pour le parfum.")]})
 
 # Les Miss du calendrier (m18) : maillot une pièce rétro et pose de mannequin (CharacterModel.pose), accessoires (mission_generic._make_miss).
-MISS_LOOKS = {'Miss Janvier': ('phoque', {'motif': 'pois', 'perles': True}), 'Miss Février': ('hanche', {'bonnet': '#f6a5c0'}), 'Miss Mars': ('epaule', {'motif': 'rayures', 'perles': True}), 'Miss Avril': ('penchee', {'lunettes': True, 'bouee': '#f7d23e'}), 'Miss Mai': ('transat', {'lunettes': True, 'prop': 'transat'}), 'Miss Juin': ('assise', {'capeline': '#f5e6c4', 'perles': True}), 'Miss Juillet': ('saut', {'motif': 'pois', 'bonnet': '#7fd6f5'}), 'Miss Août': ('allongee', {'motif': 'fleurs', 'prop': 'poule'}), 'Miss Septembre': ('hanche', {'motif': 'rayures', 'lunettes': True}), 'Miss Octobre': ('profil', {'motif': 'fleurs', 'perles': True}), 'Miss Novembre': ('assise', {'motif': 'rayures', 'prop': 'thermos'}), 'Miss Décembre': ('epaule', {'motif': 'pois', 'bonnet': 'noel'})}
-MISS_YAW = {"Miss Juillet": 90.0}          # orientation (degrés) quand la façade d'à côté masquerait la pose
+MISS_LOOKS = {'Miss Janvier': ('phoque', {'motif': 'pois', 'perles': True, 'decor': ['parasol', 'projecteur']}), 'Miss Février': ('hanche', {'bonnet': '#f6a5c0', 'decor': ['fleurs', 'projecteur']}), 'Miss Mars': ('epaule', {'motif': 'rayures', 'perles': True, 'decor': ['fond', 'projecteur']}), 'Miss Avril': ('penchee', {'lunettes': True, 'bouee': '#f7d23e', 'decor': ['caddie', 'parasol']}), 'Miss Mai': ('transat', {'lunettes': True, 'decor': ['piscine', 'transat']}), 'Miss Juin': ('assise', {'capeline': '#f5e6c4', 'perles': True, 'decor': ['etang']}), 'Miss Juillet': ('saut', {'motif': 'pois', 'bonnet': '#7fd6f5', 'decor': ['fanions', 'parasol']}), 'Miss Août': ('allongee', {'motif': 'fleurs', 'decor': ['poule', 'foin']}), 'Miss Septembre': ('hanche', {'motif': 'vache', 'lunettes': True, 'decor': ['tracteur']}), 'Miss Octobre': ('profil', {'motif': 'fleurs', 'perles': True, 'decor': ['fond', 'projecteur']}), 'Miss Novembre': ('assise', {'motif': 'rayures', 'decor': ['paravent', 'thermos']}), 'Miss Décembre': ('epaule', {'motif': 'pois', 'bonnet': 'noel', 'decor': ['sapin', 'projecteur']})}
+MISS_ZONE = {"Miss Mai": 5.5, "Miss Juin": 5.5, "Miss Septembre": 5.5, "Miss Mars": 3.5, "Miss Octobre": 3.5}          # rayon libre (hors bâtiment, eau, route) qu'il faut à son décor
+MISS_YAW = {'Miss Janvier': 2.0, 'Miss Février': -75.0, 'Miss Mars': 152.0, 'Miss Avril': -52.0, 'Miss Mai': -53.0, 'Miss Juin': 7.0, 'Miss Juillet': 103.0, 'Miss Août': -135.0, 'Miss Septembre': -135.0, 'Miss Octobre': 75.0, 'Miss Novembre': -94.0, 'Miss Décembre': 0.0}          # Miss tournée vers la rue la plus proche (degrés), son décor derrière elle
 
 add(key="m18", slug="miss_patelin_2027", title="Miss Patelin 2027", sub="douze mois, douze mémés", hero="gege",
     summary="Pour financer le toit de l'église, le comité des fêtes sort son calendrier de charité : douze dames du village, une par mois, dans des poses de plage rétro. Le joueur est le photographe : il retrouve les douze Miss et prend la photo du mois. Elles mènent la danse, et l'équipe est dépassée.",
     roles=["photographe", "assistant"], spawn=at("comite_fetes", 12, 8), max_mistakes=6, medals={"gold": {"mistakes": 1, "time": 0.75}, "silver": {"mistakes": 3}, "bronze": {"win": True}},
     stages=[
         collect("calendrier", "Retrouvez les douze Miss du village et prenez la photo du mois", [
-            {"at": at(p, dx, dz), "label": l, "k": "npc", "shape": "mamie", "col": c, "act": a, "pose": MISS_LOOKS[l][0], "look": MISS_LOOKS[l][1], **({"yaw": MISS_YAW[l]} if l in MISS_YAW else {})} for (p, dx, dz, l, c, a) in [
-                ("comite_fetes", -6, -8, "Miss Janvier", "#c0392b", "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"),
-                ("mairie", 10, 10, "Miss Février", "#d35400", "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"),
-                ("eglise", -10, 8, "Miss Mars", "#16a085", "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"),
-                ("supermarche", 8, -8, "Miss Avril", "#8e44ad", "Miss Avril pose devant les surgelés : « Ça fait vacances. »"),
-                ("place_fete", 12, -4, "Miss Mai", "#2980b9", "Miss Mai a apporté son propre transat. Flash !"),
-                ("cave_gege", 8, 6, "Miss Juin", "#27ae60", "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait."),
-                ("fete_pomme", -8, 10, "Miss Juillet", "#f39c12", "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."),
-                ("poulailler_ginette", 6, -8, "Miss Août", "#e84393", "Miss Août pose avec une poule. La poule a l'air consentante."),
-                ("wc_publics", -8, -6, "Miss Septembre", "#00b894", "Miss Septembre pose à côté des WC : « Pas de commentaire. »"),
-                ("college_bocage", 10, 8, "Miss Octobre", "#e17055", "Miss Octobre : « Quel est mon bon profil ? » Les deux."),
-                ("stand_comite", -6, -8, "Miss Novembre", "#0984e3", "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"),
-                ("garage_kevin", -8, -8, "Miss Décembre", "#6c5ce7", "Miss Décembre en bonnet de Noël et maillot à pois. Flash !")]], 600, verb="Photographier", photo=True,
+            {"at": zone(p, dx, dz, MISS_ZONE.get(l, 3.0)), "label": l, "k": "npc", "shape": "mamie", "col": c, "act": a, "pose": MISS_LOOKS[l][0], "look": MISS_LOOKS[l][1], **({"yaw": MISS_YAW[l]} if l in MISS_YAW else {})} for (p, dx, dz, l, c, a) in [
+                ("comite_fetes", -6.0, -12.0, "Miss Janvier", "#c0392b", "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"),
+                ("mairie", 27.3, 18.9, "Miss Février", "#d35400", "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"),
+                ("eglise", 19.0, 43.6, "Miss Mars", "#16a085", "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"),
+                ("supermarche", 8.0, -8.0, "Miss Avril", "#8e44ad", "Miss Avril pose devant les surgelés : « Ça fait vacances. »"),
+                ("place_fete", 34.0, -4.0, "Miss Mai", "#2980b9", "Miss Mai a apporté son propre transat. Et sa piscine. Flash !"),
+                ("cave_gege", 38.0, 6.0, "Miss Juin", "#27ae60", "Miss Juin, au bord de l'étang : « Faites-moi un petit air de dignité. » Les oies, elles, refusent."),
+                ("fete_pomme", -9.4, 4.6, "Miss Juillet", "#f39c12", "Miss Juillet saute sous les fanions. Photo floue, mais joyeuse."),
+                ("poulailler_ginette", 1.8, -3.8, "Miss Août", "#e84393", "Miss Août pose avec une poule. La poule a l'air consentante."),
+                ("wc_publics", 5.6, -9.1, "Miss Septembre", "#00b894", "Miss Septembre, en maillot vache, pose contre le tracteur : « Pas de commentaire. »"),
+                ("college_bocage", 10.0, 8.0, "Miss Octobre", "#e17055", "Miss Octobre : « Quel est mon bon profil ? » Les deux."),
+                ("stand_comite", 13.3, 26.8, "Miss Novembre", "#0984e3", "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"),
+                ("garage_kevin", -5.0, -13.2, "Miss Décembre", "#6c5ce7", "Miss Décembre en bonnet de Noël et maillot à pois. Flash !")]], 600, verb="Photographier", photo=True,
             pests=[pest("Photobomb de Dylan", at("cour_dylan", 0, 0), speed=2.2, every=40, mx=1, col="#8e44ad", hit_text="Dylan s'est mis dans le cadre en faisant les cornes !", repel_text="Dylan est sorti du cadre.")],
             log="Douze dames, douze mois, un seul photographe. Chacune a ses exigences."),
     ],

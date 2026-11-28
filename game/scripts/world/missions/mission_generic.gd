@@ -2148,35 +2148,14 @@ func _make_miss(e: Dictionary, col: Color, root: Node3D) -> Node3D:
 			k.add_box(Vector3(0.14, 0.034, tw.z), Vector3(t * tw.x, 0.016, 0), Color(0.98, 0.97, 0.93))
 		else:
 			k.add_box(Vector3(tw.x, 0.034, 0.14), Vector3(0, 0.016, t * tw.z), Color(0.98, 0.97, 0.93))
-	match str(look.get("prop", "")):
-		"transat":
-			# Transat en bois et toile rayée, construit à part puis retourné : son dossier est dans le dos de la Miss (-Z de ce nœud).
-			var kt := PropKit.new()
-			var wood := Color(0.62, 0.45, 0.28)
-			for sx in [-1.0, 1.0]:
-				kt.add_box(Vector3(0.06, 0.06, 1.5), Vector3(sx * 0.33, 0.28, 0.1), wood, Vector3(-0.12, 0, 0))
-				kt.add_box(Vector3(0.06, 1.1, 0.06), Vector3(sx * 0.33, 0.75, 0.62), wood, Vector3(-0.85, 0, 0))
-				kt.add_box(Vector3(0.06, 0.4, 0.06), Vector3(sx * 0.33, 0.2, -0.55), wood)
-			kt.add_box(Vector3(0.62, 0.03, 0.7), Vector3(0, 0.33, -0.15), Color(0.95, 0.5, 0.2), Vector3(-0.1, 0, 0))
-			kt.add_box(Vector3(0.62, 0.9, 0.03), Vector3(0, 0.72, 0.6), Color(0.95, 0.5, 0.2), Vector3(-0.85, 0, 0))
-			for i in 3:
-				kt.add_box(Vector3(0.1, 0.92, 0.035), Vector3(-0.2 + 0.2 * float(i), 0.72, 0.6), Color(0.98, 0.97, 0.93), Vector3(-0.85, 0, 0))
-			var tn := kt.build()
-			tn.rotation.y = PI
-			root.add_child(tn)
-		"thermos":
-			k.add_cyl(0.07, 0.07, 0.34, Vector3(0.75, 0.17, -0.3), Color(0.2, 0.45, 0.75))
-			k.add_cyl(0.075, 0.075, 0.08, Vector3(0.75, 0.38, -0.3), Color(0.85, 0.85, 0.88))
-			k.add_cyl(0.06, 0.05, 0.08, Vector3(0.55, 0.04, -0.45), Color(0.85, 0.85, 0.88))
-		"parasol":
-			k.add_cyl(0.025, 0.025, 2.3, Vector3(-0.8, 1.15, 0.6), Color(0.9, 0.9, 0.88))
-			k.add_cyl(0.05, 1.15, 0.35, Vector3(-0.8, 2.3, 0.6), Color(0.95, 0.35, 0.35), Vector3(0, 0, 0), 10)
 	root.add_child(k.build())
-	if str(look.get("prop", "")) == "poule":
-		var hen := PropKit.hen(Color(0.96, 0.94, 0.88)).build()
-		hen.position = Vector3(-0.15, 0.03, 0.6)
-		hen.rotation.y = 0.6
-		root.add_child(hen)
+	var decor: Array = (look.get("decor", []) as Array).duplicate() if look.get("decor", []) is Array else []
+	if str(look.get("prop", "")) != "":
+		decor.append(str(look.prop))
+	for item in decor:
+		var dn := _miss_decor(str(item), col)
+		if dn != null:
+			root.add_child(dn)
 	var m := CharacterModel.make(col, col, col.darkened(0.3), style)
 	m.pose = pose
 	m.pose_override = {"speed": 0.0}
@@ -2184,6 +2163,206 @@ func _make_miss(e: Dictionary, col: Color, root: Node3D) -> Node3D:
 	m.rotation.y = PI          # le visage regarde -Z : le nœud tourne de `f`, +Z (vers l'objectif) devant
 	root.add_child(m)
 	return root
+
+
+## Décor de séance photo d'une Miss (repère de la Miss : elle est à l'origine, l'objectif est devant elle, en +Z ; le décor va derrière et sur les côtés).
+## Tout est construit à l'identique chez chaque pair, à partir du seul nom du décor : rien n'est répliqué en plus.
+func _miss_decor(kind: String, col: Color) -> Node3D:
+	var k := PropKit.new()
+	var white := Color(0.98, 0.97, 0.93)
+	var wood := Color(0.62, 0.45, 0.28)
+	match kind:
+		"transat":
+			# Transat en bois et toile rayée, retourné : son dossier est dans le dos de la Miss.
+			for sx in [-1.0, 1.0]:
+				k.add_box(Vector3(0.06, 0.06, 1.5), Vector3(sx * 0.33, 0.28, 0.1), wood, Vector3(-0.12, 0, 0))
+				k.add_box(Vector3(0.06, 1.1, 0.06), Vector3(sx * 0.33, 0.75, 0.62), wood, Vector3(-0.85, 0, 0))
+				k.add_box(Vector3(0.06, 0.4, 0.06), Vector3(sx * 0.33, 0.2, -0.55), wood)
+			k.add_box(Vector3(0.62, 0.03, 0.7), Vector3(0, 0.33, -0.15), Color(0.95, 0.5, 0.2), Vector3(-0.1, 0, 0))
+			k.add_box(Vector3(0.62, 0.9, 0.03), Vector3(0, 0.72, 0.6), Color(0.95, 0.5, 0.2), Vector3(-0.85, 0, 0))
+			for i in 3:
+				k.add_box(Vector3(0.1, 0.92, 0.035), Vector3(-0.2 + 0.2 * float(i), 0.72, 0.6), white, Vector3(-0.85, 0, 0))
+			var tn := k.build()
+			tn.rotation.y = PI
+			return tn
+		"thermos":
+			k.add_cyl(0.07, 0.07, 0.34, Vector3(0.75, 0.17, -0.3), Color(0.2, 0.45, 0.75))
+			k.add_cyl(0.075, 0.075, 0.08, Vector3(0.75, 0.38, -0.3), Color(0.85, 0.85, 0.88))
+			k.add_cyl(0.06, 0.05, 0.08, Vector3(0.55, 0.04, -0.45), Color(0.85, 0.85, 0.88))
+		"parasol":
+			# Parasol de plage à quartiers, un peu penché, planté derrière elle.
+			k.add_cyl(0.03, 0.03, 2.4, Vector3(-1.1, 1.2, -0.7), Color(0.9, 0.9, 0.88), Vector3(0, 0, 0.12))
+			for i in 8:
+				var a := TAU * float(i) / 8.0
+				k.add_box(Vector3(0.95, 0.05, 0.5), Vector3(-1.25 + cos(a) * 0.5, 2.38, -0.7 + sin(a) * 0.5), col.lightened(0.3) if i % 2 == 0 else white, Vector3(0, -a, 0.3))
+			k.add_sphere(0.07, Vector3(-1.25, 2.5, -0.7), col, Vector3.ONE, 6)
+		"projecteur":
+			# Matériel de studio : trépied, parapluie réflecteur argenté tourné vers la Miss, et un flash.
+			var px := 2.1
+			var pz := -0.2          # sur le côté, un peu en retrait : il éclaire la Miss sans boucher la vue
+			for i in 3:
+				var a := TAU * float(i) / 3.0
+				k.add_cyl(0.015, 0.015, 1.5, Vector3(px + cos(a) * 0.25, 0.7, pz + sin(a) * 0.25), Color(0.15, 0.15, 0.17), Vector3(sin(a) * 0.18, 0, -cos(a) * 0.18), 4)
+			k.add_cyl(0.02, 0.02, 0.9, Vector3(px, 1.75, pz), Color(0.15, 0.15, 0.17), Vector3.ZERO, 4)
+			k.add_box(Vector3(0.22, 0.16, 0.2), Vector3(px, 2.2, pz), Color(0.12, 0.12, 0.14))
+			var face := Basis.looking_at(Vector3(-px, -1.0, -pz).normalized(), Vector3.UP)
+			var um := k.build()
+			var ku := PropKit.new()
+			ku.add_cyl(0.04, 0.5, 0.28, Vector3(0, 0, 0.0), Color(0.86, 0.88, 0.92), Vector3(-PI / 2.0, 0, 0), 10)
+			ku.add_cyl(0.02, 0.02, 0.7, Vector3(0, 0, -0.35), Color(0.15, 0.15, 0.17), Vector3(PI / 2.0, 0, 0), 4)
+			var un := ku.build()
+			un.position = Vector3(px, 2.35, pz) + face.z * 0.45
+			un.basis = face
+			um.add_child(un)
+			return um
+		"fond":
+			# Fond de studio : deux pieds, une barre, un rouleau de papier pastel qui descend et s'étale sous ses pieds.
+			var paper := col.lightened(0.7)
+			for sx in [-1.0, 1.0]:
+				k.add_cyl(0.025, 0.025, 2.9, Vector3(sx * 1.9, 1.45, -1.4), Color(0.2, 0.2, 0.22), Vector3.ZERO, 4)
+				k.add_box(Vector3(0.6, 0.03, 0.06), Vector3(sx * 1.9, 0.02, -1.4), Color(0.2, 0.2, 0.22))
+			k.add_cyl(0.07, 0.07, 3.9, Vector3(0, 2.85, -1.4), paper.darkened(0.1), Vector3(0, 0, PI / 2.0), 8)
+			k.add_box(Vector3(3.6, 2.6, 0.02), Vector3(0, 1.55, -1.42), paper)
+			k.add_box(Vector3(3.6, 0.02, 2.2), Vector3(0, 0.012, -0.3), paper)
+			k.add_cyl(0.25, 0.25, 3.6, Vector3(0, 0.25, -1.17), paper, Vector3(0, 0, PI / 2.0), 8)
+		"fleurs":
+			var pots: Array = [_arch(col)]
+			for p in [Vector3(-1.1, 0, -0.5), Vector3(1.1, 0, -0.5), Vector3(-0.6, 0, -1.1), Vector3(0.6, 0, -1.1)]:
+				var fp := PropKit.flowerpot().build()
+				fp.position = p
+				fp.scale = Vector3.ONE * 1.4
+				pots.append(fp)
+			return _miss_bundle(pots)
+		"caddie":
+			var cd := PropKit.caddie().build()
+			cd.position = Vector3(1.3, 0, -0.5)
+			cd.rotation.y = 0.5
+			var kc := PropKit.new()
+			for i in 4:      # rempli de surgelés et d'une bouée de rechange
+				kc.add_box(Vector3(0.22, 0.12, 0.3), Vector3(1.3 + 0.1 * float(i % 2) - 0.05, 0.5 + 0.12 * float(i / 2), -0.5 + 0.12 * float(i % 2)), [Color(0.5, 0.8, 0.95), Color(0.95, 0.95, 1.0), Color(0.3, 0.5, 0.85), Color(0.9, 0.4, 0.3)][i])
+			return _miss_bundle([cd, kc.build()])
+		"piscine":
+			# Piscine hors-sol ronde derrière elle : paroi bleue, margelle blanche, eau turquoise, flamant rose gonflable.
+			var c := Vector3(0, 0, -3.3)
+			k.add_cyl(2.1, 2.1, 0.85, c + Vector3(0, 0.425, 0), Color(0.25, 0.55, 0.85), Vector3.ZERO, 20)
+			k.add_cyl(2.18, 2.18, 0.08, c + Vector3(0, 0.88, 0), white, Vector3.ZERO, 20)
+			k.add_cyl(2.02, 2.02, 0.04, c + Vector3(0, 0.89, 0), Color(0.35, 0.85, 0.9), Vector3.ZERO, 20)
+			var pink := Color(1.0, 0.5, 0.7)
+			k.add_cyl(0.5, 0.5, 0.18, c + Vector3(0.7, 0.95, 0.3), pink, Vector3.ZERO, 12)
+			k.add_cyl(0.07, 0.09, 0.8, c + Vector3(0.7, 1.35, -0.1), pink, Vector3(-0.3, 0, 0), 6)
+			k.add_sphere(0.14, c + Vector3(0.7, 1.75, -0.18), pink, Vector3.ONE, 8)
+			k.add_box(Vector3(0.07, 0.07, 0.2), c + Vector3(0.7, 1.72, -0.02), Color(0.15, 0.12, 0.12))
+			for sx in [-1.0, 1.0]:      # échelle
+				k.add_box(Vector3(0.04, 1.1, 0.04), c + Vector3(1.3 + sx * 0.22, 0.55, 1.75), Color(0.85, 0.86, 0.88), Vector3(0.25, 0, 0))
+		"etang":
+			# Petit étang : eau sombre, berge, roseaux, nénuphars, et trois oies qui jugent la séance.
+			var c2 := Vector3(0, 0, -3.6)
+			k.add_cyl(3.1, 3.1, 0.04, c2 + Vector3(0, 0.03, 0), Color(0.42, 0.36, 0.25), Vector3.ZERO, 20)
+			k.add_cyl(2.8, 2.8, 0.05, c2 + Vector3(0, 0.05, 0), Color(0.25, 0.5, 0.62), Vector3.ZERO, 20)
+			for i in 12:
+				var a := float(i) * 0.53 + 0.3
+				var r := 2.9 + 0.2 * sin(float(i) * 2.1)
+				if absf(sin(a) * r) > 2.0 and sin(a) > 0.0:
+					continue          # pas de roseaux entre elle et l'eau
+				k.add_cyl(0.025, 0.03, 1.2 + 0.3 * sin(float(i)), c2 + Vector3(cos(a) * r, 0.6, sin(a) * r), Color(0.45, 0.6, 0.3), Vector3.ZERO, 4)
+				k.add_sphere(0.05, c2 + Vector3(cos(a) * r, 1.25 + 0.3 * sin(float(i)), sin(a) * r), Color(0.5, 0.35, 0.2), Vector3(1, 2.2, 1), 5)
+			for p in [Vector3(-1.0, 0.08, 0.6), Vector3(0.9, 0.08, -0.7), Vector3(0.2, 0.08, 1.2)]:
+				k.add_cyl(0.25, 0.25, 0.02, c2 + p, Color(0.3, 0.6, 0.3), Vector3.ZERO, 8)
+			var nodes: Array = [k.build()]
+			for g in [[Vector3(-2.2, 0.0, -1.2), 0.5, 0], [Vector3(1.0, 0.0, -3.4), -0.4, 1], [Vector3(2.4, 0.0, -1.6), -1.2, 2]]:
+				var goose := GooseModel.make_goose(int(g[2]))
+				var gn := Node3D.new()
+				gn.add_child(goose)
+				gn.position = g[0]
+				gn.rotation.y = float(g[1]) + PI
+				nodes.append(gn)
+			var pond := _miss_bundle(nodes)
+			pond.scale = Vector3.ONE * 0.8          # tient dans la zone libre de 5,5 m choisie pour elle
+			return pond
+		"tracteur":
+			# Vieux tracteur garé de profil derrière elle : capot vert, cabine, grandes roues arrière, gyrophare.
+			var vert := Color(0.25, 0.55, 0.3)
+			var dark := Color(0.15, 0.13, 0.12)
+			var t := Vector3(0.3, 0, -2.4)
+			k.add_box(Vector3(2.2, 1.0, 1.3), t + Vector3(-0.8, 1.05, 0), vert)
+			k.add_box(Vector3(0.3, 0.5, 1.0), t + Vector3(-1.95, 0.75, 0), Color(0.78, 0.22, 0.18))
+			k.add_box(Vector3(1.3, 1.5, 1.6), t + Vector3(0.9, 1.8, 0), vert)
+			k.add_box(Vector3(1.1, 0.75, 1.62), t + Vector3(0.95, 2.05, 0), Color(0.55, 0.72, 0.82))
+			k.add_box(Vector3(1.5, 0.12, 1.9), t + Vector3(0.9, 2.62, 0), Color(0.78, 0.22, 0.18))
+			k.add_sphere(0.1, t + Vector3(0.9, 2.75, 0), Color(1.0, 0.6, 0.1), Vector3.ONE, 6)
+			k.add_cyl(0.07, 0.07, 1.0, t + Vector3(-1.4, 2.0, -0.4), Color(0.3, 0.3, 0.32), Vector3.ZERO, 6)
+			for w in [[1.0, 0.85, 0.5], [-1.3, 0.45, 0.32]]:
+				for sz in [-1.0, 1.0]:
+					k.add_cyl(float(w[1]), float(w[1]), float(w[2]), t + Vector3(float(w[0]), float(w[1]), sz * 0.95), dark, Vector3(PI / 2.0, 0, 0), 14)
+					k.add_cyl(float(w[1]) * 0.45, float(w[1]) * 0.45, float(w[2]) + 0.02, t + Vector3(float(w[0]), float(w[1]), sz * 0.95), Color(0.9, 0.75, 0.2), Vector3(PI / 2.0, 0, 0), 10)
+			return _miss_bundle([k.build(), _hay(Vector3(-1.7, 0, -0.5), 0.3), _hay(Vector3(1.8, 0, -0.4), 1.2)])      # deux bottes de foin pour la pose
+		"foin":
+			return _miss_bundle([_hay(Vector3(1.4, 0, -0.9), 0.4), _hay(Vector3(-1.6, 0, -1.1), -0.3), _hay(Vector3(-1.0, 1.3, -1.3), 1.4)])
+		"poule":
+			var hen := PropKit.hen(Color(0.96, 0.94, 0.88)).build()
+			hen.position = Vector3(-0.15, 0.03, 0.6)
+			hen.rotation.y = 0.6
+			return hen
+		"fanions":
+			for sx in [-1.0, 1.0]:
+				k.add_cyl(0.04, 0.05, 2.8, Vector3(sx * 2.4, 1.4, -1.3), wood, Vector3.ZERO, 6)
+			var bn := PropKit.bunting(4.8).build()
+			bn.position = Vector3(-2.4, 2.7, -1.3)
+			return _miss_bundle([k.build(), bn])
+		"paravent":
+			# Paravent de plage rayé, planté contre le vent de novembre.
+			for i in 5:
+				var x := -1.6 + 0.8 * float(i)
+				k.add_cyl(0.025, 0.025, 1.5, Vector3(x, 0.65, -1.2 - 0.15 * sin(float(i))), wood, Vector3.ZERO, 4)
+				if i < 4:
+					k.add_box(Vector3(0.8, 1.1, 0.02), Vector3(x + 0.4, 0.75, -1.2 - 0.15 * sin(float(i) + 0.5)), col.lightened(0.25) if i % 2 == 0 else white)
+		"sapin":
+			# Sapin de Noël garni : trois cônes, boules, étoile.
+			var st := Vector3(1.4, 0, -0.9)
+			k.add_cyl(0.1, 0.12, 0.4, st + Vector3(0, 0.2, 0), Color(0.45, 0.3, 0.18), Vector3.ZERO, 6)
+			for j in 3:
+				k.add_cyl(0.05, 0.75 - 0.18 * float(j), 0.9, st + Vector3(0, 0.75 + 0.5 * float(j), 0), Color(0.18, 0.45, 0.25), Vector3.ZERO, 10)
+			for i in 9:
+				var a := float(i) * 2.1
+				var hgt := 0.55 + 0.17 * float(i)
+				var rr := 0.62 - 0.065 * float(i)
+				k.add_sphere(0.07, st + Vector3(cos(a) * rr, hgt, sin(a) * rr), [Color(0.85, 0.15, 0.2), Color(0.95, 0.8, 0.2), Color(0.3, 0.5, 0.9)][i % 3], Vector3.ONE, 6)
+			k.add_sphere(0.12, st + Vector3(0, 2.25, 0), Color(1.0, 0.85, 0.2), Vector3(1, 1, 0.4), 5, true)
+			for i in 3:      # cadeaux au pied
+				k.add_box(Vector3(0.3, 0.25, 0.3), st + Vector3(-0.5 + 0.35 * float(i), 0.125, 0.55), [Color(0.85, 0.15, 0.2), Color(0.3, 0.5, 0.9), Color(0.95, 0.8, 0.2)][i])
+		_:
+			return null
+	return k.build()
+
+
+func _miss_bundle(nodes: Array) -> Node3D:
+	var b := Node3D.new()
+	for n in nodes:
+		if (n as Node).get_parent() != null:
+			(n as Node).get_parent().remove_child(n)
+		b.add_child(n)
+	return b
+
+
+func _hay(pos: Vector3, yaw: float) -> Node3D:
+	var hb := PropKit.hay_bale().build()
+	hb.position = pos
+	hb.rotation.y = yaw
+	return hb
+
+
+## Arche fleurie derrière la Miss (décor « fleurs »).
+func _arch(col: Color) -> Node3D:
+	var k := PropKit.new()
+	var wood := Color(0.92, 0.9, 0.86)
+	for sx in [-1.0, 1.0]:
+		k.add_box(Vector3(0.1, 2.3, 0.1), Vector3(sx * 1.2, 1.15, -1.0), wood)
+	for i in 9:
+		var a := PI * float(i) / 8.0
+		var p := Vector3(-cos(a) * 1.2, 2.3 + sin(a) * 0.5, -1.0)
+		k.add_sphere(0.16, p, [Color(1.0, 0.55, 0.7), Color(1.0, 0.95, 0.95), col.lightened(0.4)][i % 3], Vector3.ONE, 6)
+		k.add_sphere(0.12, p + Vector3(0, -0.12, 0.05), Color(0.35, 0.6, 0.3), Vector3.ONE, 5)
+	return k.build()
 
 
 # --- Décors propres à une mission (statiques, construits à l'identique chez tous les pairs) -----------------------------------------------------

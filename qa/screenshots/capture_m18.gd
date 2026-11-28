@@ -55,7 +55,7 @@ func _run() -> void:
 		var best := c + fwd * 4.2 + right * 1.4 + Vector3(0, 0.9, 0)
 		for ang in [0.32, -0.32, 0.9, -0.9, 1.5, -1.5]:
 			var dir: Vector3 = (fwd * cos(ang) + right * sin(ang)).normalized()
-			var cand := c + dir * (5.6 if pose == "saut" else 4.8) + Vector3(0, 1.0, 0)
+			var cand := c + dir * (6.2 if pose == "saut" else 5.6) + Vector3(0, 1.1, 0)
 			var q := PhysicsRayQueryParameters3D.create(c + dir * 0.9, cand)
 			if space.intersect_ray(q).is_empty():
 				best = cand

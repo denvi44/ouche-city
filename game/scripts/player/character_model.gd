@@ -609,6 +609,9 @@ func _tongs(ankle: Node3D, strap: Color) -> void:
 ## capeline (`capeline` : couleur), collier de perles (`pearls`), lunettes de soleil papillon (`sunglasses`), bouée canard (`ring`).
 ## Tout reste stylisé et bon enfant : coupe couvrante, silhouette ronde de mamie, couleurs de carte postale.
 func _swimsuit(col: Color, skin: Color) -> void:
+	var cow := str(_style.get("swim_pattern", "")) == "vache"
+	if cow:
+		col = Color(0.97, 0.96, 0.93)          # maillot « vache normande » : fond blanc, taches noires
 	var shell := CapsuleMesh.new()
 	shell.radius = 0.262
 	shell.height = 0.7
@@ -636,6 +639,15 @@ func _swimsuit(col: Color, skin: Color) -> void:
 		"rayures":
 			for k in 4:
 				_d(_torso, "cyl", Vector3(0.296, 0.035, 0.296), Color(0.98, 0.97, 0.93), Vector3(0, 0.02 + 0.13 * float(k), 0.0)).scale = Vector3(1.0, 1.0, 0.71)
+		"vache":
+			var spot := Color(0.1, 0.09, 0.1)
+			for p in [Vector3(-0.12, 0.42, 0.06), Vector3(0.14, 0.2, 0.05), Vector3(-0.08, 0.05, 0.04), Vector3(0.2, 0.48, 0.035)]:
+				_d(_torso, "sphere", Vector3(p.z * 1.6, p.z * 1.2, 0.012), spot, Vector3(p.x, p.y, -0.205 - 0.03 * absf(p.x)), Vector3(0, 0, p.x * 3.0))
+			for p in [Vector3(-0.25, 0.3, 0.07), Vector3(0.27, 0.05, 0.06)]:      # sur les flancs
+				_d(_torso, "sphere", Vector3(0.012, p.z * 1.2, p.z * 1.4), spot, Vector3(p.x * 1.18, p.y, 0.0))
+			_d(_torso, "sphere", Vector3(0.1, 0.08, 0.012), spot, Vector3(0.05, 0.3, 0.208))           # dans le dos
+			for a in [0.4, 2.2, 4.1]:
+				_d(_hips, "sphere", Vector3(0.06, 0.04, 0.012), spot, Vector3(sin(a) * 0.335, -0.04, cos(a) * 0.278), Vector3(0, a, 0))
 		"fleurs":
 			for p in [Vector2(-0.12, 0.4), Vector2(0.11, 0.28), Vector2(-0.06, 0.1), Vector2(0.15, 0.48)]:
 				_flower(_torso, Vector3(p.x, p.y, -0.21), Color(1.0, 0.95, 0.4), 0.045)
