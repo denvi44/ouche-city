@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted(p for p in (ROOT / "missions").glob("m*.json") if int(p.name[1:3]) >= 10 and not p.name.startswith("m17"))
 POIS = {p["id"]: p for p in json.loads((ROOT / "gis/out/poi.json").read_text(encoding="utf-8"))["pois"]}
 SCHEMA = json.loads((ROOT / "contracts/mission.schema.json").read_text(encoding="utf-8"))
-KINDS = {"collect", "goto", "stealth", "rhythm", "defend", "chase", "shoot", "takeoff", "bombing"}
+KINDS = {"collect", "goto", "stealth", "rhythm", "defend", "chase", "shoot", "takeoff", "bombing", "sling"}
 MARCHE = 4.2      # m/s : marche rapide d'un joueur ordinaire (la course dépasse 6 m/s)
 
 

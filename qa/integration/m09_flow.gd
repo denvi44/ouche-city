@@ -1,6 +1,6 @@
 extends SceneTree
 ## Test d'intégration de la mission 09 « Le siège des Bretons » (en solo headless, sans compagnons) :
-## étals, catapulte et débarquement posés ; prise et chargement des camemberts ; flaques de beurre (vitesse limitée) ; dixième camembert -> tir,
+## étals, catapulte et débarquement posés ; prise et chargement des camemberts ; beurre lancé sur le joueur, flaque à l'impact (ça glisse) ; dixième camembert -> tir,
 ## puis fin (médaille d'or) ; temps écoulé -> village englouti ; médaille selon la part de village restante.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/m09_flow.gd -- --mission=m09 --no-companions
 
@@ -75,10 +75,14 @@ func _run() -> void:
 	check(M9.last_shot(2.0, 2.4) == -1 and M9.last_shot(M9.shot_time(4, 2.4), 2.4) == 4, "calendrier des tirs de beurre")
 	var s_a: Vector3 = M9.shot_target(7, mission.targets)
 	check(s_a == M9.shot_target(7, mission.targets), "cible du beurre déterministe")
-	var sl: Array = M9.slicks_active(20.0, 11.0, mission.stocks, mission.zones.catapult)
-	check(sl.size() >= 1 and sl.size() <= 3, "des flaques de beurre à t = 20 s (%d)" % sl.size())
-	check(M9.cap_at(sl[0].center, 20.0, 11.0, mission.stocks, mission.zones.catapult) == M9.SLICK_CAP, "dans une flaque : vitesse limitée")
-	check(M9.cap_at(mission.zones.landing, 20.0, 11.0, mission.stocks, mission.zones.catapult) == INF, "hors flaque : pas de limite")
+	var b_from := Vector3(10, 5, 3)
+	var b_to := Vector3(60, 0, -20)
+	var b_T: float = M9.butter_flight(b_from.distance_to(b_to))
+	check(M9.butter_at(b_from, M9.butter_launch(b_from, b_to, b_T), b_T).distance_to(b_to) < 0.01, "beurre : vraie trajectoire balistique, il tombe là où on vise (%.1f s de vol)" % b_T)
+	check(M9.butter_flight(120.0) > M9.butter_flight(30.0), "plus c'est loin, plus le bloc vole longtemps")
+	var sl := [{"i": 0, "c": [100.0, 50.0], "t0": 10.0}]
+	check(M9.traction_at(Vector3(100.5, 0, 50.0), 12.0, 11.0, sl) == M9.SLICK_TRACTION, "dans une flaque : ça glisse (adhérence %.2f)" % M9.SLICK_TRACTION)
+	check(M9.traction_at(Vector3(110.0, 0, 50.0), 12.0, 11.0, sl) == 1.0 and M9.traction_at(Vector3(100.5, 0, 50.0), 30.0, 11.0, sl) == 1.0, "hors flaque, ou flaque séchée : adhérence normale")
 	check(M9.arm_angle(0.0) == M9.ARM_REST and M9.arm_angle(M9.ARM_T0 + M9.ARM_SWING) > 150.0, "bras de la catapulte : repos puis élan")
 	check(M9.breton_pos(0, 0.0, 330.0, mission.zones.landing, []).distance_to(mission.zones.landing) < 12.0, "les Bretons partent du débarquement")
 	# --- Prise et chargement ----------------------------------------------------------------------------------------------------------------
@@ -98,15 +102,23 @@ func _run() -> void:
 	mission.interact(1)
 	await frames(2)
 	check(mission.loaded == 1 and not mission.carriers.has(1) and not player.carrying, "premier camembert chargé")
-	# --- Flaque de beurre : la vitesse est limitée pour de vrai ----------------------------------------------------------------------------
-	mission.elapsed = 20.0
-	var c: Vector3 = M9.slicks_active(20.0, 11.0, mission.stocks, mission.zones.catapult)[0].center
-	place(c)
+	# --- Beurre lancé sur le joueur, flaque à l'impact, glissade -------------------------------------------------------------------------
+	place(mission.zones.catapult + Vector3(-6, 0, 6))
+	await frames(2)
+	var n_before: int = mission.bshots.size()
+	mission._throw(900)
+	var shb: Dictionary = mission.bshots[mission.bshots.size() - 1]
+	var landb: Vector3 = M9.butter_at(M9._v3(shb.p), M9._v3(shb.v), float(shb.T))
+	check(mission.bshots.size() == n_before + 1 and not bool(shb.wall), "un Breton lance un bloc sur le joueur")
+	check(Vector2(landb.x - player.global_position.x, landb.z - player.global_position.z).length() <= M9.BUTTER_MISS + 0.5, "le bloc tombe près du joueur (%.1f m)" % Vector2(landb.x - player.global_position.x, landb.z - player.global_position.z).length())
+	mission.slicks.append({"i": 900, "c": [player.global_position.x, player.global_position.z], "t0": mission.elapsed - 1.0})
 	await frames(3)
-	check(player.speed_cap == M9.SLICK_CAP, "le joueur dans la flaque est ralenti")
+	check(player.traction == M9.SLICK_TRACTION, "dans la flaque, le joueur patine (adhérence %.2f)" % player.traction)
 	place(mission.zones.landing)
 	await frames(3)
-	check(player.speed_cap == INF, "hors flaque, il court de nouveau")
+	check(player.traction == 1.0, "hors flaque, il court de nouveau")
+	mission.slicks.clear()
+	mission.bshots.clear()
 	# --- Les neuf autres : le tir ----------------------------------------------------------------------------------------------------------
 	for i in 8:
 		await carry_one()

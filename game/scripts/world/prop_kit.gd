@@ -1411,6 +1411,70 @@ static func camembert() -> PropKit:
 	return k
 
 
+## Objet porté à bout de bras par un personnage (missions de portage), à la taille du modèle avant mise à l'échelle (`carried_scale`).
+## Un genre inconnu donne une caisse neutre, jamais un camembert.
+static func carried(kind: String) -> PropKit:
+	var k := PropKit.new()
+	match kind:
+		"camembert":
+			return camembert()
+		"pasteque":
+			k.add_sphere(0.42, Vector3(0, 0.3, 0), Color(0.16, 0.46, 0.2), Vector3(1.15, 0.92, 1.0), 12)
+			for ang in [0.0, 0.8, 1.6, 2.4]:
+				k.add_box(Vector3(0.04, 0.78, 0.97), Vector3(0, 0.3, 0), Color(0.42, 0.7, 0.3), Vector3(0, ang, 0))
+		"calva":
+			k.add_cyl(0.09, 0.09, 0.34, Vector3(0, 0.17, 0), Color(0.62, 0.36, 0.12), Vector3.ZERO, 10)        # bouteille ambrée
+			k.add_cyl(0.035, 0.08, 0.1, Vector3(0, 0.39, 0), Color(0.62, 0.36, 0.12), Vector3.ZERO, 8)
+			k.add_cyl(0.035, 0.035, 0.06, Vector3(0, 0.47, 0), Color(0.55, 0.4, 0.25), Vector3.ZERO, 6)        # bouchon
+			k.add_box(Vector3(0.13, 0.12, 0.02), Vector3(0, 0.18, 0.09), Color(0.95, 0.9, 0.75))              # étiquette
+		"caisse_calva":
+			k.add_box(Vector3(0.5, 0.22, 0.34), Vector3(0, 0.11, 0), Color(0.66, 0.5, 0.3))                   # caisse en bois
+			for i in 6:
+				var x := -0.16 + float(i % 3) * 0.16
+				var z := -0.08 + float(i / 3) * 0.16
+				k.add_cyl(0.05, 0.05, 0.26, Vector3(x, 0.3, z), Color(0.62, 0.36, 0.12), Vector3.ZERO, 6)
+				k.add_cyl(0.022, 0.022, 0.08, Vector3(x, 0.47, z), Color(0.55, 0.4, 0.25), Vector3.ZERO, 5)
+		"assiette":
+			k.add_cyl(0.2, 0.17, 0.03, Vector3(0, 0.015, 0), Color(0.97, 0.97, 0.95), Vector3.ZERO, 12)
+			k.add_sphere(0.1, Vector3(0.02, 0.06, 0), Color(0.55, 0.3, 0.18), Vector3(1.3, 0.5, 1.0), 7)      # tranche d'agneau
+			k.add_sphere(0.05, Vector3(-0.1, 0.05, 0.06), Color(0.95, 0.85, 0.4), Vector3.ONE, 5)              # pomme de terre
+		"gobelet":
+			k.add_cyl(0.06, 0.045, 0.14, Vector3(0, 0.07, 0), Color(0.95, 0.95, 0.95), Vector3.ZERO, 8)
+			k.add_cyl(0.055, 0.055, 0.01, Vector3(0, 0.13, 0), Color(0.8, 0.45, 0.15), Vector3.ZERO, 8)
+		"fut":
+			k.add_cyl(0.22, 0.22, 0.5, Vector3(0, 0.25, 0), Color(0.55, 0.36, 0.2), Vector3.ZERO, 10)
+			k.add_cyl(0.25, 0.25, 0.3, Vector3(0, 0.25, 0), Color(0.6, 0.4, 0.22), Vector3.ZERO, 10)
+			for y in [0.06, 0.44]:
+				k.add_cyl(0.235, 0.235, 0.04, Vector3(0, y, 0), Color(0.3, 0.3, 0.32), Vector3.ZERO, 10)
+		"serviette":
+			for i in 3:
+				k.add_box(Vector3(0.42, 0.06, 0.3), Vector3(0, 0.03 + float(i) * 0.065, 0), [Color(0.9, 0.3, 0.3), Color(0.95, 0.95, 0.95), Color(0.25, 0.5, 0.85)][i])
+		"pieces":
+			k.add_cyl(0.3, 0.3, 0.16, Vector3(0, 0.3, 0), Color(0.82, 0.84, 0.88), Vector3(0, 0, PI / 2.0), 14)     # jante chromée
+			k.add_cyl(0.12, 0.12, 0.18, Vector3(0, 0.3, 0), Color(0.35, 0.35, 0.38), Vector3(0, 0, PI / 2.0), 8)
+		"lanterne":
+			return lantern(true)
+		_:
+			k.add_box(Vector3(0.5, 0.3, 0.36), Vector3(0, 0.15, 0), Color(0.62, 0.47, 0.3))
+			k.add_box(Vector3(0.52, 0.04, 0.38), Vector3(0, 0.3, 0), Color(0.5, 0.38, 0.24))
+	return k
+
+
+## Genre d'objet porté d'après son nom ou sa forme (missions pilotées par les données) : jamais « camembert » par défaut.
+static func carried_kind_for(label: String, shape := "") -> String:
+	var l := (label + " " + shape).to_lower()
+	for pair in [["camembert", "camembert"], ["fromage", "camembert"], ["pastèque", "pasteque"], ["pasteque", "pasteque"], ["melon", "pasteque"],
+			["fût", "fut"], ["fut", "fut"], ["tonneau", "fut"], ["calva", "calva"], ["bouteille", "calva"], ["serviette", "serviette"], ["jante", "pieces"],
+			["aileron", "pieces"], ["pot d'échappement", "pieces"], ["pièce", "pieces"], ["lanterne", "lanterne"], ["gobelet", "gobelet"], ["assiette", "assiette"]]:
+		if l.contains(pair[0]):
+			return pair[1]
+	return "caisse"
+
+
+static func carried_scale(kind: String) -> float:
+	return {"camembert": 1.7, "pasteque": 0.8, "calva": 1.3, "caisse_calva": 1.2, "assiette": 1.6, "gobelet": 1.8, "fut": 1.0, "serviette": 1.2, "pieces": 1.0, "lanterne": 1.0}.get(kind, 1.0)
+
+
 # --- Mission 17 « Le Picogny FC » : stade communal, buvette, toilettes sèches ---------------------------------------------------------------
 
 const STADE_L := 96.0           # terrain de foot communal (un peu plus petit que le règlementaire)

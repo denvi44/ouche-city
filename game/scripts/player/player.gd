@@ -39,6 +39,7 @@ var peer_id := 1
 var hero_id := 0
 ## Plafond de vitesse imposé par la mission (m/s) : « 2 à l'heure » aux courses de la mission 06 ; INF = aucun.
 var speed_cap := INF
+var traction := 1.0                    # adhérence au sol (1 = normale) : une flaque de beurre la fait chuter, on glisse et on garde son élan
 ## Compagnon IA : identifiant négatif, simulé par le serveur via son cerveau.
 var is_ai := false
 var brain: CompanionBrain
@@ -46,6 +47,7 @@ var display_name := "Normand"
 var facing := 0.0
 ## Porte une caisse (replicated par la mission).
 var carrying := false
+var carry_kind := "caisse"             # ce qui est porté (PropKit.carried) : chaque mission le règle avec `carrying`
 var vehicle: Vehicle = null
 
 var camera_rig: Node3D
@@ -250,8 +252,8 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	if carrying:
 		speed *= CARRY_FACTOR
 	speed = minf(speed, speed_cap)
-	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * delta)
-	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * delta)
+	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * traction * delta)
+	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * traction * delta)
 	if is_on_floor():
 		if inp.jump and not carrying:
 			velocity.y = JUMP_VELOCITY
@@ -332,6 +334,8 @@ func _process(delta: float) -> void:
 		return
 	if model:
 		model.carrying = carrying
+		if model is CharacterModel:
+			(model as CharacterModel).held_kind = carry_kind
 		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
 		if model is GooseModel:
 			(model as GooseModel).flying = flying

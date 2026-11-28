@@ -161,6 +161,7 @@ func _process(delta: float) -> void:
 		for p in _players_root.get_children():
 			if p is Player:
 				(p as Player).carrying = (data.get("carry", {}) as Dictionary).has((p as Player).peer_id)
+				(p as Player).carry_kind = "gobelet"
 
 
 func _refresh_visuals(delta: float) -> void:

@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.",
+  "summary": "La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
   "roles": [
     "tireur",
     "chargeur"
@@ -35,7 +35,7 @@
       "id": "tir",
       "type": "event",
       "events": [
-        "shoot_fait"
+        "sling_fait"
       ]
     },
     {
@@ -66,22 +66,22 @@
     "spawn": {
       "poi": "mairie",
       "off": [
-        -10.6,
-        4.6
+        26.0,
+        16.0
       ]
     },
     "stages": [
       {
         "id": "pasteques",
         "kind": "collect",
-        "text": "Rapportez trois pastèques à la fronde géante",
+        "text": "Chargez la fronde : trois pastèques de l'étal du primeur",
         "items": [
           {
             "at": {
-              "poi": "supermarche",
+              "poi": "mairie",
               "off": [
-                9.0,
-                0.0
+                32.9,
+                36.5
               ]
             },
             "label": "Pastèque n°1",
@@ -90,10 +90,10 @@
           },
           {
             "at": {
-              "poi": "supermarche",
+              "poi": "mairie",
               "off": [
-                -4.5,
-                7.8
+                30.5,
+                37.9
               ]
             },
             "label": "Pastèque n°2",
@@ -102,10 +102,10 @@
           },
           {
             "at": {
-              "poi": "supermarche",
+              "poi": "mairie",
               "off": [
-                -4.5,
-                -7.8
+                30.5,
+                35.1
               ]
             },
             "label": "Pastèque n°3",
@@ -113,14 +113,14 @@
             "col": "#2ecc71"
           }
         ],
-        "time": 210,
+        "time": 90,
         "verb": "Prendre",
         "deliver": {
           "at": {
             "poi": "mairie",
             "off": [
-              28.9,
-              6.9
+              36.4,
+              23.5
             ],
             "label": "La fronde géante"
           },
@@ -131,50 +131,76 @@
       },
       {
         "id": "tir",
-        "kind": "shoot",
-        "text": "À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)",
+        "kind": "sling",
+        "text": "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan",
+        "station": {
+          "poi": "mairie",
+          "off": [
+            36.4,
+            23.5
+          ],
+          "label": "La fronde géante"
+        },
+        "etal": {
+          "poi": "mairie",
+          "off": [
+            31.3,
+            36.5
+          ],
+          "label": "L'étal du primeur"
+        },
         "path": [
           {
             "poi": "mairie",
             "off": [
-              11.6,
-              -11.3
+              65.3,
+              -28.4
             ]
           },
           {
             "poi": "mairie",
             "off": [
-              23.0,
-              31.3
+              133.3,
+              62.6
             ]
           }
         ],
-        "aim": {
-          "poi": "mairie",
-          "off": [
-            17.3,
-            10.0
-          ]
-        },
-        "label": "Voiture de Dylan",
+        "targets": [
+          {
+            "poi": "mairie",
+            "off": [
+              104.4,
+              8.5
+            ],
+            "label": "La pyramide de packs",
+            "shape": "packs"
+          },
+          {
+            "poi": "mairie",
+            "off": [
+              101.6,
+              4.0
+            ],
+            "label": "Le flamant gonflable",
+            "shape": "flamant"
+          },
+          {
+            "poi": "mairie",
+            "off": [
+              105.2,
+              12.6
+            ],
+            "label": "Le barbecue de Dylan",
+            "shape": "barbecue"
+          }
+        ],
         "need": 3,
-        "ammo": 8,
-        "time": 110,
-        "speed": 5.0,
-        "radius": 4.0,
-        "verb": "Lâcher la pastèque",
-        "hit_text": "Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.",
-        "station": {
-          "poi": "mairie",
-          "off": [
-            28.9,
-            6.9
-          ],
-          "label": "La fronde géante"
-        },
+        "reserve": 5,
+        "time": 180,
+        "label": "Voiture de Dylan",
         "shape": "voiture",
         "col": "#e74c3c",
-        "intro_log": "La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."
+        "intro_log": "Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."
       }
     ],
     "max_mistakes": 5,

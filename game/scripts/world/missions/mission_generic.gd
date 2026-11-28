@@ -2192,6 +2192,19 @@ func _process(delta: float) -> void:
 		for p in _players_root.get_children():
 			if p is Player:
 				(p as Player).carrying = (data.get("carry", {}) as Dictionary).has((p as Player).peer_id)
+				if (p as Player).carrying:
+					(p as Player).carry_kind = carried_kind((p as Player).peer_id)
+
+
+## Ce que porte ce joueur (modèle tenu à bout de bras) : d'après l'objet ramassé, ou ce que l'étape fait livrer.
+func carried_kind(peer: int) -> String:
+	var id = (data.get("carry", {}) as Dictionary).get(peer, null)
+	if id is int or id is float:
+		var e := _ent(int(id))
+		if not e.is_empty():
+			return PropKit.carried_kind_for(str(e.get("lab", "")), str(e.get("shp", "")))
+	var st := _stage() if not _stages.is_empty() else {}
+	return PropKit.carried_kind_for(str((st.get("deliver", {}) as Dictionary).get("what", "")))
 
 
 func _refresh_visuals(delta: float) -> void:
