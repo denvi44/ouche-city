@@ -161,6 +161,20 @@ func _plaid_mat(color: Color, color2: Color) -> ShaderMaterial:
 	return mat
 
 
+## Imprimé léopard (jupe de la Cindy) : fond fauve `color`, taches en rosettes brun-noir à cœur caramel, peint par le toon shader.
+func _leopard_mat(color: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.set_shader_parameter("couleur", color)
+	mat.set_shader_parameter("couleur2", Color(0.13, 0.09, 0.06))
+	mat.set_shader_parameter("couleur3", color.darkened(0.32))
+	mat.set_shader_parameter("leopard", 0.07)
+	mat.set_shader_parameter("rim_force", 0.15)
+	mat.set_shader_parameter("tissu", 1.0)
+	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	return mat
+
+
 ## Style « plaid » : la veste (tronc et manches de la couleur `shirt`) passe en carreaux.
 func _plaidify(shirt: Color, color2: Color) -> void:
 	var pm := _plaid_mat(shirt, color2)
@@ -509,7 +523,10 @@ func _feminine(shirt: Color, skin: Color) -> void:
 		_d(_torso, "sphere", Vector3(0.016, 0.016, 0.012), skin.darkened(0.25), Vector3(0, 0.12, -0.2))                   # nombril
 	var sk = _style.get("skirt")
 	if sk is Color:
-		_d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.85)
+		var jupe := _d(_hips, "cyl", Vector3(0.21, 0.26, 0.37), sk, Vector3(0, -0.07, 0.0), Vector3.ZERO, true)
+		jupe.scale = Vector3(1.0, 1.0, 0.85)
+		if str(_style.get("skirt_pattern", "")) == "leopard":
+			(jupe.mesh as PrimitiveMesh).material = _leopard_mat(sk)
 		_d(_hips, "cyl", Vector3(0.215, 0.035, 0.215), sk.darkened(0.25), Vector3(0, 0.06, 0.0)).scale = Vector3(1.0, 1.0, 0.85)       # ceinture de la jupe
 	if _style.has("lips"):
 		_d(_head, "box", Vector3(0.085, 0.022, 0.014), _style.lips, Vector3(0, -0.085, -0.186))

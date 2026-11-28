@@ -28,7 +28,7 @@ const OUTFITS := {
 	-5: {"nom": "Mémé Odette", "shirt": Color(0.45, 0.55, 0.38), "trousers": Color(0.38, 0.3, 0.3), "hat": Color(0.8, 0.72, 0.5), "role": "",
 		"style": {"hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "glasses": true, "headgear": "scarf", "apron": Color(0.95, 0.92, 0.8), "scarf": Color(0.8, 0.45, 0.35)}},
 	-6: {"nom": "La Cindy", "shirt": Color(0.96, 0.36, 0.62), "trousers": Color(0.96, 0.8, 0.66), "hat": Color(0.2, 0.2, 0.25), "role": "",
-		"style": {"hair": Color(0.96, 0.8, 0.42), "hair_style": "long", "headgear": "none", "feminine": true, "skirt": Color(0.24, 0.4, 0.72), "lips": Color(0.86, 0.12, 0.25),
+		"style": {"hair": Color(0.96, 0.8, 0.42), "hair_style": "long", "headgear": "none", "feminine": true, "skirt": Color(0.88, 0.64, 0.3), "skirt_pattern": "leopard", "lips": Color(0.86, 0.12, 0.25),
 			"sunglasses": true, "loupe": true, "shoes": Color(0.97, 0.97, 0.97), "belt": Color(0.95, 0.85, 0.4)}},
 	-4: {"nom": "Kévin (IA)", "shirt": Color(0.9, 0.78, 0.25), "trousers": Color(0.25, 0.25, 0.3), "hat": Color(0.78, 0.2, 0.18), "role": "diversion",
 		"style": {"hair": Color(0.45, 0.28, 0.15), "headgear": "cap_back", "beard": Color(0.3, 0.2, 0.12), "belt": Color(0.1, 0.1, 0.12)}},
