@@ -54,6 +54,9 @@ func ents(kind: String) -> Array:
 
 
 ## Un geste du joueur idéal ; faux si rien à faire pour l'instant.
+var _front_tried := false
+
+
 func act() -> void:
 	var st: Dictionary = mission._stage()
 	_tick += 1
@@ -91,6 +94,20 @@ func act() -> void:
 						bd = d
 						best = e
 			if not best.is_empty():
+				if best.has("cone") and str(best.k) == "npc":
+					# Tir de slip : une victime a un radar et ne se laisse saisir que par derrière. Une fois, on tente de face (refus attendu), puis on passe dans son dos.
+					var fwd := Vector2(sin(float(best.f)), cos(float(best.f)))
+					if not _front_tried:
+						_front_tried = true
+						var c0 := int(mission.data.count)
+						place(float(best.x) + fwd.x * 1.4, float(best.z) + fwd.y * 1.4)
+						mission.interact(1)
+						check(int(mission.data.count) == c0 and str(best.st) == "on", "tir de slip : de face, %s se méfie et rien ne se passe" % str(best.lab))
+						mission.data.alert = 0.0
+						return
+					place(float(best.x) - fwd.x * 1.4, float(best.z) - fwd.y * 1.4)
+					mission.interact(1)
+					return
 				place(float(best.x), float(best.z))
 				mission.interact(1)
 		"goto":

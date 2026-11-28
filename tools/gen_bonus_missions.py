@@ -317,8 +317,10 @@ def goto(sid, text, points, time, pests=None, radius=3.6, log=None, drive=False)
     return s
 
 
-def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prendre", rate=55.0, need=None, log=None, pests=None):
+def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prendre", rate=55.0, need=None, log=None, pests=None, victims=None):
     s = {"id": sid, "kind": "stealth", "text": text, "items": items, "guards": guards, "time": time, "verb": verb, "alert_rate": rate}
+    if victims:
+        s["victims"] = victims      # chaque PNJ visé a un cône de vision (radar) qui balaie, et ne se laisse saisir que par derrière (m14)
     if goal:
         s["goal"] = {"at": goal, "label": goal.get("label", "Sortie")}
     if deliver:
@@ -559,15 +561,18 @@ add(key="m14", slug="tir_de_slip", title="Le tir de slip", sub="discrètement", 
     summary="La kermesse bat son plein. Kévin a parié avec Dylan qu'il pouvait « remonter » le slip de cinq personnes sans se faire repérer. Slapstick pur : un « OUILLE ! », un petit bond, et tout le monde finit par en rire au repas du soir.",
     roles=["farceur", "guetteur"], spawn=at("place_fete", -16, 14), max_mistakes=3,
     stages=[
-        stealth("tirs", "Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)",
-                [{"at": at("place_fete", -8, -6), "label": "Père Bernard", "k": "npc", "col": "#7a6f55", "act": "Père Bernard : « OUILLE ! » (il en rira ce soir)."},
-                 {"at": at("place_fete", 10, -10), "label": "Josette", "k": "npc", "col": "#a05a8c", "act": "Josette : « OUILLE ! » Petit bond, grand sourire."},
-                 {"at": at("place_fete", 14, 6), "label": "Le gendarme", "k": "npc", "col": "#2c4a7a", "act": "Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti."},
-                 {"at": at("place_fete", -14, 10), "label": "Mme Hubert", "k": "npc", "col": "#6b9a5a", "act": "Mme Hubert : « OUILLE ! » Elle a reconnu Kévin, elle rira plus tard."},
-                 {"at": at("place_fete", 2, 14), "label": "Tonton Gégé", "k": "npc", "col": "#8b5a2b", "act": "Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"}],
+        stealth("tirs", "Remontez le slip de cinq personnes : approchez-les par derrière, hors de leur cône de vision (touche E)",
+                # `face` : cap de base (degrés, 0 = +Z) ; chacun regarde vers le centre de la fête et balaie du regard autour.
+                [{"at": at("place_fete", -8, -6), "label": "Père Bernard", "k": "npc", "col": "#7a6f55", "face": 53, "act": "Père Bernard : « OUILLE ! » (il en rira ce soir)."},
+                 {"at": at("place_fete", 10, -10), "label": "Josette", "k": "npc", "col": "#a05a8c", "face": -45, "act": "Josette : « OUILLE ! » Petit bond, grand sourire."},
+                 {"at": at("place_fete", 14, 6), "label": "Le gendarme", "k": "npc", "col": "#2c4a7a", "face": -113, "act": "Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti."},
+                 {"at": at("place_fete", -14, 10), "label": "Mme Hubert", "k": "npc", "col": "#6b9a5a", "face": 126, "act": "Mme Hubert : « OUILLE ! » Elle a reconnu Kévin, elle rira plus tard."},
+                 {"at": at("place_fete", 2, 14), "label": "Tonton Gégé", "k": "npc", "col": "#8b5a2b", "face": -172, "act": "Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"}],
                 [guard("Témoin n°1", "place_fete", [(-14, -2), (6, -4), (12, 12)], speed=1.3, rng=9, cone=64, col="#c0392b"),
                  guard("Témoin n°2", "place_fete", [(14, 0), (-6, 12), (-12, -8)], speed=1.1, rng=9, cone=64, col="#c0392b", phase=9)], 300, verb="Remonter le slip de", rate=50,
-                log="Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos."),
+                victims={"range": 6.0, "cone": 80, "sweep": 100, "period": 9.0, "rate": 40, "rear": 140, "front_alert": 35,
+                         "front_text": "{nom} vous voit venir : passez par derrière !"},
+                log="Chaque victime surveille devant elle (cône jaune au sol) : on ne remonte un slip que par derrière."),
     ],
     intro=[("place_fete", (-14, 6, 18), (0, 2, 0), "Kévin", "Cinq slips, cinq personnes, zéro témoin. Pari tenu."),
            ("place_fete", (14, 5, 16), (0, 2, 0), "Dylan", "Je prends les paris. Mais je ne regarde pas : c'est une affaire entre adultes consentants."),

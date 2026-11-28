@@ -27,6 +27,8 @@ var _walls: WallGrid              # murs de la ville : aucun PNJ ne les traverse
 var _nav                          # RoadNav des piétons (contourne les bâtiments)
 var _probe_shape: SphereShape3D
 var _groan_cycle := {}           # victimes du tir de slip : dernier gémissement joué, par identifiant
+var _wedgie_started := {}        # victimes du tir de slip dont le tirage a été lancé (animation victime + farceur), par identifiant
+var _elastics := {}              # élastiques tendus entre la victime et la main du farceur, par identifiant
 var _lamp_nodes := {}            # lanternes allumées (mission 13), par identifiant
 var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
 var _race_pts := PackedVector2Array()
@@ -70,16 +72,40 @@ static func medal_for(rules: Dictionary, mistakes: int, time_frac: float, place 
 	return "bronze"
 
 
-## Un garde à (g, orientation f) voit-il le point p ? Cône de demi-angle cone/2 (rad), portée range.
-static func sees(g: Vector2, f: float, p: Vector2, range_m: float, cone: float) -> bool:
+## Un garde à (g, orientation f) voit-il le point p ? Cône de demi-angle cone/2 (rad), portée range. Plus près que `near`, il le sent même dans son dos
+## (les victimes du tir de slip passent `near = 0` : on doit pouvoir se glisser juste derrière elles).
+static func sees(g: Vector2, f: float, p: Vector2, range_m: float, cone: float, near := 1.2) -> bool:
 	var d := p - g
 	var dist := d.length()
 	if dist > range_m:
 		return false
-	if dist < 1.2:
+	if dist < near:
 		return true
 	var fwd := Vector2(sin(f), cos(f))
 	return acos(clampf(fwd.dot(d / dist), -1.0, 1.0)) <= cone * 0.5
+
+
+## Le point p est-il dans le dos de quelqu'un placé en v et tourné vers f ? Secteur arrière de `rear` radians (centré sur le dos).
+static func from_behind(v: Vector2, f: float, p: Vector2, rear := deg_to_rad(140.0)) -> bool:
+	var d := p - v
+	if d.length() < 0.05:
+		return false
+	var back := -Vector2(sin(f), cos(f))
+	return acos(clampf(back.dot(d.normalized()), -1.0, 1.0)) <= rear * 0.5
+
+
+## Cap d'une victime qui regarde autour d'elle : balayage lent de ±sweep/2 autour de son cap de base (sinusoïde de période `period` s).
+static func victim_heading(base: float, sweep: float, period: float, t: float, phase := 0.0) -> float:
+	return wrapf(base + sweep * 0.5 * sin(TAU * t / maxf(period, 0.1) + phase), -PI, PI)
+
+
+## Saut de la victime du tir de slip (m), `age` s après le tirage : un grand bond (≈ 1 m), puis des rebonds de plus en plus petits, puis un frémissement.
+## Hauteur toujours bornée (jamais plus de 1,2 m) : elle saute haut, elle ne s'envole pas.
+static func victim_hop(age: float) -> float:
+	if age < 0.0:
+		return 0.0
+	var h := absf(sin(age * 5.0)) * 1.55 * exp(-age * 1.2) + 0.04 * absf(sin(age * 14.0))
+	return minf(h, 1.2)
 
 
 ## Position le long d'un chemin bouclé (aller-retour) à la distance s.
@@ -298,7 +324,9 @@ func _enter_stage(i: int) -> void:
 			var items: Array = st.get("items", [])
 			for it in items:
 				var xz := _xz(place_pos(it.at))
-				_add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", ""))})
+				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", ""))})
+				if st.kind == "stealth" and st.has("victims") and str(ne.k) == "npc":
+					_victim_radar(ne, it, st.victims)
 			data.need = int(st.get("need", items.size()))
 			if st.has("deliver"):
 				var dp := place_pos(st.deliver.at)
@@ -406,6 +434,41 @@ func _make_guards(st: Dictionary) -> void:
 		_rt[int(e.id)] = {"path": path, "s": float(g.get("phase", 0.0)), "speed": float(g.get("speed", 1.6)), "pause": 0.0}
 
 
+## Tir de slip : chaque victime (`k = npc`) d'une étape `stealth` qui porte `victims` reçoit un cône de vision (son « radar ») et regarde autour d'elle.
+## `victims` = {"range", "cone" (degrés), "sweep" (degrés), "period" (s), "rate" (alerte/s), "rear" (degrés du secteur arrière où l'on peut la saisir)} ;
+## chaque victime peut surcharger ces valeurs et porter son cap de base `face` (degrés, 0 = +Z).
+func _victim_radar(e: Dictionary, it: Dictionary, v: Dictionary) -> void:
+	var n := int(_rt.size())
+	var base := deg_to_rad(float(it.get("face", fmod(float(e.id) * 137.5, 360.0))))
+	e["f"] = base
+	e["range"] = float(it.get("range", v.get("range", 6.0)))
+	e["cone"] = deg_to_rad(float(it.get("cone", v.get("cone", 80.0))))
+	_rt[int(e.id)] = {"base": base, "sweep": deg_to_rad(float(it.get("sweep", v.get("sweep", 90.0)))),
+		"period": float(it.get("period", v.get("period", 8.0))), "phase": float(n) * 1.7}
+
+
+## Les victimes balaient du regard ; si l'une voit un joueur, l'alerte monte (moins vite qu'avec un témoin). Renvoie vrai si quelqu'un est vu.
+func _tick_victims(st: Dictionary, delta: float) -> bool:
+	var v: Dictionary = st.get("victims", {})
+	if v.is_empty():
+		return false
+	var seen := false
+	var rate := float(v.get("rate", 40.0))
+	for e in data.ents:
+		if str(e.k) != "npc" or not e.has("cone"):
+			continue
+		var rt: Dictionary = _rt.get(int(e.id), {})
+		if str(e.st) != "on" or rt.is_empty():
+			continue
+		e.f = victim_heading(float(rt.base), float(rt.sweep), float(rt.period), float(data.used), float(rt.phase))
+		for pl in _players():
+			var pp := Vector2(pl.global_position.x, pl.global_position.z)
+			if sees(_ent_xz(e), float(e.f), pp, float(e.range), float(e.cone), 0.0) and not _walls.crosses(_ent_xz(e), pp):
+				data.alert = minf(float(data.alert) + rate * delta, 100.0)
+				seen = true
+	return seen
+
+
 # --- Boucle serveur ---------------------------------------------------------------------------------------------------------------------------
 
 func _server_tick(delta: float) -> void:
@@ -503,7 +566,7 @@ func _tick_collect(st: Dictionary) -> void:
 
 func _tick_guards(st: Dictionary, delta: float) -> void:
 	_ensure_nav()
-	var seen_any := false
+	var seen_any := _tick_victims(st, delta)
 	var rate := float(st.get("alert_rate", 55.0))
 	for e in data.ents:
 		if str(e.k) != "guard":
@@ -996,8 +1059,20 @@ func _hurt_victim(e: Dictionary, n: Node3D) -> void:
 	var model = n.get_meta("model", null)
 	if model != null:
 		(model as CharacterModel).pose_override = {"speed": 0.0, "mood": "clench", "tremble": 1.0}
-	n.position.y += absf(sin(age * 7.5)) * 0.45 * exp(-age * 1.1) + 0.04 * absf(sin(age * 14.0))          # bonds qui s'éteignent, puis frémissement
+	# Bonds qui s'éteignent, puis frémissement : portés par le modèle (décalage absolu) et non par le nœud, que `_refresh_ents` rapproche en douceur
+	# de sa cible ; ajoutés au nœud à chaque image, ils s'accumulaient et la victime montait à plusieurs mètres.
+	if model != null:
+		(model as Node3D).position.y = victim_hop(age)
 	var id := int(e.id)
+	var puller := _players_root.get_node_or_null(str(int(e.get("by", 0)))) as Node3D if _players_root != null else null
+	if not _wedgie_started.has(id):
+		_wedgie_started[id] = true
+		if age < 0.6:              # (un pair qui arrive en cours de route ne rejoue pas le tirage)
+			if model != null:
+				(model as CharacterModel).play_wedgie()
+			if puller != null and puller.get("model") != null:
+				(puller.model as CharacterModel).play_pull()
+	_update_elastic(id, model, puller)
 	var cycle := int(age / 3.1)
 	if cycle != int(_groan_cycle.get(id, -1)):
 		_groan_cycle[id] = cycle
@@ -1006,6 +1081,31 @@ func _hurt_victim(e: Dictionary, n: Node3D) -> void:
 			Sfx.play_at("groan", n.global_position + Vector3(0, 1.7, 0), 0.0, randf_range(0.9, 1.12))
 		if cycle == 0 and int(e.get("by", 0)) == local_peer() and DisplayServer.get_name() != "headless":
 			_closeup(n)
+
+
+## L'élastique du slip, du haut du slip (dans le dos de la victime) à la main du farceur : une bande blanche liserée qui s'affine en s'étirant.
+## Visible chez tous les pairs tant que le farceur tire ; il claque (disparaît) quand il lâche.
+func _update_elastic(id: int, victim_model, puller: Node3D) -> void:
+	var band := _elastics.get(id) as Node3D
+	var pm: CharacterModel = puller.model if puller != null and puller.get("model") != null else null
+	var k := pm.pull_amount() if pm != null else 0.0
+	if victim_model == null or pm == null or k <= 0.05 or not (victim_model as CharacterModel).is_wedgie_playing():
+		if band != null:
+			band.queue_free()
+			_elastics.erase(id)
+		return
+	var a: Vector3 = (victim_model as CharacterModel).waistband_back_global()
+	var b: Vector3 = pm.hand_global()
+	if a.distance_to(b) > 3.2:
+		if band != null:
+			band.visible = false
+		return
+	if band == null:
+		band = ElasticFx.make()
+		get_parent().add_child(band)
+		_elastics[id] = band
+	band.visible = true
+	ElasticFx.span(band, a, b)
 
 
 ## Personne photographiée (m18) : immobile, un petit saut de joie et un éclair de flash. Personne interrogée (m20) : elle répond en gesticulant quelques secondes.
@@ -1173,15 +1273,27 @@ func _local_player_node() -> Node3D:
 	return _players_root.get_node_or_null(str(local_peer())) as Node3D
 
 
-## Gros plan du tirage : la caméra se pose près de la victime et s'approche (1,6 s), au ralenti en solo, puis rend la main au joueur.
+## Gros plan du tirage : caméra de profil sur le couple victime / farceur (on voit l'élastique partir du slip jusqu'à la main levée), qui s'approche
+## (1,6 s), au ralenti en solo, puis rend la main au joueur. Le farceur se tourne vers le dos de sa victime.
 func _closeup(victim: Node3D) -> void:
 	var prev := get_viewport().get_camera_3d()
+	var me := _local_player_node()
+	var mid := victim.global_position
+	var axis := Vector3(0, 0, 1)
+	if me != null:
+		var d := victim.global_position - me.global_position
+		d.y = 0.0
+		if d.length() > 0.1:
+			axis = d.normalized()
+			if me.get("facing") != null:
+				me.set("facing", atan2(-axis.x, -axis.z))          # (convention du joueur : l'avant est -Z tourné de `facing`)
+		mid = (victim.global_position + me.global_position) * 0.5
+	var look := mid + Vector3(0, 1.45, 0)
+	var view: Vector3 = closeup_view(axis, look, _closeup_ray)          # décalage caméra → point visé, de profil autant que possible
 	var cam := Camera3D.new()
-	cam.fov = 48.0
+	cam.fov = 50.0
 	get_parent().add_child(cam)
-	var side := Vector3(1.0, 0.0, 0.7).normalized()
-	var look := victim.global_position + Vector3(0, 1.25, 0)
-	cam.global_position = victim.global_position + side * 3.6 + Vector3(0, 1.55, 0)
+	cam.global_position = look + view * 1.45
 	cam.look_at(look)
 	cam.make_current()
 	var solo := Net.mode == Net.Mode.SOLO
@@ -1189,15 +1301,39 @@ func _closeup(victim: Node3D) -> void:
 		Engine.time_scale = 0.4
 	var tw := cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.set_parallel(true)
-	tw.tween_property(cam, "global_position", victim.global_position + side * 2.1 + Vector3(0, 1.4, 0), 1.6)
-	tw.tween_property(cam, "fov", 38.0, 1.6)
+	tw.tween_property(cam, "global_position", look + view, 1.6)
+	tw.tween_property(cam, "fov", 42.0, 1.6)
 	Sfx.say_onoma("OUILLE !", victim.global_position + Vector3(0, 2.3, 0), "loud")
-	await get_tree().create_timer(2.3, true, false, true).timeout
+	await get_tree().create_timer(2.6 * Engine.time_scale, true).timeout          # 2,6 s à l'écran, ralenti compris (temps de jeu : reproductible avec --fixed-fps)
 	if solo:
 		Engine.time_scale = 1.0
 	if is_instance_valid(prev):
 		prev.make_current()
 	cam.queue_free()
+
+
+## Position de la caméra du gros plan, relative au point visé (vecteur d'environ 2,8 m) : de profil par rapport à l'axe farceur → victime, pour voir
+## l'élastique tendu entre le dos de la victime et la main levée. À droite de préférence, sinon à gauche, sinon plus haut (plongée), sinon de trois quarts.
+## `blocked(from, to)` renvoie vrai si un obstacle (mur, talus) coupe le segment.
+static func closeup_view(axis: Vector3, look: Vector3, blocked: Callable) -> Vector3:
+	var right := Vector3(-axis.z, 0.0, axis.x).normalized()
+	var cands: Array[Vector3] = []
+	for h in [0.2, 1.3]:
+		for sd in [right, -right]:
+			cands.append((sd as Vector3) * 2.7 + Vector3(0, h, 0))
+	for sd in [right, -right]:
+		cands.append(((sd as Vector3) - axis * 0.6).normalized() * 2.7 + Vector3(0, 0.9, 0))
+	for c in cands:
+		if not bool(blocked.call(look, look + c * 1.45)):
+			return c
+	return cands[0]
+
+
+func _closeup_ray(from: Vector3, to: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	return not get_viewport().find_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## Décollage : tous les joueurs humains passent en vol, cap vers `heading_to`, les compagnons IA sont remplacés par la formation.
@@ -1616,6 +1752,14 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 	var it2 := _item_near(pos)
 	if it2 >= 0:
 		var e := _ent(it2)
+		if str(e.k) == "npc" and e.has("cone") and st.has("victims"):
+			var rear := deg_to_rad(float((st.victims as Dictionary).get("rear", 140.0)))
+			if not from_behind(_ent_xz(e), float(e.f), Vector2(pos.x, pos.z), rear):
+				# De face ou de côté : la victime voit venir le farceur, recule d'un air méfiant et tout le monde regarde.
+				data.alert = minf(float(data.alert) + float((st.victims as Dictionary).get("front_alert", 35.0)), 100.0)
+				_log(str((st.victims as Dictionary).get("front_text", "{nom} vous voit venir : passez par derrière !")).replace("{nom}", str(e.lab)))
+				_mark()
+				return
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
 		bark("%s_item" % dialogue_prefix(), 6.0)
@@ -1922,6 +2066,13 @@ func _refresh_visuals(delta: float) -> void:
 			var tail := n.get_node_or_null("QueueLevee") as Node3D
 			if tail != null:
 				tail.visible = float(data.used) - float(data.get("tail_t", -99.0)) < 0.9
+		if e.has("cone") and str(e.k) == "npc":
+			var radar := n.get_node_or_null("Radar") as Node3D
+			if radar == null:
+				radar = _cone_mesh(float(e.range), float(e.cone), Color(1.0, 0.78, 0.1, 0.3))          # le « radar » d'une victime : ambre (les témoins sont en rouge)
+				radar.name = "Radar"
+				n.add_child(radar)
+			radar.visible = str(e.st) == "on"
 		if str(e.st) == "hurt":
 			_hurt_victim(e, n)
 		elif str(e.st) == "posed":
@@ -2468,7 +2619,7 @@ func _add_label(parent: Node3D, text: String, h: float, col: Color) -> void:
 
 
 ## Cône de vision d'un garde : triangle rouge translucide à plat, devant lui.
-func _cone_mesh(range_m: float, cone: float) -> MeshInstance3D:
+func _cone_mesh(range_m: float, cone: float, col := Color(0.9, 0.15, 0.1, 0.22)) -> MeshInstance3D:
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	var verts := PackedVector3Array([Vector3.ZERO])
@@ -2486,10 +2637,12 @@ func _cone_mesh(range_m: float, cone: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.9, 0.15, 0.1, 0.22)
+	mat.albedo_color = col
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.no_depth_test = true                  # toujours lisible, même sur un sol en pente (sinon le relief le mange)
+	mat.render_priority = -1
 	mi.material_override = mat
 	mi.position.y = 0.12
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

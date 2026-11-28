@@ -43,7 +43,7 @@ var _fart_t := -1.0
 var _fart_strength := 0.0
 const FART_DUR := 0.9
 const WEDGIE_DUR := 1.7
-const PULL_DUR := 0.7
+const PULL_DUR := 1.3
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _leg_l: Node3D
@@ -544,6 +544,41 @@ func play_pull() -> void:
 	_pull_t = 0.0
 
 
+func is_pull_playing() -> bool:
+	return _pull_t >= 0.0
+
+
+## Courbe 0 → 1 → 0 du farceur : il attrape l'élastique et tire le bras vers le haut (0–0,45 s), tient (jusqu'à 1 s), lâche (1–1,3 s).
+## Même tempo que `wedgie_curve` : la victime est au plus haut pendant que le bras l'est.
+static func pull_curve(t: float) -> float:
+	var u := 0.0
+	if t < 0.0 or t >= PULL_DUR:
+		return 0.0
+	if t < 0.45:
+		u = t / 0.45
+	elif t < 1.0:
+		u = 1.0
+	else:
+		u = 1.0 - (t - 1.0) / (PULL_DUR - 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+## Avancement du tirage (0 au repos, 1 bras tendu en haut) : la mission s'en sert pour tendre l'élastique.
+func pull_amount() -> float:
+	return pull_curve(_pull_t)
+
+
+## Main droite, en coordonnées du monde (bout de l'avant-bras) : c'est elle qui tient l'élastique.
+func hand_global() -> Vector3:
+	return _elbow_r.to_global(Vector3(0, -FOREARM - 0.04, 0))
+
+
+## Haut du slip, dans le dos (le visage regarde -Z, le dos est donc côté +Z) : l'élastique part de là.
+func waistband_back_global() -> Vector3:
+	var top := _briefs.position.y + 0.06 * _briefs.scale.y
+	return _hips.to_global(Vector3(0, top, 0.21 * _briefs.scale.z))
+
+
 ## Un pet sur le terrain (mission 17) : sursaut, bassin en arrière, genoux pliés ; le nuage part derrière le joueur à 0,15 s. `strength` de 0 (petit) à 1 (énorme).
 func play_fart(strength := 0.5) -> void:
 	_fart_t = 0.0
@@ -598,11 +633,14 @@ func _apply_wedgie(delta: float) -> void:
 		if _pull_t >= PULL_DUR:
 			_pull_t = -1.0
 		else:
-			var k := sin(_pull_t / PULL_DUR * PI)          # l'auteur lance le bras vers le haut, le buste en avant
-			_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -2.9, k)
-			_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.25, k)
-			_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.4, k)
-			_torso.rotation.x += 0.2 * k
+			var k := pull_curve(_pull_t)          # l'auteur tire l'élastique vers le haut, le buste penché en arrière pour mettre du poids
+			_arm_r.rotation.x = lerpf(_arm_r.rotation.x, 3.0, k)          # (+ = vers l'avant) : bras tendu à la verticale, l'élastique tiré bien haut
+			_arm_r.rotation.z = lerpf(_arm_r.rotation.z, 0.1, k)
+			_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 0.05, k)
+			_arm_l.rotation.x = lerpf(_arm_l.rotation.x, 1.3, k)          # l'autre main pousse le dos de la victime
+			_elbow_l.rotation.x = lerpf(_elbow_l.rotation.x, 0.3, k)
+			_torso.rotation.x -= 0.18 * k
+			_hips.position.y -= 0.05 * k
 	if _wedgie_t < 0.0:
 		return
 	_wedgie_t += delta
