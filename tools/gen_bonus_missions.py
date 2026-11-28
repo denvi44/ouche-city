@@ -627,12 +627,15 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
            "oups": [("Kévin", "Oups.")], "repel": [("Marguerite", "Meuh !"), ("Dylan", "Ouille, mes narines !")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Dylan", "J'abandonne. Même les pièces sentent la vache.")], "failed": [("Dylan", "Mes pièces ! Et merci pour le parfum.")]})
 
+# Les Miss du calendrier (m18) : maillot une pièce rétro et pose de mannequin (CharacterModel.pose), accessoires (mission_generic._make_miss).
+MISS_LOOKS = {'Miss Janvier': ('phoque', {'motif': 'pois', 'perles': True}), 'Miss Février': ('hanche', {'bonnet': '#f6a5c0'}), 'Miss Mars': ('epaule', {'motif': 'rayures', 'perles': True}), 'Miss Avril': ('penchee', {'lunettes': True, 'bouee': '#f7d23e'}), 'Miss Mai': ('transat', {'lunettes': True, 'prop': 'transat'}), 'Miss Juin': ('assise', {'capeline': '#f5e6c4', 'perles': True}), 'Miss Juillet': ('saut', {'motif': 'pois', 'bonnet': '#7fd6f5'}), 'Miss Août': ('allongee', {'motif': 'fleurs', 'prop': 'poule'}), 'Miss Septembre': ('hanche', {'motif': 'rayures', 'lunettes': True}), 'Miss Octobre': ('profil', {'motif': 'fleurs', 'perles': True}), 'Miss Novembre': ('assise', {'motif': 'rayures', 'prop': 'thermos'}), 'Miss Décembre': ('epaule', {'motif': 'pois', 'bonnet': 'noel'})}
+
 add(key="m18", slug="miss_patelin_2027", title="Miss Patelin 2027", sub="douze mois, douze mémés", hero="gege",
     summary="Pour financer le toit de l'église, le comité des fêtes sort son calendrier de charité : douze dames du village, une par mois, dans des poses de plage rétro. Le joueur est le photographe : il retrouve les douze Miss et prend la photo du mois. Elles mènent la danse, et l'équipe est dépassée.",
     roles=["photographe", "assistant"], spawn=at("comite_fetes", 12, 8), max_mistakes=6, medals={"gold": {"mistakes": 1, "time": 0.75}, "silver": {"mistakes": 3}, "bronze": {"win": True}},
     stages=[
         collect("calendrier", "Retrouvez les douze Miss du village et prenez la photo du mois", [
-            {"at": at(p, dx, dz), "label": l, "k": "npc", "shape": "mamie", "col": c, "act": a} for (p, dx, dz, l, c, a) in [
+            {"at": at(p, dx, dz), "label": l, "k": "npc", "shape": "mamie", "col": c, "act": a, "pose": MISS_LOOKS[l][0], "look": MISS_LOOKS[l][1]} for (p, dx, dz, l, c, a) in [
                 ("comite_fetes", -6, -8, "Miss Janvier", "#c0392b", "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"),
                 ("mairie", 10, 10, "Miss Février", "#d35400", "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"),
                 ("eglise", -10, 8, "Miss Mars", "#16a085", "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"),

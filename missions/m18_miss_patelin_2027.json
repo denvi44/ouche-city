@@ -81,7 +81,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#c0392b",
-            "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »"
+            "act": "Miss Janvier : « Pose du phoque sur la serviette. Flash ! »",
+            "pose": "phoque",
+            "look": {
+              "motif": "pois",
+              "perles": true
+            }
           },
           {
             "at": {
@@ -95,7 +100,11 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#d35400",
-            "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
+            "act": "Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »",
+            "pose": "hanche",
+            "look": {
+              "bonnet": "#f6a5c0"
+            }
           },
           {
             "at": {
@@ -109,7 +118,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#16a085",
-            "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »"
+            "act": "Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »",
+            "pose": "epaule",
+            "look": {
+              "motif": "rayures",
+              "perles": true
+            }
           },
           {
             "at": {
@@ -123,7 +137,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#8e44ad",
-            "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »"
+            "act": "Miss Avril pose devant les surgelés : « Ça fait vacances. »",
+            "pose": "penchee",
+            "look": {
+              "lunettes": true,
+              "bouee": "#f7d23e"
+            }
           },
           {
             "at": {
@@ -137,7 +156,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#2980b9",
-            "act": "Miss Mai a apporté son propre transat. Flash !"
+            "act": "Miss Mai a apporté son propre transat. Flash !",
+            "pose": "transat",
+            "look": {
+              "lunettes": true,
+              "prop": "transat"
+            }
           },
           {
             "at": {
@@ -151,7 +175,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#27ae60",
-            "act": "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait."
+            "act": "Miss Juin : « Faites-moi un petit air de dignité. » C'est fait.",
+            "pose": "assise",
+            "look": {
+              "capeline": "#f5e6c4",
+              "perles": true
+            }
           },
           {
             "at": {
@@ -165,7 +194,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#f39c12",
-            "act": "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
+            "act": "Miss Juillet saute sur la serviette. Photo floue, mais joyeuse.",
+            "pose": "saut",
+            "look": {
+              "motif": "pois",
+              "bonnet": "#7fd6f5"
+            }
           },
           {
             "at": {
@@ -179,7 +213,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#e84393",
-            "act": "Miss Août pose avec une poule. La poule a l'air consentante."
+            "act": "Miss Août pose avec une poule. La poule a l'air consentante.",
+            "pose": "allongee",
+            "look": {
+              "motif": "fleurs",
+              "prop": "poule"
+            }
           },
           {
             "at": {
@@ -193,7 +232,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#00b894",
-            "act": "Miss Septembre pose à côté des WC : « Pas de commentaire. »"
+            "act": "Miss Septembre pose à côté des WC : « Pas de commentaire. »",
+            "pose": "hanche",
+            "look": {
+              "motif": "rayures",
+              "lunettes": true
+            }
           },
           {
             "at": {
@@ -207,7 +251,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#e17055",
-            "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux."
+            "act": "Miss Octobre : « Quel est mon bon profil ? » Les deux.",
+            "pose": "profil",
+            "look": {
+              "motif": "fleurs",
+              "perles": true
+            }
           },
           {
             "at": {
@@ -221,7 +270,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#0984e3",
-            "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »"
+            "act": "Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »",
+            "pose": "assise",
+            "look": {
+              "motif": "rayures",
+              "prop": "thermos"
+            }
           },
           {
             "at": {
@@ -235,7 +289,12 @@
             "k": "npc",
             "shape": "mamie",
             "col": "#6c5ce7",
-            "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !"
+            "act": "Miss Décembre en bonnet de Noël et maillot à pois. Flash !",
+            "pose": "epaule",
+            "look": {
+              "motif": "pois",
+              "bonnet": "noel"
+            }
           }
         ],
         "time": 600,

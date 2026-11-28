@@ -298,7 +298,7 @@ func _enter_stage(i: int) -> void:
 			var items: Array = st.get("items", [])
 			for it in items:
 				var xz := _xz(place_pos(it.at))
-				_add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", ""))})
+				_add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0)))})
 			data.need = int(st.get("need", items.size()))
 			if st.has("deliver"):
 				var dp := place_pos(st.deliver.at)
@@ -2106,6 +2106,8 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				mk.rotation.y = PI
 				root.add_child(mk)
 				return root
+			if str(e.get("shp", "")) == "mamie" and str(e.get("pose", "")) != "":
+				return _make_miss(e, col, root)
 			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
 				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
@@ -2114,6 +2116,73 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			root.add_child(m)
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
+	return root
+
+
+## Une Miss du calendrier (m18) : mamie en maillot une pièce rétro, figée dans sa pose de mannequin sur une serviette de plage rayée.
+## `look` (fiche de mission) : motif, bonnet, capeline, lunettes, perles, bouée, et l'accessoire posé à côté (`prop` : "transat", "poule", "thermos", "parasol").
+func _make_miss(e: Dictionary, col: Color, root: Node3D) -> Node3D:
+	var look: Dictionary = e.get("look", {}) if e.get("look", {}) is Dictionary else {}
+	var style := {"headgear": "none", "hair": Color(0.88, 0.88, 0.92), "hair_style": "bun", "glasses": not bool(look.get("lunettes", false)),
+		"swimsuit": col, "swim_pattern": str(look.get("motif", "")), "footwear": "tongs", "shoes": col.lightened(0.35),
+		"pearls": bool(look.get("perles", false)), "sunglasses": bool(look.get("lunettes", false)), "skin": Color(0.97, 0.82, 0.7)}
+	var bonnet := str(look.get("bonnet", ""))
+	if bonnet == "noel":
+		style["swim_cap"] = "noel"
+	elif bonnet != "":
+		style["swim_cap"] = Color.html(bonnet)
+	if str(look.get("capeline", "")) != "":
+		style["capeline"] = Color.html(str(look.capeline))
+	if str(look.get("bouee", "")) != "":
+		style["ring"] = Color.html(str(look.bouee))
+	var pose := str(e.get("pose", ""))
+	# Serviette de plage sous la Miss (rayures blanches), un peu plus longue quand elle est allongée.
+	var k := PropKit.new()
+	var lying := pose in ["allongee", "phoque"]
+	var tw := Vector3(2.0 if pose == "allongee" else 1.1, 0.03, 1.2 if pose == "allongee" else (2.1 if lying else 1.3))
+	var tcol := col.lightened(0.45)
+	k.add_box(tw, Vector3(0, 0.015, 0), tcol)
+	for i in 3:
+		var t := (float(i) - 1.0) * 0.3
+		if pose == "allongee":
+			k.add_box(Vector3(0.14, 0.034, tw.z), Vector3(t * tw.x, 0.016, 0), Color(0.98, 0.97, 0.93))
+		else:
+			k.add_box(Vector3(tw.x, 0.034, 0.14), Vector3(0, 0.016, t * tw.z), Color(0.98, 0.97, 0.93))
+	match str(look.get("prop", "")):
+		"transat":
+			# Transat en bois et toile rayée, construit à part puis retourné : son dossier est dans le dos de la Miss (-Z de ce nœud).
+			var kt := PropKit.new()
+			var wood := Color(0.62, 0.45, 0.28)
+			for sx in [-1.0, 1.0]:
+				kt.add_box(Vector3(0.06, 0.06, 1.5), Vector3(sx * 0.33, 0.28, 0.1), wood, Vector3(-0.12, 0, 0))
+				kt.add_box(Vector3(0.06, 1.1, 0.06), Vector3(sx * 0.33, 0.75, 0.62), wood, Vector3(-0.85, 0, 0))
+				kt.add_box(Vector3(0.06, 0.4, 0.06), Vector3(sx * 0.33, 0.2, -0.55), wood)
+			kt.add_box(Vector3(0.62, 0.03, 0.7), Vector3(0, 0.33, -0.15), Color(0.95, 0.5, 0.2), Vector3(-0.1, 0, 0))
+			kt.add_box(Vector3(0.62, 0.9, 0.03), Vector3(0, 0.72, 0.6), Color(0.95, 0.5, 0.2), Vector3(-0.85, 0, 0))
+			for i in 3:
+				kt.add_box(Vector3(0.1, 0.92, 0.035), Vector3(-0.2 + 0.2 * float(i), 0.72, 0.6), Color(0.98, 0.97, 0.93), Vector3(-0.85, 0, 0))
+			var tn := kt.build()
+			tn.rotation.y = PI
+			root.add_child(tn)
+		"thermos":
+			k.add_cyl(0.07, 0.07, 0.34, Vector3(0.75, 0.17, -0.3), Color(0.2, 0.45, 0.75))
+			k.add_cyl(0.075, 0.075, 0.08, Vector3(0.75, 0.38, -0.3), Color(0.85, 0.85, 0.88))
+			k.add_cyl(0.06, 0.05, 0.08, Vector3(0.55, 0.04, -0.45), Color(0.85, 0.85, 0.88))
+		"parasol":
+			k.add_cyl(0.025, 0.025, 2.3, Vector3(-0.8, 1.15, 0.6), Color(0.9, 0.9, 0.88))
+			k.add_cyl(0.05, 1.15, 0.35, Vector3(-0.8, 2.3, 0.6), Color(0.95, 0.35, 0.35), Vector3(0, 0, 0), 10)
+	root.add_child(k.build())
+	if str(look.get("prop", "")) == "poule":
+		var hen := PropKit.hen(Color(0.96, 0.94, 0.88)).build()
+		hen.position = Vector3(-0.15, 0.03, 0.6)
+		hen.rotation.y = 0.6
+		root.add_child(hen)
+	var m := CharacterModel.make(col, col, col.darkened(0.3), style)
+	m.pose = pose
+	m.pose_override = {"speed": 0.0}
+	root.set_meta("model", m)
+	m.rotation.y = PI          # le visage regarde -Z : le nœud tourne de `f`, +Z (vers l'objectif) devant
+	root.add_child(m)
 	return root
 
 
