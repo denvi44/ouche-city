@@ -2183,12 +2183,13 @@ func _miss_decor(kind: String, col: Color) -> Node3D:
 			# Transat en bois et toile rayée, retourné : son dossier est dans le dos de la Miss.
 			for sx in [-1.0, 1.0]:
 				k.add_box(Vector3(0.06, 0.06, 1.5), Vector3(sx * 0.33, 0.28, 0.1), wood, Vector3(-0.12, 0, 0))
-				k.add_box(Vector3(0.06, 1.1, 0.06), Vector3(sx * 0.33, 0.75, 0.62), wood, Vector3(-0.85, 0, 0))
+				k.add_box(Vector3(0.06, 1.1, 0.06), Vector3(sx * 0.33, 0.7, 0.62), wood, Vector3(0.85, 0, 0))      # montants du dossier : le haut part vers l'arrière
 				k.add_box(Vector3(0.06, 0.4, 0.06), Vector3(sx * 0.33, 0.2, -0.55), wood)
 			k.add_box(Vector3(0.62, 0.03, 0.7), Vector3(0, 0.33, -0.15), Color(0.95, 0.5, 0.2), Vector3(-0.1, 0, 0))
-			k.add_box(Vector3(0.62, 0.9, 0.03), Vector3(0, 0.72, 0.6), Color(0.95, 0.5, 0.2), Vector3(-0.85, 0, 0))
+			# Toile du dossier, inclinée vers l'arrière (bas contre l'assise, haut derrière la tête) : la Miss s'y adosse au lieu d'avoir la tête dedans.
+			k.add_box(Vector3(0.62, 0.9, 0.03), Vector3(0, 0.68, 0.64), Color(0.95, 0.5, 0.2), Vector3(0.85, 0, 0))
 			for i in 3:
-				k.add_box(Vector3(0.1, 0.92, 0.035), Vector3(-0.2 + 0.2 * float(i), 0.72, 0.6), white, Vector3(-0.85, 0, 0))
+				k.add_box(Vector3(0.1, 0.92, 0.035), Vector3(-0.2 + 0.2 * float(i), 0.68, 0.645), white, Vector3(0.85, 0, 0))
 			var tn := k.build()
 			tn.rotation.y = PI
 			return tn
@@ -2197,12 +2198,14 @@ func _miss_decor(kind: String, col: Color) -> Node3D:
 			k.add_cyl(0.075, 0.075, 0.08, Vector3(0.75, 0.38, -0.3), Color(0.85, 0.85, 0.88))
 			k.add_cyl(0.06, 0.05, 0.08, Vector3(0.55, 0.04, -0.45), Color(0.85, 0.85, 0.88))
 		"parasol":
-			# Parasol de plage à quartiers, un peu penché, planté derrière elle.
-			k.add_cyl(0.03, 0.03, 2.4, Vector3(-1.1, 1.2, -0.7), Color(0.9, 0.9, 0.88), Vector3(0, 0, 0.12))
-			for i in 8:
-				var a := TAU * float(i) / 8.0
-				k.add_box(Vector3(0.95, 0.05, 0.5), Vector3(-1.25 + cos(a) * 0.5, 2.38, -0.7 + sin(a) * 0.5), col.lightened(0.3) if i % 2 == 0 else white, Vector3(0, -a, 0.3))
-			k.add_sphere(0.07, Vector3(-1.25, 2.5, -0.7), col, Vector3.ONE, 6)
+			# Parasol de plage planté derrière elle : mât un peu penché, toile en cône ouvert vers le bas (pointe en haut), bordure festonnée bicolore.
+			var top := Vector3(-1.25, 2.45, -0.7)
+			k.add_cyl(0.03, 0.03, 2.45, Vector3(-1.1, 1.22, -0.7), Color(0.9, 0.9, 0.88), Vector3(0, 0, 0.12))
+			k.add_cyl(0.06, 1.25, 0.42, top + Vector3(0, -0.12, 0), col.lightened(0.3), Vector3.ZERO, 8)
+			for i in 16:         # festons
+				var a := TAU * float(i) / 16.0
+				k.add_sphere(0.09, top + Vector3(cos(a) * 1.22, -0.34, sin(a) * 1.22), col.lightened(0.3) if i % 2 == 0 else white, Vector3(1, 0.6, 1), 5)
+			k.add_sphere(0.07, top + Vector3(0, 0.12, 0), col, Vector3.ONE, 6)
 		"projecteur":
 			# Matériel de studio : trépied, parapluie réflecteur argenté tourné vers la Miss, et un flash.
 			var px := 2.1
