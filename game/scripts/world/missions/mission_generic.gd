@@ -732,7 +732,7 @@ func _tick_flock(delta: float) -> void:
 			ty = float(data.fly_y) + 0.35 * sin(float(data.used) * 1.7 + float(i))
 		else:
 			target = lp - fwd * (2.6 + 1.3 * floorf(float(i) / 3.0)) + right * (float(i % 3) - 1.0) * 1.7
-			ty = ground_y(Vector3(target.x, 0.0, target.y))
+			ty = NAN                     # au sol : la hauteur du relief là où l'oie se trouve (voir plus bas), pas celle du point visé
 		var d := target - p
 		var step_len := minf(d.length(), (15.0 if flying else 3.8) * delta)
 		var np := p
@@ -740,6 +740,8 @@ func _tick_flock(delta: float) -> void:
 			np = p + d.normalized() * step_len if flying else _walls.step(p, d, step_len)
 		g.x = np.x
 		g.z = np.y
+		if is_nan(ty):                   # (avant : la hauteur du point visé ; une oie bloquée en contrebas du chef flottait jusqu'à 2 m au-dessus de l'herbe)
+			ty = ground_y(Vector3(np.x, 0.0, np.y))
 		g.y = move_toward(float(g.y), ty, (7.0 if flying else 9.0) * delta)
 		if flying:
 			g.f = atan2(fwd.x, fwd.y)
@@ -2122,7 +2124,77 @@ func _make_decor(d: Dictionary) -> Node3D:
 			return _make_fabrique(d)
 		"pnj":
 			return _make_pnj(d)
+		"plage":
+			return _make_plage(d)
 	return null
+
+
+## Plage autour de la mare (Frouch Beach) : une couronne de sable plaquée sur le relief (du bord de l'eau à `r` m, bord irrégulier) et quelques parasols,
+## sans collision (rien sur quoi se percher), et l'eau de la mare au milieu.
+func _make_plage(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Plage"
+	var c := place_pos(d.at, false)
+	var r_in := float(d.get("r_in", 7.2))
+	var r_out := float(d.get("r", 24.0))
+	var rings := 16
+	var segs := 72
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts := []
+	for ri in rings + 1:
+		var row := []
+		for si in segs:
+			var a := TAU * float(si) / float(segs)
+			var edge := r_out * (1.0 + 0.12 * sin(a * 3.0 + 0.7) + 0.06 * sin(a * 7.0 + 2.1))     # bord de plage irrégulier
+			var r := lerpf(r_in, edge, float(ri) / float(rings))
+			var x := cos(a) * r
+			var z := sin(a) * r
+			row.append(Vector3(x, ground_y(Vector3(c.x + x, 0.0, c.z + z)) - c.y + 0.12, z))
+		pts.append(row)
+	for ri in rings:
+		for si in segs:
+			var sj := (si + 1) % segs
+			var p00: Vector3 = pts[ri][si]
+			var p01: Vector3 = pts[ri][sj]
+			var p10: Vector3 = pts[ri + 1][si]
+			var p11: Vector3 = pts[ri + 1][sj]
+			for v in [p00, p10, p11, p00, p11, p01]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var sand := MeshInstance3D.new()
+	sand.name = "Sable"
+	sand.mesh = st.commit()
+	sand.material_override = PropKit.material_for(Color(0.86, 0.71, 0.44))      # sable (le toon éclaircit : plus soutenu que le sable réel)
+	sand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(sand)
+	# L'eau : un disque juste au-dessus du point le plus haut du fond.
+	var r_w := r_in + 0.4
+	var top := -INF
+	for k in 25:
+		var a := TAU * float(k) / 24.0
+		var rr := 0.0 if k == 24 else r_w * (0.5 if k % 2 == 0 else 1.0)
+		top = maxf(top, ground_y(Vector3(c.x + cos(a) * rr, 0.0, c.z + sin(a) * rr)))
+	# Aplat bleu (toon) et non le shader d'eau : celui-ci blanchit tout en écume quand le fond est à quelques centimètres (pas de bassin creusé ici).
+	var wk := PropKit.new()
+	wk.add_cyl(r_w, r_w, 0.04, Vector3(0, top - c.y + 0.1, 0), Color(0.24, 0.5, 0.72), Vector3.ZERO, 36)
+	wk.add_cyl(r_w * 0.55, r_w * 0.55, 0.04, Vector3(0, top - c.y + 0.11, 0), Color(0.2, 0.42, 0.64), Vector3.ZERO, 28)
+	var water := wk.build(false)
+	water.name = "Eau"
+	root.add_child(water)
+	var cols := [Color(0.9, 0.25, 0.25), Color(0.2, 0.55, 0.85), Color(0.95, 0.8, 0.2), Color(0.3, 0.7, 0.45)]
+	var i := 0
+	for off in d.get("parasols", []):
+		var x := float(off[0])
+		var z := float(off[1])
+		var k := PropKit.new()
+		k.add_cyl(0.04, 0.04, 2.2, Vector3(0, 1.1, 0), Color(0.92, 0.92, 0.9))
+		k.add_cyl(0.05, 1.5, 0.45, Vector3(0, 2.2, 0), cols[i % cols.size()], Vector3.ZERO, 8)
+		var n := k.build()
+		n.position = Vector3(x, ground_y(Vector3(c.x + x, 0.0, c.z + z)) - c.y, z)
+		root.add_child(n)
+		i += 1
+	return root
 
 
 ## Un personnage immobile (Mémé Odette, invités) : modèle humain, étiquette, face à -Z local (le décor tourne de `yaw`).

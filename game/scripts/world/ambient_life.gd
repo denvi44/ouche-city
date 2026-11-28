@@ -15,6 +15,9 @@ const CAR_SPAWN_MIN := 70.0
 const CAR_SPAWN_MAX := 170.0
 const CAR_OUT := 230.0
 const TICK := 0.5
+const PATH_STEP := 1.0          # contrôle du trajet d'un passant : un point par mètre
+const RAMP := 0.6                # un passant accélère / ralentit en 0,6 s au départ et au bout de son tronçon
+const BODY_MARGIN := 0.45       # demi-largeur du corps (capsule 0,35 m) + jeu
 const KINDS_PED := ["residential", "tertiary", "secondary", "unclassified", "living_street", "primary"]
 const KINDS_CAR := ["residential", "tertiary", "secondary", "unclassified", "primary"]
 const CAR_COLORS := [Color(0.62, 0.2, 0.18), Color(0.25, 0.4, 0.62), Color(0.82, 0.78, 0.66), Color(0.3, 0.45, 0.35), Color(0.75, 0.75, 0.78), Color(0.9, 0.7, 0.2), Color(0.35, 0.33, 0.38)]
@@ -242,7 +245,7 @@ func _spawn_ped(f: Vector2) -> void:
 	var length := minf(_rng.randf_range(40.0, 95.0), float(r.len))
 	var s0 := clampf(float(pick[1]) - length * 0.5, 0.0, float(r.len) - length)
 	var ped := {"off": Vector2.ZERO, "flee": 0.0, "fdir": Vector2.ZERO, "road": r, "s0": s0, "len": length, "side": 1.0 if _rng.randf() < 0.5 else -1.0, "speed": _rng.randf_range(1.0, 1.5),
-		"phase": _rng.randf(), "t": 0.0, "node": null, "id": ped_serial}
+		"pause": _rng.randf_range(1.0, 2.0), "turn": 1.0 if _rng.randf() < 0.5 else -1.0, "phase": _rng.randf(), "t": 0.0, "node": null, "id": ped_serial}
 	ped_serial += 1
 	if _ped_pos(ped).distance_to(f) < PED_SPAWN_MIN:
 		return
@@ -270,20 +273,58 @@ func _spawn_ped(f: Vector2) -> void:
 func _path_free(p: Dictionary) -> bool:
 	var save := float(p.t)
 	var ok := true
-	var steps := int(float(p.len) / 3.0) + 1
+	# Un point par mètre, avec la demi-largeur du corps en marge : à 3 m d'écart, un angle de bâtiment passait entre deux points.
+	var steps := int(ceil(float(p.len) / PATH_STEP)) + 1
 	for i in steps + 1:
 		var s := float(p.s0) + float(p.len) * float(i) / float(steps)
 		var sm := sample(p.road.pts, s)
 		var q: Vector2 = (sm[0] as Vector2) + Vector2(-(sm[1] as Vector2).y, (sm[1] as Vector2).x) * float(p.side) * (float(p.road.width) * 0.5 + 0.6)
-		if _blocked(q):
+		if _blocked(q, BODY_MARGIN):
 			ok = false
 			break
 	p.t = save
 	return ok
 
 
+## Où en est le passant dans son va-et-vient : [u (0 → 1 le long du tronçon), sens de marche (+1 / -1), avancement du demi-tour (-1 s'il marche), vitesse (m/s)].
+## Aller à sa vitesse de marche (il accélère et ralentit sur RAMP s), arrêt de `pause` s au bout pendant lequel il se retourne, retour, arrêt, etc.
+## (avant : `triangle()` parcourait l'aller en une demi-période, soit deux fois la vitesse des jambes, et le demi-tour se faisait d'une image à l'autre).
+static func walk_state(p: Dictionary) -> Array:
+	var length := maxf(float(p.len), 1.0)
+	var v := maxf(float(p.speed), 0.1)
+	var one := length / v + RAMP           # durée d'un trajet, rampes comprises (vitesse de croisière `v`)
+	var pause := float(p.get("pause", 1.5))
+	var cycle := 2.0 * (one + pause)
+	var tc := fposmod(float(p.phase) * cycle + float(p.t), cycle)
+	if tc < one:
+		var r := _ramp(tc, one, v, length)
+		return [r.x, 1.0, -1.0, r.y]
+	if tc < one + pause:
+		return [1.0, 1.0, (tc - one) / pause, 0.0]
+	if tc < 2.0 * one + pause:
+		var r := _ramp(tc - one - pause, one, v, length)
+		return [1.0 - r.x, -1.0, -1.0, r.y]
+	return [0.0, -1.0, (tc - 2.0 * one - pause) / pause, 0.0]
+
+
+## Trajet de `length` m en `dur` s à vitesse `v`, avec accélération et freinage sur RAMP s : (fraction parcourue, vitesse instantanée).
+static func _ramp(t: float, dur: float, v: float, length: float) -> Vector2:
+	var d := 0.0
+	var spd := v
+	if t < RAMP:
+		d = 0.5 * v * t * t / RAMP
+		spd = v * t / RAMP
+	elif t > dur - RAMP:
+		var rest := dur - t
+		d = length - 0.5 * v * rest * rest / RAMP
+		spd = v * rest / RAMP
+	else:
+		d = 0.5 * v * RAMP + v * (t - RAMP)
+	return Vector2(clampf(d / length, 0.0, 1.0), spd)
+
+
 func _ped_pos(p: Dictionary) -> Vector2:
-	var u := triangle(float(p.phase) + float(p.t) * float(p.speed) / maxf(float(p.len), 1.0))
+	var u: float = walk_state(p)[0]
 	var sm := sample(p.road.pts, float(p.s0) + u * float(p.len))
 	var pos: Vector2 = sm[0]
 	var dir: Vector2 = sm[1]
@@ -291,16 +332,25 @@ func _ped_pos(p: Dictionary) -> Vector2:
 
 
 func _place_ped(p: Dictionary) -> void:
-	var u := triangle(float(p.phase) + float(p.t) * float(p.speed) / maxf(float(p.len), 1.0))
-	var u2 := triangle(float(p.phase) + float(p.t) * float(p.speed) / maxf(float(p.len), 1.0) + 0.002)
-	var sm := sample(p.road.pts, float(p.s0) + u * float(p.len))
-	var dir: Vector2 = sm[1] * (1.0 if u2 >= u else -1.0)
+	var st := walk_state(p)
+	var sm := sample(p.road.pts, float(p.s0) + float(st[0]) * float(p.len))
+	var dir: Vector2 = sm[1] * float(st[1])
 	var pos := _ped_pos(p) + (p.off as Vector2)
 	var node: Node3D = p.node
 	node.global_position = Vector3(pos.x, builder.height_at(pos.x, pos.y), pos.y)
+	var yaw := atan2(-dir.x, -dir.y)
+	if float(st[2]) >= 0.0:            # demi-tour sur place, adouci (il pivote d'un demi-tour pendant la pause, toujours du même côté)
+		yaw += PI * float(p.get("turn", 1.0)) * smoothstep(0.15, 0.85, float(st[2]))
 	if float(p.flee) > 0.0:
-		dir = p.fdir
-	node.rotation.y = atan2(-dir.x, -dir.y)
+		yaw = atan2(-(p.fdir as Vector2).x, -(p.fdir as Vector2).y)
+	node.rotation.y = yaw
+
+
+## Vitesse de marche affichée par les jambes : celle du déplacement (nulle pendant l'arrêt au bout du tronçon).
+static func gait_speed(p: Dictionary) -> float:
+	if float(p.flee) > 0.0:
+		return 4.6
+	return float(walk_state(p)[3])
 
 
 func _update_peds(delta: float) -> void:
@@ -328,7 +378,7 @@ func _update_peds(delta: float) -> void:
 				p.off = moved
 		else:
 			p.off = (p.off as Vector2).move_toward(Vector2.ZERO, 2.5 * delta)
-		(p.node as CharacterModel).pose_override = {"speed": 4.6 if float(p.flee) > 0.0 else float(p.speed)}
+		(p.node as CharacterModel).pose_override = {"speed": gait_speed(p)}
 		_place_ped(p)
 
 

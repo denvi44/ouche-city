@@ -29,21 +29,23 @@ const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
 const POST := 3.0
-# Parcours des clients pressés (repère local) ; (x, z).
+# Parcours des clients pressés (repère local) ; (x, z). Après la porte, on descend d'abord à z = 4,2 (LANE) : en biais de la porte vers le fond,
+# le corps frôlait la caisse de gauche (4,5 ; 5,8) et le client restait coincé dans le comptoir.
+const LANE := Vector2(2.0, 4.2)
 const ROUTES := [
-	[Vector2(0, 11), Vector2(0, 6.5), Vector2(10.5, 4.0), Vector2(10.5, -1.0), Vector2(10.5, -6.6), Vector2(-10.5, -6.6), Vector2(-10.5, 0.25), Vector2(10.5, 0.25),
-		Vector2(10.5, 3.5), Vector2(8.5, 4.3), Vector2(0, 6.5), Vector2(0, 11), Vector2(0, 18)],
+	[Vector2(0, 11), Vector2(0, 6.5), LANE, Vector2(10.5, 4.0), Vector2(10.5, -1.0), Vector2(10.5, -6.6), Vector2(-10.5, -6.6), Vector2(-10.5, 0.25), Vector2(10.5, 0.25),
+		Vector2(10.5, 3.5), Vector2(8.5, 4.3), LANE, Vector2(0, 6.5), Vector2(0, 11), Vector2(0, 18)],
 	[Vector2(0, 11), Vector2(0, 6.5), Vector2(-10.5, 3.5), Vector2(-10.5, -3.0), Vector2(10.5, -3.0), Vector2(10.5, 0.25), Vector2(10.5, 3.5), Vector2(4.5, 4.3),
-		Vector2(0, 6.5), Vector2(0, 11), Vector2(0, 18)],
+		LANE, Vector2(0, 6.5), Vector2(0, 11), Vector2(0, 18)],
 ]
 ## Trajets des compagnons pour prendre un article, après la porte : points intermédiaires puis position de l'article.
 const ITEM_ROUTES := {
-	"baguette": [Vector2(10.5, 3.5), Vector2(10.5, -6.6)],
+	"baguette": [LANE, Vector2(10.5, 3.5), Vector2(10.5, -6.6)],
 	"camembert": [Vector2(-10.5, 3.5), Vector2(-10.5, -6.6)],
 	"lait": [Vector2(-10.5, 3.5), Vector2(-10.5, -6.6)],
 	"cidre": [Vector2(-10.5, 3.5), Vector2(-10.5, 0.25), Vector2(-10.5, -3.0)],
 	"palets": [Vector2(-10.5, 3.5), Vector2(-10.5, 0.25)],
-	"litiere": [],
+	"litiere": [LANE],
 }
 const CHAT_SPOT := Vector2(-3.0, 0.25)
 const PAY_SPOT := Vector2(8.5, 4.6)

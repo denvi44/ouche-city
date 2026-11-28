@@ -349,6 +349,9 @@ func _run() -> void:
 		for row in SM.ROWS:
 			if absf(p.x) <= float(row.half) + 0.5 and absf(p.y - float(row.z)) < 0.95:
 				return false
+		for ck: Vector3 in SM.CHECKOUTS:              # caisses (2,8 × 0,8 m) + la largeur d'un corps
+			if absf(p.x - ck.x) < 1.4 + 0.35 and absf(p.y - ck.z) < 0.4 + 0.35:
+				return false
 		return true
 	var spots_ok := true
 	for it in SM.shopping_spots():
@@ -366,7 +369,7 @@ func _run() -> void:
 				var q: Vector2 = r[i].lerp(r[i + 1], t / 9.0)
 				if q.y < SM.HALF_Z - 0.3:
 					routes_ok = routes_ok and free_of_rows.call(q)
-	check(routes_ok, "supermarché : les parcours des clients passent par les allées")
+	check(routes_ok, "supermarché : les parcours des clients passent par les allées, sans frôler les caisses")
 	for rt in M6c.ITEM_ROUTES:
 		var pts: Array = [Vector2(0, 9.5), Vector2(0, 6.5)] + M6c.ITEM_ROUTES[rt] + [Vector2(SM.shopping_spots()[rt].x, SM.shopping_spots()[rt].z)]
 		var okr := true

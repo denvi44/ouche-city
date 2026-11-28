@@ -108,8 +108,8 @@ func _run() -> void:
 	# --- Clients pressés : bloqués derrière nous ------------------------------------------------------------------------
 	await frames(60 * 4)
 	check(mission.customers.size() >= 1, "un client pressé est entré (%d)" % mission.customers.size())
-	var wp0: Vector2 = M6.ROUTES[0][1]
-	var wp1: Vector2 = M6.ROUTES[0][2]
+	var wp0: Vector2 = M6.ROUTES[0][2]          # après le couloir (LANE) devant les caisses
+	var wp1: Vector2 = M6.ROUTES[0][3]
 	var block := wp0.lerp(wp1, 0.3)
 	var guard := 0
 	while mission.blocked_total < 1.0 and guard < 60 * 40:

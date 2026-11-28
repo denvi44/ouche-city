@@ -318,6 +318,15 @@ static func signed_area(ring: PackedVector2Array) -> float:
 	return s * 0.5
 
 
+## Typologie du bâtiment pour ses murs : une « annexe » d'au moins deux niveaux (ou 5 m) est en fait une maison ; en crépi nu, sans fenêtre ni porte,
+## elle faisait un grand bloc blanc (184 cas sur 543 annexes, dont un face à l'étal de camemberts de la mission 09). Elle prend la façade de pavillon.
+static func annex_as_house(b: Dictionary) -> String:
+	var typo: String = b.get("typology", "brique")
+	if typo == "annexe" and (int(b.get("levels", 1)) >= 2 or float(b.get("height", 0.0)) >= 5.0):
+		return "pavillon"
+	return typo
+
+
 static func _hash01(s: String) -> float:
 	return float(s.hash() & 0xFFFF) / 65536.0
 
@@ -412,7 +421,7 @@ func add_building(b: Dictionary) -> void:
 	if ring.size() < 3:
 		return
 	var h := float(b.height)
-	var typo: String = b.get("typology", "brique")
+	var typo: String = annex_as_house(b)
 	var roof: String = b.get("roof", "gabled")
 	var ground := float(b.get("groundZ", 0.0))
 	var m := ridge_model(ring, h, roof)

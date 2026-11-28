@@ -823,12 +823,13 @@ add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="p
 add(key="m26", slug="frouch_beach", title="Frouch Beach", sub="serviettes en danger", hero="gege",
     summary="L'été, des cars de Parisiens envahissent la plage du lac. Tonton Gégé estime que la plage, c'est comme la cave : ça ne se partage pas. Dès qu'un Parigot va se baigner, on pique sa serviette et on la jette à la poubelle. Tout le monde est poli, personne n'est blessé, et la plage se vide.",
     roles=["chapardeur", "guetteur"], spawn=at("etang_oies", 18, -14), max_mistakes=4,
+    decor=[{"kind": "plage", "at": {"poi": "etang_oies", "off": [0.0, 0.0]}, "r": 24.0, "parasols": [[-10.0, -4.0], [5.0, -11.0], [-9.0, 13.0], [17.0, 9.0]]}],     # sable autour de la mare, parasols
     stages=[
         stealth("serviettes", "Jetez cinq serviettes à la poubelle sans vous faire voir des baigneurs",
                 [{"at": at("etang_oies", dx, dz), "label": l, "k": "item", "col": c} for (dx, dz, l, c) in [(-14, -10, "Serviette rayée", "#e74c3c"), (-4, 12, "Serviette à rayures", "#f1c40f"), (10, 14, "Serviette à fleurs", "#e84393"), (14, -8, "Serviette bleue", "#3498db"), (2, -16, "Serviette en peluche", "#9b59b6")]],
                 [guard("Baigneur qui revient", "etang_oies", [(-16, 6), (-2, 18), (16, 4)], speed=1.2, rng=9, cone=80, col="#2980b9"),
-                 guard("Maître-nageur", "etang_oies", [(18, -14), (-8, -18)], speed=1.0, rng=11, cone=70, col="#e67e22", phase=5),
-                 guard("Parisienne à lunettes", "etang_oies", [(0, 0), (12, 12)], speed=0.9, rng=8, cone=60, col="#c0392b", phase=3)], 300,
+                 guard("Maître-nageur", "etang_oies", [(12, -20), (-8, -18)], speed=1.0, rng=11, cone=70, col="#e67e22", phase=5),
+                 guard("Parisienne à lunettes", "etang_oies", [(9, 3), (12, 12)], speed=0.9, rng=8, cone=60, col="#c0392b", phase=3)], 300,
                 deliver={"at": at("etang_oies", 24, 12), "label": "La poubelle", "what": "Serviette"}, verb="Piquer", rate=52,
                 log="Dès qu'un baigneur file à l'eau, la serviette est à vous. Évitez ceux qui reviennent."),
     ],
