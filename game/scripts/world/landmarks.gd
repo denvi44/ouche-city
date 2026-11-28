@@ -52,11 +52,35 @@ static func _sign(parent: Node3D, text: String, pos: Vector3, yaw: float, size :
 	parent.add_child(l)
 
 
+## Ligne secondaire d'une façade qui porte déjà le mot `main` en grand : « Mairie de Frouch City » -> « DE FROUCH CITY »,
+## « Mairie » -> "" (rien à ajouter). Évite d'écrire deux fois « MAIRIE » ou « HÔPITAL ».
+static func _sub_label(label: String, main: String) -> String:
+	var up := label.strip_edges().to_upper()
+	if up.begins_with(main):
+		up = up.substr(main.length()).strip_edges()
+	return up
+
+
 static func _flag(k: PropKit, x: float, y: float, z: float, h := 6.0) -> void:
 	k.add_cyl(0.05, 0.07, h, Vector3(x, y + h / 2.0, z), Color(0.85, 0.85, 0.85), Vector3.ZERO, 6)
 	for i in 3:
 		var c: Color = [Color(0.1, 0.25, 0.7), Color(0.97, 0.97, 0.97), Color(0.8, 0.12, 0.15)][i]
 		k.add_box(Vector3(0.45, 0.9, 0.04), Vector3(x + 0.25 + 0.45 * float(i), y + h - 0.55, z), c)
+
+
+## Chaîne d'angle harpée : blocs alternés long / court, débordant de 6 cm, sur la hauteur `h` à l'angle (cx, cz) d'un volume
+## (sx, sz = signes de l'angle). Comme sur les vrais édifices de pierre ou de brique de la région.
+static func _quoins(k: PropKit, cx: float, cz: float, sx: float, sz: float, h: float, color: Color, course := 0.62, y0 := 0.0) -> void:
+	for i in int((h - y0) / course):
+		var lx := 1.05 if i % 2 == 0 else 0.7
+		var lz := 0.7 if i % 2 == 0 else 1.05
+		k.add_box(Vector3(lx, course - 0.06, lz), Vector3(cx - sx * (lx / 2.0 - 0.06), y0 + course / 2.0 + float(i) * course, cz - sz * (lz / 2.0 - 0.06)), color)
+
+
+## Linteau à clé : bandeau de pierre claire au-dessus d'une baie de largeur `bw` (le long de X), clé centrale en saillie.
+static func _lintel(k: PropKit, pos: Vector3, bw: float, out := 1.0, color := STONE_LIGHT) -> void:
+	k.add_box(Vector3(bw + 0.3, 0.26, 0.14), pos + Vector3(0, 0, out * 0.03), color)
+	k.add_box(Vector3(0.28, 0.4, 0.2), pos + Vector3(0, 0.02, out * 0.06), color)
 
 
 # --- Église : nef, abside, contreforts, vitraux, clocher à flèche et horloge, portail, rosace -----------------------------------------------
@@ -160,18 +184,25 @@ static func _eglise(w_in: float, d_in: float) -> Dictionary:
 
 # --- Mairie : façade symétrique, pavillon à fronton et horloge, toit mansardé, drapeaux, perron -------------------------------------------
 
+static func pw_of(w: float) -> float:
+	return w * 0.32
+
+
 static func _mairie(w_in: float, d_in: float, label: String) -> Dictionary:
 	var w := clampf(w_in, 14.0, 26.0)
 	var d := clampf(d_in, 9.0, 15.0)
 	var k := PropKit.new()
+	k.set_masonry(STONE_DARK, Vector2(1.3, 0.55))                                                   # bossages du rez-de-chaussée
 	k.add_box(Vector3(w, 3.2, d), Vector3(0, 1.6, 0), STONE_DARK)                                   # rez-de-chaussée en pierre
 	k.add_box(Vector3(w, 6.6, d), Vector3(0, 6.5, 0), CREAM)                                        # deux étages
 	k.add_box(Vector3(w + 0.5, 0.4, d + 0.5), Vector3(0, 9.9, 0), STONE)                            # corniche
 	for sx in [-1.0, 1.0]:
-		for i in 6:
-			k.add_box(Vector3(0.7, 0.5, 0.2), Vector3(sx * (w / 2.0 - 0.3), 1.0 + float(i) * 1.5, d / 2.0 + 0.02), STONE)    # chaînage d'angle
+		for sz in [-1.0, 1.0]:
+			_quoins(k, sx * w / 2.0, sz * d / 2.0, sx, sz, 9.7, STONE_LIGHT, 0.62, 3.2)                # chaînes d'angle des étages
+	for sx in [-1.0, 1.0]:
+		_quoins(k, sx * pw_of(w) / 2.0, d / 2.0 + 2.4, sx, 1.0, 10.4, STONE_LIGHT, 0.62, 3.2)          # et du pavillon
 	# Pavillon central en saillie avec fronton triangulaire.
-	var pw := w * 0.32
+	var pw := pw_of(w)
 	k.add_box(Vector3(pw, 10.4, 2.4), Vector3(0, 5.2, d / 2.0 + 1.2), CREAM)
 	k.add_box(Vector3(pw + 0.6, 0.4, 2.8), Vector3(0, 10.6, d / 2.0 + 1.2), STONE)
 	for s in [-1.0, 1.0]:
@@ -198,6 +229,8 @@ static func _mairie(w_in: float, d_in: float, label: String) -> Dictionary:
 						continue
 					k.add_box(Vector3(1.1, 1.7, 0.1), Vector3(x, y + 0.9, face * (d / 2.0 + 0.04)), GLASS)
 					k.add_box(Vector3(1.35, 1.95, 0.08), Vector3(x, y + 0.9, face * (d / 2.0 + 0.01)), WHITE)
+					if r > 0:
+						_lintel(k, Vector3(x, y + 2.0, face * (d / 2.0 + 0.02)), 1.35, face)
 	# Toit mansardé en ardoise (posé sur la corniche, dont le dessus est à y = 10,1), lucarnes, souches de cheminée.
 	var roof_y := 10.2
 	for s in [-1.0, 1.0]:
@@ -219,9 +252,12 @@ static func _mairie(w_in: float, d_in: float, label: String) -> Dictionary:
 	var node := k.build()
 	var root := Node3D.new()
 	root.add_child(node)
+	# Un seul « MAIRIE » sur la façade : le nom complet (« Mairie de … ») le contient déjà, on n'ajoute la ligne du bas
+	# que si le libellé dit autre chose.
 	_sign(root, "MAIRIE", Vector3(0, 8.6, d / 2.0 + 2.62), 0.0, 0.016)
-	if label != "":
-		_sign(root, label.to_upper(), Vector3(0, 5.2, d / 2.0 + 2.62), 0.0, 0.0075, Color(0.2, 0.15, 0.1))
+	var sub := _sub_label(label, "MAIRIE")
+	if sub != "":
+		_sign(root, sub, Vector3(0, 5.2, d / 2.0 + 2.62), 0.0, 0.0075, Color(0.2, 0.15, 0.1))
 	return {"node": root, "size": Vector3(w, 12.0, d)}
 
 
@@ -233,7 +269,12 @@ static func _ecole(w_in: float, d_in: float, label: String) -> Dictionary:
 	var d := clampf(d_in, 8.0, 34.0)
 	var k := PropKit.new()
 	var h := 4.6
+	k.set_masonry(BRICK, Vector2(0.5, 0.2), -0.28, 0.09)                                             # brique, joints de mortier clairs
+	k.set_masonry(STONE_DARK, Vector2(1.1, 0.45))
 	k.add_box(Vector3(w, h, d), Vector3(0, h / 2.0, 0), BRICK)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_quoins(k, sx * w / 2.0, sz * d / 2.0, sx, sz, h, STONE_LIGHT, 0.46, 0.9)
 	k.add_box(Vector3(w + 0.2, 0.9, d + 0.2), Vector3(0, 0.45, 0), STONE_DARK)
 	k.add_box(Vector3(w + 0.3, 0.3, d + 0.3), Vector3(0, h + 0.15, 0), CREAM)                        # bandeau crème
 	# Toit à deux pans (faîtage le long du grand côté).
@@ -259,6 +300,7 @@ static func _ecole(w_in: float, d_in: float, label: String) -> Dictionary:
 			for s in [-1.0, 1.0]:
 				k.add_box(Vector3(1.9, 2.0, 0.1), Vector3(x, 2.7, s * (d / 2.0 + 0.04)), GLASS)
 				k.add_box(Vector3(2.1, 2.2, 0.08), Vector3(x, 2.7, s * (d / 2.0 + 0.01)), CREAM)
+				_lintel(k, Vector3(x, 3.95, s * (d / 2.0 + 0.02)), 2.1, s)
 		k.add_box(Vector3(2.4, 3.0, 0.2), Vector3(0, 1.5, d / 2.0 + 0.1), WOOD)
 		k.add_box(Vector3(5.0, 0.2, 2.0), Vector3(0, 3.4, d / 2.0 + 1.0), TILE_RED)                   # auvent d'entrée
 		for sx in [-2.2, 2.2]:
@@ -315,6 +357,7 @@ static func _hopital(w_in: float, d_in: float, label: String) -> Dictionary:
 	var floors := 4
 	var fh := 3.5
 	var h := float(floors) * fh
+	k.set_masonry(WHITE, Vector2(3.0, 1.75), 0.12, 0.025)                                            # panneaux de béton peint
 	k.add_box(Vector3(w, h, d), Vector3(0, h / 2.0, 0), WHITE)
 	for i in floors:
 		k.add_box(Vector3(w + 0.3, 0.45, d + 0.3), Vector3(0, float(i) * fh + 0.2, 0), Color(0.55, 0.75, 0.82))   # bandeaux bleu clair
@@ -373,8 +416,9 @@ static func _hopital(w_in: float, d_in: float, label: String) -> Dictionary:
 	root.add_child(k.build())
 	_sign(root, "HÔPITAL", Vector3(0, h - 3.1, d / 2.0 + 0.3), 0.0, 0.02, Color(0.15, 0.4, 0.3))
 	_sign(root, "URGENCES", Vector3(-w / 2.0 - 3.0, 3.7, d / 2.0 + 0.1), 0.0, 0.01, Color(0.98, 0.9, 0.9))
-	if label != "":
-		_sign(root, label.to_upper(), Vector3(0, 4.9, d / 2.0 + 0.3), 0.0, 0.007, Color(0.2, 0.3, 0.35))
+	var sub := _sub_label(label, "HÔPITAL")
+	if sub != "":
+		_sign(root, sub, Vector3(0, 4.9, d / 2.0 + 0.3), 0.0, 0.007, Color(0.2, 0.3, 0.35))
 	return {"node": root, "size": Vector3(w, h + 1.0, d)}
 
 
@@ -385,7 +429,12 @@ static func _usine(w_in: float, d_in: float, label: String) -> Dictionary:
 	var d := clampf(d_in, 16.0, 44.0)
 	var k := PropKit.new()
 	var h := 7.0
+	k.set_masonry(BRICK, Vector2(0.5, 0.2), -0.28, 0.09)
+	k.set_masonry(STONE_DARK, Vector2(1.1, 0.45))
 	k.add_box(Vector3(w, h, d), Vector3(0, h / 2.0, 0), BRICK)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_quoins(k, sx * w / 2.0, sz * d / 2.0, sx, sz, h, STONE_LIGHT, 0.5, 0.8)
 	k.add_box(Vector3(w + 0.2, 0.8, d + 0.2), Vector3(0, 0.4, 0), STONE_DARK)
 	k.add_box(Vector3(w + 0.3, 0.35, d + 0.3), Vector3(0, h + 0.17, 0), STONE)
 	# Toit en sheds (dents de scie) : versant plein et verrière verticale.
@@ -401,6 +450,9 @@ static func _usine(w_in: float, d_in: float, label: String) -> Dictionary:
 			var z2 := -d / 2.0 + 2.0 + float(j) * (d - 4.0) / float(maxi(n - 1, 1))
 			k.add_box(Vector3(0.1, 2.2, 1.6), Vector3(s * (w / 2.0 + 0.04), 4.6, z2), GLASS)
 			k.add_box(Vector3(0.13, 2.4, 1.8), Vector3(s * (w / 2.0 + 0.01), 4.6, z2), STONE)
+			# Arc surbaissé de brique claire au-dessus de chaque fenêtre (rotation : le linteau longe le mur latéral).
+			k.add_box(Vector3(0.16, 0.3, 2.1), Vector3(s * (w / 2.0 + 0.03), 5.95, z2), STONE_LIGHT)
+			k.add_box(Vector3(0.22, 0.42, 0.28), Vector3(s * (w / 2.0 + 0.06), 5.97, z2), STONE_LIGHT)
 	k.add_box(Vector3(3.6, 4.0, 0.2), Vector3(0, 2.0, d / 2.0 + 0.1), WOOD)
 	k.add_box(Vector3(5.0, 0.2, 3.0), Vector3(0, 4.6, d / 2.0 + 1.5), Color(0.5, 0.52, 0.55))             # auvent du quai
 	for sx in [-2.3, 2.3]:

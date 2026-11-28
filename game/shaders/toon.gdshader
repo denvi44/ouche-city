@@ -56,13 +56,13 @@ void fragment() {
 		c = mix(couleur.rgb, couleur2.rgb, bande * 0.5);
 	}
 	if (tissu > 0.0) {
-		// Sergé : fines diagonales (8 mm) dans le repère local, effacées dès qu'un pixel couvre une rayure (pas de moirage).
+		// Sergé : fines diagonales (11 mm) dans le repère local, effacées dès qu'un pixel couvre une rayure (pas de moirage).
 		float d = (lpos.x + lpos.z) * 0.7 + lpos.y;
-		float aa = fwidth(d) * 125.0;
-		float trame = step(0.5, fract(d * 125.0)) * (1.0 - smoothstep(0.35, 0.8, aa));
-		c *= 1.0 - 0.05 * trame * tissu;
+		float aa = fwidth(d) * 90.0;
+		float trame = step(0.5, fract(d * 90.0)) * (1.0 - smoothstep(0.35, 0.8, aa));
+		c *= 1.0 - 0.09 * trame * tissu;
 		// Dessous des formes (bas des manches, du buste, des jambes de pantalon) : un ton plus sombre, en palier franc.
-		c *= 1.0 - 0.1 * tissu * step(0.45, -normalize(wnrm).y);
+		c *= 1.0 - 0.15 * tissu * step(0.4, -normalize(wnrm).y);
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

@@ -22,9 +22,9 @@ uniform float rim_largeur : hint_range(0.0, 1.0) = 0.3;
 // Appareil : hauteur d'une assise et longueur moyenne d'un bloc (m).
 uniform float assise : hint_range(0.1, 2.0) = 0.42;
 uniform float longueur : hint_range(0.1, 3.0) = 0.95;
-// Largeur du joint (m) et assombrissement du joint (0 = invisible).
+// Largeur du joint (m) et assombrissement du joint (0 = invisible, négatif = joint clair).
 uniform float joint : hint_range(0.0, 0.1) = 0.028;
-uniform float joint_sombre : hint_range(0.0, 1.0) = 0.24;
+uniform float joint_sombre : hint_range(-0.6, 1.0) = 0.24;   // négatif : mortier plus clair (brique)
 // Écart de valeur d'un bloc à l'autre (± fraction de l'aplat).
 uniform float variation : hint_range(0.0, 0.3) = 0.07;
 // Salissure du pied de mur : hauteur (m, depuis l'origine du modèle) et force.

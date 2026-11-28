@@ -59,6 +59,16 @@ func _run() -> void:
 	for v in [["eglise_portail", Vector3(7.0, 1.7, 26.0), Vector3(0, 6.0, 12.0)], ["eglise_clocher", Vector3(-9.0, 12.0, 26.0), Vector3(0, 16.0, 11.8)], ["eglise_ensemble", Vector3(30.0, 9.0, 34.0), Vector3(0, 8.0, 0)]]:
 		cam.look_at_from_position(org + v[1], org + v[2], Vector3.UP)
 		await shot(out_dir, v[0])
+	eg.node.queue_free()
+	# Autres édifices, chacun seul sur la dalle : vue de trois quarts.
+	for f in [["mairie", 20.0, 12.0, "Mairie de Frouch City"], ["ecole", 26.0, 12.0, "École primaire des Pommiers"], ["hopital", 20.0, 28.0, "Hôpital de Frouch"], ["usine", 16.0, 30.0, "Distillerie Pommier & Fils"]]:
+		var ed: Dictionary = Landmarks.build(f[0], f[1], f[2], f[3])
+		stage.add_child(ed.node)
+		await frames(10)
+		var big: float = maxf(f[1], f[2])
+		cam.look_at_from_position(org + Vector3(big * 0.6 + 6.0, 6.0, big * 0.75 + 12.0), org + Vector3(0, 4.0, f[2] * 0.3), Vector3.UP)
+		await shot(out_dir, "edifice_" + f[0])
+		ed.node.queue_free()
 	stage.queue_free()
 	# Personnages : Gégé et Ginette, puis Kévin et le gendarme, en gros plan (visages) et en pied (vêtements).
 	var P = load("res://scripts/player/player.gd")

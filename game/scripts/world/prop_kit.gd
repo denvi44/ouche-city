@@ -14,7 +14,7 @@ static var _materials := {}
 
 ## Feuillage qui se balance au vent (arbres) : le corps et le contour oscillent ensemble.
 var sway := false
-## Couleurs rendues en pierre de taille peinte (`toon_pierre.gdshader`) : html de la couleur -> taille d'appareil Vector2(longueur, assise) en m.
+## Couleurs rendues en pierre de taille peinte (`toon_pierre.gdshader`) : html de la couleur -> [Vector2(longueur, assise) en m, joint, variation].
 var masonry := {}
 var _parts := {}                    # clé "couleur|lueur" -> Array de [Mesh, Transform3D]
 
@@ -52,9 +52,10 @@ static func set_lamp_night(n: float) -> void:
 		m.albedo_color = Color(0.62, 0.6, 0.55).lerp(base.lightened(0.1), n)
 
 
-## Pierre de taille peinte (édifices) : appareil `bloc` = Vector2(longueur, assise) en mètres.
-static func masonry_material_for(color: Color, bloc := Vector2(0.95, 0.42)) -> Material:
-	var key := "%s|pierre|%s" % [color.to_html(false), bloc]
+## Pierre de taille peinte (édifices) : appareil `bloc` = Vector2(longueur, assise) en mètres ; `joint` : assombrissement du joint
+## (négatif = joint plus clair que le bloc, comme le mortier d'un mur de brique) ; `variation` : écart de valeur d'un bloc à l'autre.
+static func masonry_material_for(color: Color, bloc := Vector2(0.95, 0.42), joint := 0.24, variation := 0.07) -> Material:
+	var key := "%s|pierre|%s|%s|%s" % [color.to_html(false), bloc, joint, variation]
 	if _materials.has(key):
 		return _materials[key]
 	var tm := ShaderMaterial.new()
@@ -62,6 +63,8 @@ static func masonry_material_for(color: Color, bloc := Vector2(0.95, 0.42)) -> M
 	tm.set_shader_parameter("couleur", color)
 	tm.set_shader_parameter("longueur", bloc.x)
 	tm.set_shader_parameter("assise", bloc.y)
+	tm.set_shader_parameter("joint_sombre", joint)
+	tm.set_shader_parameter("variation", variation)
 	_materials[key] = tm
 	return tm
 
@@ -90,8 +93,8 @@ func _add(mesh: Mesh, pos: Vector3, rot: Vector3, color: Color, glow: bool, scal
 
 
 ## Rend la couleur `color` en pierre de taille peinte (appareil `bloc` en m) au lieu d'un aplat uni.
-func set_masonry(color: Color, bloc := Vector2(0.95, 0.42)) -> PropKit:
-	masonry[color.to_html(false)] = bloc
+func set_masonry(color: Color, bloc := Vector2(0.95, 0.42), joint := 0.24, variation := 0.07) -> PropKit:
+	masonry[color.to_html(false)] = [bloc, joint, variation]
 	return self
 
 
@@ -157,7 +160,8 @@ func mesh() -> ArrayMesh:
 		var halves: PackedStringArray = str(key).split("|")
 		var glow_part: bool = halves[1] == "true"
 		if masonry.has(halves[0]) and not glow_part:
-			st.set_material(masonry_material_for(Color.html(halves[0]), masonry[halves[0]]))
+			var mz: Array = masonry[halves[0]]
+			st.set_material(masonry_material_for(Color.html(halves[0]), mz[0], mz[1], mz[2]))
 		else:
 			st.set_material(sway_material_for(Color.html(halves[0])) if sway and not glow_part else material_for(Color.html(halves[0]), glow_part))
 		st.commit(out)
