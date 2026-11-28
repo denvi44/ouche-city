@@ -421,6 +421,7 @@ func add_building(b: Dictionary) -> void:
 	var wall := _tool(WALL_MAT.get(typo, "facade_brique"))
 	var seed := _hash01(str(b.id))
 	var door_edge := _door_edge(full, typo)
+	_cur_awning = ShopFronts.AWNING.get(shop_trades.get(str(b.id), ""), "toile_rouge")
 	var has_details := typo != "annexe"
 	# Seuil à la hauteur de la porte (côté rue) : l'entrée reste de plain-pied avec la chaussée ; si le terrain est plus bas ailleurs, un soubassement
 	# comble le vide ; s'il est plus haut (côté amont), le bâtiment est « adossé » à la pente au lieu d'être enterré par son point le plus bas.
@@ -829,6 +830,9 @@ func add_vegetation(v: Dictionary) -> void:
 var sign_spots: Array = []
 ## Bâtiments remplacés par un édifice détaillé (POI portant `facility`) : id de bâtiment -> POI.
 var landmark_buildings := {}
+## Métier des commerces (POI v19 `trade`), par bâtiment : couleur de la toile du store au-dessus de la porte.
+var shop_trades := {}
+var _cur_awning := "toile_rouge"
 
 
 ## Construit une tuile : un MeshInstance3D par tuile (une surface par matériau),
@@ -1471,14 +1475,18 @@ static func wants_sign(p: Dictionary) -> bool:
 	return p.has("building") and p.has("facing") and not p.has("facility") and str(p.get("kind", "")) in SIGN_KINDS
 
 
-## Enseignes des lieux fictifs (POI v2 portant `building` et `facing`) : panneau crème bordé
-## de bois, posé sur la façade côté rue, à 3 m du sol. Seulement pour les lieux ouverts au public (`wants_sign`).
-func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
+## Enseignes des lieux fictifs (POI v2 portant `building` et `facing`) : enseigne de la famille du métier (ShopFronts, POI v19 `trade`),
+## posée sur la façade côté rue, et objets du métier devant la porte. Seulement pour les lieux ouverts au public (`wants_sign`).
+## `rings` / `roads` (facultatifs) : contours de bâtiments et chaussées [points, demi-largeur] : rien ne se pose sur la route ni dans un mur.
+func build_signs(pois: Array, rings_by_id: Dictionary = {}, rings: Array = [], roads: Array = []) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Enseignes"
-	var board_mat := ShaderMaterial.new()
-	board_mat.shader = preload("res://shaders/toon.gdshader")
-	board_mat.set_shader_parameter("couleur", Color(0.96, 0.91, 0.78))
+	var ring_boxes: Array[Rect2] = []
+	for ring: PackedVector2Array in rings:
+		ring_boxes.append(StreetFurniture._box_of(ring, 0.0))
+	var road_boxes: Array[Rect2] = []
+	for r in roads:
+		road_boxes.append(StreetFurniture._box_of(r[0], float(r[1])))
 	for p in pois:
 		if not wants_sign(p):
 			continue
@@ -1491,7 +1499,6 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 				dmin = minf(dmin, Geometry2D.get_closest_point_to_segment(at, ring[i], ring[(i + 1) % ring.size()]).distance_to(at))
 			if dmin > 0.8:
 				continue
-		var label_text: String = p.label
 		var x := float(p.position[0])
 		var z := float(p.position[1])
 		var yaw := float(p.facing)
@@ -1501,47 +1508,37 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 			x = (snap.pos as Vector2).x
 			z = (snap.pos as Vector2).y
 			yaw = float(snap.yaw)
-		var sign := Node3D.new()
-		sign.name = "Enseigne_" + str(p.id)
-		sign.position = Vector3(x, height_at(x, z) + 3.0, z)
+		var fwd := Vector2(sin(yaw), cos(yaw))
+		var side := Vector2(fwd.y, -fwd.x)
+		# Profondeur de trottoir libre devant la façade : terrasse (1 m), objets plaqués (0,5 m) ou rien.
+		var depth := 0.0
+		if not snap.is_empty() and not p.has("prop"):
+			var near := Rect2(x - 6.0, z - 6.0, 12.0, 12.0)
+			var rn := []
+			for i in ring_boxes.size():
+				if ring_boxes[i].intersects(near):
+					rn.append(rings[i])
+			var dn := []
+			for i in road_boxes.size():
+				if road_boxes[i].intersects(near):
+					dn.append(roads[i])
+			for d in [1.0, 0.5]:
+				var q: Vector2 = Vector2(x, z) + fwd * float(d)
+				if not StreetFurniture.blocked(q, side, 1.2, rn, dn) and not StreetFurniture.blocked(Vector2(x, z) + fwd * 0.35, side, 1.2, rn, dn):
+					depth = d
+					break
+		var ground := height_at(x + fwd.x * 0.5, z + fwd.y * 0.5)
+		if not snap.is_empty():
+			ground = maxf(ground, height_at(x, z))
+		var sign := ShopFronts.build(p, _hash_int(str(p.id)), depth)
+		sign.position = Vector3(x, ground, z)
 		sign.rotation.y = yaw
-		# Enseigne à taille humaine : jamais plus de 3,2 m de large (elle recouvrait des façades entières) ; un nom long passe sur deux lignes au lieu de s'étirer.
-		var one_line := label_text.length() * 0.13 + 0.4
-		var lines := 1 if one_line <= 3.2 else 2
-		var width := clampf(one_line if lines == 1 else minf(label_text.length() * 0.07 + 0.6, 3.2), 1.2, 3.2)
-		var height := 0.42 if lines == 1 else 0.7
-		var frame := BoxMesh.new()
-		frame.size = Vector3(width + 0.1, height + 0.1, 0.05)
-		frame.material = material("tronc")
-		var fi := MeshInstance3D.new()
-		fi.mesh = frame
-		sign.add_child(fi)
-		var board := BoxMesh.new()
-		board.size = Vector3(width, height, 0.07)
-		board.material = board_mat
-		var bi := MeshInstance3D.new()
-		bi.mesh = board
-		bi.position.z = 0.01
-		sign.add_child(bi)
-		var label := Label3D.new()
-		label.text = label_text
-		label.font_size = 64
-		label.pixel_size = 0.0034
-		label.modulate = Color(0.27, 0.18, 0.12)
-		label.outline_size = 0
-		label.position.z = 0.055
-		label.width = (width - 0.12) / label.pixel_size
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if lines > 1 else TextServer.AUTOWRAP_OFF
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		# Le texte tient dans la planche : on réduit la taille d'un pixel si, même sur deux lignes, il dépasse.
-		var sz := ThemeDB.fallback_font.get_multiline_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, label.width if lines > 1 else -1.0, label.font_size)
-		var fit := minf((width - 0.12) / maxf(sz.x * label.pixel_size, 0.01), (height - 0.08) / maxf(sz.y * label.pixel_size, 0.01))
-		if fit < 1.0:
-			label.pixel_size *= fit
-			label.width = (width - 0.12) / label.pixel_size
-		sign.add_child(label)
 		root.add_child(sign)
 	return root
+
+
+static func _hash_int(s: String) -> int:
+	return absi(hash(s))
 
 
 ## Blockout des lieux de mission (POI v3 portant `step`) : balise lumineuse, libellé,
@@ -2161,6 +2158,8 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		for p in poi0.get("pois", []):
 			if p.has("facility") and p.has("building"):
 				landmark_buildings[str(p.building)] = p
+			if p.has("trade") and p.has("building"):
+				shop_trades[str(p.building)] = str(p.trade)
 			if (p.has("building") and p.has("facing")) or p.has("prop"):
 				sign_spots.append(Vector2(float(p.position[0]), float(p.position[1])))
 	var tiles: Array[Dictionary] = []
@@ -2225,7 +2224,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 				road_lines.append({"pts": pl, "width": float(rd.get("width", 5.0)), "kind": str(rd.kind), "len": ln, "sw": float(rd.get("sidewalk", 0.0))})
 		root.add_child(_build_road_barriers())
 		prof("barrières de route")
-		root.add_child(build_signs(poi.get("pois", []), ring_by_id))
+		root.add_child(build_signs(poi.get("pois", []), ring_by_id, all_rings, all_roads))
 		prof("enseignes")
 		root.add_child(build_stadium(poi.get("pois", [])))
 		prof("stade")

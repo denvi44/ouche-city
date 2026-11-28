@@ -272,7 +272,7 @@ static func emit_door_feature(b: CityBuilder, a: Vector2, c: Vector2, n2: Vector
 		for i in steps:
 			var t0 := -width * 0.5 + width * float(i) / float(steps)
 			var t1 := -width * 0.5 + width * float(i + 1) / float(steps)
-			var mat := "toile_rouge" if i % 2 == 0 else "toile_creme"
+			var mat: String = b._cur_awning if i % 2 == 0 else "toile_creme"
 			var st := b._dtool(mat)
 			var p0 := center + dir * t0
 			var p1 := center + dir * t1

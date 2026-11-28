@@ -50,6 +50,9 @@ static func set_lamp_night(n: float) -> void:
 	for base in [GLASS, Color(1.0, 0.78, 0.36)]:
 		var m := material_for(base, true) as StandardMaterial3D
 		m.albedo_color = Color(0.62, 0.6, 0.55).lerp(base.lightened(0.1), n)
+	# Croix de pharmacie (ShopFronts) : verte de jour, vive la nuit.
+	var cross := material_for(ShopFronts.CROSS_GREEN, true) as StandardMaterial3D
+	cross.albedo_color = ShopFronts.CROSS_GREEN.darkened(0.25).lerp(ShopFronts.CROSS_GREEN.lightened(0.25), n)
 
 
 ## Pierre de taille peinte (édifices) : appareil `bloc` = Vector2(longueur, assise) en mètres ; `joint` : assombrissement du joint

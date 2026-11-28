@@ -99,6 +99,14 @@ func _run() -> void:
 	check(CityBuilder.wants_sign({"kind": "shop", "building": "b1", "facing": 0.0}), "commerce : enseigne")
 	check(not CityBuilder.wants_sign({"kind": "hideout", "building": "b2", "facing": 0.0}) and not CityBuilder.wants_sign({"kind": "mission_target", "building": "b3", "facing": 0.0}), "garage de Kévin, maison, cave, cour : pas de pancarte")
 	check(Landmarks._sub_label("Mairie de Frouch City", "MAIRIE") == "DE FROUCH CITY" and Landmarks._sub_label("Mairie", "MAIRIE") == "", "façade de la mairie : « MAIRIE » écrit une seule fois")
+	check(ShopFronts.split_label("Charcuterie Andouille & Fils", "boucherie") == ["CHARCUTERIE", "Andouille & Fils"] and ShopFronts.split_label("La Mie du Bocage", "boulangerie") == ["BOULANGERIE", "La Mie du Bocage"], "bandeau : le métier se lit avant le nom")
+	var shop_names := {}
+	var trades_ok := true
+	for sp in CityBuilder.read_json("res://assets/city/poi.json").pois:
+		if CityBuilder.wants_sign(sp):
+			shop_names[str(sp.label)] = shop_names.get(str(sp.label), 0) + 1
+			trades_ok = trades_ok and ShopFronts.FAMILY.has(str(sp.get("trade", ""))) and ShopFronts.AWNING.has(str(sp.get("trade", "")))
+	check(trades_ok and shop_names.size() > 90 and shop_names.values().max() == 1, "chaque commerce a son métier, son enseigne et un nom unique")
 	var MG = load("res://scripts/world/missions/mission_generic.gd")
 	var hop_max := 0.0
 	for i in 400:
