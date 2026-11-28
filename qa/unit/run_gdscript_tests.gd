@@ -96,6 +96,8 @@ func _run() -> void:
 	check(not sn.is_empty() and (sn.pos as Vector2).distance_to(Vector2(5, -0.07)) < 0.01 and absf(float(sn.yaw) - PI) < 0.01, "enseigne flottante : ramenée sur le mur sud, tournée vers l'extérieur")
 	check(CityBuilder.snap_to_wall(Vector2(5, 5), carre, 30.0).has("pos"), "enseigne dans le bâtiment : ramenée sur le mur le plus proche")
 	check(CityBuilder.snap_to_wall(Vector2(100, 100), carre, 30.0).is_empty() and CityBuilder.snap_to_wall(Vector2(1, 1), PackedVector2Array(), 30.0).is_empty(), "enseigne trop loin ou sans contour : inchangée")
+	check(CityBuilder.wants_sign({"kind": "shop", "building": "b1", "facing": 0.0}), "commerce : enseigne")
+	check(not CityBuilder.wants_sign({"kind": "hideout", "building": "b2", "facing": 0.0}) and not CityBuilder.wants_sign({"kind": "mission_target", "building": "b3", "facing": 0.0}), "garage de Kévin, maison, cave, cour : pas de pancarte")
 	# --- Personnage articulé ---
 	var CM = load("res://scripts/player/character_model.gd")
 	var cm = CM.make(Color(0.8, 0.2, 0.2))

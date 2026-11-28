@@ -7,6 +7,8 @@ extends RefCounted
 
 const STONE := Color(0.84, 0.8, 0.7)
 const STONE_DARK := Color(0.62, 0.58, 0.52)
+## Pierre de chaîne (angles, encadrements) : un ton plus clair et plus chaud que le mur, taillée plus fin.
+const STONE_LIGHT := Color(0.9, 0.86, 0.75)
 const CREAM := Color(0.95, 0.91, 0.78)
 const BRICK := Color(0.7, 0.34, 0.26)
 const SLATE := Color(0.3, 0.33, 0.4)
@@ -64,6 +66,9 @@ static func _eglise(w_in: float, d_in: float) -> Dictionary:
 	var L := clampf(maxf(w_in, d_in), 22.0, 38.0)
 	var W := clampf(minf(w_in, d_in), 9.0, 15.0)
 	var k := PropKit.new()
+	# Murs en pierre de taille peinte (assises décalées, joints, salissure au pied) ; soubassement et contreforts en gros blocs.
+	k.set_masonry(STONE)
+	k.set_masonry(STONE_DARK, Vector2(1.25, 0.55))
 	var T := 6.4
 	var nz0 := -L / 2.0
 	var nz1 := L / 2.0 - T
@@ -93,25 +98,46 @@ static func _eglise(w_in: float, d_in: float) -> Dictionary:
 				# Le vitrail dépasse de l'encadrement (0,08 m) : avant, leurs faces extérieures étaient dans le même plan et se disputaient les pixels (vitraux qui clignotent).
 				k.add_box(Vector3(0.16, 4.4, 1.3), Vector3(s * (W / 2.0 + 0.09), 4.9, zw), cols[(i + (0 if s < 0.0 else 2)) % 4])
 				k.add_box(Vector3(0.16, 4.7, 1.55), Vector3(s * (W / 2.0 + 0.01), 4.9, zw), CREAM)
-	# Clocher : fût, angles, abat-sons, quatre cadrans, flèche en ardoise et croix à coq.
+	# Clocher : fût, chaînes d'angle harpées, cordons, baies en plein cintre à abat-sons, quatre cadrans, flèche en ardoise et croix à coq.
 	var tz := L / 2.0 - T / 2.0
 	k.add_box(Vector3(T, 20.0, T), Vector3(0, 10.0, tz), STONE)
+	# Chaînes d'angle : blocs alternés long / court qui débordent de 6 cm, comme les pierres d'angle d'un vrai clocher.
+	var course := 0.62
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			k.add_box(Vector3(0.7, 20.0, 0.7), Vector3(sx * T / 2.0, 10.0, tz + sz * T / 2.0), STONE_DARK)
+			for i in int(19.4 / course):
+				var lx := 1.15 if i % 2 == 0 else 0.75
+				var lz := 0.75 if i % 2 == 0 else 1.15
+				k.add_box(Vector3(lx, course - 0.06, lz), Vector3(sx * (T / 2.0 - lx / 2.0 + 0.06), course / 2.0 + float(i) * course, tz + sz * (T / 2.0 - lz / 2.0 + 0.06)), STONE_LIGHT)
+	for cy in [7.0, 14.9]:
+		k.add_box(Vector3(T + 0.3, 0.28, T + 0.3), Vector3(0, cy, tz), STONE_DARK)                     # cordons
 	k.add_box(Vector3(T + 0.6, 0.6, T + 0.6), Vector3(0, 20.2, tz), STONE_DARK)
 	for face in 4:
 		var yaw := float(face) * PI / 2.0
 		var n := Vector3(sin(yaw), 0, cos(yaw))
-		k.add_box(Vector3(2.2 if face % 2 == 0 else 0.14, 3.0, 0.14 if face % 2 == 0 else 2.2), Vector3(0, 17.4, tz) + n * (T / 2.0 + 0.02), IRON)  # abat-sons
-		k.add_cyl(0.95, 0.95, 0.1, Vector3(0, 13.4, tz) + n * (T / 2.0 + 0.05), WHITE, Vector3(PI / 2.0, 0, 0) if face % 2 == 0 else Vector3(0, 0, PI / 2.0), 20)
-		k.add_box(Vector3(0.08, 0.7, 0.1) if face % 2 == 0 else Vector3(0.1, 0.7, 0.08), Vector3(0, 13.6, tz) + n * (T / 2.0 + 0.12), IRON)
+		var c := Vector3(0, 0, tz)
+		# Baie en plein cintre : encadrement de pierre claire, vide sombre, quatre lames d'abat-son en bois.
+		k.add_box(Vector3(2.3, 2.6, 0.12), c + Vector3(0, 16.5, 0) + n * (T / 2.0 + 0.04), STONE_LIGHT, Vector3(0, yaw, 0))
+		k.add_cyl(1.15, 1.15, 0.12, c + Vector3(0, 17.8, 0) + n * (T / 2.0 + 0.04), STONE_LIGHT, Vector3(PI / 2.0, yaw, 0), 16)
+		k.add_box(Vector3(1.6, 2.4, 0.12), c + Vector3(0, 16.6, 0) + n * (T / 2.0 + 0.08), IRON, Vector3(0, yaw, 0))
+		k.add_cyl(0.8, 0.8, 0.12, c + Vector3(0, 17.8, 0) + n * (T / 2.0 + 0.08), IRON, Vector3(PI / 2.0, yaw, 0), 14)
+		for j in 4:
+			k.add_box(Vector3(1.6, 0.1, 0.32), c + Vector3(0, 15.8 + float(j) * 0.55, 0) + n * (T / 2.0 + 0.2), WOOD, Vector3(-0.5, yaw, 0))
+		# Cadran : disque blanc cerclé de pierre, deux aiguilles.
+		k.add_cyl(1.12, 1.12, 0.1, c + Vector3(0, 13.4, 0) + n * (T / 2.0 + 0.04), STONE_LIGHT, Vector3(PI / 2.0, yaw, 0), 20)
+		k.add_cyl(0.95, 0.95, 0.1, c + Vector3(0, 13.4, 0) + n * (T / 2.0 + 0.08), WHITE, Vector3(PI / 2.0, yaw, 0), 20)
+		k.add_box(Vector3(0.08, 0.7, 0.06), c + Vector3(0, 13.65, 0) + n * (T / 2.0 + 0.15), IRON, Vector3(0, yaw, 0))
+		k.add_box(Vector3(0.5, 0.08, 0.06), c + Vector3(0, 13.4, 0) + n * (T / 2.0 + 0.16) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.22, IRON, Vector3(0, yaw, 0))
 	k.add_cyl(0.0, T * 0.78, 10.5, Vector3(0, 25.8, tz), SLATE, Vector3(0, PI / 4.0, 0), 4)
 	k.add_box(Vector3(0.14, 1.8, 0.14), Vector3(0, 31.9, tz), IRON)
 	k.add_box(Vector3(0.9, 0.14, 0.14), Vector3(0, 31.5, tz), IRON)
 	k.add_sphere(0.22, Vector3(0.45, 32.2, tz), IRON, Vector3(1.4, 1.0, 0.8), 6)                  # coq
 	# Portail : encadrement, vantaux, marches, rosace.
 	k.add_box(Vector3(3.6, 4.8, 0.3), Vector3(0, 2.4, L / 2.0 + 0.05), STONE_DARK)
+	# Archivolte en plein cintre au-dessus du portail : voussure claire et tympan sombre.
+	# Les disques naissent au linteau (4,1 m) et restent derrière l'encadrement et les vantaux : seul le demi-cercle du haut se voit.
+	k.add_cyl(2.0, 2.0, 0.2, Vector3(0, 4.1, L / 2.0 + 0.08), STONE_LIGHT, Vector3(PI / 2.0, 0, 0), 18)
+	k.add_cyl(1.45, 1.45, 0.2, Vector3(0, 4.1, L / 2.0 + 0.09), STONE_DARK, Vector3(PI / 2.0, 0, 0), 16)
 	k.add_box(Vector3(2.8, 4.1, 0.34), Vector3(0, 2.05, L / 2.0 + 0.08), WOOD)
 	k.add_box(Vector3(0.1, 4.1, 0.38), Vector3(0, 2.05, L / 2.0 + 0.1), IRON)
 	for i in 3:

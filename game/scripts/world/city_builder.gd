@@ -1460,8 +1460,18 @@ static func snap_to_wall(at: Vector2, ring: PackedVector2Array, max_dist: float)
 	return {"pos": bc + bn * 0.07, "yaw": atan2(bn.x, bn.y), "dist": best}
 
 
+## Lieux qui portent une enseigne : les commerces et le comité des fêtes (lieu associatif ouvert au public).
+## Les lieux privés (maison, garage ou cave d'un personnage, cour, grange) n'en ont pas : on ne visse pas
+## « Garage de Kévin » sur la porte de Kévin. Les objectifs de mission restent signalés par leur balise.
+const SIGN_KINDS := ["shop", "mission_start"]
+
+
+static func wants_sign(p: Dictionary) -> bool:
+	return p.has("building") and p.has("facing") and not p.has("facility") and str(p.get("kind", "")) in SIGN_KINDS
+
+
 ## Enseignes des lieux fictifs (POI v2 portant `building` et `facing`) : panneau crème bordé
-## de bois, posé sur la façade côté rue, à 3 m du sol.
+## de bois, posé sur la façade côté rue, à 3 m du sol. Seulement pour les lieux ouverts au public (`wants_sign`).
 func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Enseignes"
@@ -1469,7 +1479,7 @@ func build_signs(pois: Array, rings_by_id: Dictionary = {}) -> Node3D:
 	board_mat.shader = preload("res://shaders/toon.gdshader")
 	board_mat.set_shader_parameter("couleur", Color(0.96, 0.91, 0.78))
 	for p in pois:
-		if not p.has("building") or not p.has("facing") or p.has("facility"):
+		if not wants_sign(p):
 			continue
 		# Un décor déplacé hors du mur (cuisine du méchoui, scène…) n'a plus de façade où accrocher son enseigne.
 		if p.has("prop") and rings_by_id.has(str(p.building)):

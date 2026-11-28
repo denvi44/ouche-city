@@ -29,11 +29,19 @@ uniform float carreaux : hint_range(0.0, 0.3) = 0.0;
 uniform vec4 couleur2 : source_color = vec4(0.1, 0.07, 0.06, 1.0);
 varying vec3 lpos;
 
+// Peau peinte (0 = non) : la frontière ombre / lumière se teinte de rouge chaud, comme le sang sous la peau
+// qu'un peintre pose en une touche au bord de l'ombre. Reste un aplat : une bande, pas un dégradé.
+uniform float peau : hint_range(0.0, 1.0) = 0.0;
+// Tissu peint (0 = non) : trame en sergé visible de près seulement, et dessous des plis un ton plus sombre.
+uniform float tissu : hint_range(0.0, 1.0) = 0.0;
+varying vec3 wnrm;
+
 // Balancement au vent (0 = aucun : tout le décor sauf les feuillages).
 uniform float vent : hint_range(0.0, 2.0) = 0.0;
 
 void vertex() {
 	lpos = VERTEX;
+	wnrm = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	if (vent > 0.0) {
 		VERTEX += vent_deplacement(VERTEX, MODEL_MATRIX[3].xyz, vent, TIME);
 	}
@@ -46,6 +54,15 @@ void fragment() {
 		float v = lpos.y / carreaux;
 		float bande = step(0.5, fract(u)) + step(0.5, fract(v));   // 0 fond, 1 bande, 2 croisement
 		c = mix(couleur.rgb, couleur2.rgb, bande * 0.5);
+	}
+	if (tissu > 0.0) {
+		// Sergé : fines diagonales (8 mm) dans le repère local, effacées dès qu'un pixel couvre une rayure (pas de moirage).
+		float d = (lpos.x + lpos.z) * 0.7 + lpos.y;
+		float aa = fwidth(d) * 125.0;
+		float trame = step(0.5, fract(d * 125.0)) * (1.0 - smoothstep(0.35, 0.8, aa));
+		c *= 1.0 - 0.05 * trame * tissu;
+		// Dessous des formes (bas des manches, du buste, des jambes de pantalon) : un ton plus sombre, en palier franc.
+		c *= 1.0 - 0.1 * tissu * step(0.45, -normalize(wnrm).y);
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
@@ -62,5 +79,10 @@ void light() {
 	// Reflet : tache dure autour de la direction du demi-vecteur.
 	vec3 h = normalize(LIGHT + VIEW);
 	float spec = smoothstep(1.0 - reflet_taille - 0.005, 1.0 - reflet_taille + 0.005, dot(NORMAL, h)) * reflet_force * step(0.5, ATTENUATION);
+	if (peau > 0.0) {
+		// Bande chaude au bord de l'ombre (largeur 0,2 en N·L), coupée dans l'ombre portée.
+		float bande = (1.0 - smoothstep(0.0, 0.2, abs(ndl - seuil_mi_teinte - 0.06))) * smoothstep(0.45, 0.55, ATTENUATION);
+		direct += LIGHT_COLOR * gain * vec3(0.34, 0.08, 0.03) * bande * peau;
+	}
 	DIFFUSE_LIGHT += direct + LIGHT_COLOR * rim + LIGHT_COLOR * spec / max(ALBEDO.r + ALBEDO.g + ALBEDO.b, 0.3) * 1.5;
 }

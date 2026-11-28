@@ -99,7 +99,7 @@ var airborne := false
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
-## glasses (bool), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
+## glasses (bool), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
 ## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
 func _seg(n: int) -> int:
@@ -120,15 +120,28 @@ var _style := {}
 var detail_parts := 0               ## nombre de parties de détail (visage, vêtements, accessoires) : lisible par les tests
 
 
+## Couleurs peintes « peau » et « tissu » de ce personnage (renseignées au début de `_build`).
+var _skin_col := Color(-1, -1, -1)
+var _cloth_cols: Array[Color] = []
+
+
 ## Matériau toon partagé par couleur ; les petits détails (yeux, boutons) n'ont pas de contour.
+## La peau reçoit la bande chaude au bord de l'ombre, la chemise et le pantalon la trame de tissu (toon.gdshader).
 func _mat(color: Color, outline := true) -> ShaderMaterial:
-	var key := "%s|%s" % [color.to_html(false), outline]
+	var kind := ""
+	if color.is_equal_approx(_skin_col):
+		kind = "peau"
+	elif outline and _cloth_cols.any(func(c: Color) -> bool: return c.is_equal_approx(color)):
+		kind = "tissu"
+	var key := "%s|%s|%s" % [color.to_html(false), outline, kind]
 	if _mats.has(key):
 		return _mats[key]
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
 	mat.set_shader_parameter("couleur", color)
 	mat.set_shader_parameter("rim_force", 0.15)
+	if kind != "":
+		mat.set_shader_parameter(kind, 1.0)
 	if outline:
 		mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
 	_mats[key] = mat
@@ -143,6 +156,7 @@ func _plaid_mat(color: Color, color2: Color) -> ShaderMaterial:
 	mat.set_shader_parameter("couleur2", color2)
 	mat.set_shader_parameter("carreaux", 0.075)
 	mat.set_shader_parameter("rim_force", 0.15)
+	mat.set_shader_parameter("tissu", 1.0)
 	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
 	return mat
 
@@ -289,6 +303,8 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	add_child(_hips)
 	# Jambes (pivot à la hanche, relatif au monde du modèle : on les range sous le bassin).
 	var skin: Color = _style.get("skin", SKIN)
+	_skin_col = skin
+	_cloth_cols = [shirt, trousers]
 	var shoes: Color = _style.get("shoes", Color(0.18, 0.12, 0.1))
 	var ll := _leg(_hips, Vector3(-0.15, 0.0, 0), trousers, shoes, trousers.darkened(0.2))
 	var lr := _leg(_hips, Vector3(0.15, 0.0, 0), trousers, shoes, trousers.darkened(0.2))
@@ -354,12 +370,20 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 func _face(skin: Color) -> void:
 	var hair: Color = _style.get("hair", Color(0.32, 0.22, 0.14))
 	var hs: String = str(_style.get("hair_style", "short"))
+	var iris: Color = _style.get("eyes", Color(0.36, 0.25, 0.15))
 	for sx in [-1.0, 1.0]:
+		# Œil : blanc, iris coloré, pupille, et un reflet blanc décalé vers le haut et l'extérieur (le regard paraît vivant).
+		# Tous suivent le clignement (`_eyes`).
 		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.178)))
-		_d(_head, "sphere", Vector3(0.018, 0.02, 0.012), Color(0.1, 0.09, 0.1), Vector3(sx * 0.075, 0.035, -0.194))
+		_eyes.append(_d(_head, "sphere", Vector3(0.022, 0.024, 0.01), iris, Vector3(sx * 0.075, 0.034, -0.193)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), Vector3(sx * 0.075, 0.034, -0.199)))
+		_eyes.append(_d(_head, "sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), Vector3(sx * 0.075 + sx * 0.007, 0.043, -0.205)))
+		# Joues : touche rosée, aplatie contre la joue.
+		_d(_head, "sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), Vector3(sx * 0.112, -0.035, -0.158), Vector3(0, sx * 0.62, 0))
 		_d(_head, "box", Vector3(0.08, 0.014, 0.012), hair.darkened(0.15), Vector3(sx * 0.075, 0.095, -0.182), Vector3(0, 0, sx * -0.12))
 		_d(_head, "sphere", Vector3(0.035, 0.05, 0.02), skin.darkened(0.06), Vector3(sx * 0.195, 0.0, 0.0))
 	_d(_head, "box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), Vector3(0, -0.085, -0.185))
+	_d(_head, "sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), Vector3(0, -0.1, -0.173))     # lèvre inférieure
 	if hs != "bald":
 		# Calotte de cheveux, légèrement en arrière du front.
 		_d(_head, "sphere", Vector3(0.214, 0.175, 0.214), hair, Vector3(0, 0.06, 0.028))      # rayon 0,214 > crâne 0,2 : plus de surfaces confondues
@@ -852,6 +876,8 @@ func animate(delta: float, speed: float) -> void:
 	_blink_t -= delta
 	var closed := _blink_t < 0.0
 	for e in _eyes:
-		e.scale.y = 0.12 if closed else 1.0
+		if not e.has_meta("sy"):
+			e.set_meta("sy", e.scale.y)
+		e.scale.y = float(e.get_meta("sy")) * (0.12 if closed else 1.0)
 	if _blink_t < -0.13:
 		_blink_t = randf_range(2.5, 5.5)

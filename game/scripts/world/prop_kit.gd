@@ -8,11 +8,14 @@ extends RefCounted
 ## Repère : +Y en haut, +Z = devant, origine au sol. Dimensions en mètres.
 
 const SHADER := preload("res://shaders/toon.gdshader")
+const SHADER_PIERRE := preload("res://shaders/toon_pierre.gdshader")
 
 static var _materials := {}
 
 ## Feuillage qui se balance au vent (arbres) : le corps et le contour oscillent ensemble.
 var sway := false
+## Couleurs rendues en pierre de taille peinte (`toon_pierre.gdshader`) : html de la couleur -> taille d'appareil Vector2(longueur, assise) en m.
+var masonry := {}
 var _parts := {}                    # clé "couleur|lueur" -> Array de [Mesh, Transform3D]
 
 
@@ -49,6 +52,20 @@ static func set_lamp_night(n: float) -> void:
 		m.albedo_color = Color(0.62, 0.6, 0.55).lerp(base.lightened(0.1), n)
 
 
+## Pierre de taille peinte (édifices) : appareil `bloc` = Vector2(longueur, assise) en mètres.
+static func masonry_material_for(color: Color, bloc := Vector2(0.95, 0.42)) -> Material:
+	var key := "%s|pierre|%s" % [color.to_html(false), bloc]
+	if _materials.has(key):
+		return _materials[key]
+	var tm := ShaderMaterial.new()
+	tm.shader = SHADER_PIERRE
+	tm.set_shader_parameter("couleur", color)
+	tm.set_shader_parameter("longueur", bloc.x)
+	tm.set_shader_parameter("assise", bloc.y)
+	_materials[key] = tm
+	return tm
+
+
 static func sway_material_for(color: Color) -> Material:
 	var key := "%s|sway" % color.to_html(false)
 	if _materials.has(key):
@@ -69,6 +86,12 @@ func _add(mesh: Mesh, pos: Vector3, rot: Vector3, color: Color, glow: bool, scal
 		_parts[key] = []
 	var basis := Basis.from_euler(rot) * Basis.from_scale(scale)
 	_parts[key].append([mesh, Transform3D(basis, pos)])
+	return self
+
+
+## Rend la couleur `color` en pierre de taille peinte (appareil `bloc` en m) au lieu d'un aplat uni.
+func set_masonry(color: Color, bloc := Vector2(0.95, 0.42)) -> PropKit:
+	masonry[color.to_html(false)] = bloc
 	return self
 
 
@@ -133,7 +156,10 @@ func mesh() -> ArrayMesh:
 			st.append_from(p[0], 0, p[1])
 		var halves: PackedStringArray = str(key).split("|")
 		var glow_part: bool = halves[1] == "true"
-		st.set_material(sway_material_for(Color.html(halves[0])) if sway and not glow_part else material_for(Color.html(halves[0]), glow_part))
+		if masonry.has(halves[0]) and not glow_part:
+			st.set_material(masonry_material_for(Color.html(halves[0]), masonry[halves[0]]))
+		else:
+			st.set_material(sway_material_for(Color.html(halves[0])) if sway and not glow_part else material_for(Color.html(halves[0]), glow_part))
 		st.commit(out)
 	return out
 
