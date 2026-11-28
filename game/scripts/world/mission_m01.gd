@@ -260,6 +260,7 @@ func interact(peer: int, allowed: Array = []) -> void:
 			crates[r.id].state = "carried"
 			crates[r.id].carrier = peer
 			player.carrying = true
+			player.carry_kind = "caisse_calva"
 			_log("%s prend une caisse (%s)." % [player.display_name, CRATE_NAMES.get(r.id, r.id)])
 			bark("m01_crate_pickup", 40.0)
 		"load":
@@ -1146,6 +1147,7 @@ func _process(_delta: float) -> void:
 		for p in _players_root.get_children():
 			if p is Player:
 				(p as Player).carrying = carried_by((p as Player).peer_id) != ""
+				(p as Player).carry_kind = "caisse_calva"
 
 
 func companion_roles() -> Dictionary:

@@ -5,9 +5,11 @@ extends MissionBase
 ## puis tirer : une cinématique montre les dégâts (épaisse fumée verte et jaunâtre) et les Bretons s'enfuient vers leurs terres sous la pluie.
 ##
 ## Étapes : defend (porter / charger) -> launch (le tir, la cinématique ; ~15 s) -> done | failed (village englouti).
-## Tout l'état de jeu vit côté serveur (camemberts portés et chargés, temps restant). Les Bretons, le beurre et les flaques sont
-## DÉTERMINISTES : chacun les calcule localement à partir du temps `elapsed` (synchronisé) — les fonctions `shot_*`, `slick_*` et
-## `breton_pos` sont pures et testées. Seule la vitesse des joueurs dans une flaque de beurre (speed_cap) a un effet sur le jeu.
+## Tout l'état de jeu vit côté serveur (camemberts portés et chargés, temps restant). Les Bretons sont DÉTERMINISTES (`breton_pos`, d'après `elapsed`).
+## Le beurre est lancé SUR les joueurs : le serveur choisit une cible à chaque tir (un joueur à portée, avec un peu d'avance et d'erreur, sinon une façade),
+## calcule une vraie trajectoire balistique (gravité) et la réplique (`bshots`) ; chaque pair rejoue le même vol et voit l'anneau d'impact pendant la chute.
+## Au sol, le bloc fait une flaque (`slicks`) à l'endroit exact de l'impact. Une flaque de beurre GLISSE : l'adhérence chute (`Player.traction`),
+## on garde son élan, on peine à tourner et à s'arrêter. Un bloc reçu de plein fouet beurre le joueur quelques secondes (il glisse partout).
 
 const MISSION_FILE := "res://assets/missions/m09_siege_des_bretons.json"
 const SYNC_PERIOD := 0.25
@@ -16,12 +18,17 @@ const DAY_RATE := 0.1                              # minutes de jeu par seconde 
 const NEAR_STOCK := 3.4
 const NEAR_CATAPULT := 4.8
 const NEAR_POST := 4.0
-const SLICK_CAP := 1.6                             # m/s dans une flaque de beurre (marche normale : ~4,5)
-const SLICK_FIRST := 5.0                           # s : première flaque
-const SLICK_EVERY := 6.5
+const SLICK_TRACTION := 0.07                       # adhérence dans une flaque de beurre (1 = normale) : on patine, on garde son élan
+const BUTTERED_TRACTION := 0.12                    # adhérence d'un joueur beurré (bloc reçu sur lui)
+const BUTTERED_TIME := 2.5                         # s
 const SLICK_RADIUS := 2.6
 const SHOT_FIRST := 3.0                            # s : premier tir de beurre
-const FLIGHT := 1.5                                # s : vol d'un bloc de beurre
+const FLIGHT := 1.5                                # s : vol d'un bloc vers une façade (tir de décor)
+const BUTTER_SPEED := 24.0                         # m/s : vitesse horizontale moyenne d'un bloc lancé sur un joueur
+const BUTTER_RANGE := 130.0                        # m : au-delà, le Breton vise une façade
+const BUTTER_HIT_R := 1.3                          # m : rayon de l'impact sur un joueur
+const BUTTER_LEAD := 0.8                           # part de la vitesse du joueur anticipée par le lanceur
+const BUTTER_MISS := 2.2                           # m : erreur de visée maximale (on peut esquiver)
 const SPLAT_LIFE := 12.0
 const BRETON_COUNT := 12
 const ADVANCE := 0.6                               # part du chemin vers les façades que les Bretons parcourent pendant le siège
@@ -38,6 +45,7 @@ const ARM_END := 200.0
 const ID_GEGE := -1
 const ID_GINETTE := -2
 const ID_KEVIN := -4
+const GRAVITY := 9.8
 
 # --- Paramètres lus dans le JSON ---
 var mission_id := "m09_siege_des_bretons"
@@ -54,6 +62,10 @@ var carriers: Dictionary = {}              # identifiant de joueur -> true (port
 var time_left := 240.0
 var launch_t := 0.0
 var stop_t := -1.0                         # `elapsed` au moment où les Bretons cessent de lancer du beurre (-1 : ils lancent)
+var bshots: Array = []                     # tirs de beurre en cours : {k, t0, p: [x, y, z], v: [x, y, z], T, wall (bool), done}
+var slicks: Array = []                     # flaques nées des impacts : {i, c: [x, z], t0}
+var buttered := {}                         # pair -> `elapsed` du bloc reçu de plein fouet
+var _next_k := 0
 var result := ""                           # "" | "win" | "lose"
 var medal := ""
 
@@ -104,40 +116,37 @@ static func last_shot(t: float, every: float) -> int:
 	return int(floor((t - SHOT_FIRST) / every)) if t >= SHOT_FIRST else -1
 
 
-## Instant d'apparition de la flaque i et indice de l'étal d'où elle part.
-static func slick_time(i: int) -> float:
-	return SLICK_FIRST + float(i) * SLICK_EVERY
+## Durée de vol d'un bloc de beurre lancé à `dist` m (lob : plus c'est loin, plus il monte).
+static func butter_flight(dist: float) -> float:
+	return clampf(dist / BUTTER_SPEED, 1.4, 4.6)
 
 
-## Centre de la flaque i : entre un étal et la catapulte (là où l'on passe), décalé de côté.
-static func slick_center(i: int, stock_pos: Vector3, catapult: Vector3) -> Vector3:
-	var s := 0.25 + 0.5 * rnd(i, 1)
-	var c := stock_pos.lerp(catapult, s)
-	var along := (catapult - stock_pos)
-	var side := Vector3(-along.z, 0.0, along.x).normalized()
-	return c + side * (rnd(i, 2) * 6.0 - 3.0)
+## Vitesse initiale pour aller de `from` à `to` en `T` s sous la gravité.
+static func butter_launch(from: Vector3, to: Vector3, T: float) -> Vector3:
+	return (to - from) / T + Vector3(0, 0.5 * GRAVITY * T, 0)
 
 
-## Flaques actives à l'instant t : [{i, center}] (durée de vie `life`).
-static func slicks_active(t: float, life: float, stock_list: Array, catapult: Vector3) -> Array:
-	var out: Array = []
-	if stock_list.is_empty():
-		return out
-	var last := int(floor((t - SLICK_FIRST) / SLICK_EVERY))
-	for i in range(maxi(last - int(ceil(life / SLICK_EVERY)), 0), last + 1):
-		var age := t - slick_time(i)
-		if age >= 0.0 and age < life:
-			out.append({"i": i, "center": slick_center(i, stock_list[i % stock_list.size()], catapult), "age": age})
-	return out
+## Position du bloc `t` s après le lancer.
+static func butter_at(p0: Vector3, v0: Vector3, t: float) -> Vector3:
+	return p0 + v0 * t + Vector3(0, -0.5 * GRAVITY * t * t, 0)
 
 
-## Facteur de vitesse maximal en (x, z) à l'instant t : SLICK_CAP dans une flaque, INF sinon.
-static func cap_at(pos: Vector3, t: float, life: float, stock_list: Array, catapult: Vector3) -> float:
-	for s in slicks_active(t, life, stock_list, catapult):
-		var c: Vector3 = s.center
-		if Vector2(pos.x - c.x, pos.z - c.z).length() < SLICK_RADIUS:
-			return SLICK_CAP
-	return INF
+## Point visé : le joueur, là où il sera (avance partielle), avec une erreur stable d'après k.
+static func butter_aim(k: int, pos: Vector3, vel: Vector3, T: float) -> Vector3:
+	var a := TAU * rnd(k, 6)
+	var e := Vector3(cos(a), 0.0, sin(a)) * BUTTER_MISS * rnd(k, 7)
+	return pos + Vector3(vel.x, 0.0, vel.z) * T * BUTTER_LEAD + e
+
+
+## Adhérence (0..1) en (x, z) à l'instant t : faible dans une flaque encore fraîche, normale ailleurs.
+static func traction_at(pos: Vector3, t: float, life: float, slick_list: Array) -> float:
+	for sl in slick_list:
+		var age := t - float(sl.t0)
+		if age < 0.0 or age > life:
+			continue
+		if Vector2(pos.x - float(sl.c[0]), pos.z - float(sl.c[1])).length() < SLICK_RADIUS * minf(age / 0.4, 1.0):
+			return SLICK_TRACTION
+	return 1.0
 
 
 ## Position du Breton b à l'instant t : il part du débarquement et avance vers sa façade (ADVANCE du chemin au bout du temps imparti).
@@ -413,6 +422,7 @@ func interact(peer: int, allowed: Array = []) -> void:
 			stock_left[nearest_stock(player.global_position)] -= 1
 			carriers[peer] = true
 			player.carrying = true
+			player.carry_kind = "camembert"
 			_log("%s prend un camembert." % player.display_name)
 			bark("m09_take", 25.0)
 		"load":
@@ -475,17 +485,69 @@ func _fail() -> void:
 
 # --- Boucle serveur et horloge -----------------------------------------------------------------------------------------------------------
 
-func _slick_t() -> float:
-	return elapsed if stop_t < 0.0 else -1.0
-
-
+## Adhérence de chaque joueur (serveur et clients, pour la prédiction) : flaques répliquées, et joueur beurré de plein fouet.
 func _apply_speed_caps() -> void:
 	if _players_root == null:
 		return
-	var t := _slick_t()
 	for p in _players_root.get_children():
 		if p is Player:
-			(p as Player).speed_cap = cap_at((p as Player).global_position, t, slick_life, stocks, zones.get("catapult", Vector3.ZERO)) if (t >= 0.0 and step == "defend") else INF
+			var pl := p as Player
+			var tr := 1.0
+			if step == "defend":
+				tr = traction_at(pl.global_position, elapsed, slick_life, slicks)
+				if elapsed - float(buttered.get(pl.peer_id, -99.0)) < BUTTERED_TIME:
+					tr = minf(tr, BUTTERED_TRACTION)
+			pl.traction = tr
+
+
+## Tirs de beurre (serveur) : un lancer tous les `butter_every` s, sur un joueur à portée sinon sur une façade ; impacts, flaques, joueurs beurrés.
+func _tick_butter() -> void:
+	if stop_t < 0.0 and step == "defend":
+		while elapsed >= shot_time(_next_k, butter_every):
+			_throw(_next_k)
+			_next_k += 1
+	for sh in bshots:
+		if bool(sh.done) or elapsed < float(sh.t0) + float(sh.T):
+			continue
+		sh.done = true
+		if bool(sh.wall):
+			continue
+		var land := butter_at(_v3(sh.p), _v3(sh.v), float(sh.T))
+		slicks.append({"i": int(sh.k), "c": [land.x, land.z], "t0": elapsed})
+		for p in _players_root.get_children():
+			if p is Player and Vector2((p as Player).global_position.x - land.x, (p as Player).global_position.z - land.z).length() < BUTTER_HIT_R:
+				buttered[(p as Player).peer_id] = elapsed
+				if int(sh.k) % 3 == 0:
+					_log("%s prend un bloc de beurre salé de plein fouet : ça glisse !" % (p as Player).display_name)
+		_dirty = true
+	bshots = bshots.filter(func(sh): return elapsed - float(sh.t0) - float(sh.T) < SPLAT_LIFE)
+	slicks = slicks.filter(func(sl): return elapsed - float(sl.t0) < slick_life)
+
+
+func _throw(k: int) -> void:
+	var from := breton_pos(k % BRETON_COUNT, shot_time(k, butter_every), time_limit, zones.landing, _front_points()) + Vector3(0, 1.7, 0)
+	var targets_pl: Array = []
+	for p in _players_root.get_children():
+		if p is Player and Vector2((p as Player).global_position.x - from.x, (p as Player).global_position.z - from.z).length() < BUTTER_RANGE:
+			targets_pl.append(p)
+	targets_pl.sort_custom(func(a, b): return (a as Player).peer_id < (b as Player).peer_id)
+	var to: Vector3
+	var wall := targets_pl.is_empty()
+	var T := FLIGHT
+	if wall:
+		to = shot_target(k, targets)
+	else:
+		var pl := targets_pl[k % targets_pl.size()] as Player
+		T = butter_flight(Vector2(pl.global_position.x - from.x, pl.global_position.z - from.z).length())
+		to = butter_aim(k, pl.global_position, pl.velocity, T)
+		to.y = _ground_y(to) + 0.3
+	var v := butter_launch(from, to, T)
+	bshots.append({"k": k, "t0": shot_time(k, butter_every), "p": [from.x, from.y, from.z], "v": [v.x, v.y, v.z], "T": T, "wall": wall, "done": false})
+	_dirty = true
+
+
+static func _v3(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
 func _physics_process(delta: float) -> void:
@@ -505,6 +567,7 @@ func _physics_process(delta: float) -> void:
 	if step in ["done", "failed"]:
 		return
 	elapsed += delta
+	_tick_butter()
 	if step == "defend":
 		time_left -= delta
 		if time_left <= 0.0:
@@ -541,7 +604,7 @@ func _mark() -> void:
 
 func state() -> Dictionary:
 	return {"step": step, "started": started, "elapsed": elapsed, "loaded": loaded, "carriers": carriers, "sl": stock_left, "tl": time_left, "lt": launch_t,
-		"st": stop_t, "result": result, "medal": medal, "messages": messages}
+		"st": stop_t, "result": result, "medal": medal, "messages": messages, "bs": bshots, "slk": slicks, "bt": buttered}
 
 
 func _push_state() -> void:
@@ -567,6 +630,9 @@ func _sync(s: Dictionary) -> void:
 	time_left = s.tl
 	launch_t = s.lt
 	stop_t = s.st
+	bshots = s.get("bs", [])
+	slicks = s.get("slk", [])
+	buttered = s.get("bt", {})
 	result = s.result
 	medal = s.medal
 	messages = s.messages
@@ -653,6 +719,7 @@ func _process(delta: float) -> void:
 	for p in (_players_root.get_children() if _players_root else []):
 		if p is Player:
 			(p as Player).carrying = carriers.has((p as Player).peer_id)
+			(p as Player).carry_kind = "camembert"
 	if DisplayServer.get_name() == "headless" or _world == null or zones.is_empty():
 		return
 	_update_pile()
@@ -746,37 +813,62 @@ func _update_bretons() -> void:
 
 
 func _update_butter() -> void:
-	if targets.is_empty() or _breton_nodes.is_empty():
-		return
-	var t: float = elapsed if stop_t < 0.0 else stop_t
-	var hi := last_shot(elapsed if stop_t < 0.0 else stop_t + FLIGHT + SPLAT_LIFE, butter_every)
-	var stop_k := last_shot(t, butter_every)
-	var lo := maxi(last_shot(elapsed - FLIGHT - SPLAT_LIFE, butter_every), 0)
-	for k in range(lo, mini(hi, stop_k) + 1):
-		var age := elapsed - shot_time(k, butter_every)
-		if age < 0.0 or age > FLIGHT + SPLAT_LIFE:
-			continue
+	var live := {}
+	for sh in bshots:
+		var k := int(sh.k)
+		live[k] = true
 		var entry: Dictionary = _shot_nodes.get(k, {})
-		var tgt := shot_target(k, targets)
-		if age < FLIGHT:
-			var shooter := breton_pos(k % BRETON_COUNT, shot_time(k, butter_every), time_limit, zones.landing, _front_points()) + Vector3(0, 1.7, 0)
+		var age := elapsed - float(sh.t0)
+		var T := float(sh.T)
+		var p0 := _v3(sh.p)
+		var v0 := _v3(sh.v)
+		var land := butter_at(p0, v0, T)
+		if age < 0.0:
+			continue
+		if age < T:
 			if not entry.has("proj"):
 				var pm := MeshInstance3D.new()
 				var bm := BoxMesh.new()
-				bm.size = Vector3(1.4, 0.9, 1.0)
+				bm.size = Vector3(0.9, 0.5, 0.6)                 # une plaquette de beurre (taille généreuse pour qu'on la voie venir)
 				bm.material = _butter_mat()
 				pm.mesh = bm
+				var wrap := MeshInstance3D.new()                 # papier d'emballage doré sur la moitié
+				var wm := BoxMesh.new()
+				wm.size = Vector3(0.5, 0.52, 0.62)
+				var wmat := StandardMaterial3D.new()
+				wmat.albedo_color = Color(0.85, 0.75, 0.45)
+				wm.material = wmat
+				wrap.mesh = wm
+				wrap.position = Vector3(0.22, 0, 0)
+				pm.add_child(wrap)
 				_world.add_child(pm)
 				entry["proj"] = pm
-			var u := age / FLIGHT
+				if not bool(sh.wall):
+					var ring := MeshInstance3D.new()             # anneau d'alerte à l'endroit de l'impact, qui se resserre pendant la chute
+					var tm := TorusMesh.new()
+					tm.inner_radius = BUTTER_HIT_R * 0.9
+					tm.outer_radius = BUTTER_HIT_R * 1.15
+					ring.mesh = tm
+					var rm := StandardMaterial3D.new()
+					rm.albedo_color = Color(1.0, 0.82, 0.2)
+					rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					ring.material_override = rm
+					ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					_world.add_child(ring)
+					ring.global_position = Vector3(land.x, _ground_y(land) + 0.12, land.z)
+					entry["ring"] = ring
 			var pn: MeshInstance3D = entry.proj
-			pn.global_position = shooter.lerp(tgt, u) + Vector3(0, sin(u * PI) * 7.0, 0)
-			pn.rotation = Vector3(u * 8.0, u * 5.0, 0)
+			pn.global_position = butter_at(p0, v0, age)
+			pn.rotation = Vector3(age * 5.0, age * 3.0, age * 1.5)
+			if entry.has("ring"):
+				var u := clampf(age / T, 0.0, 1.0)
+				(entry.ring as Node3D).scale = Vector3.ONE * lerpf(2.2, 1.0, u)
 		else:
-			if entry.has("proj"):
-				(entry.proj as Node3D).queue_free()
-				entry.erase("proj")
-			if not entry.has("splat"):
+			for key in ["proj", "ring"]:
+				if entry.has(key):
+					(entry[key] as Node3D).queue_free()
+					entry.erase(key)
+			if not entry.has("splat") and bool(sh.wall):
 				var sm := MeshInstance3D.new()
 				var sp := SphereMesh.new()
 				sp.radius = 0.6
@@ -787,31 +879,33 @@ func _update_butter() -> void:
 				sm.mesh = sp
 				sm.scale = Vector3(1.4, 1.0, 0.3)
 				_world.add_child(sm)
-				sm.global_position = tgt
-				var outn: Vector3 = targets[k % targets.size()].out
+				sm.global_position = land
+				var outn: Vector3 = targets[int(sh.k) % targets.size()].out if not targets.is_empty() else Vector3.FORWARD
 				sm.rotation.y = atan2(outn.x, outn.z)
 				entry["splat"] = sm
-				if _world.get("players_root") != null:
-					var me := actor(local_peer())
-					if me != null and me.global_position.distance_to(tgt) < 70.0:
-						Sfx.play_at("crate", tgt, -3.0, 0.8)
-			if age > FLIGHT + SPLAT_LIFE - 1.5:
+			if not entry.has("played"):
+				entry["played"] = true
+				var me := actor(local_peer())
+				if me != null and me.global_position.distance_to(land) < 70.0:
+					Sfx.play_at("crate", land, -3.0, 0.8)
+					if not bool(sh.wall) and me.global_position.distance_to(land) < 25.0:
+						Sfx.say_onoma("SPLOTCH !", land + Vector3(0, 1.2, 0), "bad")
+			if entry.has("splat") and age > T + SPLAT_LIFE - 1.5:
 				(entry.splat as Node3D).scale *= 0.985
 		_shot_nodes[k] = entry
 	for k in _shot_nodes.keys():
-		if elapsed - shot_time(int(k), butter_every) > FLIGHT + SPLAT_LIFE or int(k) < lo:
-			for key in ["proj", "splat"]:
+		if not live.has(k):
+			for key in ["proj", "splat", "ring"]:
 				if _shot_nodes[k].has(key) and is_instance_valid(_shot_nodes[k][key]):
 					(_shot_nodes[k][key] as Node3D).queue_free()
 			_shot_nodes.erase(k)
 
 
 func _update_slicks() -> void:
-	var t := _slick_t()
-	var active: Array = slicks_active(t, slick_life, stocks, zones.catapult) if (t >= 0.0 and step == "defend") else []
 	var live := {}
-	for s in active:
-		live[int(s.i)] = s
+	if step == "defend":
+		for sl in slicks:
+			live[int(sl.i)] = {"center": Vector3(float(sl.c[0]), 0.0, float(sl.c[1])), "age": elapsed - float(sl.t0)}
 	for i in live.keys():
 		var node: Node3D = _slick_nodes.get(i)
 		var s: Dictionary = live[i]
@@ -834,6 +928,7 @@ func _update_slicks() -> void:
 		node.global_position = Vector3(c.x, _ground_y(c) + 0.07, c.z)
 		var grow := minf(float(s.age) / 0.6, 1.0)
 		node.scale = Vector3(grow, 1.0, grow) * (1.0 - clampf((float(s.age) - (slick_life - 1.5)) / 1.5, 0.0, 1.0) * 0.8)
+		node.scale.y = 1.0
 	for i in _slick_nodes.keys():
 		if not live.has(i):
 			(_slick_nodes[i] as Node3D).queue_free()
@@ -929,10 +1024,8 @@ func hud_markers() -> Array:
 			out.append(marker(stocks[i], "Étal de camembert (%d)" % int(stock_left[i]), C_ITEM))
 	if zones.has("landing") and zones.landing != Vector3.ZERO:
 		out.append(marker(zones.landing, "Bretons", C_DANGER, true))
-	if not targets.is_empty():
-		var hi := last_shot(elapsed, butter_every)
-		for k in range(maxi(hi - 1, 0), hi + 1):
-			var age := elapsed - shot_time(k, butter_every)
-			if age >= 0.0 and age < FLIGHT + 1.5 and (stop_t < 0.0 or shot_time(k, butter_every) <= stop_t):
-				out.append(marker(shot_target(k, targets), "Beurre !", C_DANGER, true))
+	for sh in bshots:
+		var age := elapsed - float(sh.t0)
+		if not bool(sh.wall) and age >= 0.0 and age < float(sh.T):
+			out.append(marker(butter_at(_v3(sh.p), _v3(sh.v), float(sh.T)), "Beurre !", C_DANGER, true))
 	return out

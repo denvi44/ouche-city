@@ -721,37 +721,31 @@ add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen con
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Un calva pour le monsieur !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Le speaker du stade", "Le public a voté : le calva reste officiel.")], "failed": [("Le speaker du stade", "Le public a voté : chouchen.")]})
 
-_TIR22 = ligne_libre("mairie", 44)          # la voiture de Dylan roule sur une rue rectiligne, sans bâtiment sur son trajet, tout près de la mairie (visible du départ)
+# --- Mission 22 : la fronde géante (le soutif de la Cindy) sur la terrasse du jardin de la mairie, en surplomb de la vallée -----------------------------------------
+# On tire à la manière d'un jeu de fronde : on saisit la poche, on recule pour tendre, on vise en se décalant, on lâche ; la pastèque suit une vraie trajectoire
+# et tombe ~28 m plus bas sur la rue des Fontaines, où Dylan fait des allers-retours devant le barnum de son rassemblement tuning.
+_FRONDE22 = dict(at("mairie", 36.4, 23.5), label="La fronde géante")              # terrasse plate, bord du talus (sol libre de 4,5 m, 5 m de recul côté mairie)
+_ETAL22 = dict(zone("mairie", 31.3, 36.5, r=1.6), label="L'étal du primeur")       # les pastèques, à côté de la fronde (hors de l'axe de tir et du recul)
+_RUE22 = [at("mairie", 65.3, -28.4), at("mairie", 133.3, 62.6)]                   # rue des Fontaines, en contrebas (111 m en ligne droite)
+_BARNUM22 = [dict(at("mairie", 104.4, 8.5), label="La pyramide de packs", shape="packs"),
+             dict(at("mairie", 101.6, 4.0), label="Le flamant gonflable", shape="flamant"),
+             dict(at("mairie", 107.2, 12.6), label="Le barbecue de Dylan", shape="barbecue")]
 
 
-def _station22():
-    """Emplacement de la fronde géante : à 10–18 m du milieu du trajet, sur sol libre (ni bâtiment, ni eau, ni route) et avec vue dégagée sur le repère."""
-    px, pz = POIS["mairie"]["position"]
-    a, b, m_ = _TIR22
-    ax, az = px + a["off"][0], pz + a["off"][1]
-    bx, bz = px + b["off"][0], pz + b["off"][1]
-    mx, mz = px + m_["off"][0], pz + m_["off"][1]
-    ux, uz = bx - ax, bz - az
-    n = math.hypot(ux, uz)
-    nx, nz = -uz / n, ux / n
-    for d in (12, 14, 10, 16, 18):
-        for sg in (1, -1):
-            x, z = mx + nx * d * sg, mz + nz * d * sg
-            if all(libre(x + dx, z + dz) for dx in (-3, 0, 3) for dz in (-3, 0, 3)) and not sur_route(x, z) and trajet_libre((x, z), (mx, mz), 0.8):
-                return {"poi": "mairie", "off": [round(x - px, 1), round(z - pz, 1)], "label": "La fronde géante"}
-    raise SystemExit("aucune place libre pour la fronde géante")
+def fronde(sid, text, station, etal, path, targets, need, reserve, time, log=None):
+    return {"id": sid, "kind": "sling", "text": text, "station": station, "etal": etal, "path": path, "targets": targets, "need": need, "reserve": reserve, "time": time,
+            "label": "Voiture de Dylan", "shape": "voiture", "col": "#e74c3c", **({"intro_log": log} if log else {})}
 
 
-_FRONDE22 = _station22()
-
-add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy",
-    summary="La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.",
-    roles=["tireur", "chargeur"], spawn=at("mairie", -12, 6), max_mistakes=5,
+add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy", script="mission_m22",
+    summary="La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
+    roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=5,
     stages=[
-        collect("pasteques", "Rapportez trois pastèques à la fronde géante", ring("supermarche", 3, 9, "Pastèque n°{}", col="#2ecc71"), 210,
+        collect("pasteques", "Chargez la fronde : trois pastèques de l'étal du primeur", ring(_ETAL22["poi"], 3, 1.6, "Pastèque n°{}", col="#2ecc71", cx=_ETAL22["off"][0], cz=_ETAL22["off"][1]), 90,
                 deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
-        shoot("tir", "À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)", [_TIR22[0], _TIR22[1]], _TIR22[2], "Voiture de Dylan", 3, 8, 110,
-              speed=5.0, radius=4.0, verb="Lâcher la pastèque", station=_FRONDE22, shape="voiture", col="#e74c3c", hit_text="Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.", log="La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."),
+        fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
+               need=3, reserve=5, time=180,
+               log="Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
            ("mairie", (14, 6, 16), (0, 2, 0), "Kévin Radio", "Une fronde géante, des pastèques et une voiture qui frime. Je commente."),
@@ -997,7 +991,7 @@ def requires(m):
 
 
 def step_type(kind):
-    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "takeoff": "event", "bombing": "event"}[kind]
+    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "sling": "event", "takeoff": "event", "bombing": "event"}[kind]
 
 
 # Heure du jour de chaque mission (de, à) sur ~10 min de jeu : le soleil et la nuit suivent le scénario (lampadaires, fenêtres, phares réagissent).

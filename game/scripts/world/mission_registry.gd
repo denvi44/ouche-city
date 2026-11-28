@@ -18,7 +18,7 @@ const EXTRA := {
 	"m19": {"id": "m19_top_a_la_vachette", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Top à la vachette", "requires": "m18_miss_patelin_2027"},
 	"m20": {"id": "m20_cest_pas_mon_soutif", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "C'est pas mon soutif !", "requires": "m19_top_a_la_vachette"},
 	"m21": {"id": "m21_kenavo_again", "script": "res://scripts/world/missions/mission_m21.gd", "on_foot": true, "title": "Kenavo again !", "requires": "m20_cest_pas_mon_soutif"},
-	"m22": {"id": "m22_pasteque_en_pique", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Pastèque en piqué", "requires": "m21_kenavo_again"},
+	"m22": {"id": "m22_pasteque_en_pique", "script": "res://scripts/world/missions/mission_m22.gd", "on_foot": true, "title": "Pastèque en piqué", "requires": "m21_kenavo_again"},
 	"m23": {"id": "m23_sangliers_contre_attaquent", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Les sangliers contre-attaquent", "requires": "m22_pasteque_en_pique"},
 	"m24": {"id": "m24_ta_mere_la_caissiere", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Ta mère la caissière", "requires": "m23_sangliers_contre_attaquent"},
 	"m25": {"id": "m25_savonnette_les_bains", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Savonnette les Bains", "requires": "m24_ta_mere_la_caissiere"},

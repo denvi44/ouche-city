@@ -222,11 +222,35 @@ func add_ground_grid(origin: Vector2, size: Vector2, step: float, mat: String, s
 			var p10 := Vector3(c.x, hf.call(c.x, a.y), a.y)
 			var p11 := Vector3(c.x, hf.call(c.x, c.y), c.y)
 			var p01 := Vector3(a.x, hf.call(a.x, c.y), c.y)
-			for tri in [[p00, p10, p11], [p00, p11, p01]]:
-				var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
-				if n.y < 0.0:
-					n = -n
-				_tri(st, tri[0], tri[1], tri[2], n, Vector2(tri[0].x, tri[0].z), Vector2(tri[1].x, tri[1].z), Vector2(tri[2].x, tri[2].z))
+			# Normales lissées par sommet (pente du relief au sommet même) : plus de pli net le long des lignes de la grille
+			# (rebord d'une terrasse, haut d'un talus) ; deux tuiles voisines tombent d'accord sur leurs bords communs.
+			var n00 := _ground_normal(hf, p00, step)
+			var n10 := _ground_normal(hf, p10, step)
+			var n11 := _ground_normal(hf, p11, step)
+			var n01 := _ground_normal(hf, p01, step)
+			for tri in [[p00, p10, p11, n00, n10, n11], [p00, p11, p01, n00, n11, n01]]:
+				var ta: Vector3 = tri[0]
+				var tb: Vector3 = tri[1]
+				var tc: Vector3 = tri[2]
+				var na: Vector3 = tri[3]
+				var nb: Vector3 = tri[4]
+				var nc: Vector3 = tri[5]
+				if (tb - ta).cross(tc - ta).y > 0.0:          # même sens de face que _tri (sens horaire vu du dessus)
+					var t := tb; tb = tc; tc = t
+					var tn := nb; nb = nc; nc = tn
+				if _collect_hull:
+					_hull_tris.append([ta, tb, tc])
+				for v in [[ta, na], [tb, nb], [tc, nc]]:
+					var pv: Vector3 = v[0]
+					st.set_color(_cur_color); st.set_normal(v[1]); st.set_uv(Vector2(pv.x, pv.z)); st.add_vertex(pv)
+
+
+## Normale du relief en un point (différences centrées sur un pas de grille).
+static func _ground_normal(hf: Callable, p: Vector3, step: float) -> Vector3:
+	var e := step * 0.5
+	var dx := float(hf.call(p.x + e, p.z)) - float(hf.call(p.x - e, p.z))
+	var dz := float(hf.call(p.x, p.z + e)) - float(hf.call(p.x, p.z - e))
+	return Vector3(-dx, 2.0 * e, -dz).normalized()
 
 
 ## Disque d'eau (mare des oies) au shader d'eau : 6 anneaux × 36 secteurs pour que les vaguelettes aient des sommets à déplacer. Posé à y = 0 (l'appelant le met au niveau voulu).

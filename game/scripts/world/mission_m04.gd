@@ -762,9 +762,11 @@ func _process(delta: float) -> void:
 	_update_fire()
 	for c in companions():
 		(c as Player).carrying = is_carrying((c as Player).peer_id)
+		(c as Player).carry_kind = "assiette"
 	for p in (_players_root.get_children() if _players_root else []):
 		if p is Player and not (p as Player).is_ai:
 			(p as Player).carrying = is_carrying((p as Player).peer_id)
+			(p as Player).carry_kind = "assiette"
 
 
 func _update_spit() -> void:

@@ -96,6 +96,19 @@ var leg_angle_l := 0.0
 var arm_angle_l := 0.0
 var carrying := false
 var airborne := false
+## Ce qui est porté à bout de bras (voir PropKit.carried) : « camembert », « pasteque », « calva »… Changer la valeur remplace le modèle tenu.
+var held_kind := "camembert":
+	set(v):
+		if v == held_kind:
+			return
+		held_kind = v
+		if _held != null and is_instance_valid(_held):
+			var parent := _held.get_parent()
+			var was := _held.visible
+			_held.queue_free()
+			_held = _make_held(v)
+			_held.visible = was
+			parent.add_child(_held)
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
@@ -318,10 +331,7 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	_briefs.name = "Slip"
 	_briefs.scale = Vector3(1.0, 1.0, 0.8)
 	_briefs.visible = false
-	_held = PropKit.camembert().build()      # le camembert tenu à bout de bras (visible seulement en portage)
-	_held.name = "Porte"
-	_held.scale = Vector3.ONE * 1.7
-	_held.position = Vector3(0, 1.42, -0.02)
+	_held = _make_held(held_kind)            # l'objet tenu à bout de bras (visible seulement en portage)
 	_held.visible = false
 	_torso.add_child(_held)
 	_head = Node3D.new()
@@ -703,6 +713,15 @@ func _apply_talk(delta: float) -> void:
 		_torso.rotation.z += _talk_blend * float(st.jitter) * sin(_t * 23.0)
 	arm_angle_l = _arm_l.rotation.x
 	elbow_angle_l = _elbow_l.rotation.x
+
+
+## Modèle de l'objet porté, posé au-dessus des mains tendues.
+static func _make_held(kind: String) -> Node3D:
+	var n := PropKit.carried(kind).build()
+	n.name = "Porte"
+	n.scale = Vector3.ONE * PropKit.carried_scale(kind)
+	n.position = Vector3(0, 1.42, -0.02)
+	return n
 
 
 ## Fait avancer l'animation (public pour les tests : pas de dépendance au temps réel).
