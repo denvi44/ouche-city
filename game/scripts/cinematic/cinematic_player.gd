@@ -83,7 +83,7 @@ static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 static func make_actor(who: String) -> CharacterModel:
 	var m: CharacterModel
 	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
-		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "headgear": "none", "feminine": true, "glasses": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
+		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "headgear": "none", "feminine": true, "glasses": true, "stamp": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
 	elif OUTFIT_OF.has(who):
 		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
 		var st: Dictionary = (o.style as Dictionary).duplicate()
@@ -130,7 +130,7 @@ const CLOSE_SPLIT := 0.4
 
 ## Gros plan sur celui qui parle : visage plein cadre, trois quarts, léger travelling avant. `cam0` : caméra du début du plan. Null pendant la
 ## partie « plan d'ensemble » (un plan lointain montre d'abord le lieu, puis se resserre sur l'orateur).
-static func closeup_state(u: float, spot: Vector3, cam0: Vector3, variant := 0) -> Variant:
+static func closeup_state(u: float, spot: Vector3, cam0: Vector3, variant := 0, wide := false) -> Variant:
 	var d := Vector2(cam0.x - spot.x, cam0.z - spot.z)
 	var split := CLOSE_SPLIT if d.length() > CLOSE_FAR else 0.0
 	if u < split:
@@ -141,8 +141,9 @@ static func closeup_state(u: float, spot: Vector3, cam0: Vector3, variant := 0) 
 	# Cadrage : le visage tombe au tiers de l'image (pas pile au centre), vu de trois quarts ; d'un plan à l'autre le côté alterne (champ / contrechamp),
 	# la caméra monte ou descend un peu, et pousse lentement vers l'orateur.
 	var s := 1.0 if variant % 2 == 0 else -1.0
-	var head := spot + Vector3(0, 1.6, 0)
-	var dist := lerpf(2.4, 1.9, k)
+	# `wide` : plan taille (de la tête aux mains), pour voir un geste ; l'inspectrice qui tamponne son carnet.
+	var head := spot + Vector3(0, 1.32 if wide else 1.6, 0)
+	var dist := lerpf(3.3, 2.9, k) if wide else lerpf(2.4, 1.9, k)
 	var cam := head + Vector3(d.x, 0.0, d.y) * dist + Vector3(lat.x, 0.0, lat.y) * (-0.75 * s) + Vector3(0, 0.14 * s, 0)
 	var look := head + Vector3(lat.x, 0.0, lat.y) * (0.45 * s) + Vector3(0, -0.04, 0)
 	return {"cam": cam, "look": look, "fov": 36.0}
@@ -345,6 +346,8 @@ func _spawn_actors(shot: Dictionary) -> void:
 	var to_cam := Vector2(a.x - p.x, a.z - p.z)
 	var speaker := make_actor(who)
 	speaker.talk = 1.0
+	if shot.has("pose"):
+		speaker.pose_override["mood"] = str(shot.pose)       # « stamp » : l'inspectrice tamponne son carnet
 	host.add_child(speaker)
 	speaker.global_position = p
 	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
@@ -425,7 +428,7 @@ func _apply(u: float) -> void:
 	if st == null:
 		return
 	if _actors.size() > 0 and is_instance_valid(_actors[0]):
-		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot)
+		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot, shots[_shot].has("pose"))
 		if cu != null:
 			var head: Vector3 = (_actors[0] as Node3D).global_position + Vector3(0, 1.6, 0)      # le rayon part du visage, pas du point visé (décalé au tiers)
 			var rq := PhysicsRayQueryParameters3D.create(head, cu.cam)
