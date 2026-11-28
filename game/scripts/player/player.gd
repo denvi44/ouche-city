@@ -63,15 +63,6 @@ const FLY_SPEED := 11.0
 const FLY_TURN := 1.25              # rad/s à fond de manette
 const FLY_CLIMB := 5.0              # m/s de montée au décollage
 
-## Vol libre de l'oie (avatar « oie », hors vol de mission) : sauter pour décoller, MAINTENIR Saut pour battre des ailes et monter,
-## relâcher pour planer en descendant doucement, Sprint en l'air pour piquer. Sans état caché : tout se déduit de l'entrée et de la
-## vitesse, donc la prédiction du client et le serveur restent d'accord. Collisions conservées (on ne traverse pas les toits).
-const GOOSE_FLAP_UP := 4.5          # m/s de montée en battant des ailes
-const GOOSE_GLIDE_FALL := 1.6       # m/s de descente en vol plané
-const GOOSE_DIVE_FALL := 9.0        # m/s en piqué
-const GOOSE_AIR_SPEED := 7.5        # m/s à l'horizontale en vol
-const GOOSE_CEILING := 30.0         # m au-dessus du sol : au-delà, les battements ne font plus monter
-
 var _shape: CollisionShape3D
 var _was_flying := false
 var _last_yaw := 0.0
@@ -250,22 +241,12 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	var speed := (SPRINT_SPEED if inp.sprint else WALK_SPEED) * speed_scale
 	if carrying:
 		speed *= CARRY_FACTOR
-	var goose_air := avatar == "oie" and not is_on_floor() and not carrying
-	if goose_air:
-		speed = GOOSE_AIR_SPEED
-	speed = minf(speed, speed_cap) if not goose_air else speed
+	speed = minf(speed, speed_cap)
 	velocity.x = move_toward(velocity.x, dir.x * speed, ACCEL * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, ACCEL * delta)
 	if is_on_floor():
 		if inp.jump and not carrying:
 			velocity.y = JUMP_VELOCITY
-	elif goose_air:
-		if inp.jump and _height_above_ground() < GOOSE_CEILING:
-			velocity.y = move_toward(velocity.y, GOOSE_FLAP_UP, GRAVITY * delta)          # battements : on monte
-		elif inp.sprint:
-			velocity.y = move_toward(velocity.y, -GOOSE_DIVE_FALL, GRAVITY * delta)       # piqué
-		else:
-			velocity.y = move_toward(velocity.y, -GOOSE_GLIDE_FALL, GRAVITY * delta)      # vol plané
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * delta, -50.0)
 	_step_up(delta)
@@ -287,14 +268,6 @@ func _simulate_flight(inp: Dictionary, delta: float) -> void:
 	var ny := move_toward(global_position.y, fly_y, FLY_CLIMB * delta)
 	velocity = Vector3(fwd.x * spd, (ny - global_position.y) / maxf(delta, 0.0001), fwd.z * spd)
 	global_position += velocity * delta
-
-
-## Hauteur au-dessus du sol (ou d'un toit) sous l'oie, rayon de 40 m vers le bas ; 40 si rien dessous.
-func _height_above_ground() -> float:
-	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 40.0, 1)
-	q.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return global_position.y - (hit.position as Vector3).y if not hit.is_empty() else 40.0
 
 
 ## Montée de marche : si un obstacle vertical bas (≤ STEP_HEIGHT) bloque la marche, on se hisse dessus.
@@ -350,8 +323,7 @@ func _process(delta: float) -> void:
 		model.carrying = carrying
 		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
 		if model is GooseModel:
-			# En vol libre : battements rapides quand on monte, ailes grandes ouvertes et battement lent quand on plane.
-			(model as GooseModel).flying = flying or (avatar == "oie" and not is_on_floor() and velocity.y < 0.5)
+			(model as GooseModel).flying = flying
 	if flying and camera_rig:          # en vol, la caméra reste derrière l'oie, un peu au-dessus
 		camera_rig.yaw = lerp_angle(camera_rig.yaw, facing, clampf(3.0 * delta, 0.0, 1.0))
 		camera_rig.pitch = lerpf(camera_rig.pitch, -0.3, clampf(3.0 * delta, 0.0, 1.0))

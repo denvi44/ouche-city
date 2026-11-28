@@ -764,7 +764,6 @@ func _physics_process(delta: float) -> void:
 			if day_night:
 				day_night.hour = START_HOUR
 			_log("Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Rassemblez la basse-cour d'un « HONK ! » et barrez la voie !")
-			_log("Vous êtes une oie : Saut pour décoller, maintenez Saut pour battre des ailes et monter, relâchez pour planer, Sprint pour piquer.")
 			_mark()
 		return
 	if step in ["done", "failed"]:
