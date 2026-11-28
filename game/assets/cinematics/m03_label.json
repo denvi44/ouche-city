@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m03_label",
+  "mission": "m03",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "camp_pommiers",
+        "off": [
+          8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "camp_pommiers",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "J'ai encore les oreilles qui vibrent. Mais c'était juste. Presque juste. Frouch a de la musique."
+      },
+      "cam_to": {
+        "at": "camp_pommiers",
+        "off": [
+          6.0,
+          2.2,
+          6.75
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "camp_pommiers",
+        "off": [
+          -8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "camp_pommiers",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "« Musique » : tamponnée. Fort, le tampon, pour qu'ils l'entendent."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "camp_pommiers",
+        "off": [
+          -6.0,
+          2.2,
+          6.75
+        ]
+      }
+    }
+  ]
+}

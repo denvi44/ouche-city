@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m05_label",
+  "mission": "m05",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Huit vaches rentrées avant le lever du jour. Même la grosse, Marguerite, qui avait l'air très décidée."
+      },
+      "cam_to": {
+        "at": "enclos_odette",
+        "off": [
+          6.0,
+          2.2,
+          6.75
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "enclos_odette",
+        "off": [
+          -8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "enclos_odette",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "« Campagne » : tamponnée. Un peu de bouse sur le carnet : ça fait authentique."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "enclos_odette",
+        "off": [
+          -6.0,
+          2.2,
+          6.75
+        ]
+      }
+    }
+  ]
+}

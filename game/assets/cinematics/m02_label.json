@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m02_label",
+  "mission": "m02",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "drag_arrivee",
+        "off": [
+          8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "drag_arrivee",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Une voiture orange qui fait un bruit d'avion, et toute la jeunesse du canton autour. Frouch a une jeunesse."
+      },
+      "cam_to": {
+        "at": "drag_arrivee",
+        "off": [
+          6.0,
+          2.2,
+          6.75
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "drag_arrivee",
+        "off": [
+          -8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "drag_arrivee",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "« Jeunesse » : tamponnée. Et je ne dirai à personne que j'ai tapé du pied."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "drag_arrivee",
+        "off": [
+          -6.0,
+          2.2,
+          6.75
+        ]
+      }
+    }
+  ]
+}

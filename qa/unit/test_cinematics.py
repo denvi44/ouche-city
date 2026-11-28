@@ -45,6 +45,16 @@ def test_histoire_liee_entre_les_missions():
     assert "m08_epilogue" in names, "la dernière mission a un épilogue"
 
 
+def test_inspectrice_du_label_a_chaque_mission():
+    """Fil rouge : après chaque mission de la saison 1, l'inspectrice Hautefeuille passe et tamponne elle-même (une seule inspectrice, comme dans le pitch)."""
+    for i in range(1, 9):
+        d = load(ROOT / f"narrative/cinematics/m0{i}_label.json")
+        qui = [s["caption"]["who"] for s in d["shots"] if "caption" in s]
+        assert qui == ["Inspectrice Hautefeuille", "Inspectrice Hautefeuille"], f"m0{i}_label : {qui}"
+        assert "tamponnée" in d["shots"][-1]["caption"]["text"]
+    assert not any(p.stem.endswith("_label") and int(p.stem[1:3]) > 8 for p in FILES), "le carnet n'a que huit cases"
+
+
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_cinematique_valide(path):
     d = load(path)

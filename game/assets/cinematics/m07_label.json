@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m07_label",
+  "mission": "m07",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "chez_soi",
+        "off": [
+          8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "chez_soi",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Nous ne noterons pas les détails. Disons que la convivialité a été… pressante."
+      },
+      "cam_to": {
+        "at": "chez_soi",
+        "off": [
+          6.0,
+          2.2,
+          6.75
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "chez_soi",
+        "off": [
+          -8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "chez_soi",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "« Convivialité » : tamponnée. Je me lave les mains d'abord."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "chez_soi",
+        "off": [
+          -6.0,
+          2.2,
+          6.75
+        ]
+      }
+    }
+  ]
+}
