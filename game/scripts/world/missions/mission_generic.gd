@@ -33,6 +33,9 @@ var _lamp_nodes := {}            # lanternes allumées (mission 13), par identif
 var _rival_nodes := {}           # tracteurs rivaux de la course (mission 11), par identifiant
 var _race_pts := PackedVector2Array()
 var _race_len := 0.0
+var _mud: MudTrack = null         # circuit de motocross boueux de la course (mission 11), construit sur chaque pair
+var _laps := 1
+var _rival_last := {}             # dernière position affichée de chaque rival (vitesse mesurée : éclaboussures)
 var _flock_nodes := {}            # oies de la formation (mission 30), par identifiant
 var _decor_by_kind := {}          # décors animés (usine qui fond), par genre
 const GRAVITY := 9.8
@@ -263,8 +266,33 @@ func _build_world(_p: Array) -> void:
 			n.position = place_pos(d.at, false)
 			n.rotation.y = deg_to_rad(float(d.get("yaw", 0.0)))
 			_decor_root.add_child(n)
+	_build_circuit()
 	_build_vehicle()
 	_make_flock()
+
+
+## Circuit boueux d'une étape de course (`race.circuit`) : même maillage et mêmes collisions sur tous les pairs (la prédiction du tracteur côté client reste
+## d'accord avec le serveur). Le sol des PNJ, des balises et des rivaux devient la surface de la piste (`ground_y`).
+func _build_circuit() -> void:
+	for st in _stages:
+		var race: Dictionary = st.get("race", {})
+		if race.has("circuit"):
+			_mud = MudTrack.new()
+			_mud.setup(race.route, race.circuit, _ground)
+			get_parent().add_child(_mud)
+			_mud.build()
+			_laps = maxi(int(race.get("laps", 1)), 1)
+			return
+
+
+## Sol de la mission : le terrain de la ville, ou la surface du circuit boueux quand on est dessus.
+func ground_y(p: Vector3) -> float:
+	var y := super(p)
+	if _mud != null:
+		var t := _mud.surface_y(p.x, p.z)
+		if not is_nan(t):
+			return maxf(y, t)
+	return y
 
 
 ## Le véhicule de la mission (tracteur de la course) : même nom « Van » sur tous les pairs, le monde l'adopte comme véhicule du joueur.
@@ -415,7 +443,7 @@ func _goto_goal(st: Dictionary) -> void:
 	var i := int(data.points_done)
 	(data.ents as Array).clear()
 	if i < pts.size():
-		var p := place_pos(pts[i].at)
+		var p := place_pos(pts[i].at, _mud == null)          # sur le circuit, la porte reste au milieu de la piste (le recalage cherche un sol de terrain nu)
 		data.goal = [p.x, p.z]
 		_add_ent("goal", Vector2(p.x, p.z), str(pts[i].get("label", "")), "#f7c734")
 
@@ -840,11 +868,15 @@ func _make_rivals(st: Dictionary) -> void:
 	_race_len = 0.0
 	for i in range(_race_pts.size() - 1):
 		_race_len += _race_pts[i].distance_to(_race_pts[i + 1])
+	if _mud != null and race.has("circuit"):
+		if _race_pts.size() > 2:
+			_race_pts.append(_race_pts[0])           # boucle fermée (vues, carte)
+		_race_len = _mud.length * float(_laps)    # les rivaux font les tours complets ; l'arrivée est la ligne de départ
 	var j := 0
 	for r in race.get("rivals", []):
 		(data.rivals as Array).append({"id": 2000 + j, "lab": str(r.get("label", "Rival")), "col": str(r.get("col", "#2e86c1")), "v": float(r.get("speed", 3.4)),
-			"s": float(r.get("s0", 0.0)), "lat": float(r.get("lat", 0.0)), "x": 0.0, "z": 0.0, "f": 0.0, "done": false, "stall_at": float(r.get("stall_at", 2.0)),
-			"stall": float(r.get("stall", 0.0)), "stalled": 0.0, "done_t": 0.0, "gone": false})
+			"s": float(r.get("s0", 0.0)), "lat": float(r.get("lat", 0.0)), "lg": float(r.get("lat", 0.0)), "bl": 0.0, "x": 0.0, "z": 0.0, "f": 0.0, "done": false,
+			"stall_at": float(r.get("stall_at", 2.0)), "stall": float(r.get("stall", 0.0)), "stalled": 0.0, "done_t": 0.0, "gone": false})
 		j += 1
 	data["race_go"] = false
 	data["race_t"] = 0.0
@@ -853,6 +885,13 @@ func _make_rivals(st: Dictionary) -> void:
 
 func _rival_place_all(_delta: float) -> void:
 	for r in data.rivals:
+		if _mud != null:
+			var q := _mud.xz_at(float(r.s), float(r.lat))
+			var dd := _mud.dir_at(float(r.s))
+			r.x = q.x
+			r.z = q.y
+			r.f = atan2(dd.x, dd.y)
+			continue
 		var sm := AmbientLife.sample(_race_pts, float(r.s))
 		var pos: Vector2 = sm[0]
 		var dir: Vector2 = sm[1]
@@ -875,6 +914,9 @@ func _tick_rivals(st: Dictionary, delta: float) -> void:
 	for r in rivals:
 		if bool(r.done):
 			r.done_t = float(r.done_t) + delta
+			if _mud != null:
+				r.s = float(r.s) + _rival_on_circuit(r, 2.5, delta) * delta      # tour d'honneur au pas : il dégage la ligne sans disparaître (ni traverser personne)
+				continue
 			if float(r.done_t) > 3.0 and not bool(r.gone):
 				r.gone = true               # le rival quitte la piste après la ligne : il ne doit pas barrer l'arrivée aux suivants
 			continue
@@ -885,6 +927,8 @@ func _tick_rivals(st: Dictionary, delta: float) -> void:
 			continue
 		v *= 1.0 + 0.08 * sin(float(data.used) * 0.7 + float(r.id))
 		v *= clampf(float(data.get("race_t", 0.0)) / 3.0, 0.2, 1.0)      # démarrage progressif
+		if _mud != null:
+			v = _rival_on_circuit(r, v, delta)
 		r.s = minf(float(r.s) + v * delta, _race_len)
 		if float(r.s) >= _race_len:
 			r.done = true
@@ -904,7 +948,9 @@ func _race_place() -> int:
 		return 0
 	var mine := 0.0
 	var drv := _driver_node()
-	if drv != null:
+	if drv != null and _mud != null:
+		mine = _circuit_progress(drv.global_position)
+	elif drv != null:
 		mine = AmbientLife.nearest_s(_race_pts, Vector2(drv.global_position.x, drv.global_position.z)).x
 	if int(data.points_done) >= (_stage().get("points", []) as Array).size():
 		mine = _race_len
@@ -913,6 +959,106 @@ func _race_place() -> int:
 		if bool(r.done) or float(r.s) > mine + 1.5:
 			ahead += 1
 	return 1 + ahead
+
+
+## Rival sur le circuit boueux : il ralentit dans la boue et les flaques, ne traverse jamais un tracteur ni un joueur à pied qui le précède dans son couloir
+## (il freine pour rester à distance), et, bloqué plus d'une seconde, se déporte vers un couloir libre. Rend la vitesse permise ce tic.
+func _rival_on_circuit(r: Dictionary, v: float, delta: float) -> float:
+	var s := float(r.s)
+	var lat := float(r.lat)
+	v *= _mud.speed_factor_sl(s, lat)
+	var obstacles := _circuit_obstacles(int(r.id))
+	var gap := INF
+	for o in obstacles:
+		var ds := _mud.delta_s(s, float(o.s))
+		if ds > 0.0 and ds < 9.0 and absf(float(o.lat) - lat) < float(o.w):
+			gap = minf(gap, ds - float(o.len))
+	if gap < INF:
+		v = minf(v, maxf(gap - 0.6, 0.0) * 1.8)          # garde 60 cm, s'arrête net s'il le faut
+	if gap < 2.5:
+		r.bl = float(r.bl) + delta
+	else:
+		r.bl = maxf(float(r.bl) - delta * 0.5, 0.0)
+	if float(r.bl) > 1.0 and absf(float(r.lg) - lat) < 0.2:
+		for cand in [lat + 2.8, lat - 2.8]:
+			if absf(cand) > _mud.hw - 1.4:
+				continue
+			var free := true
+			for o in obstacles:
+				if absf(_mud.delta_s(s, float(o.s))) < 5.5 and absf(float(o.lat) - cand) < float(o.w):
+					free = false
+			if free:
+				r.lg = cand
+				r.bl = 0.0
+				break
+	if absf(float(r.lg) - lat) > 0.01:
+		var step := 1.4 * delta
+		var nl := move_toward(lat, float(r.lg), step)
+		var blocked_side := false
+		for o in obstacles:
+			if absf(_mud.delta_s(s, float(o.s))) < 4.2 and absf(float(o.lat) - nl) < float(o.w) and absf(float(o.lat) - lat) >= float(o.w):
+				blocked_side = true
+		if not blocked_side:
+			r.lat = nl
+		else:
+			r.lg = lat                                    # quelqu'un arrive à côté : il reste dans son couloir
+	return v
+
+
+## Ce qui occupe la piste pour un rival : {s, lat, w (demi-écart latéral minimal), len (distance minimale le long de la piste)}.
+func _circuit_obstacles(self_id: int) -> Array:
+	var out := []
+	for o in data.rivals:
+		if int(o.id) == self_id or bool(o.get("gone", false)):
+			continue
+		out.append({"s": _mud.wrap_s(float(o.s)), "lat": float(o.lat), "w": 2.5, "len": 3.7})
+	if van != null:
+		var sl := _mud.locate(van.global_position.x, van.global_position.z)
+		if sl.y != INF:
+			out.append({"s": sl.x, "lat": sl.y, "w": 2.6, "len": 3.8})
+	for pl in _players():
+		if int(data.get("driver", 0)) == int((pl as Player).peer_id):
+			continue
+		var sp := _mud.locate(pl.global_position.x, pl.global_position.z)
+		if sp.y != INF:
+			out.append({"s": sp.x, "lat": sp.y, "w": 1.6, "len": 2.4})
+	return out
+
+
+## Progression du pilote sur la course en tours : tour en cours (d'après les portes franchies, 4 par tour) + abscisse sur la boucle.
+func _circuit_progress(p: Vector3) -> float:
+	var sl := _mud.locate(p.x, p.z)
+	var on := sl.x if sl.y != INF else 0.0
+	var pts: Array = _stage().get("points", [])
+	var per := maxi(pts.size() / maxi(_laps, 1), 1)
+	var pd := int(data.points_done)
+	var lap := pd / per
+	var k := pd % per
+	if k == 0 and on > _mud.length * 0.75:
+		on -= _mud.length                                 # juste derrière la ligne : pas encore parti
+	elif k == per - 1 and on < _mud.length * 0.25:
+		on += _mud.length                                 # la ligne est passée mais la porte pas encore validée
+	return float(lap) * _mud.length + on
+
+
+## Rival sur la boue : assiette posée sur la piste (tangage, roulis), éclaboussures selon sa vitesse.
+func _rival_on_mud(n: Node3D, r: Dictionary, delta: float) -> void:
+	var s := _mud.wrap_s(float(r.s))
+	var lat := float(r.lat)
+	var front := _mud.height_at_sl(s + 1.4, lat)
+	var back := _mud.height_at_sl(s - 1.4, lat)
+	var left := _mud.height_at_sl(s, lat - 1.0)
+	var right := _mud.height_at_sl(s, lat + 1.0)
+	var k := 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0)
+	n.rotation.x = lerp_angle(n.rotation.x, atan2(front - back, 2.8), k)          # l'avant (-Z) monte quand la piste monte
+	n.rotation.z = lerp_angle(n.rotation.z, atan2(right - left, 2.0), k)           # +X = côté +lat
+	var id := int(r.id)
+	var last: Vector3 = _rival_last.get(id, n.position)
+	var spd := 0.0 if delta <= 0.0 else Vector2(n.position.x - last.x, n.position.z - last.z).length() / delta
+	_rival_last[id] = n.position
+	var wet := _mud.puddle_index(s, lat) >= 0
+	for fx in n.get_meta("splash", []):
+		(fx as MudSplashFx).set_level(clampf(spd / 6.0, 0.0, 1.0), wet)
 
 
 func _driver_node() -> Node3D:
@@ -938,6 +1084,8 @@ func _refresh_rivals(delta: float) -> void:
 		var k := 1.0 if delta <= 0.0 else minf(delta * 10.0, 1.0)
 		n.position = n.position.lerp(target, k) if n.position.distance_to(target) < 20.0 else target
 		n.rotation.y = lerp_angle(n.rotation.y, float(r.f) + PI, k)        # le tracteur a l'avant en -Z
+		if _mud != null:
+			_rival_on_mud(n, r, delta)
 		n.visible = not bool(r.get("gone", false))
 		if n is AnimatableBody3D:
 			(n as AnimatableBody3D).collision_layer = 0 if bool(r.get("gone", false)) else 1
@@ -950,7 +1098,7 @@ func _refresh_rivals(delta: float) -> void:
 ## Tracteur rival : même carrosserie que celui du joueur (sans physique de véhicule), fanion et nom à la couleur du pilote. Sur le serveur le nœud est un corps cinématique
 ## (le tracteur du joueur le heurte au lieu de le traverser).
 func _make_rival_node(r: Dictionary) -> Node3D:
-	var root: Node3D = AnimatableBody3D.new() if is_server() else Node3D.new()      # le serveur : le nœud lui-même est le corps cinématique (un corps enfant ne suivrait pas)
+	var root: Node3D = AnimatableBody3D.new() if (is_server() or _mud != null) else Node3D.new()      # le nœud lui-même est le corps cinématique (un corps enfant ne suivrait pas) ; sur le circuit, aussi chez les clients : leur tracteur prédit bute sur les rivaux comme sur le serveur
 	root.name = "Rival_%d" % int(r.id)
 	var tc := TractorCar.new()
 	tc._build_visual()
@@ -964,7 +1112,9 @@ func _make_rival_node(r: Dictionary) -> Node3D:
 	kit.add_box(Vector3(0.04, 0.9, 0.04), Vector3(0, 3.1, 0.2), Color(0.2, 0.2, 0.22))
 	kit.add_box(Vector3(0.5, 0.32, 0.03), Vector3(0.27, 3.4, 0.2), col)                     # fanion
 	root.add_child(kit.build())
-	if is_server():
+	if _mud != null:
+		root.set_meta("splash", MudSplashFx.attach_wheels(vis, Vector3(1.05, 0.15, 0.95)))
+	if root is AnimatableBody3D:
 		(root as AnimatableBody3D).sync_to_physics = false      # déplacé à chaque image par `_refresh_rivals` (synchroniser avec la physique figeait la collision au point de départ)
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -1691,6 +1841,10 @@ func _exit_vehicle(peer: int) -> void:
 	var world := get_parent()
 	if world.has_method("find_free_spawn"):
 		spot = world.find_free_spawn(spot)
+	if _mud != null:
+		var sy := _mud.surface_y(spot.x, spot.z)
+		if not is_nan(sy):
+			spot.y = maxf(spot.y, sy + 0.1)          # on descend SUR la boue, pas dans le champ sous la piste
 	data.driver = 0
 	van.driver = 0
 	van.controller = 0

@@ -267,7 +267,8 @@ Héros (voix de « Vous ») : **Kévin**
 
 | id | Type | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m02_replique_01` | réplique dans le texte | **Le père Bernard** | Pour ce prix-là, je le garde ! |
+| `m02_replique_01` | réplique dans le texte | **Le père Bernard** | Tu t'approches… mais pas assez. |
+| `m02_replique_02` | réplique dans le texte | **Le père Bernard** | Pour ce prix-là, je le garde ! |
 
 ### M03 — Battle de sono
 
@@ -622,8 +623,8 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | `m11_failed_plan1` | failed | **Dylan** | Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému. |
 | `m11_failed_plan2` | failed | **Gégé** | On s'est fait battre par un turbo à purin. Ça, c'est dur. |
 | `m11_intro_plan1` | intro | **Dylan** | Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari. |
-| `m11_intro_plan2` | intro | **Gégé** | Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien. |
-| `m11_intro_plan3` | intro | **L'Inspectrice** | Propreté, sourire, et zéro poule écrasée. Je note tout. |
+| `m11_intro_plan2` | intro | **Gégé** | Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien. |
+| `m11_intro_plan3` | intro | **L'Inspectrice** | Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire. |
 
 #### Dialogues en jeu
 
@@ -631,7 +632,7 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 | --- | --- | --- | --- |
 | `m11_intro_01` | m11_intro | **Dylan** | Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline. |
 | `m11_intro_02` | m11_intro | **Gégé** | Huit à l'heure, on a le temps de voir les poules. |
-| `m11_course_01` | m11_course | **Gégé** | Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette. |
+| `m11_course_01` | m11_course | **Gégé** | Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire. |
 | `m11_oups_01` | m11_oups | **L'Inspectrice** | Une poule, monsieur. Une. |
 | `m11_repel_01` | m11_repel | **Gégé** | Pousse-toi, la poule, c'est un concours officiel. |
 | `m11_item_01` | m11_item | **Gégé** | Balise validée. |
@@ -1409,7 +1410,8 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : La casse ne contient rien d'autre d'intéressant : vous avez déjà des jantes.
 - _journal de mission_ : La gendarmerie vous a oublié (recherché : 0).
 - _journal de mission_ : Le jury délibère : look %d, son %d, présence %d. Note finale : %d/%d%s
-- _journal de mission_ : Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s)
+- _journal de mission_ : Le père Bernard hésite : « Tu t'approches… mais pas assez. » (réessayez dans %d s : proposez un peu plus)
+- _journal de mission_ : Le père Bernard refuse : « Pour ce prix-là, je le garde ! » (réessayez dans %d s : bien plus haut)
 - _journal de mission_ : Les moteurs rugissent ! Départ dans 3…
 - _journal de mission_ : PARTEZ !
 - _journal de mission_ : Perdu : Dylan passe en premier. Mais la Fusée a été présentée !
@@ -1625,17 +1627,21 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _carton de cinématique (title)_ : Course de tracteurs
 - _mission (done_text)_ : Mission accomplie : Course de tracteurs.
 - _mission (failed_text)_ : Mission ratée : Course de tracteurs.
-- _mission (intro_log)_ : Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.
+- _mission (intro_log)_ : Quatre tracteurs de front sur la ligne, un circuit de boue devant : montez dans le vôtre (E), deux tours, portes dans l'ordre. Ça glisse, les flaques freinent, et Dylan a son turbo à purin.
 - _mission (pests/hit_text)_ : Une poule écrasée ! L'Inspectrice grimace.
 - _mission (pests/label)_ : Poule de Ginette
 - _mission (pests/repel_text)_ : La poule s'écarte, outrée.
-- _mission (points/at/label)_ : Porte n°1
-- _mission (points/at/label)_ : Porte n°2
-- _mission (points/at/label)_ : Porte n°3
+- _mission (points/at/label)_ : Ligne (tour 1)
+- _mission (points/at/label)_ : Tour 1 · porte n°1
+- _mission (points/at/label)_ : Tour 1 · porte n°2
+- _mission (points/at/label)_ : Tour 1 · porte n°3
+- _mission (points/at/label)_ : Tour 2 · porte n°1
+- _mission (points/at/label)_ : Tour 2 · porte n°2
+- _mission (points/at/label)_ : Tour 2 · porte n°3
 - _mission (race/rivals/label)_ : Dylan (turbo à purin)
 - _mission (race/rivals/label)_ : M. Lepommier
-- _mission (summary)_ : Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule.
-- _mission (text)_ : Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres
+- _mission (summary)_ : Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, sur un circuit de motocross plein de boue, la course contre trois rivaux, sans écraser de poule.
+- _mission (text)_ : Motocross de tracteurs dans la boue : deux tours de circuit, les portes dans l'ordre, et la ligne avant les autres
 - _mission (vehicle/label)_ : Tracteur de la foire
 
 ### M12 — L'Inspectrice débarque
@@ -1664,22 +1670,23 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _mission (done_text)_ : Mission accomplie : La nuit des lanternes.
 - _mission (failed_text)_ : Mission ratée : La nuit des lanternes.
 - _mission (intro_log)_ : La nuit tombe. Allumez chaque lanterne et gardez l'oreille ouverte : l'une d'elles était déjà tiède.
-- _mission (items/act)_ : Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé.
+- _mission (items/act)_ : Lanterne allumée. Du jus de pomme sur la mèche : Gégé est passé par là.
 - _mission (items/act)_ : Lanterne allumée. Elle était déjà tiède. Étrange.
 - _mission (items/act)_ : Lanterne allumée. La coupable : Mémé Odette, qui voulait « vérifier ».
-- _mission (items/act)_ : Lanterne allumée. Une empreinte de bottes de mémé.
-- _mission (items/act)_ : Lanterne allumée. Une trace de graisse de cuisine sur le verre.
+- _mission (items/act)_ : Lanterne allumée. Une empreinte de bottes de mémé, très loin du village.
+- _mission (items/act)_ : Lanterne allumée. Une trace de graisse de cuisine sur le verre : quelqu'un a mangé ici.
 - _mission (items/act)_ : Lanterne allumée. Ça sent le calva. Évidemment.
-- _mission (items/label)_ : Lanterne de l'église
-- _mission (items/label)_ : Lanterne de la cave
-- _mission (items/label)_ : Lanterne de la mairie
-- _mission (items/label)_ : Lanterne du Comité
-- _mission (items/label)_ : Lanterne du pressoir
-- _mission (items/label)_ : Lanterne du stand
-- _mission (summary)_ : Soirée de clôture : allumer six lanternes autour du village, monter sur la colline, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?
-- _mission (text)_ : Allumez les six lanternes du village
+- _mission (items/label)_ : Lanterne de la haie
+- _mission (items/label)_ : Lanterne du champ de blé
+- _mission (items/label)_ : Lanterne du flanc de colline
+- _mission (items/label)_ : Lanterne du pré
+- _mission (items/label)_ : Lanterne du sentier
+- _mission (items/label)_ : Lanterne du verger
+- _mission (points/at/label)_ : Sommet de la colline
+- _mission (summary)_ : Soirée de clôture : allumer six lanternes dans les champs, loin des maisons, monter sur la vraie colline au bout du sentier, puis lancer le feu d'artifice au rythme de la musique. Une mission calme, avec un petit mystère : qui a allumé une lanterne avant l'heure ?
+- _mission (text)_ : Allumez les six lanternes des champs
 - _mission (text)_ : Feu d'artifice : lancez les fusées au tempo (E)
-- _mission (text)_ : Montez sur la colline du bûcher
+- _mission (text)_ : Montez au sommet de la colline
 
 ### M14 — Le tir de slip
 

@@ -31,6 +31,10 @@ var brake_force := BRAKE
 var coast_decel := COAST_DECEL
 var wheelbase := WHEELBASE
 var max_steer := MAX_STEER
+## Inclinaison visuelle maximale de la caisse (rad).
+var max_tilt := MAX_TILT
+## Limite de vitesse « douce » : au-dessus de `current_max_speed()` (flaque, boue), le véhicule est freiné progressivement au lieu d'être bridé net.
+var soft_cap := false
 ## Fonction d'entrée pour un véhicule sans conducteur (IA) : (véhicule, delta) -> entrée.
 var ai_script := Callable()
 ## Maintenu immobile (départ de course) : aucune entrée n'est prise en compte.
@@ -113,6 +117,11 @@ func server_input(delta: float) -> Dictionary:
 	return neutral_input()
 
 
+## Adhérence du sol sous le véhicule (1 = route ; moins = ça glisse). Les véhicules qui roulent hors route la surchargent.
+func surface_grip() -> float:
+	return 1.0
+
+
 ## Limite de vitesse du moment (une voiture peut la modifier : turbo, panne).
 func current_max_speed() -> float:
 	return max_speed
@@ -157,14 +166,27 @@ func simulate(inp: Dictionary, delta: float) -> void:
 		speed = move_toward(speed, 0.0, coast_decel * delta)
 	if handbrake:
 		speed = move_toward(speed, 0.0, HANDBRAKE_DECEL * delta)
-	speed = clampf(speed, -max_reverse, current_max_speed())
+	var cap := current_max_speed()
+	if soft_cap and speed > cap:
+		speed = maxf(cap, speed - 9.0 * delta)
+		cap = maxf(speed, cap)
+	speed = clampf(speed, -max_reverse, cap)
 	# Direction : braquage réduit avec la vitesse, modèle vélo.
 	var steer_angle := steer * max_steer * lerpf(1.0, 0.3, clampf(absf(speed) / max_speed, 0.0, 1.0))
 	rotation.y -= (speed / wheelbase) * tan(steer_angle) * delta
 	_steer_visual = steer_angle
 	var f := forward()
-	velocity.x = f.x * speed
-	velocity.z = f.z * speed
+	var grip := surface_grip()
+	if grip >= 0.999:
+		velocity.x = f.x * speed
+		velocity.z = f.z * speed
+	else:
+		# Sol glissant (boue) : la vitesse réelle ne rejoint le cap qu'avec retard, le véhicule chasse en virage. `velocity` fait partie de l'état
+		# répliqué et rejoué : la glisse est donc prédite et réconciliée comme le reste.
+		var hv := Vector2(velocity.x, velocity.z)
+		hv = hv.lerp(Vector2(f.x, f.z) * speed, 1.0 - exp(-(2.0 + 28.0 * grip * grip) * delta))
+		velocity.x = hv.x
+		velocity.z = hv.y
 	if is_on_floor():
 		velocity.y = -2.0
 	else:
@@ -173,7 +195,14 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	move_and_slide()
 	# La vitesse réelle après collision : un mur coupe l'élan.
 	var after := Vector3(velocity.x, 0.0, velocity.z).dot(f)
-	if get_slide_collision_count() > 0 or absf(after - before) > 0.01:
+	if get_slide_collision_count() > 0 and grip < 0.999:
+		var wall := false
+		for i in get_slide_collision_count():
+			if get_slide_collision(i).get_normal().y < 0.6:
+				wall = true
+		if wall:
+			speed = after          # dans la boue, seul un vrai obstacle (botte, rival) coupe l'élan ; la piste elle-même ne le fait pas
+	elif get_slide_collision_count() > 0 or absf(after - before) > 0.01:
 		speed = after
 	var loss := absf(before) - absf(speed)
 	if loss > 1.5 and multiplayer.has_multiplayer_peer() and multiplayer.is_server() and get_slide_collision_count() > 0:
@@ -236,8 +265,8 @@ func _process(delta: float) -> void:
 			var local := global_transform.basis.inverse() * n
 			target_pitch = atan2(-local.z, local.y) * 0.9
 			target_roll = atan2(local.x, local.y) * 0.9
-			target_pitch = clampf(target_pitch, -MAX_TILT, MAX_TILT)       # rue de vallée très inclinée : la caisse ne se couche pas
-			target_roll = clampf(target_roll, -MAX_TILT, MAX_TILT)
+			target_pitch = clampf(target_pitch, -max_tilt, max_tilt)       # rue de vallée très inclinée : la caisse ne se couche pas
+			target_roll = clampf(target_roll, -max_tilt, max_tilt)
 		target_roll += _steer_visual * absf(speed) / max_speed * 0.12
 		_body_visual.rotation.x = lerp_angle(_body_visual.rotation.x, target_pitch, clampf(8.0 * delta, 0.0, 1.0))
 		_body_visual.rotation.z = lerp_angle(_body_visual.rotation.z, target_roll, clampf(8.0 * delta, 0.0, 1.0))

@@ -79,6 +79,7 @@ test-godot:
 	$(GODOT) --headless --path game -s ../qa/unit/run_m17_tests.gd
 	$(GODOT) --headless --path game -s ../qa/unit/run_generic_tests.gd
 	GODOT=$(GODOT) sh qa/integration/bonus_all.sh || GODOT=$(GODOT) sh qa/integration/bonus_all.sh
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m11_circuit.gd -- --mission=m11 --no-companions || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/m11_circuit.gd -- --mission=m11 --no-companions
 	GODOT=$(GODOT) sh qa/integration/npc_walls_all.sh || GODOT=$(GODOT) sh qa/integration/npc_walls_all.sh
 	GODOT=$(GODOT) sh qa/integration/facing_all.sh || GODOT=$(GODOT) sh qa/integration/facing_all.sh
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd

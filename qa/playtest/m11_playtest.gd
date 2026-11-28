@@ -1,6 +1,6 @@
 extends SceneTree
 ## Joueur testeur de la mission 11 « Course de tracteurs » : monte dans le tracteur (E) puis CONDUIT vers chaque balise avec la vraie physique du véhicule (braquage
-## proportionnel au cap, marche arrière si coincé). Mesure le temps par balise, les blocages et les fautes ; échoue si le slalom n'est pas franchi avec 25 % de marge.
+## proportionnel au cap, marche arrière si coincé). Mesure le temps par balise, les blocages et les fautes ; échoue si les deux tours du circuit boueux ne sont pas bouclés avec 25 % de marge, ou si un rival gagne.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/playtest/m11_playtest.gd -- --mission=m11 --no-companions
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 var world
@@ -37,7 +37,7 @@ func _drive(delta: float) -> Dictionary:
 		return {"move": Vector2.ZERO, "jump": false}
 	var goal := Vector2(float(g[0]), float(g[1]))
 	var here := Vector2(van.global_position.x, van.global_position.z)
-	if goal != path_goal:                   # nouvelle balise : itinéraire par les rues
+	if goal != path_goal:                   # nouvelle balise : trajectoire le long du circuit
 		path_goal = goal
 		path = legs[clampi(int(mission.data.points_done), 0, legs.size() - 1)]
 		path_i = 0
@@ -82,7 +82,7 @@ func _run() -> void:
 	van = mission.van
 	var rt = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../qa/playtest/m11_route.json")))
 	legs = rt.legs
-	print("  itinéraire par les rues larges : %d m, %d tronçons" % [int(rt.longueur_m), legs.size()])
+	print("  trajectoire sur le circuit : %d m, %d tronçons" % [int(rt.longueur_m), legs.size()])
 	print("== playtest m11 : tracteur à ", van.global_position, " ==")
 	player.global_position = van.global_position + Vector3(2.5, 0.6, 0)
 	await physics_frame
@@ -91,6 +91,8 @@ func _run() -> void:
 		await physics_frame
 	check(van.driver == 1, "au volant du tracteur")
 	var t0: float = mission.data.used
+	var budget: float = float(mission._stage().get("time", 220.0))
+	var gates: int = (mission._stage().points as Array).size() if mission._stage().has("points") else 4
 	var last_done := 0
 	var times: Array = []
 	var guard := 0
@@ -103,11 +105,10 @@ func _run() -> void:
 			last_done = pd
 			times.append(snappedf(float(mission.data.used) - t0, 0.1))
 			print("  balise %d franchie à %.1f s (blocages : %d, fautes : %d)" % [pd, times[-1], stuck_events, int(mission.data.mist)])
-	var budget: float = float(mission._stage().get("time", 220.0)) if false else 220.0
-	var gates: int = (mission._stage().points as Array).size() if mission._stage().has("points") else 4
 	var total: float = times[-1] if times.size() == gates else 9999.0
 	check(times.size() == gates, "les %d portes sont franchies au volant (%d)" % [gates, times.size()])
 	check(total <= budget * 0.75, "course en %.0f s sur %.0f s (marge 25 %%)" % [total, budget])
-	print("  blocages : ", stuck_events, " ; fautes : ", int(mission.data.mist), " ; vitesse max ", snappedf(van.max_speed, 0.1))
+	print("  blocages : ", stuck_events, " ; fautes : ", int(mission.data.mist), " ; vitesse max ", snappedf(van.max_speed, 0.1), " ; place ", int(mission.data.place), " ; médaille ", mission.medal)
+	check(int(mission.data.place) == 1, "le tracteur du joueur gagne la course (place %d)" % int(mission.data.place))
 	print("--- m11_playtest : %s" % ("OK" if fails == 0 else "%d ÉCHEC(S)" % fails))
 	quit(0 if fails == 0 else 1)

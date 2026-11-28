@@ -640,6 +640,26 @@ static func gurgle() -> PackedFloat32Array:
 	return normalized(out, 0.8)
 
 
+## Éclaboussure de boue : un « splotch » grave (le pneu qui tape la flaque) puis un bruit d'eau qui retombe en gouttes.
+static func splash() -> PackedFloat32Array:
+	_rng.seed = 4242
+	var out := _buf(0.7)
+	var low := 0.0
+	for i in out.size():
+		var s := float(i) / RATE
+		var ph := TAU * lerpf(140.0, 60.0, clampf(s / 0.12, 0.0, 1.0)) * s
+		var thump := sin(ph) * exp(-s * 22.0) * 0.9
+		low = lerpf(low, _noise(), 0.18)                       # bruit filtré (passe-bas) : de l'eau, pas un souffle
+		var spray := low * 1.6 * exp(-s * 5.0) * smoothstep(0.0, 0.03, s)
+		var drops := 0.0
+		for d in [0.16, 0.27, 0.35, 0.48, 0.57]:
+			var ls: float = s - float(d)
+			if ls > 0.0 and ls < 0.06:
+				drops += sin(TAU * (700.0 + 900.0 * float(d)) * ls * (1.0 - ls * 6.0)) * exp(-ls * 70.0) * 0.25
+		out[i] = thump + spray + drops
+	return normalized(out, 0.8)
+
+
 ## Petit « prout » discret : une fuite brève, grave, qui vibre.
 static func toot() -> PackedFloat32Array:
 	_rng.seed = 909

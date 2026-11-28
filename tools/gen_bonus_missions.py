@@ -437,18 +437,59 @@ add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="co
            "jury": [("Josette", "Voyons voir ça de près. Du nez d'abord, de la bouche ensuite.")],
            "done": [("Josette", "Cœur coulant, croûte fleurie. Gégé gagne la foire.")], "failed": [("Josette", "Trop mou. Même le chien n'en veut pas.")]})
 
-# --- Mission 11 : course de tracteurs DE FRONT dans un champ (quatre couloirs côte à côte, départ commun, trois portes puis l'arrivée) -----------------------------------------
-CHAMP = {"centre": (1198.68, 2211.02), "deg": 0.0, "longueur": 260.0, "largeur": 30.0}     # trouvé par tools/champ_course.py : rectangle libre (ni bâtiment, route, eau, forêt, arbre ni lieu de mission)
+# --- Mission 11 : course de tracteurs sur un CIRCUIT DE MOTOCROSS BOUEUX (boucle de ~300 m, deux tours, départ de front sur quatre couloirs) --------------
+# Le circuit est une boucle fermée posée dans un rectangle libre (ni bâtiment, route, eau, forêt, arbre ni lieu de mission ; trouvé par tools/champ_course.py).
+# Le relief (bosses, grosse bosse, ornières, flaques, virages relevés) et les bottes de paille sont construits dans le jeu (game/scripts/world/mud_track.gd)
+# d'après `race.circuit` ; ici on ne décrit que l'axe et les repères, en abscisse curviligne s (m, 0 = ligne de départ) et décalage lat (m, + = intérieur).
+CHAMP = {"centre": (1343.57, 2172.2), "deg": 15.0, "longueur": 150.0, "largeur": 64.0}
 _cx, _cz = CHAMP["centre"]
-_ux, _uz = math.cos(math.radians(CHAMP["deg"])), math.sin(math.radians(CHAMP["deg"]))      # sens de la course
-_nx, _nz = -_uz, _ux                                                                       # « droite » du sens de course (même convention que le moteur)
-_MARGE = 12.0
+_ux, _uz = math.cos(math.radians(CHAMP["deg"])), math.sin(math.radians(CHAMP["deg"]))
+_nx, _nz = -_uz, _ux                                                                       # même convention que le moteur : normale = (-dir.z, dir.x)
+# Points de contrôle (t le long du rectangle, l en travers) : ligne droite des bosses en bas, épingle relevée à droite, retour par une chicane, épingle à gauche.
+_CTRL = [(-30, -21), (10, -21), (42, -20), (58, -12), (62, 2), (54, 15), (38, 21), (22, 16), (8, 9), (-8, 9), (-24, 17), (-42, 21), (-57, 14), (-62, 0), (-56, -14), (-44, -20)]
+HW = 6.0                                                                                   # demi-largeur roulable (12 m : quatre tracteurs de front)
+LANES = [-4.2, -1.4, 1.4, 4.2]
 
 
-def pt_champ(t, lat):
-    """Point du champ : t m le long de la course (0 = ligne de départ), lat m de l'axe."""
-    d = CHAMP["longueur"] / 2.0 - _MARGE
-    return (_cx - _ux * d + _ux * t + _nx * lat, _cz - _uz * d + _uz * t + _nz * lat)
+def _loc(t, l):
+    return (_cx + _ux * t + _nx * l, _cz + _uz * t + _nz * l)
+
+
+def _catmull(p0, p1, p2, p3, t):
+    t2, t3 = t * t, t * t * t
+    return tuple(0.5 * (2 * p1[i] + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t3) for i in range(2))
+
+
+def _boucle():
+    n = len(_CTRL)
+    pts = [_catmull(_CTRL[i - 1], _CTRL[i], _CTRL[(i + 1) % n], _CTRL[(i + 2) % n], k / 24.0) for i in range(n) for k in range(24)]
+    k0 = min(range(len(pts)), key=lambda k: math.dist(pts[k], (-18.0, -21.0)))           # ligne de départ : sur la ligne droite du bas, 12 m après la sortie d'épingle
+    pts = pts[k0:] + pts[:k0]
+    return [tuple(round(v, 2) for v in _loc(*q)) for q in pts]
+
+
+BOUCLE = _boucle()
+_CUM = [0.0]
+for _i in range(1, len(BOUCLE) + 1):
+    _CUM.append(_CUM[-1] + math.dist(BOUCLE[_i - 1], BOUCLE[_i % len(BOUCLE)]))
+TOUR = _CUM[-1]
+
+
+def pt_piste(s, lat=0.0):
+    """Point (x, z) du circuit à l'abscisse s (m, bouclée) et au décalage lat (m, + = intérieur)."""
+    s %= TOUR
+    i = max(k for k in range(len(BOUCLE)) if _CUM[k] <= s)
+    a, b = BOUCLE[i], BOUCLE[(i + 1) % len(BOUCLE)]
+    seg = _CUM[i + 1] - _CUM[i]
+    u = (s - _CUM[i]) / seg
+    dx, dz = (b[0] - a[0]) / seg, (b[1] - a[1]) / seg
+    return (a[0] + (b[0] - a[0]) * u - dz * lat, a[1] + (b[1] - a[1]) * u + dx * lat)
+
+
+def s_de(t, l):
+    """Abscisse du circuit la plus proche d'un point (t, l) du rectangle."""
+    q = _loc(t, l)
+    return min((s * 0.5 for s in range(int(TOUR * 2))), key=lambda s: math.dist(pt_piste(s), q))
 
 
 def at_xy(q, label=None):
@@ -461,46 +502,65 @@ def at_xy(q, label=None):
     return out
 
 
-_LONG = 200.0                                    # distance de départ à la porte n°3 ; l'arrivée est 34 m plus loin (reste dans le rectangle libre)
-
-
-def plan_champ(t_cam, lat_cam, h_cam, t_look, lat_look, h_look):
-    """Plan de cinématique dans le champ : caméra et point visé donnés en (t le long de la course, lat), exprimés en décalages du lieu d'ancrage."""
+def plan_piste(s_cam, lat_cam, h_cam, s_look, lat_look, h_look):
+    """Plan de cinématique sur le circuit : caméra et point visé donnés en (s, lat), exprimés en décalages du lieu d'ancrage."""
     pid = TRACTEUR["poi"]
     px, pz = POIS[pid]["position"]
-    c, l = pt_champ(t_cam, lat_cam), pt_champ(t_look, lat_look)
+    c, l = pt_piste(s_cam, lat_cam), pt_piste(s_look, lat_look)
     return pid, (round(c[0] - px, 1), h_cam, round(c[1] - pz, 1)), (round(l[0] - px, 1), h_look, round(l[1] - pz, 1))
 
-LANES = [-9.5, -3.2, 3.2, 9.5]
-TRACTEUR = at_xy(pt_champ(0.0, LANES[2]))
-SPAWN_M11 = at_xy(pt_champ(-1.5, LANES[2] + 3.2))
-BOTTES = [at_xy(pt_champ(_LONG / 3.0, 0.0), "Porte n°1"), at_xy(pt_champ(2.0 * _LONG / 3.0, 0.0), "Porte n°2"), at_xy(pt_champ(_LONG, 0.0), "Porte n°3"), at_xy(pt_champ(_LONG + 34.0, 0.0), "Arrivée")]
-LEGS = [[pt_champ(0.0, LANES[2]), pt_champ(_LONG / 3.0, 0.0)], [pt_champ(_LONG / 3.0, 0.0), pt_champ(2.0 * _LONG / 3.0, 0.0)],
-        [pt_champ(2.0 * _LONG / 3.0, 0.0), pt_champ(_LONG, 0.0)], [pt_champ(_LONG, 0.0), pt_champ(_LONG + 34.0, 0.0)]]
-(ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[list(p) for p in l] for l in LEGS], "longueur_m": round(_LONG + 34.0)}) + "\n", encoding="utf-8")
-ROUTE = [pt_champ(0.0, 0.0), pt_champ(_LONG + 34.0, 0.0)]                    # axe de la course : chaque rival garde son couloir (`lat`)
-RACE = {"route": [[round(x, 1), round(z, 1)] for x, z in ROUTE],
-        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 4.6, "s0": 0, "lat": LANES[1], "stall_at": 0.5, "stall": 14},
-                   {"label": "Josette", "col": "#e84393", "speed": 4.0, "s0": 0, "lat": LANES[0]},
-                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 3.5, "s0": 0, "lat": LANES[3]}]}
+
+TOURS = 2
+S_BOSSES = (18.0, 50.0)
+S_SAUT = s_de(28.0, 19.0)
+S_CHICANE = s_de(0.0, 9.0)
+FLAQUES = [[8.0, 1.5, 3.4, 2.4], [round(S_CHICANE, 1), 0.0, 3.8, 2.6], [round(s_de(-33.0, 20.5), 1), 1.8, 3.2, 2.3]]
+CIRCUIT = {"width": 2 * HW, "bank_h": 2.1,
+           "bumps": [[S_BOSSES[0], S_BOSSES[1], 0.55, 6.5]],
+           "jumps": [[round(S_SAUT, 1), 13.0, 1.0]],
+           "puddles": FLAQUES,
+           "gaps": [[round(TOUR - 10.0, 1), round(TOUR - 2.0, 1), -1]],          # entrée du paddock, côté extérieur, derrière la grille
+           "features": [{"kind": "virage", "s": round(s_de(62.0, 2.0), 1), "side": -1}, {"kind": "bosses", "s": 30.0}, {"kind": "saut", "s": round(S_SAUT, 1)},
+                        {"kind": "flaque", "s": FLAQUES[0][0], "lat": FLAQUES[0][1]}, {"kind": "chicane", "s": round(S_CHICANE, 1)}]}
+TRACTEUR = at_xy(pt_piste(0.0, LANES[2]))
+SPAWN_M11 = at_xy(pt_piste(TOUR - 3.5, LANES[2] + 1.4))                                # derrière la grille, à portée du tracteur (monter : 4,5 m)
+_PORTES_S = [TOUR * 0.25, TOUR * 0.5, TOUR * 0.75, TOUR]
+BOTTES = []
+for _lap in range(TOURS):
+    for _k, _s in enumerate(_PORTES_S):
+        fin = _k == 3
+        lab = ("Arrivée" if _lap == TOURS - 1 else "Ligne (tour %d)" % (_lap + 1)) if fin else "Tour %d · porte n°%d" % (_lap + 1, _k + 1)
+        BOTTES.append(at_xy(pt_piste(_s % TOUR, 0.0), lab))
+LEGS = []
+_prev = 0.0
+for _lap in range(TOURS):
+    for _s in _PORTES_S:
+        s1 = _lap * TOUR + _s
+        LEGS.append([list(pt_piste(x, 0.8)) for x in [_prev + (s1 - _prev) * k / max(int((s1 - _prev) / 6.0), 1) for k in range(1, max(int((s1 - _prev) / 6.0), 1) + 1)]])
+        _prev = s1
+(ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[[round(v, 1) for v in p] for p in l] for l in LEGS], "longueur_m": round(TOUR * TOURS)}) + "\n", encoding="utf-8")
+RACE = {"route": [[round(x, 1), round(z, 1)] for x, z in BOUCLE], "laps": TOURS, "circuit": CIRCUIT,
+        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 5.3, "s0": 0, "lat": LANES[1], "stall_at": 0.5, "stall": 12},
+                   {"label": "Josette", "col": "#e84393", "speed": 4.7, "s0": 0, "lat": LANES[0]},
+                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 4.1, "s0": 0, "lat": LANES[3]}]}
 
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
-    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, dans un champ, la course de front contre trois rivaux, sans écraser de poule.",
+    summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, sur un circuit de motocross plein de boue, la course contre trois rivaux, sans écraser de poule.",
     roles=["pilote", "supporter"], spawn=SPAWN_M11,
     medals={"gold": {"mistakes": 0, "time": 0.65, "place": 1}, "silver": {"mistakes": 2, "place": 3}, "bronze": {"win": True}},
-    vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, BOTTES[0]), "label": "Tracteur de la foire"},
+    vehicle={"kind": "tractor", "at": TRACTEUR, "yaw": cap(TRACTEUR, at_xy(pt_piste(12.0, LANES[2]))), "label": "Tracteur de la foire"},
     stages=[
-        dict(goto("course", "Course de tracteurs de front dans le champ : franchissez les trois portes puis la ligne d'arrivée avant les autres", BOTTES, 220, drive=True, radius=16.0,
-             log="Quatre tracteurs côte à côte sur la ligne de départ, dans le champ : montez dans le vôtre (E), franchissez les portes, plus vite que Dylan (son turbo à purin cale parfois) et sans écraser de poule.",
-             pests=[pest("Poule de Ginette", at_xy(pt_champ(_LONG / 2.0, -24.0)), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]), race=RACE),
+        dict(goto("course", "Motocross de tracteurs dans la boue : deux tours de circuit, les portes dans l'ordre, et la ligne avant les autres", BOTTES, 240, drive=True, radius=9.0,
+             log="Quatre tracteurs de front sur la ligne, un circuit de boue devant : montez dans le vôtre (E), deux tours, portes dans l'ordre. Ça glisse, les flaques freinent, et Dylan a son turbo à purin.",
+             pests=[pest("Poule de Ginette", at_xy(pt_piste(TOUR - 6.0, -14.0)), speed=1.7, every=16, mx=1, col="#f4f0e6", shape="poule", touch=1.2, hit_text="Une poule écrasée ! L'Inspectrice grimace.", repel_text="La poule s'écarte, outrée.")]), race=RACE),
     ],
-    intro=[(*plan_champ(-12, -20, 4.0, 0, LANES[1], 1.6), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
-           (*plan_champ(-8, 16, 3.5, 0, LANES[2], 1.8), "Gégé", "Quatre de front dans le champ, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."),
-           (*plan_champ(20, 26, 4.5, 8, 0.0, 1.5), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Je note tout.")],
-    done=[(*plan_champ(_LONG + 10, -18, 4.0, _LONG + 34, 0.0, 1.6), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), (*plan_champ(_LONG - 6, 18, 4.0, _LONG + 10, LANES[1], 1.8), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
-    failed=[(*plan_champ(_LONG + 10, -18, 4.0, _LONG + 34, 0.0, 1.6), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), (*plan_champ(_LONG - 6, 18, 4.0, _LONG + 10, LANES[1], 1.8), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
+    intro=[(*plan_piste(-10, 12, 4.0, 0, LANES[1], 1.6), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
+           (*plan_piste(-7, -12, 3.5, 0, LANES[2], 1.8), "Gégé", "Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."),
+           (*plan_piste(22, 13, 4.5, 10, 0.0, 1.5), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.")],
+    done=[(*plan_piste(12, 13, 4.0, 0, 0.0, 1.6), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), (*plan_piste(-8, -12, 4.0, 4, LANES[1], 1.8), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
+    failed=[(*plan_piste(12, 13, 4.0, 0, 0.0, 1.6), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), (*plan_piste(-8, -12, 4.0, 4, LANES[1], 1.8), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
     lines={"intro": [("Dylan", "Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."), ("Gégé", "Huit à l'heure, on a le temps de voir les poules.")],
-           "course": [("Gégé", "Tout droit, de front, comme à la foire. Et on ne double pas Mémé Odette.")],
+           "course": [("Gégé", "Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire.")],
            "oups": [("L'Inspectrice", "Une poule, monsieur. Une.")], "repel": [("Gégé", "Pousse-toi, la poule, c'est un concours officiel.")],
            "item": [("Gégé", "Balise validée.")], "catch": [("Gégé", "Hop.")], "hit": [("Gégé", "Hop.")],
            "done": [("L'Inspectrice", "Un sans-faute. Je suis presque émue.")], "failed": [("Dylan", "Mon tracteur a gagné. Quelle surprise.")]})
