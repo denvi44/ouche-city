@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m08_label",
+  "mission": "m08",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "passage_niveau",
+        "off": [
+          10,
+          2.6,
+          -12
+        ]
+      },
+      "look": {
+        "at": "passage_niveau",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Un train arrêté par des oies, tout le village sur les quais. Mademoiselle Bonnetot : le dernier tampon."
+      },
+      "cam_to": {
+        "at": "passage_niveau",
+        "off": [
+          7.5,
+          2.3,
+          -9.0
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "passage_niveau",
+        "off": [
+          -10,
+          2.6,
+          -12
+        ]
+      },
+      "look": {
+        "at": "passage_niveau",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Mlle Bonnetot",
+        "text": "« Accueil » : tamponnée ! Huit sur huit, madame. Le carnet est plein !"
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "passage_niveau",
+        "off": [
+          -7.5,
+          2.3,
+          -9.0
+        ]
+      }
+    }
+  ]
+}

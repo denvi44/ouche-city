@@ -16,6 +16,7 @@ signal onomatopee(text: String, pos: Variant, tone: String)
 const CATALOG := {
 	"klaxon": {"gen": "klaxon", "caption": "[Klaxon]", "db": -2.0, "bus": "Effets"},
 	"thud": {"gen": "thud", "caption": "[Choc dans un nid-de-poule]", "db": 0.0, "bus": "Effets"},
+	"stamp": {"gen": "thud", "caption": "[Coup de tampon]", "db": 0.0, "bus": "Effets"},
 	"glass": {"gen": "glass", "caption": "[Verre brisé]", "db": -1.0, "bus": "Effets"},
 	"crate": {"gen": "crate", "caption": "", "db": -3.0, "bus": "Effets"},
 	"moo": {"gen": "moo", "caption": "[Meuglement]", "db": -2.0, "bus": "Effets"},
@@ -46,7 +47,7 @@ const CATALOG := {
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
-	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
+	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "stamp": ["CHTAK !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
 	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
@@ -54,7 +55,7 @@ const ONOMA := {
 }
 const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
 const ONOMA_GLOBAL_COOLDOWN := 3.0          # s minimum entre deux onomatopées quelles qu'elles soient : elles ne couvrent plus l'écran
-const ONOMA_PRIORITY := ["fail", "glass", "sigh", "fanfare", "thud", "jingle_win", "jingle_fail"]     # événements de jeu importants : ignorent le délai global
+const ONOMA_PRIORITY := ["stamp", "fail", "glass", "sigh", "fanfare", "thud", "jingle_win", "jingle_fail"]     # événements de jeu importants : ignorent le délai global
 const ONOMA_QUIET := ["radio_blip", "beep", "bell", "sizzle", "crate", "moo", "coin", "bark"]     # sons fréquents ou discrets : pas d'onomatopée (le sous-titre [..] reste)
 const LOOPS := {
 	"engine": {"gen": "engine_loop", "bus": "Effets"},

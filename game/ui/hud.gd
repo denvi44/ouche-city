@@ -309,6 +309,17 @@ func _build_pause(root: Control) -> void:
 	resume.text = "Reprendre"
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
+	# Carnet d'épreuves du Label (missions 1 à 8) : combien de tampons, combien avant le Label.
+	var carnet := Button.new()
+	var carnet_text := func() -> String:
+		return "Carnet du Label : %d / %d tampons" % [LabelCarnet.count(LabelCarnet.stamps_from(Progress.data.get("missions", {}))), LabelCarnet.MISSIONS.size()]
+	carnet.text = carnet_text.call()
+	Progress.changed.connect(func(): carnet.text = carnet_text.call())
+	carnet.pressed.connect(func():
+		var c := LabelCarnet.new()
+		add_child(c)
+		c.open("", Progress.data.get("missions", {})))
+	box.add_child(carnet)
 	# Réglages audio : volumes par bus et sous-titres sonores.
 	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique", "volume_music"], ["Ambiance", "volume_ambience"]]:
 		var row := HBoxContainer.new()

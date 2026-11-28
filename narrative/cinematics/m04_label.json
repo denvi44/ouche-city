@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m04_label",
+  "mission": "m04",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Huit assiettes servies, et même les chiens sont repartis contents. On mange bien, ici."
+      },
+      "cam_to": {
+        "at": "place_fete",
+        "off": [
+          6.0,
+          2.2,
+          6.75
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "place_fete",
+        "off": [
+          -8,
+          2.5,
+          9
+        ]
+      },
+      "look": {
+        "at": "place_fete",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Mlle Bonnetot",
+        "text": "« Table » : tamponnée ! J'ai gardé un os pour le petit chien."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "place_fete",
+        "off": [
+          -6.0,
+          2.2,
+          6.75
+        ]
+      }
+    }
+  ]
+}

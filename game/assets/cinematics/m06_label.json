@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m06_label",
+  "mission": "m06",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          10,
+          2.4,
+          20
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0,
+          1.6,
+          8.5
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Six articles à deux kilomètres-heure, et personne n'a klaxonné. Le troisième âge est vivant."
+      },
+      "cam_to": {
+        "at": "supermarche",
+        "off": [
+          7.5,
+          2.1,
+          17.12
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "supermarche",
+        "off": [
+          -10,
+          2.4,
+          20
+        ]
+      },
+      "look": {
+        "at": "supermarche",
+        "off": [
+          0,
+          1.6,
+          8.5
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Mlle Bonnetot",
+        "text": "« Troisième âge » : tamponnée ! Plus que deux cases, madame."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "supermarche",
+        "off": [
+          -7.5,
+          2.1,
+          17.12
+        ]
+      }
+    }
+  ]
+}

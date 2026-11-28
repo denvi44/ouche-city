@@ -829,6 +829,18 @@ func _run() -> void:
 	var sel: Array = LD.select([Rect2(0, 0, 100, 30), Rect2(50, 10, 100, 30), Rect2(0, 100, 100, 30), Rect2(90, 5, 40, 20)], 0.0)
 	check(sel == [true, false, true, false], "étiquettes : la plus prioritaire reste, celle qui la chevauche est masquée (%s)" % str(sel))
 	check(LD.select([Rect2(0, 0, 100, 30), Rect2(100, 0, 100, 30)], 0.0) == [true, true], "étiquettes côte à côte : toutes deux visibles")
+	# Carnet d'épreuves du Label : un tampon par mission 1 à 8 terminée ; la mission qui vient d'être réussie compte toujours.
+	var LC = load("res://ui/label_carnet.gd")
+	var sav := {"m01_calva_gege": {"state": "done"}, "m02_tuning_samedi": {"state": "in_progress"}, "m03_battle_sono": {"state": "done"}, "m12_inspectrice_debarque": {"state": "done"}}
+	var stc: Array = LC.stamps_from(sav)
+	check(stc.size() == 8 and stc[0] and not stc[1] and stc[2] and LC.count(stc) == 2, "carnet : tampons d'après la sauvegarde, missions bonus ignorées (%s)" % str(stc))
+	check(LC.count(LC.stamps_from(sav, "m02")) == 3, "carnet : la mission qui vient d'être réussie est tamponnée")
+	check(LC.key_of("m08_oies_en_greve") == "m08" and LC.key_of("m12") == "" and LC.key_of("") == "", "carnet : seules les missions 1 à 8")
+	check(LC.next_text(7) == "ENCORE 1 ÉPREUVE AVANT LE LABEL" and LC.next_text(6).begins_with("ENCORE 2 ÉPREUVES") and "OBTENU" in LC.next_text(8), "carnet : compteur vers le Label")
+	var all8 := {}
+	for mk in LC.MISSIONS:
+		all8[mk] = {"state": "done"}
+	check(LC.count(LC.stamps_from(all8)) == 8, "carnet : huit tampons, Label obtenu")
 	print("%d tests, %d échec(s)" % [_count, _fails])
 	quit(1 if _fails > 0 else 0)
 

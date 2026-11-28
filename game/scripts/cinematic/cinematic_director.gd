@@ -1,7 +1,8 @@
 class_name CinematicDirector
 extends Node
 ## Metteur en scène (agent 08) : joue l'introduction de la mission au démarrage et la scène de fin (réussite ou échec) quand
-## l'étape passe à « done » / « failed » ; après une réussite, la scène de liaison vers la mission suivante (bridge) ou l'épilogue. Chaque joueur voit ses propres scènes, une seule fois par partie. Inactif en headless
+## l'étape passe à « done » / « failed » ; après une réussite des missions 1 à 8, le passage des inspectrices du Label (mNN_label) et leur coup de tampon
+## sur le carnet d'épreuves, puis la scène de liaison vers la mission suivante (bridge) ou l'épilogue. Chaque joueur voit ses propres scènes, une seule fois par partie. Inactif en headless
 ## (tests, serveur dédié) et si le joueur a désactivé les cinématiques.
 
 var world: Node3D
@@ -9,6 +10,8 @@ var _played := {}
 var _last_step := ""
 var _busy := false
 var _queue: Array = []
+
+const CARNET := "carnet:"      ## entrée de la file : écran du carnet d'épreuves du Label (game/ui/label_carnet.gd), pas une cinématique
 
 
 func _ready() -> void:
@@ -57,6 +60,10 @@ func _on_changed() -> void:
 		await get_tree().create_timer(0.9).timeout
 		play("%s_%s" % [world.mission_key, s])
 		if s == "done":
+			# Fil rouge du Label (missions 1 à 8) : les inspectrices passent, puis le carnet d'épreuves s'ouvre et reçoit son tampon.
+			play("%s_label" % world.mission_key)
+			if LabelCarnet.key_of(str(world.mission_key)) != "":
+				play(CARNET + str(world.mission_key))
 			# L'histoire continue : « à suivre » vers la mission suivante (missions 1 à 7) ou épilogue (mission 8).
 			play("%s_bridge" % world.mission_key)
 			play("%s_epilogue" % world.mission_key)
@@ -72,6 +79,12 @@ func play(id: String) -> void:
 	_busy = true
 	while not _queue.is_empty():
 		var cid: String = _queue.pop_front()
+		if cid.begins_with(CARNET):
+			var c := LabelCarnet.new()
+			world.add_child(c)
+			c.open(cid.substr(CARNET.length()), get_node("/root/Progress").data.get("missions", {}))
+			await c.finished
+			continue
 		var d := CinematicPlayer.load_def(cid)
 		if d.is_empty():
 			continue

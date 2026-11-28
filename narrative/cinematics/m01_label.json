@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m01_label",
+  "mission": "m01",
+  "when": "label",
+  "shots": [
+    {
+      "dur": 5.5,
+      "cam": {
+        "at": "stand_foire",
+        "off": [
+          4,
+          1.7,
+          6
+        ]
+      },
+      "look": {
+        "at": "stand_foire",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Inspectrice Hautefeuille",
+        "text": "Repérage discret, avant la visite de vendredi. Douze bouteilles livrées sans une fêlure : la tradition tient debout."
+      },
+      "cam_to": {
+        "at": "stand_foire",
+        "off": [
+          3.0,
+          1.4,
+          4.5
+        ]
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "stand_foire",
+        "off": [
+          -4,
+          1.7,
+          6
+        ]
+      },
+      "look": {
+        "at": "stand_foire",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Mlle Bonnetot",
+        "text": "Épreuve « Tradition » : tamponnée ! Première case du carnet, madame."
+      },
+      "onoma": "CHTAK !",
+      "cam_to": {
+        "at": "stand_foire",
+        "off": [
+          -3.0,
+          1.4,
+          4.5
+        ]
+      }
+    }
+  ]
+}
