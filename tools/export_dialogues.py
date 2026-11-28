@@ -25,7 +25,6 @@ VOIX = OrderedDict([
     ("Cindy", "Même voix que La Cindy."),
     ("L'Inspectrice", "Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide."),
     ("Inspectrice Hautefeuille", "Même voix que l'Inspectrice."),
-    ("Mlle Bonnetot", "Mlle Bonnetot : adjointe de l'inspectrice, jeune femme (~25 ans), enthousiaste, un peu nerveuse ; c'est elle qui tamponne."),
     ("Gendarme", "Gendarme : moustache, autorité bonhomme, un peu lent."),
     ("Un Breton", "Breton : exubérant, accent breton léger (taquin)."),
     ("Breton", "Même voix que Un Breton."),

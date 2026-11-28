@@ -45,7 +45,7 @@ var _last_spot := Vector3.ZERO
 
 ## Tempérament de parole de chaque voix (voir CharacterModel.TALK_STYLES) et identifiant de tenue des personnages connus.
 const STYLE_OF := {"Gégé": "exuberant", "Tonton Gégé": "exuberant", "Dylan": "exuberant", "Breton": "exuberant", "Josette": "exuberant",
-	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise", "Mlle Bonnetot": "nervous",
+	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise",
 	"Kévin Radio": "nervous", "Kévin": "nervous", "La Cindy": "exuberant", "Cindy": "exuberant", "Parisien": "nervous", "Parisienne": "nervous"}
 const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5, "La Cindy": -6, "Cindy": -6}
 const ACTOR_MAX_DIST := 30.0      # au-delà (plan aérien, vue lointaine), pas de marionnette : on ne verrait qu'un point
@@ -84,8 +84,6 @@ static func make_actor(who: String) -> CharacterModel:
 	var m: CharacterModel
 	if who == "Inspectrice Hautefeuille":      # tailleur bleu nuit, chignon gris, lunettes et foulard : l'inspectrice du Label
 		m = CharacterModel.make(Color(0.14, 0.2, 0.4), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25), {"hair": Color(0.75, 0.75, 0.78), "hair_style": "bun", "headgear": "none", "feminine": true, "glasses": true, "scarf": Color(0.85, 0.2, 0.3), "detail": 2})
-	elif who == "Mlle Bonnetot":      # l'adjointe de l'inspectrice : jeune, veste bleu ciel, cheveux longs châtains ; c'est elle qui tient le tampon
-		m = CharacterModel.make(Color(0.45, 0.6, 0.8), Color(0.24, 0.24, 0.28), Color(0.24, 0.24, 0.28), {"hair": Color(0.45, 0.28, 0.14), "hair_style": "long", "headgear": "none", "feminine": true, "detail": 2})
 	elif OUTFIT_OF.has(who):
 		var o: Dictionary = load("res://scripts/player/player.gd").OUTFITS[int(OUTFIT_OF[who])]
 		var st: Dictionary = (o.style as Dictionary).duplicate()

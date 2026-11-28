@@ -1,7 +1,7 @@
 class_name CinematicDirector
 extends Node
 ## Metteur en scène (agent 08) : joue l'introduction de la mission au démarrage et la scène de fin (réussite ou échec) quand
-## l'étape passe à « done » / « failed » ; après une réussite des missions 1 à 8, le passage des inspectrices du Label (mNN_label) et leur coup de tampon
+## l'étape passe à « done » / « failed » ; après une réussite des missions 1 à 8, le passage de l'inspectrice du Label (mNN_label) et leur coup de tampon
 ## sur le carnet d'épreuves, puis la scène de liaison vers la mission suivante (bridge) ou l'épilogue. Chaque joueur voit ses propres scènes, une seule fois par partie. Inactif en headless
 ## (tests, serveur dédié) et si le joueur a désactivé les cinématiques.
 
@@ -60,7 +60,7 @@ func _on_changed() -> void:
 		await get_tree().create_timer(0.9).timeout
 		play("%s_%s" % [world.mission_key, s])
 		if s == "done":
-			# Fil rouge du Label (missions 1 à 8) : les inspectrices passent, puis le carnet d'épreuves s'ouvre et reçoit son tampon.
+			# Fil rouge du Label (missions 1 à 8) : l'inspectrice passe, puis le carnet d'épreuves s'ouvre et reçoit son tampon.
 			play("%s_label" % world.mission_key)
 			if LabelCarnet.key_of(str(world.mission_key)) != "":
 				play(CARNET + str(world.mission_key))

@@ -7,65 +7,65 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
-          10,
-          2.6,
-          -12
+          5,
+          2.2,
+          6
         ]
       },
       "look": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
           0,
           1.4,
-          0
+          11
         ]
       },
       "fov": 50,
       "caption": {
         "who": "Inspectrice Hautefeuille",
-        "text": "Un train arrêté par des oies, tout le village sur les quais. Mademoiselle Bonnetot : le dernier tampon."
+        "text": "Un train arrêté par des oies, tout le village sur les quais. Il me reste un tampon. Un seul."
       },
       "cam_to": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
-          7.5,
-          2.3,
-          -9.0
+          4,
+          2.0,
+          7.5
         ]
       }
     },
     {
       "dur": 4.0,
       "cam": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
-          -10,
-          2.6,
-          -12
+          -5,
+          2.2,
+          6
         ]
       },
       "look": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
           0,
           1.4,
-          0
+          11
         ]
       },
       "fov": 50,
       "caption": {
-        "who": "Mlle Bonnetot",
-        "text": "« Accueil » : tamponnée ! Huit sur huit, madame. Le carnet est plein !"
+        "who": "Inspectrice Hautefeuille",
+        "text": "« Accueil » : tamponnée. Huit sur huit. Le carnet est plein."
       },
       "onoma": "CHTAK !",
       "cam_to": {
-        "at": "passage_niveau",
+        "at": "etang_oies",
         "off": [
-          -7.5,
-          2.3,
-          -9.0
+          -4,
+          2.0,
+          7.5
         ]
       }
     }

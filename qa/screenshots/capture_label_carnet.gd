@@ -1,5 +1,5 @@
 extends SceneTree
-## Fil rouge du Label : la scène des inspectrices (mNN_label) et le carnet d'épreuves qui reçoit son tampon, sur de vraies missions.
+## Fil rouge du Label : la scène de l'inspectrice (mNN_label) et le carnet d'épreuves qui reçoit son tampon, sur de vraies missions.
 ## Usage : godot --fixed-fps 60 --path game -s ../qa/screenshots/capture_label_carnet.gd -- --out=DIR [--only=m06,m08]   (fenêtre réelle : Vulkan)
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 
@@ -40,7 +40,7 @@ func _run() -> void:
 		world.day_night.apply()
 		var poi: Dictionary = CityBuilder.read_json("res://assets/city/poi.json")
 		var anchors := CinematicPlayer.anchors_from_pois(poi.pois, world.builder.height_at)
-		# 1. Les inspectrices passent : une capture par plan.
+		# 1. L'inspectrice passe : une capture par plan.
 		var def := CinematicPlayer.load_def(m + "_label")
 		var p := CinematicPlayer.new()
 		world.add_child(p)
@@ -56,9 +56,11 @@ func _run() -> void:
 			if not is_instance_valid(p):
 				break
 			var s: int = p._shot
-			if s >= 0 and s < shots.size() and not taken.has(s) and p._shot_t >= float(shots[s].dur) * p._pace * 0.7:
-				taken[s] = true
-				await _shot(out, "%s_inspectrices_%d" % [m, s + 1])
+			for frac in [0.3, 0.75]:            # deux instants par plan : on voit si le personnage bouge bizarrement
+				var key := "%d_%s" % [s, frac]
+				if s >= 0 and s < shots.size() and not taken.has(key) and p._shot_t >= float(shots[s].dur) * p._pace * frac:
+					taken[key] = true
+					await _shot(out, "%s_inspectrice_%d%s" % [m, s + 1, "a" if frac < 0.5 else "b"])
 		if is_instance_valid(p) and not fin[0]:
 			p.skip()
 		await process_frame
@@ -70,7 +72,7 @@ func _run() -> void:
 		var c := LabelCarnet.new()
 		world.add_child(c)
 		c.open(m, missions)
-		var waits := [[0.8, "avant_tampon"], [LabelCarnet.DROP_AT + 0.06, "chtak"], [LabelCarnet.DROP_AT + 0.6, "tamponne"]]
+		var waits := [[LabelCarnet.DROP_AT + 0.6, "tamponne"]] if args.has("lite") else [[0.8, "avant_tampon"], [LabelCarnet.DROP_AT + 0.06, "chtak"], [LabelCarnet.DROP_AT + 0.6, "tamponne"]]
 		if m == "m08":
 			waits.append([LabelCarnet.DROP_AT + 1.6, "label_obtenu"])
 		for w in waits:

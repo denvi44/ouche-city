@@ -1,7 +1,7 @@
 class_name LabelCarnet
 extends CanvasLayer
 ## Carnet d'épreuves du Label « Village Enchanté » (fil rouge de la saison 1) : huit cases, une par mission (1 à 8). Après la réussite d'une
-## mission, les inspectrices passent (cinématique mNN_label) puis ce carnet s'ouvre et le tampon de la mission tombe sur sa case ; au
+## mission, l'inspectrice Hautefeuille passe (cinématique mNN_label) puis ce carnet s'ouvre et le tampon de la mission tombe sur sa case ; au
 ## huitième, le Label est obtenu. Consultable aussi depuis le menu pause (sans animation).
 ## Purement visuel et local à chaque joueur : les tampons se déduisent de la sauvegarde (missions terminées), rien n'est stocké en plus.
 
