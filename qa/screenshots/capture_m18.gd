@@ -46,6 +46,18 @@ func _run() -> void:
 		var n: Node3D = m._ent_nodes.get(int(e.id))
 		if n == null:
 			continue
+		# Contrôle des collisions du décor : chaque corps solide doit bloquer un point de son centre (le décor ne se traverse pas).
+		var solids := 0
+		var blocked := 0
+		var sp: PhysicsDirectSpaceState3D = n.get_world_3d().direct_space_state
+		for ch in n.get_children():
+			if ch is StaticBody3D:
+				solids += 1
+				var pq := PhysicsPointQueryParameters3D.new()
+				pq.position = (ch as Node3D).global_position
+				if not sp.intersect_point(pq, 1).is_empty():
+					blocked += 1
+		print("%s : %d solides, %d bloquants, pose %s" % [str(e.lab), solids, blocked, str(e.get("pose", ""))])
 		var fwd: Vector3 = n.global_transform.basis.z.normalized()
 		var right: Vector3 = n.global_transform.basis.x.normalized()
 		var pose := str(e.get("pose", ""))

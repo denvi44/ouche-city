@@ -1024,7 +1024,11 @@ func _posed_model(e: Dictionary, n: Node3D, ground: float) -> void:
 			(model as CharacterModel).talk = 1.0 if age < 3.5 else 0.0
 	if not bool(e.get("photo", false)):
 		return
-	n.position.y = ground + absf(sin(age * 6.0)) * 0.3 * exp(-age * 1.6)
+	var hop := absf(sin(age * 6.0)) * 0.3 * exp(-age * 1.6)
+	if n.has_meta("miss") and model != null:
+		(model as Node3D).position.y = hop          # une Miss saute seule : son décor (piscine, tracteur…) reste au sol
+	else:
+		n.position.y = ground + hop
 	var fl := n.get_node_or_null("Flash") as OmniLight3D
 	if fl == null:
 		fl = OmniLight3D.new()
@@ -1912,6 +1916,7 @@ func _refresh_visuals(delta: float) -> void:
 		if n == null:
 			n = _make_ent_node(e)
 			n.position = target
+			n.rotation.y = float(e.f)          # orientation finale dès la création : un décor solide ne pivote pas sous les pieds des joueurs
 			_ents_root.add_child(n)
 			_ent_nodes[id] = n
 			if str(e.k) == "runner" and str(e.get("shp", "")) == "voiture":
@@ -2156,6 +2161,8 @@ func _make_miss(e: Dictionary, col: Color, root: Node3D) -> Node3D:
 		var dn := _miss_decor(str(item), col)
 		if dn != null:
 			root.add_child(dn)
+		_miss_solids(str(item), root)
+	root.set_meta("miss", true)
 	var m := CharacterModel.make(col, col, col.darkened(0.3), style)
 	m.pose = pose
 	m.pose_override = {"speed": 0.0}
@@ -2333,6 +2340,53 @@ func _miss_decor(kind: String, col: Color) -> Node3D:
 		_:
 			return null
 	return k.build()
+
+
+## Collisions des décors de séance photo : formes simples, immobiles, construites à l'identique chez tous les pairs (serveur compris), sur la couche
+## des murs (1), comme la halle de la fabrique : on ne traverse ni la piscine, ni l'étang, ni le tracteur, en solo comme en ligne.
+## Même repère que `_miss_decor` (la Miss à l'origine, l'objectif en +Z). Chaque forme : [type, taille, position, lacet].
+const MISS_SOLIDS := {
+	"transat": [["box", Vector3(0.75, 0.6, 1.5), Vector3(0, 0.3, -0.05), 0.0]],
+	"thermos": [["cyl", Vector2(0.12, 0.45), Vector3(0.75, 0.22, -0.3), 0.0]],
+	"parasol": [["cyl", Vector2(0.08, 2.4), Vector3(-1.1, 1.2, -0.7), 0.0]],
+	"projecteur": [["cyl", Vector2(0.32, 2.4), Vector3(2.1, 1.2, -0.2), 0.0]],
+	"fond": [["box", Vector3(3.9, 2.9, 0.3), Vector3(0, 1.45, -1.4), 0.0]],
+	"fleurs": [["box", Vector3(0.15, 2.4, 0.15), Vector3(-1.2, 1.2, -1.0), 0.0], ["box", Vector3(0.15, 2.4, 0.15), Vector3(1.2, 1.2, -1.0), 0.0],
+		["cyl", Vector2(0.34, 0.6), Vector3(-1.1, 0.3, -0.5), 0.0], ["cyl", Vector2(0.34, 0.6), Vector3(1.1, 0.3, -0.5), 0.0],
+		["cyl", Vector2(0.34, 0.6), Vector3(-0.6, 0.3, -1.1), 0.0], ["cyl", Vector2(0.34, 0.6), Vector3(0.6, 0.3, -1.1), 0.0]],
+	"caddie": [["box", Vector3(0.6, 1.0, 1.05), Vector3(1.3, 0.5, -0.5), 0.5]],
+	"piscine": [["cyl", Vector2(2.2, 1.0), Vector3(0, 0.5, -3.3), 0.0], ["box", Vector3(0.6, 1.1, 0.4), Vector3(1.3, 0.55, -1.5), 0.0]],
+	# Étang (décor réduit à 0,8) : l'eau ne se traverse pas (pas de baignade), les oies non plus.
+	"etang": [["cyl", Vector2(2.3, 0.6), Vector3(0, 0.3, -2.88), 0.0], ["cyl", Vector2(0.35, 1.0), Vector3(-1.76, 0.5, -0.96), 0.0],
+		["cyl", Vector2(0.35, 1.0), Vector3(0.8, 0.5, -2.72), 0.0], ["cyl", Vector2(0.35, 1.0), Vector3(1.92, 0.5, -1.28), 0.0]],
+	"tracteur": [["box", Vector3(4.3, 2.8, 2.1), Vector3(0.1, 1.4, -2.4), 0.0], ["box", Vector3(1.4, 1.4, 1.4), Vector3(-1.7, 0.7, -0.5), 0.3],
+		["box", Vector3(1.4, 1.4, 1.4), Vector3(1.8, 0.7, -0.4), 1.2]],
+	"foin": [["box", Vector3(1.4, 1.4, 1.4), Vector3(1.4, 0.7, -0.9), 0.4], ["box", Vector3(1.4, 2.7, 1.4), Vector3(-1.4, 1.35, -1.15), -0.3]],
+	"poule": [["cyl", Vector2(0.25, 0.6), Vector3(-0.15, 0.3, 0.6), 0.0]],
+	"fanions": [["cyl", Vector2(0.08, 2.8), Vector3(-2.4, 1.4, -1.3), 0.0], ["cyl", Vector2(0.08, 2.8), Vector3(2.4, 1.4, -1.3), 0.0]],
+	"paravent": [["box", Vector3(3.4, 1.5, 0.35), Vector3(0, 0.75, -1.25), 0.0]],
+	"sapin": [["cyl", Vector2(0.75, 2.3), Vector3(1.4, 1.15, -0.9), 0.0], ["box", Vector3(1.1, 0.3, 0.35), Vector3(1.25, 0.15, -0.35), 0.0]],
+}
+
+
+func _miss_solids(kind: String, root: Node3D) -> void:
+	for spec in MISS_SOLIDS.get(kind, []):
+		var sb := StaticBody3D.new()
+		sb.name = "Solide_" + kind
+		var cs := CollisionShape3D.new()
+		if str(spec[0]) == "box":
+			var bs := BoxShape3D.new()
+			bs.size = spec[1]
+			cs.shape = bs
+		else:
+			var cy := CylinderShape3D.new()
+			cy.radius = (spec[1] as Vector2).x
+			cy.height = (spec[1] as Vector2).y
+			cs.shape = cy
+		sb.position = spec[2]
+		sb.rotation.y = float(spec[3])
+		sb.add_child(cs)
+		root.add_child(sb)
 
 
 func _miss_bundle(nodes: Array) -> Node3D:
