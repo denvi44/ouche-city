@@ -126,6 +126,34 @@ func _run() -> void:
 	for i in 90:
 		cm.animate(1.0 / 60.0, 0.0)
 	check(not slip.visible and not cm.is_wedgie_playing(), "tir de slip : retombée, slip de nouveau caché")
+	# Le farceur : bras levé pendant que le slip est au plus haut, et l'élastique va du haut du slip (dans le dos) à sa main.
+	check(CM.pull_curve(0.0) == 0.0 and CM.pull_curve(0.7) == 1.0 and CM.pull_curve(CM.PULL_DUR) == 0.0 and CM.pull_curve(0.2) > 0.1 and CM.pull_curve(0.2) < 1.0, "tir de slip : courbe du farceur 0 → 1 → 0")
+	check(CM.pull_curve(0.8) == 1.0 and CM.wedgie_curve(0.8) == 1.0, "tir de slip : le bras du farceur est en haut quand le slip l'est")
+	var hand_rest: Vector3 = cm.hand_global()
+	cm.play_pull()
+	for i in 42:
+		cm.animate(1.0 / 60.0, 0.0)
+	var hand_up: Vector3 = cm.hand_global() - cm.global_position
+	check(cm.is_pull_playing() and cm.pull_amount() > 0.99 and hand_up.y > 1.75 and hand_up.y > hand_rest.y - cm.global_position.y + 0.6, "tir de slip : la main du farceur monte au-dessus de la tête (%.2f m)" % hand_up.y)
+	check(hand_up.z < -0.15, "tir de slip : la main monte devant le farceur, au-dessus du dos de la victime (z = %.2f)" % hand_up.z)
+	for i in 60:
+		cm.animate(1.0 / 60.0, 0.0)
+	check(not cm.is_pull_playing() and cm.pull_amount() == 0.0, "tir de slip : le farceur lâche l'élastique")
+	cm.play_wedgie()
+	for i in 40:
+		cm.animate(1.0 / 60.0, 0.0)
+	var wb: Vector3 = cm.waistband_back_global() - cm.global_position
+	check(wb.z > 0.12 and wb.y > 0.9, "tir de slip : l'élastique part du dos (+Z) et du haut du slip remonté (y = %.2f, z = %.2f)" % [wb.y, wb.z])
+	for i in 90:
+		cm.animate(1.0 / 60.0, 0.0)
+	var band := ElasticFx.make()
+	root.add_child(band)
+	ElasticFx.span(band, Vector3(0, 1, 0), Vector3(0, 2, 1))
+	var bande: Node3D = band.get_node("Bande")
+	check(absf(bande.scale.z - sqrt(2.0)) < 0.001 and band.global_position.distance_to(Vector3(0, 1.5, 0.5)) < 0.001, "élastique : tendu d'un point à l'autre (longueur %.2f)" % bande.scale.z)
+	check((band.global_transform.basis.z.normalized()).cross(Vector3(0, 1, 1).normalized()).length() < 0.001, "élastique : orienté le long du segment")
+	check(ElasticFx.section(1.4).x < ElasticFx.section(0.35).x and ElasticFx.section(50.0).x >= ElasticFx.WIDTH * 0.35 - 0.0001, "élastique : s'affine en s'étirant, sans disparaître")
+	band.free()
 	for i in 30:
 		cm.animate(1.0 / 60.0, 0.0)
 	check(absf(cm.leg_angle_l) < 0.06 and cm.knee_angle_l < 0.12, "au repos : jambes presque droites")

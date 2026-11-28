@@ -67,7 +67,7 @@
       {
         "id": "tirs",
         "kind": "stealth",
-        "text": "Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)",
+        "text": "Remontez le slip de cinq personnes : approchez-les par derrière, hors de leur cône de vision (touche E)",
         "items": [
           {
             "at": {
@@ -80,6 +80,7 @@
             "label": "Père Bernard",
             "k": "npc",
             "col": "#7a6f55",
+            "face": 53,
             "act": "Père Bernard : « OUILLE ! » (il en rira ce soir)."
           },
           {
@@ -93,6 +94,7 @@
             "label": "Josette",
             "k": "npc",
             "col": "#a05a8c",
+            "face": -45,
             "act": "Josette : « OUILLE ! » Petit bond, grand sourire."
           },
           {
@@ -106,6 +108,7 @@
             "label": "Le gendarme",
             "k": "npc",
             "col": "#2c4a7a",
+            "face": -113,
             "act": "Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti."
           },
           {
@@ -119,6 +122,7 @@
             "label": "Mme Hubert",
             "k": "npc",
             "col": "#6b9a5a",
+            "face": 126,
             "act": "Mme Hubert : « OUILLE ! » Elle a reconnu Kévin, elle rira plus tard."
           },
           {
@@ -132,6 +136,7 @@
             "label": "Tonton Gégé",
             "k": "npc",
             "col": "#8b5a2b",
+            "face": -172,
             "act": "Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"
           }
         ],
@@ -202,7 +207,17 @@
         "time": 300,
         "verb": "Remonter le slip de",
         "alert_rate": 50,
-        "intro_log": "Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos."
+        "victims": {
+          "range": 6.0,
+          "cone": 80,
+          "sweep": 100,
+          "period": 9.0,
+          "rate": 40,
+          "rear": 140,
+          "front_alert": 35,
+          "front_text": "{nom} vous voit venir : passez par derrière !"
+        },
+        "intro_log": "Chaque victime surveille devant elle (cône jaune au sol) : on ne remonte un slip que par derrière."
       }
     ],
     "max_mistakes": 3,
