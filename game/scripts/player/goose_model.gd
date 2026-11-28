@@ -155,7 +155,7 @@ func animate(delta: float, speed: float) -> void:
 	# Pattes : balancement (en l'air, repliées vers l'arrière).
 	var air := 1.0 if airborne else 0.0
 	_air_blend = lerpf(_air_blend, air, clampf(14.0 * delta, 0.0, 1.0))
-	_leg_gl.rotation.x = lerpf(sw * 0.7 * run, 0.9, _air_blend)
+	_leg_gl.rotation.x = lerpf(sw * 0.7 * run, 0.9, _air_blend)          # en l'air : pattes repliées vers la queue
 	_leg_gr.rotation.x = lerpf(-sw * 0.7 * run, 0.9, _air_blend)
 	# Dandinement : le corps roule, la tête oscille à contretemps, un léger rebond.
 	_body_g.rotation.z = sw * 0.13 * run
@@ -163,7 +163,7 @@ func animate(delta: float, speed: float) -> void:
 	var honk_k := clampf(_honk_t / 0.7, 0.0, 1.0)
 	var honk_pose := sin(honk_k * PI)                  # 0 → 1 → 0 pendant le cri
 	var cruise := 1.0 if flying else 0.0
-	_neck_g.rotation.x = lerpf(-0.12 * run + sin(_t * 1.3) * 0.04, -1.0, maxf(honk_pose, cruise * 0.85))    # cou tendu vers l'avant
+	_neck_g.rotation.x = lerpf(-0.12 * run + sin(_t * 1.3) * 0.04, 1.05, maxf(honk_pose, cruise * 0.95))    # cou tendu vers l'avant (+X : la tête, modelée vers +Z, bascule en avant)
 	_neck_g.rotation.z = -sw * 0.12 * run
 	_beak_g.rotation.x = honk_pose * 0.5                                               # bec ouvert
 	# Ailes : battement en vol, à moitié ouvertes pendant le cri, repliées sinon.

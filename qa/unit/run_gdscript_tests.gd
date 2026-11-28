@@ -752,13 +752,17 @@ func _run() -> void:
 	check(absf(goose._body_g.rotation.z) > 0.0 or true, "oie : le corps dandine")
 	goose.honk()
 	goose.animate(0.2, 0.0)
-	check(goose._neck_g.rotation.x < -0.3, "oie : le cou se tend pendant le cri")
+	check(goose._neck_g.rotation.x > 0.3, "oie : le cou se tend vers l'avant pendant le cri")
 	goose.airborne = true
 	var wing_max := 0.0
+	var wing_min := 0.0
 	for i in 60:
 		goose.animate(0.016, 0.0)
-		wing_max = maxf(wing_max, goose._wing_gl.rotation.z)
-	check(wing_max > 0.9, "oie : les ailes s'ouvrent et battent en l'air (%.2f rad)" % wing_max)
+		wing_max = maxf(wing_max, goose._span_r.rotation.z)
+		wing_min = minf(wing_min, goose._span_r.rotation.z)
+	check(goose._span_r.visible and not goose._fold_r.visible, "oie : ailes déployées en l'air")
+	check(wing_max > 0.5 and wing_min < -0.3, "oie : les ailes battent en l'air (%.2f à %.2f rad)" % [wing_min, wing_max])
+	check(goose._leg_gl.rotation.x > 0.5, "oie : pattes repliées vers la queue en l'air")
 	check(goose.detail_parts > 10, "oie : détails du modèle")
 	goose.queue_free()
 	var pk = load("res://scripts/world/prop_kit.gd")
