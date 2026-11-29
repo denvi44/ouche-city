@@ -28,15 +28,36 @@ func _ready() -> void:
 			wanted = int(a.substr(9))
 	persist = _custom != "" or DisplayServer.get_name() != "headless"
 	if not Seasons.is_valid(wanted):
-		wanted = Seasons.exported_season()
-	if not Seasons.is_valid(wanted):
 		wanted = Settings.last_season if Seasons.is_valid(Settings.last_season) else 1
+		while wanted > 1 and not season_open(wanted):          # dernier choix devenu fermé (sauvegarde effacée) : on recule
+			wanted -= 1
 	set_season(wanted, false)
 
 
-## Une seule saison si l'appli a été exportée pour elle (étiquette `saisonN`), sinon le menu propose de changer.
-func locked_season() -> bool:
-	return Seasons.exported_season() != 0
+## Missions enregistrées d'une saison (celle chargée, sinon son fichier, sinon la part de l'ancienne sauvegarde unique).
+func missions_of(s: int) -> Dictionary:
+	if s == season:
+		return data.get("missions", {})
+	if not persist:
+		return {}
+	var p := path_for(s)
+	if FileAccess.file_exists(p):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
+		return parsed.missions if is_valid(parsed) else {}
+	if _custom == "" and FileAccess.file_exists(LEGACY_PATH):
+		var legacy = JSON.parse_string(FileAccess.get_file_as_string(LEGACY_PATH))
+		if is_valid(legacy):
+			return Seasons.split_legacy(legacy, s).missions
+	return {}
+
+
+func season_finished(s: int) -> bool:
+	return Seasons.finished(missions_of(s), s)
+
+
+## La saison 1 est toujours ouverte ; chacune des suivantes s'ouvre quand la précédente est finie.
+func season_open(s: int) -> bool:
+	return s == 1 or (Seasons.is_valid(s) and season_finished(s - 1))
 
 
 func path_for(s: int) -> String:

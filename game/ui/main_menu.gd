@@ -246,25 +246,22 @@ static func next_mission_key() -> String:
 	return keys.back() if not keys.is_empty() else "m01"
 
 
-## Choix de la saison (trois boutons) ; absent quand l'appli est exportée pour une seule saison. La saison choisie charge sa sauvegarde.
+## Choix de la saison (trois boutons) : une saison s'ouvre quand la précédente est finie ; la saison choisie charge sa sauvegarde.
 func _build_season_picker(box: VBoxContainer) -> void:
-	if Progress.locked_season():                 # appli d'une seule saison : son nom, sans choix
-		var cur := Label.new()
-		cur.text = Seasons.title(Progress.season)
-		cur.add_theme_font_size_override("font_size", int(30 * Settings.text_scale))
-		cur.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
-		box.add_child(cur)
-		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
+	var hint := ""
 	for n in Seasons.numbers():
+		var open: bool = Progress.season_open(n)
 		var b := Button.new()
 		b.text = "Saison %d" % n
 		b.toggle_mode = true
 		b.button_pressed = n == Progress.season
-		b.theme_type_variation = &"TonalButton" if n == Progress.season else &""
+		b.disabled = not open
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = "%s : missions %d à %d" % [Seasons.title(n), int(Seasons.ALL[n].first), int(Seasons.ALL[n].last)]
+		b.tooltip_text = ("%s : missions %d à %d" % [Seasons.title(n), int(Seasons.ALL[n].first), int(Seasons.ALL[n].last)]) if open else season_lock_text(n)
+		if not open and hint == "":
+			hint = season_lock_text(n)
 		var season_n: int = n
 		b.pressed.connect(func():
 			if season_n != Progress.season:
@@ -274,6 +271,17 @@ func _build_season_picker(box: VBoxContainer) -> void:
 				b.button_pressed = true)
 		row.add_child(b)
 	box.add_child(row)
+	if hint != "":
+		var l := Label.new()
+		l.text = hint
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", int(26 * Settings.text_scale))
+		box.add_child(l)
+
+
+## « Saison 2 : terminez d'abord la saison 1 (mission 9). »
+static func season_lock_text(n: int) -> String:
+	return "Saison %d : terminez d'abord la saison %d (mission %d)." % [n, n - 1, int(Seasons.ALL[n - 1].last)] if n > 1 else ""
 
 
 ## Résumé de la sauvegarde, « Continuer » et « Nouvelle partie » (avec confirmation).

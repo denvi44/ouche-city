@@ -4,9 +4,9 @@ extends RefCounted
 ##   Saison 1 : missions 1 à 9 (le Label, carnet d'épreuves de l'inspectrice Hautefeuille, final : le siège des Bretons)
 ##   Saison 2 : missions 10 à 19
 ##   Saison 3 : missions 20 à 30
-## Chaque saison a sa propre sauvegarde (`Progress`, user://saves/saisonN.json), s'ouvre sur sa première mission sans exiger la saison
-## précédente, et son enchaînement s'arrête à sa dernière mission. La saison active vient, dans l'ordre : de `--saison=N` en ligne de
-## commande, d'une étiquette d'export `saison1` / `saison2` / `saison3` (une appli par saison), sinon du dernier choix fait au menu.
+## Chaque saison a sa propre sauvegarde (`Progress`, user://saves/saisonN.json), s'ouvre sur sa première mission et son enchaînement
+## s'arrête à sa dernière mission. Un seul jeu : l'écran titre propose les trois saisons, mais une saison ne s'ouvre que quand la
+## précédente est finie (sa dernière mission réussie). La saison active vient de `--saison=N` (tests), sinon du dernier choix au menu.
 
 const ALL := {
 	1: {"first": 1, "last": 9, "title": "Saison 1", "subtitle": "Le Label"},
@@ -81,12 +81,14 @@ static func save_path(season: int) -> String:
 	return "user://saves/saison%d.json" % season
 
 
-## Saison imposée par l'export (étiquette de fonctionnalité `saisonN`) ; 0 si l'appli contient les trois saisons.
-static func exported_season() -> int:
-	for s in numbers():
-		if OS.has_feature("saison%d" % s):
-			return s
-	return 0
+## Saison finie d'après les missions de sa sauvegarde : sa dernière mission est réussie.
+static func finished(missions: Dictionary, season: int) -> bool:
+	if not ALL.has(season):
+		return false
+	for id in missions:
+		if mission_number(str(id)) == int(ALL[season].last) and missions[id] is Dictionary and str(missions[id].get("state", "")) == "done":
+			return true
+	return false
 
 
 ## Une ancienne sauvegarde unique (solo.json, avant le découpage) réduite aux missions d'une saison. L'argent, la réputation et les

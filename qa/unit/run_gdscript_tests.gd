@@ -43,9 +43,10 @@ func _run() -> void:
 	check(After.next_key_for("m19", "done") == "" and After.next_key_for("m20", "done") == "m21" and After.next_key_for("m30", "done") == "", "enchaînement : fin de saison après 19 et 30")
 	check(After.next_key_for("m09", "failed") == "m09", "échec en fin de saison : on rejoue")
 	check(After.end_text("m09").begins_with("Fin de la saison 1") and "saison 2" in After.end_text("m09") and "Merci" in After.end_text("m30"), "bandeau de fin de saison")
-	check(NetScript.season_guard("m12", 1, false) == [2, "m12"], "appli complète : la mission 12 passe en saison 2")
-	check(NetScript.season_guard("m12", 1, true) == [1, "m01"], "appli de la saison 1 : mission 12 refusée, retour à la 1")
-	check(NetScript.season_guard("m25", 3, true) == [3, "m25"] and NetScript.season_guard("zz", 2, true) == [2, "m10"], "mission de la saison exportée acceptée, inconnue ramenée à la première")
+	check(NetScript.season_guard("m12", 1) == [2, "m12"], "serveur : la mission 12 passe en saison 2")
+	check(NetScript.season_guard("m25", 3) == [3, "m25"] and NetScript.season_guard("zz", 2) == [2, "m10"], "serveur : mission inconnue ramenée à la première de la saison")
+	check(Sea.finished({"m09_siege_des_bretons": {"state": "done"}}, 1) and not Sea.finished({"m09_siege_des_bretons": {"state": "in_progress"}}, 1), "saison 1 finie quand la mission 9 est réussie")
+	check(not Sea.finished({"m18_miss_patelin_2027": {"state": "done"}}, 2) and Sea.finished({"m19_top_a_la_vachette": {"state": "done"}}, 2) and not Sea.finished({}, 3), "saison 2 finie à la 19 seulement")
 	var legacy := {"schemaVersion": 1, "playerId": "solo", "updatedAt": "x", "money": 500, "reputation": {"bourg": 3}, "vehicles": ["c15"], "position": [1.0, 2.0, 3.0],
 		"unlocks": ["m02_tuning_samedi", "m11_course_de_tracteurs", "klaxon"],
 		"missions": {"m01_calva_gege": {"state": "done"}, "m09_siege_des_bretons": {"state": "done"}, "m10_foire_aux_fromages": {"state": "done"}, "m21_kenavo_again": {"state": "in_progress"}}}

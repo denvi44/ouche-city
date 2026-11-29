@@ -258,7 +258,7 @@ static func end_text(key: String) -> String:
 	var s := Seasons.of(key)
 	if Seasons.is_last(key):
 		var sub := str(Seasons.ALL[s].subtitle)
-		var nxt := "Rendez-vous dans la saison %d !" % (s + 1) if Seasons.is_valid(s + 1) else "Merci d'avoir joué !"
+		var nxt := "La saison %d est ouverte : choisissez-la à l'écran titre." % (s + 1) if Seasons.is_valid(s + 1) else "Merci d'avoir joué !"
 		return "Fin de la saison %d%s. %s En attendant, baladez-vous dans Frouch." % [s, " : " + sub if sub != "" else "", nxt]
 	return "Toutes les missions sont jouées : baladez-vous dans Frouch !"
 

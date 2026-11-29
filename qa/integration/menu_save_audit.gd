@@ -23,6 +23,7 @@ func _run() -> void:
 	var Menu = load("res://ui/main_menu.gd")
 	prog.reset()
 	check(Menu.next_mission_key() == "m01", "sans sauvegarde : on commence à la mission 1")
+	check(prog.season_open(1) and not prog.season_open(2) and not prog.season_open(3), "sans sauvegarde : seule la saison 1 est ouverte")
 	prog.complete("m01_calva_gege", "silver", {}, ["m02_tuning_samedi"])
 	prog.add_money(150)
 	prog.save()
@@ -36,6 +37,7 @@ func _run() -> void:
 	check(Menu.next_mission_key() == "m09", "après la mission 8 : mission 9 (le siège des Bretons)")
 	prog.complete("m09_siege_des_bretons", "gold")
 	check(Menu.next_mission_key() == "m09", "saison 1 finie : « Continuer » rejoue la mission 9, pas de mission 10 dans cette saison")
+	check(prog.season_open(2) and not prog.season_open(3), "saison 1 finie : la saison 2 s'ouvre, pas la 3")
 	var money: int = prog.money()
 	# Saison 2 : sa propre sauvegarde, elle s'ouvre sur la mission 10 sans exiger la saison 1
 	var path1: String = prog.path
@@ -52,6 +54,7 @@ func _run() -> void:
 	for n in range(17, 20):
 		prog.complete(reg.mission_id("m%02d" % n), "bronze")
 	check(Menu.next_mission_key() == "m19", "saison 2 finie : « Continuer » rejoue la 19")
+	check(prog.season_open(3), "saison 2 finie : la saison 3 s'ouvre")
 	prog.set_season(3, false)
 	prog.reset()
 	check(Menu.next_mission_key() == "m20", "saison 3 : on commence à la mission 20")
@@ -59,6 +62,7 @@ func _run() -> void:
 		prog.complete(reg.mission_id("m%02d" % n), "bronze")
 	check(Menu.next_mission_key() == "m30", "tout terminé : on peut rejouer la dernière (30)")
 	prog.set_season(1, false)
+	check(prog.season_open(3) and prog.season_finished(2), "depuis la saison 1 : la sauvegarde de la saison 2 est lue sur disque")
 	# Aller-retour disque
 	check(prog.money() == money and prog.is_done("m03_battle_sono") and prog.medal_of("m01_calva_gege") == "silver" and not prog.is_done("m10_foire_aux_fromages"), "relecture de la saison 1 : argent, missions et médailles conservés, rien des autres saisons")
 	# Meilleure médaille conservée
@@ -93,5 +97,6 @@ func _run() -> void:
 		check(prog.money() == 0 and not prog.is_done("m01_calva_gege"), "sauvegarde corrompue : nouvelle partie, pas de plantage")
 	prog.reset()
 	check(prog.money() == 0 and Menu.next_mission_key() == "m01", "nouvelle partie : tout est effacé")
+	check(not prog.season_open(2) and Menu.season_lock_text(2).begins_with("Saison 2 : terminez d'abord la saison 1"), "saison 1 effacée : la saison 2 se referme")
 	print("--- menu_save_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails > 0 else 0)

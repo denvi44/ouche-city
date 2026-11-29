@@ -186,14 +186,12 @@ func _start_server(new_mode: Mode, max_clients: int, local_player: bool) -> Erro
 	return OK
 
 
-## Saison et mission jouées par ce serveur (pure, testée) : une appli exportée pour une saison refuse les missions des autres et
-## repart de la première de la sienne ; l'appli complète passe dans la saison de la mission demandée (pour que la réussite soit
-## écrite dans la bonne sauvegarde). Renvoie [saison, clé de mission].
-static func season_guard(key: String, current_season: int, locked: bool) -> Array:
+## Saison et mission jouées par ce serveur (pure, testée) : le serveur passe dans la saison de la mission demandée (pour que la
+## réussite soit écrite dans la bonne sauvegarde) ; une clé inconnue ramène à la première mission de la saison courante.
+## Renvoie [saison, clé de mission].
+static func season_guard(key: String, current_season: int) -> Array:
 	var s := Seasons.of(key)
 	if s == 0:
-		return [current_season, Seasons.first_key(current_season)]
-	if s != current_season and locked:
 		return [current_season, Seasons.first_key(current_season)]
 	return [s, key]
 
@@ -203,7 +201,7 @@ func _apply_season_guard() -> void:
 	if prog == null:
 		return
 	var want := str(arg("mission", mission_id))
-	var g := season_guard(want, prog.season, prog.locked_season())
+	var g := season_guard(want, prog.season)
 	if int(g[0]) != prog.season:
 		prog.set_season(int(g[0]), false)
 	if str(g[1]) != want:
@@ -266,13 +264,7 @@ func _welcome(info: Dictionary) -> void:
 	_args["mission"] = mission_id
 	var prog = get_node_or_null("/root/Progress")
 	var s := Seasons.of(mission_id)
-	if prog and s != 0 and s != prog.season:
-		if prog.locked_season():            # appli d'une autre saison : on ne peut pas charger cette mission
-			var reason := "Cette partie joue la saison %d : il faut le jeu de la saison %d pour la rejoindre." % [s, s]
-			print("[net] refusé : ", reason)
-			refused.emit(reason)
-			leave()
-			return
+	if prog and s != 0 and s != prog.season:          # un invité suit la saison de l'hôte, même s'il ne l'a pas encore ouverte chez lui
 		prog.set_season(s, false)
 	print("[net] accepté par le serveur (mission %s)" % mission_id)
 	joined.emit()
