@@ -23,6 +23,8 @@ const FOREARM := 0.35
 const ARM_LENGTH := UPPER_ARM + FOREARM
 const LEG_LENGTH := THIGH + SHIN
 const SKIN := Color(0.96, 0.8, 0.66)
+## Rayon du crâne : toutes les pièces du visage sont posées sur cette sphère (`on_head`).
+const HEAD_R := 0.2
 
 ## Pose imposée (captures, tests) : {"speed": m/s, "carrying": bool, "airborne": bool}. Vide = automatique.
 var pose_override := {}
@@ -124,6 +126,30 @@ func _seg(n: int) -> int:
 	return n * int(_style.get("detail", 1))
 
 
+## Finesse des pièces de la tête : même découpe pour tous les personnages, en jeu comme en cinématique (le visage de Gégé
+## au loin est celui du gros plan), doublée seulement en `detail` 2.
+func _head_seg(n: int) -> int:
+	return n * (2 if int(_style.get("detail", 1)) >= 2 else 1)
+
+
+## Point du visage : (x, y) dans le plan de face de la tête, projeté sur le crâne (face -Z), puis sorti de `out` le long de la normale
+## (négatif : enfoncé). Les yeux, sourcils, joues, bouche et moustaches s'y posent tous : plus de pièce qui flotte devant la joue
+## ou qui disparaît dans une facette.
+static func on_head(x: float, y: float, out: float) -> Vector3:
+	var p := Vector3(x, y, -sqrt(maxf(HEAD_R * HEAD_R - x * x - y * y, 0.0)))
+	return p.normalized() * (HEAD_R + out)
+
+
+## Pièce du visage posée sur le crâne en (x, y), orientée selon la normale (à moitié seulement pour les yeux : `follow` < 1,
+## sinon le regard divergerait), puis tournée de `tilt` dans son plan (sourcils, moustaches).
+func _fd(kind: String, size: Vector3, color: Color, x: float, y: float, out: float, tilt := 0.0, follow := 1.0, parent: Node3D = null) -> MeshInstance3D:
+	var p := on_head(x, y, out)
+	var mi := _d(_head if parent == null else parent, kind, size, color, p)
+	var n := p.normalized().lerp(Vector3.FORWARD, 1.0 - follow).normalized()
+	mi.quaternion = Basis.looking_at(n, Vector3.UP).get_rotation_quaternion() * Quaternion(Vector3.BACK, tilt)
+	return mi
+
+
 static func make(shirt: Color, trousers: Color = Color(0.2, 0.22, 0.3), hat: Color = Color(0.15, 0.17, 0.25), style: Dictionary = {}) -> CharacterModel:
 	var m := CharacterModel.new()
 	m.name = "Modele"
@@ -145,11 +171,11 @@ var _cloth_cols: Array[Color] = []
 
 ## Matériau toon partagé par couleur ; les petits détails (yeux, boutons) n'ont pas de contour.
 ## La peau reçoit la bande chaude au bord de l'ombre, la chemise et le pantalon la trame de tissu (toon.gdshader).
-func _mat(color: Color, outline := true) -> ShaderMaterial:
-	var kind := ""
-	if color.is_equal_approx(_skin_col):
+func _mat(color: Color, outline := true, force_kind := "") -> ShaderMaterial:
+	var kind := force_kind
+	if kind == "" and color.is_equal_approx(_skin_col):
 		kind = "peau"
-	elif outline and _cloth_cols.any(func(c: Color) -> bool: return c.is_equal_approx(color)):
+	elif kind == "" and outline and _cloth_cols.any(func(c: Color) -> bool: return c.is_equal_approx(color)):
 		kind = "tissu"
 	var key := "%s|%s|%s" % [color.to_html(false), outline, kind]
 	if _mats.has(key):
@@ -162,6 +188,21 @@ func _mat(color: Color, outline := true) -> ShaderMaterial:
 		mat.set_shader_parameter(kind, 1.0)
 	if outline:
 		mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	_mats[key] = mat
+	return mat
+
+
+## Nez : matériau « peau » avec un contour fin (5 mm au plus) qui dessine l'arête et les ailes sans barrer les joues.
+func _nose_mat(color: Color) -> ShaderMaterial:
+	var key := "nez|%s" % color.to_html(false)
+	if _mats.has(key):
+		return _mats[key]
+	var mat: ShaderMaterial = _mat(color, false, "peau").duplicate()
+	var line := ShaderMaterial.new()
+	line.shader = preload("res://shaders/contour_coque.gdshader")
+	line.set_shader_parameter("epaisseur", 0.005)
+	line.set_shader_parameter("par_metre", 0.0016)
+	mat.next_pass = line
 	_mats[key] = mat
 	return mat
 
@@ -222,8 +263,9 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			var sm := SphereMesh.new()
 			sm.radius = size.x
 			sm.height = size.x * 2.0
-			sm.radial_segments = _seg(8)
-			sm.rings = _seg(4)
+			var on_h := _head != null and (parent == _head or parent.get_parent() == _head)
+			sm.radial_segments = _head_seg(16 if maxf(size.x, size.y) >= 0.09 else 12) if on_h else _seg(8)
+			sm.rings = _head_seg(8 if maxf(size.x, size.y) >= 0.09 else 6) if on_h else _seg(4)
 			mesh = sm
 			var mi0 := _mesh(parent, mesh, color, pos, Vector3(1, size.y / maxf(size.x, 0.0001), size.z / maxf(size.x, 0.0001)), outline)
 			mi0.rotation = rot
@@ -234,7 +276,7 @@ func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3,
 			cm.top_radius = size.x
 			cm.bottom_radius = size.z if size.z > 0.0 else size.x
 			cm.height = size.y
-			cm.radial_segments = _seg(10)
+			cm.radial_segments = _head_seg(18) if _head != null and parent == _head else _seg(10)
 			cm.rings = _seg(1)
 			mesh = cm
 		"torus":
@@ -403,17 +445,26 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	_head.position = Vector3(0, 0.9, 0)
 	_torso.add_child(_head)
 	var skull := SphereMesh.new()
-	skull.radius = 0.2
-	skull.height = 0.4
-	skull.radial_segments = _seg(12)
-	skull.rings = _seg(6)
+	skull.radius = HEAD_R
+	skull.height = HEAD_R * 2.0
+	skull.radial_segments = _head_seg(20)       # crâne plus rond : les pièces du visage posées dessus ne flottent plus et ne s'enfoncent plus entre deux facettes
+	skull.rings = _head_seg(10)
 	_mesh(_head, skull, skin, Vector3.ZERO)
+	# Nez : lisse, sans contour (l'ancien contour à 6 facettes dessinait des traits noirs en travers des joues et se lisait comme un trou),
+	# posé sur la surface du crâne et légèrement tombant ; matériau « peau » (bande chaude au bord de l'ombre) pour que sa moitié à l'ombre ne fasse pas un creux.
 	var nose := SphereMesh.new()
 	nose.radius = 0.05
 	nose.height = 0.1
-	nose.radial_segments = _seg(6)
-	nose.rings = _seg(3)
-	_mesh(_head, nose, skin.darkened(0.04).lerp(Color(0.9, 0.5, 0.45), 0.22), Vector3(0, -0.01, -0.195), Vector3(0.85, 0.95, 1.2))      # nez du ton de la peau, un peu allongé
+	nose.radial_segments = _head_seg(14)
+	nose.rings = _head_seg(7)
+	nose.material = _nose_mat(skin.darkened(0.03).lerp(Color(0.9, 0.5, 0.45), 0.18))
+	var nmi := MeshInstance3D.new()
+	nmi.name = "Nez"
+	nmi.mesh = nose
+	nmi.position = on_head(0.0, -0.012, -0.012)
+	nmi.rotation.x = -0.18
+	nmi.scale = Vector3(0.8, 0.92, 1.2)
+	_head.add_child(nmi)
 	_face(skin)
 	_headgear(str(_style.get("headgear", "beret")), hat)
 	if swimming:
@@ -424,7 +475,17 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 		_plaidify(shirt, _style.plaid)
 	if bool(_style.get("feminine", false)):
 		_feminine(shirt, skin)
+	_face_shadows_off()
 	_last_pos = global_position if is_inside_tree() else Vector3.ZERO
+
+
+## Les pièces de la tête (visage, cheveux, couvre-chef) ne projettent pas d'ombre : en gros plan, l'ombre du béret ou de la calotte
+## tombait en dents de scie sur le front. Seul le crâne garde la sienne (l'ombre portée du personnage au sol ne change pas).
+func _face_shadows_off() -> void:
+	for c in _head.find_children("*", "MeshInstance3D", true, false):
+		if (c as MeshInstance3D).mesh is SphereMesh and ((c as MeshInstance3D).mesh as SphereMesh).radius == HEAD_R and c.get_parent() == _head:
+			continue
+		(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Visage : yeux (blanc + pupille), sourcils, bouche, oreilles, cheveux, moustache, barbe, lunettes.
@@ -434,21 +495,31 @@ func _face(skin: Color) -> void:
 	var iris: Color = _style.get("eyes", Color(0.36, 0.25, 0.15))
 	for sx in [-1.0, 1.0]:
 		# Œil : blanc, iris coloré, pupille, et un reflet blanc décalé vers le haut et l'extérieur (le regard paraît vivant).
-		# Tous suivent le clignement (`_eyes`).
-		# Enfoncés dans le visage (ils ne dépassent plus que de 5 mm) : de profil, les yeux sortaient de la tête.
-		_eyes.append(_d(_head, "sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), Vector3(sx * 0.075, 0.035, -0.17)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.022, 0.024, 0.01), iris, Vector3(sx * 0.075, 0.034, -0.183)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), Vector3(sx * 0.075, 0.034, -0.189)))
-		_eyes.append(_d(_head, "sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), Vector3(sx * 0.075 + sx * 0.007, 0.043, -0.195)))
-		# Joues : touche rosée, aplatie contre la joue.
-		_d(_head, "sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), Vector3(sx * 0.112, -0.035, -0.158), Vector3(0, sx * 0.62, 0))
-		_d(_head, "box", Vector3(0.08, 0.014, 0.012), hair.darkened(0.15), Vector3(sx * 0.075, 0.095, -0.182), Vector3(0, 0, sx * -0.12))
-		_d(_head, "sphere", Vector3(0.035, 0.05, 0.02), skin.darkened(0.06), Vector3(sx * 0.195, 0.0, 0.0))
-	_d(_head, "box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), Vector3(0, -0.085, -0.185))
-	_d(_head, "sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), Vector3(0, -0.1, -0.173))     # lèvre inférieure
+		# Tous suivent le clignement (`_eyes`). Posés sur le crâne : le blanc ne dépasse que de 7 mm, l'iris et la pupille s'empilent devant.
+		_eyes.append(_fd("sphere", Vector3(0.036, 0.04, 0.02), Color(0.97, 0.97, 0.95), sx * 0.075, 0.035, -0.013, 0.0, 0.5))
+		_eyes.append(_fd("sphere", Vector3(0.022, 0.024, 0.01), iris, sx * 0.075, 0.034, -0.001, 0.0, 0.5))
+		_eyes.append(_fd("sphere", Vector3(0.011, 0.012, 0.008), Color(0.08, 0.07, 0.08), sx * 0.075, 0.034, 0.004, 0.0, 0.5))
+		_eyes.append(_fd("sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), sx * 0.082, 0.043, 0.008, 0.0, 0.5))
+		# Joues : touche rosée, aplatie contre la joue (elle épouse la courbe au lieu de dépasser vers l'oreille).
+		_fd("sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), sx * 0.112, -0.035, -0.009)
+		_fd("box", Vector3(0.08, 0.016, 0.012), hair.darkened(0.15), sx * 0.075, 0.095, 0.004, sx * -0.12)        # sourcil
+		_d(_head, "sphere", Vector3(0.035, 0.05, 0.02), skin.darkened(0.06), Vector3(sx * 0.195, 0.0, 0.0))          # oreille
+	if not _style.has("lips"):
+		_fd("box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), 0.0, -0.085, 0.003)                            # bouche
+		_fd("sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), 0.0, -0.1, 0.0)        # lèvre inférieure
 	if hs != "bald":
-		# Calotte de cheveux, légèrement en arrière du front.
-		_d(_head, "sphere", Vector3(0.214, 0.175, 0.214), hair, Vector3(0, 0.06, 0.028))      # rayon 0,214 > crâne 0,2 : plus de surfaces confondues
+		# Calotte de cheveux : une demi-sphère concentrique au crâne, de même découpe, basculée vers l'arrière (front dégagé,
+		# nuque couverte). L'ancienne sphère décalée coupait le front en dents de scie.
+		var cal := SphereMesh.new()
+		cal.radius = HEAD_R + 0.014
+		cal.height = HEAD_R + 0.014
+		cal.is_hemisphere = true
+		cal.radial_segments = _head_seg(24)
+		cal.rings = _head_seg(8)
+		var cmi := _mesh(_head, cal, hair, Vector3.ZERO, Vector3.ONE, true)      # 14 mm au-dessus du crâne : aucune facette de peau ne perce, et le contour dessine la ligne des cheveux
+		cmi.name = "Cheveux"
+		cmi.rotation.x = 0.62
+		detail_parts += 1
 		if hs == "bun":
 			_d(_head, "sphere", Vector3(0.09, 0.09, 0.09), hair, Vector3(0, 0.2, 0.1))
 		elif hs == "long":
@@ -456,7 +527,7 @@ func _face(skin: Color) -> void:
 	var mo = _style.get("moustache")
 	if mo is Color:
 		for sx in [-1.0, 1.0]:
-			_d(_head, "sphere", Vector3(0.05, 0.022, 0.025), mo, Vector3(sx * 0.04, -0.06, -0.2), Vector3(0, 0, sx * -0.35))
+			_fd("sphere", Vector3(0.05, 0.022, 0.02), mo, sx * 0.04, -0.06, -0.006, sx * -0.35)
 	var beard = _style.get("beard")
 	if beard is Color:
 		_d(_head, "sphere", Vector3(0.12, 0.1, 0.11), beard, Vector3(0, -0.12, -0.08))
@@ -465,7 +536,7 @@ func _face(skin: Color) -> void:
 			_d(_head, "torus", Vector3(0.034, 0.05, 0.0), Color(0.15, 0.13, 0.12), Vector3(sx * 0.075, 0.035, -0.2), Vector3(PI / 2, 0, 0))
 		_d(_head, "box", Vector3(0.04, 0.01, 0.01), Color(0.15, 0.13, 0.12), Vector3(0, 0.04, -0.2))
 		for sx in [-1.0, 1.0]:      # branches jusqu'aux oreilles : les lunettes tiennent sur la tête au lieu de flotter devant
-			_d(_head, "box", Vector3(0.01, 0.01, 0.19), Color(0.15, 0.13, 0.12), Vector3(sx * 0.118, 0.04, -0.1), Vector3(0, sx * -0.18, 0))
+			_d(_head, "box", Vector3(0.01, 0.01, 0.186), Color(0.15, 0.13, 0.12), Vector3(sx * 0.166, 0.04, -0.115), Vector3(0, sx * 0.415, 0))   # du bord du verre à l'oreille, le long de la tempe (elles passaient dans la tête)
 
 
 ## Couvre-chef : béret (par défaut, signe distinctif des Normands), casquette (visière devant ou derrière), casque audio,
@@ -479,7 +550,10 @@ func _headgear(kind: String, color: Color) -> void:
 			var vz := -0.2 if kind == "cap" else 0.2
 			_d(_head, "box", Vector3(0.2, 0.025, 0.14), color.darkened(0.1), Vector3(0, 0.095, vz), Vector3(0.1 if kind == "cap" else -0.1, 0, 0), true)
 		"headphones":
-			_d(_head, "torus", Vector3(0.2, 0.225, 0.0), Color(0.15, 0.15, 0.18), Vector3(0, 0.02, 0), Vector3(0, 0, PI / 2), true)
+			# Arceau : un demi-cercle de segments au-dessus du crâne, d'une oreille à l'autre (l'ancien tore complet passait devant le visage).
+			for k in 9:
+				var a := PI * (float(k) + 0.5) / 9.0
+				_d(_head, "box", Vector3(0.082, 0.025, 0.05), Color(0.15, 0.15, 0.18), Vector3(cos(a) * 0.222, sin(a) * 0.222 + 0.0, 0.0), Vector3(0, 0, a - PI / 2), true)
 			for sx in [-1.0, 1.0]:
 				_d(_head, "cyl", Vector3(0.08, 0.05, 0.08), color, Vector3(sx * 0.21, 0.0, 0.0), Vector3(0, 0, PI / 2), true)
 		"scarf":
@@ -516,7 +590,7 @@ func _dress(shirt: Color, trousers: Color) -> void:
 	if not crop:
 		_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
 		_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
-	_d(_torso, "box", Vector3(0.24, 0.05, 0.12), shirt.lightened(0.3), Vector3(0, 0.76, -0.05), Vector3(0.25, 0, 0))   # col
+	_d(_torso, "box", Vector3(0.24, 0.04, 0.1), shirt.lightened(0.3), Vector3(0, 0.69, -0.1), Vector3(0.35, 0, 0))   # col : posé sur le haut du torse, sous le menton (il traversait le menton)
 	for k in 3:
 		if not (crop and k == 0):
 			_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
@@ -534,7 +608,7 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, -0.377))          # nombril
 		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres
 			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.05, -0.37), Vector3(0, 0, sx * 0.4))
-		_d(_torso, "box", Vector3(0.15, 0.035, 0.05), tsh, Vector3(0, 0.71, -0.15), Vector3(0.3, 0, 0))             # col du T-shirt sous la veste
+		_d(_torso, "sphere", Vector3(0.085, 0.028, 0.04), tsh, Vector3(0, 0.685, -0.11), Vector3(0.3, 0, 0))         # col du T-shirt, posé sur le torse (la planche flottait sous le menton)
 	var vest = _style.get("vest")
 	if vest is Color:
 		# Gilet : une coque autour du torse (sans les épaules), ouverte devant sur une bande de chemise.
@@ -584,9 +658,9 @@ func _feminine(shirt: Color, skin: Color) -> void:
 			(jupe.mesh as PrimitiveMesh).material = _leopard_mat(sk)
 		_d(_hips, "cyl", Vector3(0.215, 0.035, 0.215), sk.darkened(0.25), Vector3(0, 0.06, 0.0)).scale = Vector3(1.0, 1.0, 0.85)       # ceinture de la jupe
 	if _style.has("lips"):
-		_d(_head, "box", Vector3(0.085, 0.022, 0.014), _style.lips, Vector3(0, -0.085, -0.186))
+		_fd("box", Vector3(0.085, 0.022, 0.014), _style.lips, 0.0, -0.085, 0.004)
 	for sx in [-1.0, 1.0]:
-		_d(_head, "box", Vector3(0.07, 0.012, 0.012), Color(0.08, 0.06, 0.07), Vector3(sx * 0.075, 0.07, -0.19), Vector3(0, 0, sx * -0.3))      # cils
+		_fd("box", Vector3(0.07, 0.012, 0.012), Color(0.08, 0.06, 0.07), sx * 0.078, 0.072, 0.004, sx * -0.3)      # cils
 		_d(_head, "sphere", Vector3(0.022, 0.022, 0.02), Color(0.95, 0.78, 0.25), Vector3(sx * 0.2, -0.07, 0.0))                              # boucles d'oreilles
 	if bool(_style.get("sunglasses", false)):
 		_shades = Node3D.new()
@@ -595,7 +669,7 @@ func _feminine(shirt: Color, skin: Color) -> void:
 			_d(_shades, "sphere", Vector3(0.058, 0.05, 0.02), Color(0.06, 0.06, 0.1), Vector3(sx * 0.078, 0.035, -0.196), Vector3.ZERO, true)
 		_d(_shades, "box", Vector3(0.05, 0.012, 0.012), Color(0.06, 0.06, 0.1), Vector3(0, 0.045, -0.2))
 		for sx in [-1.0, 1.0]:
-			_d(_shades, "box", Vector3(0.012, 0.012, 0.18), Color(0.06, 0.06, 0.1), Vector3(sx * 0.14, 0.045, -0.11))
+			_d(_shades, "box", Vector3(0.012, 0.012, 0.186), Color(0.06, 0.06, 0.1), Vector3(sx * 0.168, 0.045, -0.115), Vector3(0, sx * 0.415, 0))
 	if bool(_style.get("stamp", false)):
 		_stamp = Node3D.new()
 		_stamp.visible = false
@@ -703,7 +777,7 @@ func _swimsuit(col: Color, skin: Color) -> void:
 		for sx in [-1.0, 1.0]:
 			_d(_head, "sphere", Vector3(0.06, 0.042, 0.02), Color(0.08, 0.08, 0.14), Vector3(sx * 0.078, 0.038, -0.205), Vector3(0, 0, sx * 0.25), true)
 			_d(_head, "box", Vector3(0.04, 0.02, 0.012), fr, Vector3(sx * 0.13, 0.07, -0.2), Vector3(0, 0, sx * -0.5))
-			_d(_head, "box", Vector3(0.01, 0.01, 0.19), fr, Vector3(sx * 0.13, 0.045, -0.1), Vector3(0, sx * -0.18, 0))
+			_d(_head, "box", Vector3(0.01, 0.01, 0.186), fr, Vector3(sx * 0.168, 0.045, -0.115), Vector3(0, sx * 0.415, 0))
 		_d(_head, "box", Vector3(0.05, 0.012, 0.012), fr, Vector3(0, 0.045, -0.212))
 	var ring = _style.get("ring")
 	if ring is Color:
@@ -713,7 +787,7 @@ func _swimsuit(col: Color, skin: Color) -> void:
 		_d(_hips, "sphere", Vector3(0.07, 0.03, 0.08), Color(0.98, 0.55, 0.1), Vector3(0, 0.3, -0.54), Vector3.ZERO, true)
 		for sx in [-1.0, 1.0]:
 			_d(_hips, "sphere", Vector3(0.018, 0.018, 0.01), Color(0.08, 0.07, 0.08), Vector3(sx * 0.05, 0.36, -0.53))
-	_d(_head, "box", Vector3(0.08, 0.02, 0.014), Color(0.85, 0.2, 0.3), Vector3(0, -0.085, -0.187))           # rouge à lèvres des grands jours
+	_fd("box", Vector3(0.08, 0.02, 0.014), Color(0.85, 0.2, 0.3), 0.0, -0.085, 0.005)           # rouge à lèvres des grands jours
 
 
 ## Petite fleur stylisée : cinq pétales autour d'un cœur jaune, plaquée sur la surface (repère du parent).
