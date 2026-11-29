@@ -195,29 +195,29 @@
             "shape": "camembert"
           }
         ],
-        "time": 170,
+        "time": 75,
         "verb": "Picorer",
         "need": 8,
         "pests": [
           {
             "label": "Vigile de VITEFRINGUE",
             "from": {
-              "poi": "debarquement_bretons",
+              "poi": "stock_fromage_2",
               "off": [
-                12.0,
-                8.0
+                30.0,
+                -14.0
               ]
             },
             "to": "player",
             "speed": 2.2,
-            "every": 25,
+            "every": 20,
             "max": 1,
             "effect": "mistake",
             "col": "#566573",
             "total": 999,
             "repel": true,
             "touch": 1.5,
-            "first": 20,
+            "first": 6,
             "hit_text": "Un vigile vous chasse du pré à coups de sac plastique !",
             "repel_text": "HONK ! Le vigile s'enfuit, son badge de travers."
           }
@@ -244,7 +244,7 @@
           ]
         },
         "alt": 22.0,
-        "time": 140,
+        "time": 75,
         "radius": 5.0,
         "verb": "Décoller en formation !",
         "label": "Piste d'envol",
@@ -269,7 +269,7 @@
         },
         "ammo": 6,
         "need": 20,
-        "time": 170,
+        "time": 150,
         "cooldown": 1.0,
         "verb": "Larguer !",
         "allies": [
@@ -317,7 +317,7 @@
             "label": "Admirer l'usine fondre"
           }
         ],
-        "time": 90,
+        "time": 60,
         "radius": 7.0
       }
     ],

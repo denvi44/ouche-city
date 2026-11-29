@@ -3,7 +3,7 @@
   "title": "Le Calva de Tonton Gégé",
   "hero": "gege",
   "players": { "min": 1, "max": 4 },
-  "timeLimit": { "solo": "18:30", "coop": "18:00" },
+  "timeLimit": { "solo": "15:00", "coop": "14:30" },
   "companions": { "negociateur": "ginette", "arrimeur": "gege", "guetteur": "paulo", "diversion": "kevin" },
   "cargo": { "item": "bouteille_calva", "total": 24, "crates": 4, "minDelivered": 12 },
   "medals": { "gold": 22, "silver": 16, "bronze": 12 },
@@ -14,7 +14,7 @@
     { "id": "vehicle", "type": "team_choice", "options": ["repair_break", "borrow_van"] },
     { "id": "road", "type": "convoy", "fragileCargo": true, "events": ["potholes", "slow_tractor", "cows"] },
     { "id": "checkpoint", "type": "team_choice", "options": ["bluff", "detour", "diversion"], "location": "av_bosc_tenney" },
-    { "id": "fair", "type": "deliver_on_foot", "target": "stand_comite" },
+    { "id": "fair", "type": "deliver_on_foot", "target": "stand_foire" },
     { "id": "outro", "type": "cutscene", "variants": ["gold", "default"] }
   ],
   "checkpoints": ["crates", "road", "checkpoint"],

@@ -94,7 +94,7 @@
               ]
             },
             "speed": 2.0,
-            "every": 4.5,
+            "every": 4.2,
             "max": 4,
             "effect": "leak",
             "col": "#2e86c1",
@@ -104,9 +104,9 @@
             "repel_text": "Un supporter converti au calva !"
           }
         ],
-        "need": 16,
-        "time": 150,
-        "max_leaks": 8,
+        "need": 13,
+        "time": 110,
+        "max_leaks": 11,
         "repel_label": "Servir du calva",
         "repel_reach": 3.4,
         "intro_log": "Le chouchen est en face, le calva est chez vous. Servez les supporters un par un."

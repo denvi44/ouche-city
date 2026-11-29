@@ -7,7 +7,7 @@
   "summary": "Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos.",
   "roles": ["meneuse", "rabatteuse", "sentinelle", "ferme_file"],
   "companions": { "rabatteuse": "kevin", "sentinelle": "ginette", "ferme_file": "gege" },
-  "flock": { "geese": 12, "timeLimitSec": 480 },
+  "flock": { "geese": 12, "timeLimitSec": 240 },
   "honk": { "range": 20, "cooldownSec": 2 },
   "train": { "arrivalSec": 120, "speedMs": 15, "holdSec": 30, "minBlockers": 5 },
   "stationmaster": { "delaySec": 8, "stunSec": 9 },

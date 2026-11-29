@@ -138,7 +138,7 @@ m03,journal de mission,mission_m03.gd,,Personne ne vous croit : « C'est bien ch
 m03,journal de mission,mission_m03.gd,,Sabotage réussi : %s
 m03,journal de mission,mission_m03.gd,,"Samedi soir. Rassemblez le caisson, la rallonge et le groupe électrogène : 5 minutes !"
 m03,journal de mission,mission_m03.gd,,Sur scène : le rythme démarre !
-m03,journal de mission,mission_m03.gd,,Tout le matériel est là : la sono des Pommiers est montée. À vous la première manche !
+m03,journal de mission,mission_m03.gd,,Tout le matériel est réuni : Gégé monte la sono des Pommiers. Filez sur la scène pour la première manche !
 m03,journal de mission,mission_m03.gd,,VICTOIRE ! Le Clos Fleuri range ses enceintes. %s
 m03,réplique dans le texte,mission_m03.gd,Personne,C'est bien chez vous que ça fait du bruit !
 m04,carton de cinématique (subtitle),m04_bridge,,Chapitre 5 · Les vaches sont de sortie
@@ -160,7 +160,7 @@ m04,journal de mission,mission_m04.gd,,Kévin chasse le chien !
 m04,journal de mission,mission_m04.gd,,"L'agneau est doré ! Huit assiettes à servir aux quatre tables, vite !"
 m04,journal de mission,mission_m04.gd,,Satisfaction du village : %d %%. Le Comité des fêtes fera mieux l'an prochain.
 m04,journal de mission,mission_m04.gd,,Satisfaction du village : %d %%. Médaille : %s.
-m04,journal de mission,mission_m04.gd,,"Tout est là : la broche est montée, le charbon rougeoie. Attisez, il faut tenir le feu !"
+m04,journal de mission,mission_m04.gd,,"Tout est réuni : Gégé monte la broche sur la place des fêtes et allume le charbon. Filez attiser le feu !"
 m04,journal de mission,mission_m04.gd,,Un chien errant flaire le méchoui !
 m04,journal de mission,mission_m04.gd,,Un chien file avec un gigot ! (%d/%d perdus)
 m04,journal de mission,mission_m04.gd,,"Veille de la Saint-Jean. Rapportez l'agneau, la broche et le charbon : 4 minutes !"
@@ -275,7 +275,7 @@ m10,carton de cinématique (title),m10_intro,,La foire aux fromages
 m10,mission (deliver/label),m10_foire_aux_fromages.json,,Plateau du jury
 m10,mission (done_text),m10_foire_aux_fromages.json,,Mission accomplie : La foire aux fromages.
 m10,mission (failed_text),m10_foire_aux_fromages.json,,Mission ratée : La foire aux fromages.
-m10,mission (intro_log),m10_foire_aux_fromages.json,,Le jury ouvre dans quatre minutes. Gare à l'espion en ciré jaune.
+m10,mission (intro_log),m10_foire_aux_fromages.json,,Le jury ouvre dans sept minutes. Gare à l'espion en ciré jaune.
 m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°1
 m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°2
 m10,mission (items/label),m10_foire_aux_fromages.json,,Camembert n°3

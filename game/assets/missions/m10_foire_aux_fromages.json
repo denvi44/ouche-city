@@ -135,7 +135,7 @@
             "col": "#f1e3a1"
           }
         ],
-        "time": 340,
+        "time": 420,
         "verb": "Prendre",
         "deliver": {
           "at": {
@@ -167,10 +167,12 @@
             "total": 999,
             "repel": true,
             "hit_text": "L'espion goûte un camembert « pour vérifier » !",
-            "repel_text": "L'espion repart, vexé, avec un peu de croûte."
+            "repel_text": "L'espion repart, vexé, avec un peu de croûte.",
+            "only_carrying": true,
+            "empty_text": "L'espion renifle vos mains vides et repart bredouille."
           }
         ],
-        "intro_log": "Le jury ouvre dans quatre minutes. Gare à l'espion en ciré jaune."
+        "intro_log": "Le jury ouvre dans sept minutes. Gare à l'espion en ciré jaune."
       },
       {
         "id": "jury",

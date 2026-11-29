@@ -37,7 +37,7 @@ const NEAR_POST := 3.0
 
 var mission_id := "m08_oies_en_greve"
 var goose_count := 12
-var time_limit := 480.0
+var time_limit := 240.0
 var arrival_sec := 120.0                            # instant où le train atteint le passage à niveau
 var train_speed := 15.0
 var hold_required := 30.0

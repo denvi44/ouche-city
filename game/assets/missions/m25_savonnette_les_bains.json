@@ -66,8 +66,8 @@
     "spawn": {
       "poi": "spawn_rue_sainte_foy",
       "off": [
-        449.0,
-        116.0
+        446.0,
+        117.0
       ]
     },
     "stages": [
@@ -91,7 +91,7 @@
       {
         "id": "descente",
         "kind": "goto",
-        "text": "Dévalez la rue des Fontaines jusqu'à l'étang",
+        "text": "Dévalez la rue des Fontaines en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
         "points": [
           {
             "at": {
@@ -138,11 +138,27 @@
             "label": "Étang des Bains"
           }
         ],
-        "time": 90,
-        "radius": 4.5
+        "time": 50,
+        "radius": 4.5,
+        "drive": true,
+        "intro_log": "La caisse est lancée : la pente fait le reste. Braquez dans les virages, freinez si ça part trop vite."
       }
     ],
     "max_mistakes": 5,
+    "vehicle": {
+      "kind": "caisse_savon",
+      "at": {
+        "poi": "spawn_rue_sainte_foy",
+        "off": [
+          452.0,
+          115.4
+        ]
+      },
+      "yaw": -79.1,
+      "label": "Caisse à savon de Kévin",
+      "article": "la caisse à savon",
+      "auto_board": true
+    },
     "hour": {
       "from": 15.0,
       "to": 16.0,

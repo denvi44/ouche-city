@@ -328,7 +328,7 @@ func _take_item(it: String, player: Player) -> void:
 	items_taken.append(it)
 	_log("%s prend %s." % [player.display_name, ITEM_NAMES[it]])
 	if items_taken.size() == ITEMS.size():
-		_log("Tout le matériel est là : la sono des Pommiers est montée. À vous la première manche !")
+		_log("Tout le matériel est réuni : Gégé monte la sono des Pommiers. Filez sur la scène pour la première manche !")
 		_begin_round(0)
 
 

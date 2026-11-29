@@ -46,7 +46,7 @@ const CRATE_ORDER := ["cave_gege", "poulailler_ginette", "grange_pommiers", "fum
 const CRATE_NAMES := {"cave_gege": "la cave de Gégé", "grange_pommiers": "la grange", "poulailler_ginette": "le poulailler", "fumier_tas": "le tas de fumier"}
 
 # Paramètres issus du JSON.
-var time_limit := 1110.0
+var time_limit := 900.0
 var bottles_total := 24
 var bottles_per_crate := 6
 var min_delivered := 12

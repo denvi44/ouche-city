@@ -411,7 +411,7 @@ func _take_item(it: String, player: Player) -> void:
 	items_taken.append(it)
 	_log("%s prend %s." % [player.display_name, ITEM_NAMES[it]])
 	if items_taken.size() == ITEMS.size():
-		_log("Tout est là : la broche est montée, le charbon rougeoie. Attisez, il faut tenir le feu !")
+		_log("Tout est réuni : Gégé monte la broche sur la place des fêtes et allume le charbon. Filez attiser le feu !")
 		step = "fire"
 		heat = HEAT_START
 		cook = 0.0

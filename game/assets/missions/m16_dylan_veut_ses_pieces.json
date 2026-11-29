@@ -87,10 +87,10 @@
           {
             "label": "Voleur de Dylan",
             "from": {
-              "poi": "cour_dylan",
+              "poi": "garage_kevin",
               "off": [
-                -10.0,
-                8.0
+                39.0,
+                50.0
               ]
             },
             "to": {
@@ -101,8 +101,8 @@
               ]
             },
             "speed": 2.5,
-            "every": 7,
-            "max": 3,
+            "every": 5,
+            "max": 4,
             "effect": "leak",
             "col": "#8e44ad",
             "total": 9,
@@ -112,7 +112,7 @@
           }
         ],
         "need": 7,
-        "time": 120,
+        "time": 150,
         "max_leaks": 2,
         "repel_label": "Lever la queue de Marguerite",
         "repel_reach": 14.0,

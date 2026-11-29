@@ -226,7 +226,7 @@
             },
             "speed": 1.9,
             "every": 7,
-            "max": 2,
+            "max": 3,
             "effect": "leak",
             "col": "#566573",
             "total": 9,

@@ -55,6 +55,22 @@ func ents(kind: String) -> Array:
 
 ## Un geste du joueur idéal ; faux si rien à faire pour l'instant.
 var _front_tried := false
+var _far_tried := false
+var drive_top := 0.0          # vitesse maximale atteinte au volant (étape à conduire)
+var drive_t0 := -1.0
+
+
+## Au volant (caisse à savon de m25) : on braque vers la balise, on pousse avec les pieds, la pente fait le reste.
+func drive_to_goal() -> void:
+	var v = mission.van
+	var g := Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))
+	var p := Vector2(v.global_position.x, v.global_position.z)
+	var f: Vector3 = v.forward()
+	var ang := Vector2(f.x, f.z).angle_to(g - p)
+	v.forced_input = {"move": Vector2(clampf(ang * 2.5, -1.0, 1.0), -1.0), "jump": false}
+	drive_top = maxf(drive_top, absf(v.speed))
+	if drive_t0 < 0.0:
+		drive_t0 = float(mission.data.used)
 
 
 func act() -> void:
@@ -111,7 +127,9 @@ func act() -> void:
 				place(float(best.x), float(best.z))
 				mission.interact(1)
 		"goto":
-			if (mission.data.goal as Array).size() == 2:
+			if bool(st.get("drive", false)) and player.is_driving():
+				drive_to_goal()
+			elif (mission.data.goal as Array).size() == 2:
 				place(float(mission.data.goal[0]), float(mission.data.goal[1]))
 		"rhythm":
 			if (mission.data.goal as Array).size() == 2:
@@ -122,6 +140,21 @@ func act() -> void:
 				mission.interact(1)
 		"defend":
 			var pests := ents("pest")
+			if bool(st.get("cow", false)) and mission.data.has("cow"):
+				# Marguerite (m16) : c'est elle qui lève la queue. Loin d'elle, rien ne se passe ; à côté d'elle, on riposte quand un voleur passe à portée de sa remorque.
+				var cx := float(mission.data.cow[0])
+				var cz := float(mission.data.cow[1])
+				if not _far_tried and not pests.is_empty():
+					_far_tried = true
+					var h0 := int(mission.data.hits)
+					place(float(pests[0].x) + 0.8, float(pests[0].z))
+					mission.interact(1)
+					check(int(mission.data.hits) == h0 and str(mission.resolve(1, player.global_position).get("kind", "")) == "none", "loin de Marguerite : pas de riposte, le HUD dit de la rejoindre")
+				place(cx + 1.5, cz)
+				var cp := Vector3(cx, player.global_position.y, cz)
+				if mission._pest_near(cp, mission._pest_reach()) >= 0:
+					mission.interact(1)
+				return
 			if not pests.is_empty():
 				var p: Dictionary = pests[0]
 				place(float(p.x) + 0.8, float(p.z))
@@ -167,8 +200,10 @@ func _run() -> void:
 		for c in world.get_node("BonusDecor").get_children():
 			n += 1
 		check(n == (mission.gp.decor as Array).size(), "décor construit (%d)" % n)
-	if mission.gp.has("vehicle"):
+	if mission.gp.has("vehicle") and bool((mission._stages[0] as Dictionary).get("drive", false)):
 		await check_vehicle()
+	elif mission.gp.has("vehicle"):
+		check(mission.van != null and world.van == mission.van, "véhicule de la mission prêt pour une étape suivante")
 	var seen_steps := []
 	var guard := 0
 	while mission.step != "done" and mission.step != "failed" and guard < 40000:
@@ -191,6 +226,8 @@ func _run() -> void:
 	check(wall_hits == 0, "aucun PNJ dans un mur (%d relevés)" % wall_samples)
 	check(mission.step == "done" and mission.result == "win", "mission réussie (étape %s, %d erreur(s), temps %.0f s)" % [mission.step, int(mission.data.mist), mission.data.used])
 	check(seen_steps.size() == mission.steps_order.size(), "toutes les étapes ont été jouées : %s" % str(seen_steps))
+	if drive_t0 >= 0.0:
+		print("  au volant : vitesse maximale %.1f m/s, étape bouclée en %.0f s" % [drive_top, float(mission.data.used) - drive_t0])
 	check(mission.medal in ["gold", "silver", "bronze"], "médaille : %s" % mission.medal)
 	check(root.get_node("Progress").mission_state(mission.mission_id) == "done", "progression : mission terminée")
 	check(mission.result_text().contains("accomplie"), "texte de fin affiché")

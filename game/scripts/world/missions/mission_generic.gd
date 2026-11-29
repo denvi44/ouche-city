@@ -12,6 +12,7 @@ const HIT_RADIUS := 1.3
 const FLEE_RANGE := 9.0
 const LOW_ALERT := 12.0
 const BOARD_REACH := 4.5            # distance max pour monter dans le véhicule de la mission
+const COW_POST := 5.0               # distance max à Marguerite (mission 16) pour lui lever la queue
 
 var key := ""
 var gp := {}
@@ -251,7 +252,7 @@ func _ent_xz(e: Dictionary) -> Vector2:
 # --- Cycle de la mission -----------------------------------------------------------------------------------------------------------------------
 
 func _build_world(_p: Array) -> void:
-	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
+	data = {"si": 0, "ents": [], "carry": {}, "count": 0, "need": 1, "t_left": 0.0, "t_total": 1.0, "used": 0.0, "timed": 0.0, "mist": 0, "alert": 0.0, "hits": 0, "leaks": 0,
 		"goal": [], "beat": {}, "ammo": 0, "points_done": 0, "stage_text": "", "final": {}, "driver": 0,
 		"flock": [], "flying": false, "fly_y": 0.0, "fly_face": 0.0, "salvos": 0, "melt": 0.0, "rivals": [], "place": 0, "lamps": []}
 	_ents_root = Node3D.new()
@@ -309,7 +310,7 @@ func _build_vehicle() -> void:
 	var vs: Dictionary = gp.get("vehicle", {})
 	if vs.is_empty():
 		return
-	var v := TractorCar.new()
+	var v: Vehicle = SoapboxCar.new() if str(vs.get("kind", "")) == "caisse_savon" else TractorCar.new()
 	v.name = "Van"
 	var p := place_pos(vs.at, false)
 	v.position = Vector3(p.x, p.y + 0.4, p.z)
@@ -335,6 +336,8 @@ func _enter_stage(i: int) -> void:
 	var st: Dictionary = _stages[i]
 	if not bool(st.get("drive", false)):
 		_eject_driver()
+	elif bool(gp.get("vehicle", {}).get("auto_board", false)) and van != null and int(data.get("driver", 0)) == 0 and _leader() != null:
+		_enter_vehicle(_leader().peer_id)          # caisse à savon (m25) : la poussée finie, le pilote saute dedans, elle part toute seule dans la pente
 	if bool(data.flying) and not (str(st.kind) in ["takeoff", "bombing"]):
 		_end_flight()
 	data.si = i
@@ -516,6 +519,8 @@ func _server_tick(delta: float) -> void:
 		return
 	var st := _stage()
 	data.used = float(data.used) + delta
+	if str(st.kind) != "rhythm" or st.has("time"):
+		data.timed = float(data.get("timed", 0.0)) + delta      # temps qui compte pour la médaille : un rythme sans chrono a une durée fixe, il n'entre ni ici ni dans le budget
 	if str(st.kind) == "rhythm" and bool((data.beat as Dictionary).get("w", false)):
 		if _any_near(_goal_xz(), float(st.get("arrive", 14.0))):
 			data.beat["w"] = false
@@ -782,6 +787,9 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 		_ensure_nav()
 		if dist <= reach and not _walls.crosses(p, goal):          # pas de contact à travers un mur
 			gone.append(int(e.id))
+			if to_player and bool(sp2.get("only_carrying", false)) and not (data.carry as Dictionary).has(int((near.node as Player).peer_id)):
+				_log(str(sp2.get("empty_text", "%s repart bredouille." % str(e.lab))))          # rien à chiper : pas de faute (l'espion de m10 ne goûte que ce qu'on porte)
+				continue
 			_pest_effect(sp2, e)
 			continue
 		_walk(e, goal, float(sp2.get("speed", 2.0)), delta)
@@ -1798,13 +1806,30 @@ func _pest_reach() -> float:
 	return float(_stage().get("repel_reach", REACH + 0.6))
 
 
+## D'où part la riposte : le joueur lui-même, ou Marguerite (mission 16) quand l'étape a une vache : c'est elle qui lève la queue, il faut donc être à côté
+## d'elle, et la portée se mesure depuis sa remorque. `INF` en x : pas de riposte possible d'ici.
+func _repel_origin(pos: Vector3) -> Vector3:
+	var st := _stage()
+	if bool(st.get("cow", false)) and data.has("cow"):
+		var c: Array = data.cow
+		var cp := Vector3(float(c[0]), pos.y, float(c[1]))
+		if Vector2(pos.x, pos.z).distance_to(Vector2(cp.x, cp.z)) > COW_POST:
+			return Vector3(INF, pos.y, INF)
+		return cp
+	return pos
+
+
+func _away_from_cow(pos: Vector3) -> bool:
+	return is_inf(_repel_origin(pos).x)
+
+
 func _on_interact(peer: int) -> void:
 	var a := actor(peer)
 	if a == null or data.is_empty():
 		return
 	var st := _stage()
 	var pos := a.global_position
-	var pid := _pest_near(pos, _pest_reach()) if st.has("pests") or str(st.kind) == "defend" else -1
+	var pid := _pest_near(_repel_origin(pos), _pest_reach()) if st.has("pests") or str(st.kind) == "defend" else -1
 	if pid >= 0:
 		var pe := _ent(pid)
 		var sp: Dictionary = st.pests[int(pe.spec)]
@@ -1847,6 +1872,17 @@ func _on_interact(peer: int) -> void:
 			_interact_bombing(st, peer)
 
 
+## « le tracteur », « la caisse à savon » : le véhicule de la mission dans les invites et le journal.
+func _vehicle_article() -> String:
+	return str(gp.get("vehicle", {}).get("article", "le tracteur"))
+
+
+## « du tracteur », « de la caisse à savon ».
+func _vehicle_from() -> String:
+	var a := _vehicle_article()
+	return "du " + a.substr(3) if a.begins_with("le ") else "de " + a
+
+
 func _near_vehicle(pos: Vector3) -> bool:
 	return van != null and Vector2(pos.x, pos.z).distance_to(Vector2(van.global_position.x, van.global_position.z)) <= BOARD_REACH
 
@@ -1855,7 +1891,7 @@ func _enter_vehicle(peer: int) -> void:
 	data.driver = peer
 	van.driver = peer
 	van.controller = peer
-	_log("%s monte dans le tracteur." % actor_name(peer))
+	_log("%s monte dans %s." % [actor_name(peer), _vehicle_article()])
 	_mark()
 
 
@@ -2027,7 +2063,7 @@ func _budget() -> float:
 
 
 func _finish_all() -> void:
-	var frac := float(data.used) / _budget()
+	var frac := float(data.get("timed", data.used)) / _budget()
 	var m := medal_for(gp.get("medals", {}), int(data.mist), frac, int(data.place))
 	data.final = {"mist": int(data.mist), "frac": snappedf(frac, 0.01), "medal": m, "place": int(data.place)}
 	_log("Mission accomplie : %d erreur(s)." % int(data.mist))
@@ -2040,13 +2076,15 @@ func _interact_target(peer: int, pos: Vector3) -> Dictionary:
 	if data.is_empty() or _stages.is_empty():
 		return {}
 	var st := _stage()
-	if st.has("pests") and _pest_near(pos, _pest_reach()) >= 0:
+	if bool(st.get("cow", false)) and _away_from_cow(pos):
+		return {"kind": "none", "label": "Rejoignez Marguerite sur sa remorque : c'est elle qui lève la queue"}
+	if st.has("pests") and _pest_near(_repel_origin(pos), _pest_reach()) >= 0:
 		return {"kind": "repel", "label": str(st.get("repel_label", "Repousser"))}
 	if van != null and bool(st.get("drive", false)):
 		if int(data.driver) == peer:
-			return {"kind": "exit", "label": "Descendre du tracteur"}
+			return {"kind": "exit", "label": "Descendre %s" % _vehicle_from()}
 		if int(data.driver) == 0 and _near_vehicle(pos):
-			return {"kind": "enter", "label": "Monter dans le tracteur"}
+			return {"kind": "enter", "label": "Monter dans %s" % _vehicle_article()}
 	match str(st.kind):
 		"collect", "stealth":
 			if st.has("deliver"):
