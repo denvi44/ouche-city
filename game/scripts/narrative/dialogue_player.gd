@@ -109,7 +109,7 @@ func _next_line() -> void:
 		return
 	current_line = lines[_idx]
 	_idx += 1
-	var read := YarnLite.duration_of(current_line) * pace()
+	var read := VoiceLines.fit(YarnLite.duration_of(current_line) * pace(), current_line.id)      # réplique doublée : on attend la fin de la voix
 	_timer = read + GAP
 	if current_line.id != "":
 		said_ids.append(current_line.id)

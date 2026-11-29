@@ -174,6 +174,18 @@ static func shot_state(shot: Dictionary, u: float, anchors: Dictionary) -> Varia
 	return {"cam": (a as Vector3).lerp(b, e), "look": (look as Vector3).lerp(l2, e), "fov": float(shot.get("fov", 55.0))}
 
 
+## Plans allongés pour que chaque réplique doublée soit dite en entier (le plan ne coupe jamais la voix). Copie : `d` n'est pas modifié.
+static func fit_to_voices(d: Dictionary, pace := 1.0) -> Dictionary:
+	var out := d.duplicate(true)
+	var id := str(out.get("id", ""))
+	for s in out.get("shots", []):
+		var cap: Dictionary = s.get("caption", {})
+		if cap.has("text") and str(cap.get("who", "")) != "Jingle":
+			var key := VoiceLines.cinematic_key(id, str(cap.text))
+			s.dur = VoiceLines.fit(float(s.dur) * pace, key) / pace
+	return out
+
+
 static func total_duration(d: Dictionary) -> float:
 	var t := 0.0
 	for s in d.get("shots", []):
@@ -185,12 +197,12 @@ static func total_duration(d: Dictionary) -> float:
 
 func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	var plan := plan_cards(definition)
-	def = plan.def
 	_card_paths = plan.cards
 	anchors = anchor_map
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_pace = _read_pace()
+	def = fit_to_voices(plan.def, _pace)
 	_total = total_duration(def) * _pace
 	active = true
 	var host := get_parent()
@@ -322,7 +334,7 @@ func _next_shot() -> void:
 		get_node("/root/Sfx").say_onoma(str(s.onoma), null, "loud")
 	_spawn_actors(s)
 	if cap.has("text") and _voice and str(cap.get("who", "")) != "Jingle":          # « Jingle » : l'indicatif de la radio, sans voix ni marionnette
-		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace)      # la voix marmonne pendant tout le plan
+		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace, VoiceLines.cinematic_key(str(def.get("id", "")), str(cap.text)))   # voix enregistrée, sinon marmonnement pendant tout le plan
 	_apply(0.0)
 
 

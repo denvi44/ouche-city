@@ -861,7 +861,7 @@ func choose(option: String) -> void:
 func _begin_opening() -> void:
 	step = "opening"
 	checkpoint_left = 0.0
-	opening_left = 0.3 if DisplayServer.get_name() == "headless" else CinematicPlayer.total_duration(CinematicPlayer.load_def("m01_barrage_" + outcome)) + 1.0
+	opening_left = 0.3 if DisplayServer.get_name() == "headless" else CinematicPlayer.total_duration(CinematicPlayer.fit_to_voices(CinematicPlayer.load_def("m01_barrage_" + outcome))) + 1.0
 
 
 ## Appelée par le directeur de cinématiques quand une scène se termine : la barrière peut s'ouvrir.

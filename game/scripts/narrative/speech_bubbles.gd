@@ -58,9 +58,9 @@ func speaker_node(speaker: String) -> Node3D:
 	return null
 
 
-func _on_line(speaker: String, text: String, _id: String, seconds: float, tags: Dictionary) -> void:
+func _on_line(speaker: String, text: String, id: String, seconds: float, tags: Dictionary) -> void:
 	var node := speaker_node(speaker)
-	_voice.speak(speaker, text, seconds)            # marmonnement syllabe par syllabe pendant toute la réplique
+	_voice.speak(speaker, text, seconds, id)        # voix enregistrée si la réplique est doublée, sinon marmonnement syllabe par syllabe
 	if tags.has("onoma"):
 		var sfx := get_node_or_null("/root/Sfx")
 		if sfx:

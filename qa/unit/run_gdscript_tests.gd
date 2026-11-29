@@ -507,6 +507,22 @@ func _run() -> void:
 	check(float(vq[vq.size() - 1].pitch) > float(vq[0].pitch) * 0.9 and vq.size() >= 4, "voix : la question monte en fin de phrase")
 	check(VoiceScript.base_pitch("Gégé") < VoiceScript.base_pitch("Ginette") and VoiceScript.plan("", 2.0, "Gégé").is_empty(), "voix : Gégé plus grave que Ginette, rien à dire = silence")
 	check(VoiceScript.plan("a ".repeat(400), 10.0, "Gégé").size() <= VoiceScript.MAX_BLIPS + 1, "voix : une très longue réplique reste bornée")
+	# Répliques doublées (tools/voix_elevenlabs.py) : clés, durée des voix, plans de cinématique allongés.
+	check(VoiceLines.cinematic_key("m01_intro", "Évidemment.") == "m01_intro_" + "Évidemment.".md5_text().substr(0, 8), "doublage : clé de cinématique = scène + md5 du texte")
+	check(VoiceLines.length_of("m01_road_01") > 1.0 and VoiceLines.length_of("m01_pas_de_voix") == 0.0, "doublage : voix de m01 présentes, clé inconnue = pas de voix")
+	check(VoiceLines.fit(1.0, "m01_road_01") >= VoiceLines.length_of("m01_road_01") and VoiceLines.fit(2.5, "inconnue") == 2.5, "doublage : la réplique dure au moins le temps de la voix")
+	var cine_def := {"id": "m01_test", "shots": [{"dur": 0.5, "caption": {"who": "Gégé", "text": "x"}}]}
+	var fitted := CinematicPlayer.fit_to_voices(cine_def)
+	check(float(fitted.shots[0].dur) == 0.5 and float(cine_def.shots[0].dur) == 0.5, "doublage : plan sans voix inchangé, définition d'origine intacte")
+	var intro := CinematicPlayer.load_def("m01_intro")
+	var intro_fit := CinematicPlayer.fit_to_voices(intro)
+	var all_fit := true
+	for sh in intro_fit.shots:
+		var cp: Dictionary = sh.get("caption", {})
+		if cp.has("text"):
+			var vk := VoiceLines.cinematic_key("m01_intro", str(cp.text))
+			all_fit = all_fit and VoiceLines.has_voice(vk) and float(sh.dur) >= VoiceLines.length_of(vk)
+	check(all_fit, "doublage : chaque légende de m01_intro a sa voix et son plan la laisse finir")
 	# Mouvement : coudes décalés par rapport au bras, regard, inertie.
 	var walker = load("res://scripts/player/character_model.gd").make(Color.RED)
 	root.add_child(walker)
