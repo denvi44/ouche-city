@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "m08_radio",
+  "mission": "m08",
+  "when": "radio",
+  "studio": true,
+  "shots": [
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          -1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          -0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Les oies ont tenu la gare ! Les Parisiens ont trouvé ça élégant, ils restent. On ne sait pas encore si c'est une bonne nouvelle."
+      }
+    },
+    {
+      "dur": 3.0,
+      "cam": {
+        "at": "studio_table",
+        "off": [
+          0.0,
+          1.1,
+          0.55
+        ]
+      },
+      "cam_to": {
+        "at": "studio_table",
+        "off": [
+          0.0,
+          1.0,
+          0.4
+        ]
+      },
+      "look": {
+        "at": "studio_table",
+        "off": [
+          0,
+          0.68,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_table",
+        "off": [
+          0,
+          0.7,
+          -0.05
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Jingle",
+        "text": "♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Avis de tempête : des Bretons en ciré jaune approchent, armés de beurre salé. Sortez les camemberts."
+      }
+    },
+    {
+      "dur": 4.0,
+      "wide": true,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          -1.4,
+          1.9,
+          4.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          -0.84,
+          1.8,
+          3.9
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Paulo",
+        "text": "Radio Pommiers, 98.3 : la seule radio qu'on capte derrière la grange. À tout de suite !"
+      }
+    }
+  ]
+}

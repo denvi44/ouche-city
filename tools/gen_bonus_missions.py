@@ -431,7 +431,7 @@ add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="co
     done=[("place_fete", (-12, 6, 14), (0, 2, 0), "Josette", "Cœur coulant, croûte fleurie : première place pour Gégé !"), ("place_fete", (14, 5, 10), (0, 2, 0), "Gégé", "Je ne le dis pas souvent, mais là, j'ai mérité ma tartine.")],
     failed=[("place_fete", (-12, 6, 14), (0, 2, 0), "Josette", "Ce jury est mou, comme les camemberts. Recommençons demain."), ("place_fete", (14, 5, 10), (0, 2, 0), "Gégé", "Un camembert ne se bouscule pas. J'aurais dû prendre la brouette.")],
     lines={"intro": [("Gégé", "Dix camemberts pour le jury, et la fromagerie qui tombe en panne de froid. Pile le bon jour."), ("Ginette", "Dépêche-toi, ils coulent déjà.")],
-           "fromages": [("Kévin Radio", "Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons."), ("Gégé", "On les porte comme des œufs. Des œufs qui sentent.")],
+           "fromages": [("Paulo", "Alerte fromages : cinq camemberts à rapatrier. Évitez les secousses et les Bretons."), ("Gégé", "On les porte comme des œufs. Des œufs qui sentent.")],
            "oups": [("Gégé", "Mon camembert ! Il se répand !")], "repel": [("Gégé", "Ouste, l'espion ! Ici, on goûte en dernier.")],
            "item": [("Gégé", "Un de plus.")], "catch": [("Gégé", "Pris.")], "hit": [("Gégé", "Touché !")],
            "jury": [("Josette", "Voyons voir ça de près. Du nez d'abord, de la bouche ensuite.")],
@@ -585,7 +585,7 @@ add(key="m12", slug="inspectrice_debarque", title="L'Inspectrice débarque", sub
     done=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Tout est en ordre. C'est suspect, mais c'est en ordre."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Gégé", "Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus.")],
     failed=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Une oie. Dans la cuisine. Avec un tablier."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Ginette", "Elle voulait juste aider.")],
     lines={"intro": [("Ginette", "L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé."), ("Gégé", "Je suis très caché. C'est juste moi qui dépasse.")],
-           "cacher": [("Kévin Radio", "Inspectrice en approche : cône de vision large. Restez derrière les murs !")],
+           "cacher": [("Paulo", "Inspectrice en approche : cône de vision large. Restez derrière les murs !")],
            "oups": [("L'Inspectrice", "Pardon ? Qu'est-ce que c'est que ce bruit de cloche ?")], "repel": [("Ginette", "Rien à voir, madame.")],
            "item": [("Ginette", "Planqué. Ni vu ni connu.")], "catch": [("Ginette", "Voilà.")], "hit": [("Ginette", "Voilà.")],
            "done": [("L'Inspectrice", "Tout est en ordre. C'est suspect, mais en ordre.")], "failed": [("L'Inspectrice", "Une oie avec un tablier. Je note.")]})
@@ -613,7 +613,7 @@ add(key="m13", slug="nuit_des_lanternes", title="La nuit des lanternes", sub="do
     failed=[("colline_lanternes", (-14, 6, 18), (0, 3, 0), "Ginette", "Les lanternes sont éteintes. On les rallumera demain."), ("colline_lanternes", (16, 5, 14), (0, 3, 0), "Mémé Odette", "Demain, c'est très bien aussi.")],
     lines={"intro": [("Ginette", "Ce soir, on est calmes. Pas de calva, pas de cris."), ("Gégé", "Je ne dis rien, mais je pense très fort.")],
            "lanternes": [("Ginette", "Six lanternes à allumer. Et une qui l'était déjà. Ça m'intrigue.")], "colline": [("Ginette", "Montons sur la colline. On verra toutes les lumières.")],
-           "feu": [("Kévin Radio", "Feu d'artifice dans trois, deux, un. Au rythme !")],
+           "feu": [("Paulo", "Feu d'artifice dans trois, deux, un. Au rythme !")],
            "oups": [("Ginette", "Oups, pas grave.")], "repel": [("Ginette", "Pas ce soir.")], "item": [("Ginette", "Allumée.")], "catch": [("Ginette", "Voilà.")], "hit": [("Ginette", "Voilà.")],
            "done": [("Mémé Odette", "Que c'est beau. Je n'en avais allumé qu'une, promis.")], "failed": [("Ginette", "On rallumera demain.")]})
 
@@ -640,7 +640,7 @@ add(key="m14", slug="tir_de_slip", title="Le tir de slip", sub="discrètement", 
     done=[("place_fete", (-14, 6, 18), (0, 2, 0), "Kévin", "Cinq sur cinq. J'ai gagné mon pari. Et mes ennuis commencent."), ("place_fete", (14, 5, 16), (0, 2, 0), "Dylan", "Impressionnant. Je ne l'avouerai jamais.")],
     failed=[("place_fete", (-14, 6, 18), (0, 2, 0), "Le gendarme", "Jeune homme, on ne tire pas sur le slip des gens. Même pour un pari."), ("place_fete", (14, 5, 16), (0, 2, 0), "Kévin", "Au moins, j'ai eu des applaudissements.")],
     lines={"intro": [("Kévin", "Cinq slips à remonter. Sans me faire repérer. Facile."), ("Ginette", "Facile, il dit.")],
-           "tirs": [("Kévin Radio", "Attention, deux témoins sur la place. Cône de vision rouge au sol.")],
+           "tirs": [("Paulo", "Attention, deux témoins sur la place. Cône de vision rouge au sol.")],
            "oups": [("Gendarme", "Jeune homme, qu'est-ce que vous faites derrière ce monsieur ?")], "repel": [("Kévin", "Rien du tout.")],
            "item": [("Kévin", "Un de plus. OUILLE, c'était beau.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Dylan", "Cinq sur cinq. Je suis presque fier de toi.")], "failed": [("Gendarme", "Même pour un pari, on ne fait pas ça.")]})
@@ -666,7 +666,7 @@ add(key="m15", slug="splinter_tuning", title="Splinter Tuning", sub="discrétion
     done=[("garage_kevin", (-12, 6, 16), (0, 2, 0), "Kévin", "Mission accomplie. Ma Fusée va faire pâlir la Sapristi GT."), ("garage_kevin", (14, 5, 14), (0, 2, 0), "Dylan", "Qui a volé mes jantes ? Je veux dire : qui a bien pu s'en servir ?")],
     failed=[("cour_dylan", (-18, 8, 22), (0, 2, 0), "Dylan", "Le chien vous a vus. Moi aussi. Tout le monde m'a vu vous voir."), ("cour_dylan", (14, 6, 16), (0, 1.5, 0), "Kévin", "On a des opinions, nous aussi.")],
     lines={"intro": [("Kévin", "On entre, on prend, on sort. Quatre pièces, chacun son rôle."), ("Gégé", "Moi je garde le seau.")],
-           "casse": [("Kévin Radio", "Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.")],
+           "casse": [("Paulo", "Dylan en robe de chambre côté nord, le chien est rapide, le voisin lit son journal en regardant la fenêtre.")],
            "oups": [("Dylan", "Qui est là ? Je sens une odeur de calva !")], "repel": [("Kévin", "Chut.")],
            "item": [("Kévin", "Une pièce. Trois à aller.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Kévin", "Ma Fusée est prête. La Cindy, tu vas voir.")], "failed": [("Dylan", "Le chien vous a vus. Il a des opinions.")]})
@@ -688,7 +688,7 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
     done=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "J'abandonne. Ça sent trop fort pour continuer."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, tu es la meilleure artificière du canton.")],
     failed=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Mes pièces ! Et merci pour le parfum de la vache."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, la prochaine fois, vise.")],
     lines={"intro": [("Kévin", "Marguerite, en position. Une seule touche pour lever la queue."), ("Marguerite", "Meuh.")],
-           "voleurs": [("Kévin Radio", "Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !")], "salve": [("Kévin Radio", "Dernière salve ! Tenez le tempo !")],
+           "voleurs": [("Paulo", "Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !")], "salve": [("Paulo", "Dernière salve ! Tenez le tempo !")],
            "oups": [("Kévin", "Oups.")], "repel": [("Marguerite", "Meuh !"), ("Dylan", "Ouille, mes narines !")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Dylan", "J'abandonne. Même les pièces sentent la vache.")], "failed": [("Dylan", "Mes pièces ! Et merci pour le parfum.")]})
 
@@ -724,7 +724,7 @@ add(key="m18", slug="miss_patelin_2027", title="Miss Patelin 2027", sub="douze m
     done=[("eglise", (-14, 6, 18), (0, 3, 0), "Josette", "Le calendrier est prêt. Le toit de l'église est sauvé !"), ("eglise", (12, 5, 16), (0, 3, 0), "Mémé Odette", "Et dire qu'on me trouvait trop timide.")],
     failed=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "Josette", "Le calendrier n'est pas fini. L'église aura un toit en 2028."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Gégé", "Les mémés avaient plus d'idées que moi.")],
     lines={"intro": [("Josette", "Douze Miss, douze mois. Les poses, c'est elles qui les choisissent."), ("Gégé", "Et moi, je n'ai rien à dire.")],
-           "calendrier": [("Kévin Radio", "Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.")],
+           "calendrier": [("Paulo", "Douze Miss à photographier. Je les ai repérées sur la carte, une par mois.")],
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Dylan, hors du cadre !")], "item": [("Gégé", "Flash !")], "catch": [("Gégé", "Flash !")], "hit": [("Gégé", "Flash !")],
            "done": [("Josette", "Le toit de l'église est sauvé. Et le calendrier, magnifique.")], "failed": [("Josette", "On fera mieux l'an prochain.")]})
 
@@ -742,7 +742,7 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
     done=[("enclos_odette", (-12, 5, 14), (0, 2, 0), "Mémé Odette", "Titine est rentrée au pré. Elle a mangé le drapeau. Ce n'est pas grave."), ("enclos_odette", (12, 5, 14), (0, 2, 0), "Gégé", "Je n'avais jamais couru aussi vite. Ni aussi mal.")],
     failed=[("place_fete", (-10, 6, 14), (0, 2, 0), "Le maire", "Titine a gagné. La place est à refaire. Les tables aussi."), ("place_fete", (12, 5, 14), (0, 2, 0), "Gégé", "Je crois que j'ai perdu une chaussure.")],
     lines={"intro": [("Le maire", "Titine est lâchée. Il lui faut un drapeau rouge. Au café, tout au fond du village."), ("Gégé", "C'est parti pour la course de ma vie.")],
-           "drapeau": [("Kévin Radio", "Titine détruit les terrasses. Le drapeau est au café, vite !")], "course": [("Kévin Radio", "Elle arrive derrière vous. Agitez le drapeau, ou courez !")],
+           "drapeau": [("Paulo", "Titine détruit les terrasses. Le drapeau est au café, vite !")], "course": [("Paulo", "Elle arrive derrière vous. Agitez le drapeau, ou courez !")],
            "oups": [("Gégé", "Aïe.")], "repel": [("Gégé", "Top à la vachette !")], "item": [("Gégé", "Ouf.")], "catch": [("Gégé", "Ouf.")], "hit": [("Gégé", "Ouf.")],
            "done": [("Mémé Odette", "Titine est rentrée. Elle a mangé le drapeau. Rien de grave.")], "failed": [("Le maire", "Titine a gagné. Les tables sont à refaire.")]})
 
@@ -766,7 +766,7 @@ add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="
     done=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Mais chut.")],
     failed=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
     lines={"intro": [("La Cindy", "Un soutien-gorge rose, un fil à linge, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
-           "indices": [("La Cindy", "Interrogez tout le monde. Même les bottes de paille.")], "lavoir": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Kévin Radio", "Musique de générique. Lunettes au ralenti. Au rythme !")],
+           "indices": [("La Cindy", "Interrogez tout le monde. Même les bottes de paille.")], "lavoir": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
            "oups": [("La Cindy", "Hm.")], "repel": [("La Cindy", "Pas maintenant.")], "item": [("La Cindy", "Un indice. La vérité est ailleurs.")], "catch": [("La Cindy", "Intéressant.")], "hit": [("La Cindy", "Intéressant.")],
            "done": [("La Cindy", "Affaire classée. Il était à Odette. Chut.")], "failed": [("La Cindy", "L'enquête continue. Les lunettes aussi.")]})
 
@@ -786,7 +786,7 @@ add(key="m21", slug="kenavo_again", title="Kenavo again !", sub="le chouchen con
     done=[("stade_communal", (-30, 18, 80), (0, 4, 0), "Le speaker du stade", "Le public a voté : le calva reste la boisson officielle de la saison."), ("stade_communal", (30, 10, 70), (0, 4, 0), "Un Breton", "On reviendra. Avec des crêpes.")],
     failed=[("stade_communal", (-30, 18, 80), (0, 4, 0), "Le speaker du stade", "Le public a voté : le chouchen est la boisson officielle de la saison."), ("stade_communal", (30, 10, 70), (0, 4, 0), "Gégé", "Ça sent la crêpe. Et la défaite.")],
     lines={"intro": [("Gégé", "Le Mont-Saint-Michel gonflable à l'entrée du stade. Ils ne doutent de rien."), ("Un Breton", "Il est à nous. Il est à vous. On verra.")],
-           "buvette": [("Kévin Radio", "Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !")],
+           "buvette": [("Paulo", "Deux barmans, deux fûts. Premier gobelet tendu, premier supporter converti. Courez !")],
            "pour": [("Gégé", "Plein à ras bord.")], "serve": [("Gégé", "Un calva pour le monsieur !")], "breton_serve": [("Un Breton", "Kenavo, un chouchen !")],
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Un calva pour le monsieur !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Le speaker du stade", "Le public a voté : le calva reste officiel.")], "failed": [("Le speaker du stade", "Le public a voté : chouchen.")]})
@@ -818,13 +818,13 @@ add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Ci
                log="Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
-           ("mairie", (14, 6, 16), (0, 2, 0), "Kévin Radio", "Une fronde géante, des pastèques et une voiture qui frime. Je commente."),
+           ("mairie", (14, 6, 16), (0, 2, 0), "Paulo", "Une fronde géante, des pastèques et une voiture qui frime. Je commente."),
            ("mairie", (-10, 5, 14), (0, 2, 0), "Dylan", "Je fais juste des allers-retours. Pour mon plaisir.")],
     done=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Ça, c'est de la balistique de précision."), ("mairie", (14, 6, 16), (0, 2, 0), "Dylan", "Mon pare-brise est rose. Je ne sais pas pourquoi.")],
-    failed=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "On a manqué de pastèques. Ou de visée."), ("mairie", (14, 6, 16), (0, 2, 0), "Kévin Radio", "Dylan a continué à frimer. Un triste constat.")],
-    lines={"intro": [("La Cindy", "Une fronde, des pastèques, une cible. La science, c'est simple."), ("Kévin Radio", "Je suis le commentateur et le chargeur.")],
-           "pasteques": [("Kévin Radio", "Trois pastèques à rapporter à la fronde.")], "tir": [("Kévin Radio", "La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.")],
-           "oups": [("Kévin Radio", "Raté.")], "repel": [("Kévin Radio", "Hop.")], "item": [("Kévin Radio", "Pastèque en main.")], "catch": [("Kévin Radio", "Hop.")], "hit": [("Dylan", "Mon pare-brise !")],
+    failed=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "On a manqué de pastèques. Ou de visée."), ("mairie", (14, 6, 16), (0, 2, 0), "Paulo", "Dylan a continué à frimer. Un triste constat.")],
+    lines={"intro": [("La Cindy", "Une fronde, des pastèques, une cible. La science, c'est simple."), ("Paulo", "Je suis le commentateur et le chargeur.")],
+           "pasteques": [("Paulo", "Trois pastèques à rapporter à la fronde.")], "tir": [("Paulo", "La voiture passe. Tir au repère depuis la fronde. Trois, deux, un.")],
+           "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Hop.")], "item": [("Paulo", "Pastèque en main.")], "catch": [("Paulo", "Hop.")], "hit": [("Dylan", "Mon pare-brise !")],
            "done": [("La Cindy", "Pastèque en piqué : réussi.")], "failed": [("La Cindy", "Pas assez de pastèques.")]})
 
 add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-attaquent", sub="aire de pique-nique, aire de panique", hero="gege",
@@ -842,7 +842,7 @@ add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-at
     done=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Un Parisien", "On reviendra… peut-être pas. Les cars repartent."), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les sangliers ont déclaré l'aire libre.")],
     failed=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Une Parisienne", "Quelle ambiance conviviale. On reste déjeuner !"), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les touristes ont gagné. Ce sont des durs.")],
     lines={"intro": [("Gégé", "Les sangliers contre-attaquent. Vous êtes le meneur de harde."), ("Un Parisien", "Oh, la jolie nature. Prenez une photo.")],
-           "pique_nique": [("Kévin Radio", "Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.")],
+           "pique_nique": [("Paulo", "Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.")],
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Hop.")], "item": [("Gégé", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Gégé", "Hop.")],
            "done": [("Un Parisien", "Les cars repartent. On a oublié les chaises.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
 
@@ -857,11 +857,11 @@ add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub=
                need=6, time=110, max_leaks=3, verb="Alerter la gendarmerie", reach=4.2),
     ],
     intro=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."),
-           ("supermarche", (12, 5, 14), (0, 2, 0), "Kévin Radio", "Une file interminable, un voleur par allée. Judith voit tout."),
+           ("supermarche", (12, 5, 14), (0, 2, 0), "Paulo", "Une file interminable, un voleur par allée. Judith voit tout."),
            ("supermarche", (-8, 5, 12), (0, 2, 0), "Judith", "Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains.")],
     done=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Caisse 3 fermée. Rien volé, tout le monde a ri."), ("supermarche", (12, 5, 14), (0, 2, 0), "Le gendarme", "Judith, vous nous faites gagner un temps fou.")],
     failed=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Trop de voleurs. Pas assez de mains."), ("supermarche", (12, 5, 14), (0, 2, 0), "Le gendarme", "On fera une enquête. Sans lunettes.")],
-    lines={"intro": [("Judith", "Un samedi de rush. J'aime ça comme on aime un orage."), ("Kévin Radio", "Judith, vous avez trois files et quatre voleurs.")],
+    lines={"intro": [("Judith", "Un samedi de rush. J'aime ça comme on aime un orage."), ("Paulo", "Judith, vous avez trois files et quatre voleurs.")],
            "caisse": [("Judith", "Scanner, ensacher, encaisser. Tout est dans le rythme.")], "vol": [("Judith", "Un voleur ! Un autre ! Ils sont tous mal cachés !")],
            "oups": [("Judith", "Raté.")], "repel": [("Gendarme", "Rangez ça, jeune homme.")], "item": [("Judith", "Voilà.")], "catch": [("Judith", "Voilà.")], "hit": [("Judith", "Voilà.")],
            "done": [("Judith", "Rien volé. Tout le monde a ri.")], "failed": [("Judith", "Trop de voleurs, pas assez de mains.")]})
@@ -880,7 +880,7 @@ add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="p
     done=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "Quelle éclaboussure ! Dix sur dix pour le style."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Plouf. Je n'ai jamais été aussi propre.")],
     failed=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "La caisse s'est arrêtée. À mi-pente."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Au moins, j'ai séché sur place.")],
     lines={"intro": [("Kévin", "Caisse à savon. Je pousse, je descends, je plonge."), ("Mémé Odette", "Style, vitesse, éclaboussure. Dans cet ordre.")],
-           "poussee": [("Kévin Radio", "Poussée de départ ! Au tempo, les amis !")], "descente": [("Kévin Radio", "Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.")],
+           "poussee": [("Paulo", "Poussée de départ ! Au tempo, les amis !")], "descente": [("Paulo", "Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.")],
            "oups": [("Kévin", "Aïe.")], "repel": [("Kévin", "Pas le temps.")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Josette", "Quelle éclaboussure. Dix sur dix.")], "failed": [("Josette", "La caisse s'est arrêtée à mi-pente.")]})
 
@@ -903,12 +903,12 @@ add(key="m26", slug="frouch_beach", title="Frouch Beach", sub="serviettes en dan
     done=[("etang_oies", (-14, 6, 20), (0, 2, 0), "Un Parisien", "Où est ma serviette ? Bon, tant pis, je rentre."), ("etang_oies", (14, 5, 16), (0, 2, 0), "Gégé", "Plage vide. Tout le monde est poli.")],
     failed=[("etang_oies", (-14, 6, 20), (0, 2, 0), "Le maître-nageur", "Monsieur, on ne vole pas les serviettes. Même poliment."), ("etang_oies", (14, 5, 16), (0, 2, 0), "Gégé", "Je reviens avec une meilleure méthode.")],
     lines={"intro": [("Gégé", "La plage, c'est une cave sans toit. Je défends mon territoire."), ("Un Parisien", "Je vais piquer une tête. Mes affaires ne risquent rien.")],
-           "serviettes": [("Kévin Radio", "Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.")],
+           "serviettes": [("Paulo", "Cinq serviettes, trois surveillants. Cônes de vision rouges au sol.")],
            "oups": [("Le maître-nageur", "Hé, monsieur !")], "repel": [("Gégé", "Je range.")], "item": [("Gégé", "Une de moins.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Un Parisien", "Où est ma serviette ? Tant pis, je rentre.")], "failed": [("Le maître-nageur", "Monsieur, on ne vole pas les serviettes.")]})
 
-add(key="m27", slug="dj_musette", title="DJ Musette", sub="on mixe, on esquive", hero="kevin_radio",
-    summary="C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.",
+add(key="m27", slug="dj_musette", title="DJ Musette", sub="on mixe, on esquive", hero="paulo",
+    summary="C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.",
     roles=["DJ", "artificier"], spawn=at("place_fete", 0, 8), max_mistakes=6,
     stages=[
         rhythm("mix", "Mixez au tempo (E) et évitez les mamies qui vous suivent", 24, 0.75, at("place_fete", 0, 0), need_frac=0.6, verb="Mixer",
@@ -917,13 +917,13 @@ add(key="m27", slug="dj_musette", title="DJ Musette", sub="on mixe, on esquive",
                log="Les mamies arrivent : « c'est trop fort », « mets Dalida », « où sont mes lunettes ? »."),
         rhythm("feu", "Feu d'artifice : lancez les fusées sur le temps fort (E)", 10, 1.0, at("place_fete", 0, 0), window=0.4, need_frac=0.5, verb="Lancer"),
     ],
-    intro=[("place_fete", (-14, 6, 18), (0, 2, 0), "Kévin Radio", "Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire."),
+    intro=[("place_fete", (-14, 6, 18), (0, 2, 0), "Paulo", "Trois cents personnes, une scène, un DJ. Et vingt mamies qui ont des choses à me dire."),
            ("place_fete", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Mets Dalida, mon petit."), ("place_fete", (-8, 5, 12), (0, 2, 0), "Mémé Josette", "Mon petit-fils veut du rap. Et où sont mes lunettes ?")],
-    done=[("place_fete", (-14, 6, 18), (0, 2, 0), "Kévin Radio", "Feu d'artifice parfait. La foule applaudit. Les mamies aussi."), ("place_fete", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Un peu fort, mais bien.")],
-    failed=[("place_fete", (-14, 6, 18), (0, 2, 0), "Kévin Radio", "Panne de tempo. Les fusées ont été tirées dans le désordre."), ("place_fete", (12, 5, 14), (0, 2, 0), "Mémé Josette", "C'était trop fort, mon petit.")],
-    lines={"intro": [("Kévin Radio", "Je suis le DJ, l'artificier et la cible des mamies."), ("Mémé Odette", "Mets Dalida.")],
-           "mix": [("Kévin Radio", "Il faut mixer au tempo et esquiver les mamies. Facile.")], "feu": [("Kévin Radio", "Feu d'artifice dans dix temps. Prêt ?")],
-           "oups": [("Mémé Josette", "Mon petit, où sont mes lunettes ?")], "repel": [("Kévin Radio", "Voilà.")], "item": [("Kévin Radio", "Voilà.")], "catch": [("Kévin Radio", "Voilà.")], "hit": [("Kévin Radio", "Voilà.")],
+    done=[("place_fete", (-14, 6, 18), (0, 2, 0), "Paulo", "Feu d'artifice parfait. La foule applaudit. Les mamies aussi."), ("place_fete", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Un peu fort, mais bien.")],
+    failed=[("place_fete", (-14, 6, 18), (0, 2, 0), "Paulo", "Panne de tempo. Les fusées ont été tirées dans le désordre."), ("place_fete", (12, 5, 14), (0, 2, 0), "Mémé Josette", "C'était trop fort, mon petit.")],
+    lines={"intro": [("Paulo", "Je suis le DJ, l'artificier et la cible des mamies."), ("Mémé Odette", "Mets Dalida.")],
+           "mix": [("Paulo", "Il faut mixer au tempo et esquiver les mamies. Facile.")], "feu": [("Paulo", "Feu d'artifice dans dix temps. Prêt ?")],
+           "oups": [("Mémé Josette", "Mon petit, où sont mes lunettes ?")], "repel": [("Paulo", "Voilà.")], "item": [("Paulo", "Voilà.")], "catch": [("Paulo", "Voilà.")], "hit": [("Paulo", "Voilà.")],
            "done": [("Mémé Odette", "Un peu fort, mais bien.")], "failed": [("Mémé Josette", "C'était trop fort, mon petit.")]})
 
 add(key="m28", slug="kikinoa_clash", title="Kikinoa Clash", sub="le quinoa, c'est pas la vie", hero="gege",
@@ -945,7 +945,7 @@ add(key="m28", slug="kikinoa_clash", title="Kikinoa Clash", sub="le quinoa, c'es
     done=[("place_fete", (-14, 6, 18), (0, 2, 0), "Un vendeur de quinoa", "J'ai goûté la galette. Je change de métier."), ("place_fete", (12, 5, 14), (0, 2, 0), "Un Breton", "Kenavo, Frouch ! Et merci pour le calva.")],
     failed=[("place_fete", (-14, 6, 18), (0, 2, 0), "Un vendeur de quinoa", "Dégustation de quinoa pour tout le monde !"), ("place_fete", (12, 5, 14), (0, 2, 0), "Gégé", "On se rattrapera. Avec une bonne galette.")],
     lines={"intro": [("Gégé", "Un convoi de food-trucks. Du quinoa. Place du marché."), ("Un Breton", "Kenavo, l'oppresseur !")],
-           "vague1": [("Kévin Radio", "Trois food-trucks en approche. Galettes prêtes !")], "vague2": [("Kévin Radio", "Seconde vague, plus rapide. Tenez bon.")],
+           "vague1": [("Paulo", "Trois food-trucks en approche. Galettes prêtes !")], "vague2": [("Paulo", "Seconde vague, plus rapide. Tenez bon.")],
            "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Galette !")], "item": [("Gégé", "Voilà.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
            "done": [("Un Breton", "Kenavo, Frouch. Merci pour le calva.")], "failed": [("Un vendeur de quinoa", "Dégustation pour tout le monde !")]})
 
@@ -983,12 +983,12 @@ add(key="m29", slug="cave_de_la_carriere", title="La cave de la carrière", sub=
     ],
     intro=[("usine_calva", (-20, 8, 26), (0, 3, 0), "Gégé", "Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité."),
            ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Ginette", "Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."),
-           ("carriere_pierres", (-44, 14, 20), (24, 3, -6), "Kévin Radio", "Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.")],
+           ("carriere_pierres", (-44, 14, 20), (24, 3, -6), "Paulo", "Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.")],
     done=[("carriere_pierres", (-44, 14, 20), (24, 3, -6), "L'Inspectrice", "Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."), ("carriere_pierres", (6, 8, 34), (24, 3, -6), "Gégé", "Trente-sept ans de patience. Et une bonne cave.")],
     failed=[("usine_calva", (-20, 8, 26), (0, 3, 0), "L'Inspectrice", "Un fût de 1987, sans déclaration. Je vais devoir noter ça."), ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Gégé", "Je n'étais pas là. Le fût non plus.")],
     lines={"intro": [("Gégé", "Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air."), ("Ginette", "À pied. Sur sept cents mètres. En roulant un fût.")],
-           "fut": [("Kévin Radio", "Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.")],
-           "inspection": [("Kévin Radio", "Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?")],
+           "fut": [("Paulo", "Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.")],
+           "inspection": [("Paulo", "Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?")],
            "trinquer": [("L'Inspectrice", "Un petit verre ? Strictement pour le contrôle.")],
            "oups": [("L'Inspectrice", "Ça sent la pomme, ici. Beaucoup.")], "repel": [("Gégé", "Un jus de pomme ? C'est la maison qui offre.")],
            "item": [("Gégé", "Il est lourd, mais il est vieux, il a le droit.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
@@ -1032,7 +1032,7 @@ add(key="m30", slug="assaut_poul_allie", title="Assaut Poul(allié)", sub="le si
            "camembert": [("Mémé Odette", "Une oie qui n'a pas mangé de camembert ne largue que du blanc de poule.")],
            "piste": [("Mémé Odette", "À la piste d'envol, tout le monde ! Formation en V, le bec dans le vent.")],
            "decollage": [("Mémé Odette", "Décollage ! Honk honk, mes aviatrices !")],
-           "bombe": [("Kévin Radio", "Cap sur l'usine. Les fientes sont à volonté, le vent est de face.")],
+           "bombe": [("Paulo", "Cap sur l'usine. Les fientes sont à volonté, le vent est de face.")],
            "largage": [("Mémé Odette", "Larguez ! Qu'il pleuve du solide !")],
            "fonte": [("Le maire", "Mon usine ! Elle coule ? Mais c'est du béton écologique, garanti trois jours !")],
            "oups": [("Le maire", "Mes vigiles ! À moi !")], "repel": [("Mémé Odette", "Un honk bien placé, ma fille.")],

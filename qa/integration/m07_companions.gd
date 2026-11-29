@@ -1,6 +1,6 @@
 extends SceneTree
 ## Test d'intégration des compagnons de la mission 07 (agent 09) : Ginette attend à la porte avec la clé (la porte s'ouvre
-## sans fouille), Kévin occupe Mme Hubert (plus de causette forcée), Kévin Radio garde la file des toilettes (attente écourtée).
+## sans fouille), Kévin occupe Mme Hubert (plus de causette forcée), Paulo garde la file des toilettes (attente écourtée).
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/m07_companions.gd -- --mission=m07
 
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
@@ -31,7 +31,7 @@ func _run() -> void:
 	var ginette = world.players_root.get_node_or_null("-2")
 	var radio = world.players_root.get_node_or_null("-3")
 	var kevin = world.players_root.get_node_or_null("-4")
-	if not check(ginette != null and radio != null and kevin != null and world.players_root.get_node_or_null("-1") == null, "3 compagnons (Ginette, Kévin Radio, Kévin) ; Gégé reste au stand"):
+	if not check(ginette != null and radio != null and kevin != null and world.players_root.get_node_or_null("-1") == null, "3 compagnons (Ginette, Paulo, Kévin) ; Gégé reste au stand"):
 		quit(1)
 		return
 	check(m.companion_roles() == {-2: "portier", -4: "diversion", -3: "file"}, "rôles : portier, diversion, file")
@@ -46,7 +46,7 @@ func _run() -> void:
 		if m.at_post(-2, "porte") and m.at_post(-4, "hubert") and m.at_post(-3, "wc"):
 			all = true
 			break
-	check(all, "Ginette (%s), Kévin (%s) et Kévin Radio (%s) sont à leur poste" % [ginette.brain.status, kevin.brain.status, radio.brain.status])
+	check(all, "Ginette (%s), Kévin (%s) et Paulo (%s) sont à leur poste" % [ginette.brain.status, kevin.brain.status, radio.brain.status])
 	# Mme Hubert, distraite par Kévin : le joueur passe sans être retenu.
 	var h: Vector3 = m.spot("hubert")
 	player.global_position = h + Vector3(0.5, 0.6, 0.0)
@@ -61,14 +61,14 @@ func _run() -> void:
 		await physics_frame
 		m.victims[1].p = 0.1
 	check(m.door_open and m.resolve(1, player.global_position).kind == "enter", "Ginette a la clé : la porte s'ouvre toute seule")
-	# La file : Kévin Radio la garde, l'attente est plus courte.
+	# La file : Paulo la garde, l'attente est plus courte.
 	m.victims[1].wc = false
 	var q = m.spot("wc")
 	player.global_position = q + Vector3(0, 0.6, 0)
 	for i in 5:
 		await physics_frame
 		m.victims[1].p = 0.1
-	check(m.victims[1].fz == "queue" and absf(m.victims[1].ft - M7_QUEUE_FAST()) < 1.0, "file gardée par Kévin Radio : %.0f s au lieu de 9" % m.victims[1].ft)
+	check(m.victims[1].fz == "queue" and absf(m.victims[1].ft - M7_QUEUE_FAST()) < 1.0, "file gardée par Paulo : %.0f s au lieu de 9" % m.victims[1].ft)
 	print("--- m07_companions : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails > 0 else 0)
 

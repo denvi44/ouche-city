@@ -1,6 +1,6 @@
 # Frouch City — textes du jeu hors dialogues (pour le doublage)
 
-Export automatique (`tools/export_dialogues.py`) : messages radio de Kévin Radio, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.
+Export automatique (`tools/export_dialogues.py`) : messages radio de Paulo, journal de mission, consignes, champs des missions (résumés, actions des PNJ, libellés), cartons de cinématique.
 Le texte entre guillemets « » et précédé d'un nom (`Miss Janvier : « … »`) est repris à part comme **réplique dans le texte** avec son locuteur (deviné d'après le nom : à vérifier ; à doubler). Le reste est du texte d'interface (journal, consigne) : à doubler seulement si vous voulez un narrateur.
 Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remplacer ou à éviter pour un doublage.
 
@@ -51,17 +51,17 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### message radio
 
-- **Kévin Radio** : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.  `mission_m01.gd`
-- **Kévin Radio** : Dernier checkpoint ! Le barrage est devant vous, doucement.  `mission_m01.gd`
-- **Kévin Radio** : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.  `mission_m01.gd`
-- **Kévin Radio** : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.  `mission_m01.gd`
-- **Kévin Radio** : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.  `mission_m01.gd`
-- **Kévin Radio** : Plus que trois minutes avant la fin de la foire !  `mission_m01.gd`
-- **Kévin Radio** : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !  `mission_m01.gd`
-- **Kévin Radio** : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.  `mission_m01.gd`
-- **Kévin Radio** : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.  `mission_m01.gd`
-- **Kévin Radio** : Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.  `mission_m01.gd`
-- **Kévin Radio** : Vous passez à contresens : refaites le checkpoint %d dans le bon sens !  `mission_m01.gd`
+- **Paulo** : Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi.  `mission_m01.gd`
+- **Paulo** : Dernier checkpoint ! Le barrage est devant vous, doucement.  `mission_m01.gd`
+- **Paulo** : La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.  `mission_m01.gd`
+- **Paulo** : Le barrage est devant vous ! Moi je dis : laissez parler Ginette.  `mission_m01.gd`
+- **Paulo** : Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent.  `mission_m01.gd`
+- **Paulo** : Plus que trois minutes avant la fin de la foire !  `mission_m01.gd`
+- **Paulo** : Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !  `mission_m01.gd`
+- **Paulo** : Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.  `mission_m01.gd`
+- **Paulo** : Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais.  `mission_m01.gd`
+- **Paulo** : Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.  `mission_m01.gd`
+- **Paulo** : Vous passez à contresens : refaites le checkpoint %d dans le bon sens !  `mission_m01.gd`
 
 ### journal de mission
 
@@ -75,7 +75,6 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser.  `mission_m01.gd`
 - Détour par les chemins de terre : +%d s au compteur.  `mission_m01.gd`
 - Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »  `mission_m01.gd`
-- Kévin Radio :   `mission_m01.gd`
 - Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !  `mission_m01.gd`
 - Le tracteur tourne dans un champ : la route est libre.  `mission_m01.gd`
 - Les vaches ont dégagé la route. Bonne continuation !  `mission_m01.gd`
@@ -83,6 +82,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Nid-de-poule : vous passez doucement, rien de cassé.  `mission_m01.gd`
 - Nid-de-poule à %d km/h : %d bouteille%s de moins !  `mission_m01.gd`
 - Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.  `mission_m01.gd`
+- Paulo :   `mission_m01.gd`
 - Personne ne dit rien : Ginette prend la parole.  `mission_m01.gd`
 - Personne ne dit rien : on contourne par les chemins.  `mission_m01.gd`
 - Pouet pouet !  `mission_m01.gd`
@@ -172,7 +172,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### consigne (objectif)
 
-- Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (Retour au menu, puis Continuer).  `mission_m03.gd`
+- Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (suivez le rendez-vous sur la carte).  `mission_m03.gd`
 - Battle perdue.  `mission_m03.gd`
 - Les gendarmes sont là : répondez (touches 1 à 3), %d s !  `mission_m03.gd`
 - Manche %d terminée. Prochaine manche dans %d s.  `mission_m03.gd`
@@ -440,6 +440,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### journal de mission
 
+- %s prend un bloc de beurre salé de plein fouet : ça glisse !  `mission_m09.gd`
 - %s prend un camembert.  `mission_m09.gd`
 - Camembert chargé : %d sur %d.  `mission_m09.gd`
 - Dix camemberts à bord : FEU !  `mission_m09.gd`
@@ -703,7 +704,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (intro_log)
 
-- Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos.  `m14_tir_de_slip.json`
+- Chaque victime surveille devant elle (cône jaune au sol) : on ne remonte un slip que par derrière.  `m14_tir_de_slip.json`
 
 ### mission (items/act)
 
@@ -726,7 +727,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (text)
 
-- Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)  `m14_tir_de_slip.json`
+- Remontez le slip de cinq personnes : approchez-les par derrière, hors de leur cône de vision (touche E)  `m14_tir_de_slip.json`
 
 ### réplique dans le texte
 
@@ -895,13 +896,13 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Miss Décembre en bonnet de Noël et maillot à pois. Flash !  `m18_miss_patelin_2027.json`
 - Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »  `m18_miss_patelin_2027.json`
 - Miss Janvier : « Pose du phoque sur la serviette. Flash ! »  `m18_miss_patelin_2027.json`
-- Miss Juillet saute sur la serviette. Photo floue, mais joyeuse.  `m18_miss_patelin_2027.json`
-- Miss Juin : « Faites-moi un petit air de dignité. » C'est fait.  `m18_miss_patelin_2027.json`
-- Miss Mai a apporté son propre transat. Flash !  `m18_miss_patelin_2027.json`
+- Miss Juillet saute sous les fanions. Photo floue, mais joyeuse.  `m18_miss_patelin_2027.json`
+- Miss Juin, au bord de l'étang : « Faites-moi un petit air de dignité. » Les oies, elles, refusent.  `m18_miss_patelin_2027.json`
+- Miss Mai a apporté son propre transat. Et sa piscine. Flash !  `m18_miss_patelin_2027.json`
 - Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »  `m18_miss_patelin_2027.json`
 - Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »  `m18_miss_patelin_2027.json`
 - Miss Octobre : « Quel est mon bon profil ? » Les deux.  `m18_miss_patelin_2027.json`
-- Miss Septembre pose à côté des WC : « Pas de commentaire. »  `m18_miss_patelin_2027.json`
+- Miss Septembre, en maillot vache, pose contre le tracteur : « Pas de commentaire. »  `m18_miss_patelin_2027.json`
 
 ### mission (items/label)
 
@@ -943,11 +944,10 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - **Miss Avril** : Ça fait vacances.  `m18_miss_patelin_2027.json`
 - **Miss Février** : Mon bonnet de bain à fleurs, il est parfait ?  `m18_miss_patelin_2027.json`
 - **Miss Janvier** : Pose du phoque sur la serviette. Flash !  `m18_miss_patelin_2027.json`
-- **Miss Juin** : Faites-moi un petit air de dignité.  `m18_miss_patelin_2027.json`
+- **Miss Juin,** : Faites-moi un petit air de dignité.  `m18_miss_patelin_2027.json`
 - **Miss Mars** : On ne voit pas assez ma fierté.  `m18_miss_patelin_2027.json`
 - **Miss Novembre** : Il fait frisquet pour les maillots.  `m18_miss_patelin_2027.json`
 - **Miss Octobre** : Quel est mon bon profil ?  `m18_miss_patelin_2027.json`
-- **Miss Septembre** : Pas de commentaire.  `m18_miss_patelin_2027.json`
 
 ## M19 — Top à la vachette
 
@@ -1122,6 +1122,21 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 - Pastèque en piqué  `m22_intro`
 
+### consigne (objectif)
+
+- %s (%d/%d) · pastèques : %d à la fronde, %d à l'étal  `mission_m22.gd`
+
+### journal de mission
+
+- La poche revient en place : reculez avec elle pour tendre le soutif avant de lâcher.  `mission_m22.gd`
+- La poche vous échappe des mains et revient en claquant. La pastèque est toujours dedans.  `mission_m22.gd`
+- Pastèque chargée (%d à la fronde).  `mission_m22.gd`
+- Paulo : « Et une pastèque de plus dans le soutif ! »  `mission_m22.gd`
+- Plus une seule pastèque, ni à la fronde ni à l'étal. Dylan repart en klaxonnant.  `mission_m22.gd`
+- SPLAAASH ! Dylan cale au milieu de la rue, le pare-brise tout rose. Il sort son chiffon.  `mission_m22.gd`
+- SPLASH ! Pare-brise rose. Dylan met les essuie-glaces à fond… et accélère pour faire le malin.  `mission_m22.gd`
+- SPLOTCH ! Dylan panique : coups de frein, demi-tours, il ne sait plus où aller.  `mission_m22.gd`
+
 ### mission (deliver/at/label)
 
 - La fronde géante  `m22_pasteque_en_pique.json`
@@ -1130,17 +1145,17 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 - Mission accomplie : Pastèque en piqué.  `m22_pasteque_en_pique.json`
 
+### mission (etal/label)
+
+- L'étal du primeur  `m22_pasteque_en_pique.json`
+
 ### mission (failed_text)
 
 - Mission ratée : Pastèque en piqué.  `m22_pasteque_en_pique.json`
 
-### mission (hit_text)
-
-- Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.  `m22_pasteque_en_pique.json`
-
 ### mission (intro_log)
 
-- La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère.  `m22_pasteque_en_pique.json`
+- Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre.  `m22_pasteque_en_pique.json`
 
 ### mission (items/label)
 
@@ -1154,12 +1169,22 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (summary)
 
-- La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus.  `m22_pasteque_en_pique.json`
+- La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.  `m22_pasteque_en_pique.json`
+
+### mission (targets/label)
+
+- La pyramide de packs  `m22_pasteque_en_pique.json`
+- Le barbecue de Dylan  `m22_pasteque_en_pique.json`
+- Le flamant gonflable  `m22_pasteque_en_pique.json`
 
 ### mission (text)
 
-- Rapportez trois pastèques à la fronde géante  `m22_pasteque_en_pique.json`
-- À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)  `m22_pasteque_en_pique.json`
+- Chargez la fronde : trois pastèques de l'étal du primeur  `m22_pasteque_en_pique.json`
+- Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan  `m22_pasteque_en_pique.json`
+
+### réplique dans le texte
+
+- **Paulo** : Et une pastèque de plus dans le soutif !  `mission_m22.gd`
 
 ## M23 — Les sangliers contre-attaquent
 
@@ -1369,7 +1394,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (summary)
 
-- C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.  `m27_dj_musette.json`
+- C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.  `m27_dj_musette.json`
 
 ### mission (text)
 

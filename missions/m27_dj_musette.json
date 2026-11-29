@@ -1,7 +1,7 @@
 {
   "id": "m27_dj_musette",
   "title": "DJ Musette",
-  "hero": "kevin_radio",
+  "hero": "paulo",
   "requires": [
     "m26_frouch_beach"
   ],
@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.",
+  "summary": "C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice.",
   "roles": [
     "dj",
     "artificier"

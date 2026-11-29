@@ -27,7 +27,7 @@ const CATALOG := {
 	"jingle_fail": {"gen": "jingle_fail", "caption": "[Jingle : mission ratée]", "db": -3.0, "bus": "Effets"},
 	"fanfare": {"gen": "fanfare", "caption": "[Fanfare de victoire]", "db": -4.0, "bus": "Effets"},
 	"step": {"gen": "step", "caption": "", "db": -12.0, "bus": "Effets"},
-	"radio_blip": {"gen": "radio_blip", "caption": "[Radio : Kévin Radio parle]", "db": -6.0, "bus": "Effets"},
+	"radio_blip": {"gen": "radio_blip", "caption": "[Radio : Paulo parle]", "db": -6.0, "bus": "Effets"},
 	"bell": {"gen": "bell", "caption": "[Cloches de l'église]", "db": -6.0, "bus": "Ambiance"},
 	"bark": {"gen": "bark", "caption": "[Aboiement]", "db": -3.0, "bus": "Effets"},
 	"sizzle": {"gen": "sizzle", "caption": "", "db": -9.0, "bus": "Effets"},

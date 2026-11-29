@@ -6,13 +6,13 @@ Les temps ci-dessous sont les **limites** et les résultats des bots de `qa/feas
 
 | # | Mission | Étapes (état `step`) | Compagnons | Limite / résultat bot | À savoir |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Le Calva de Tonton Gégé | `crates` (cave → poulailler → grange → fumier, une balise à la fois), `road` (conduite avec nids-de-poule, tracteur, vaches), `checkpoint` (barrage : bluff/diversion), `fair` (stand) | Gégé arrimeur, Ginette négociatrice, Kévin Radio guetteur, Kévin diversion | 1110 s / 746 s | Cargaison fragile (bouteilles), police gendarmes ; la camionnette ne doit pas être bloquée par du mobilier (couche 2) |
+| 1 | Le Calva de Tonton Gégé | `crates` (cave → poulailler → grange → fumier, une balise à la fois), `road` (conduite avec nids-de-poule, tracteur, vaches), `checkpoint` (barrage : bluff/diversion), `fair` (stand) | Gégé arrimeur, Ginette négociatrice, Paulo guetteur, Kévin diversion | 1110 s / 746 s | Cargaison fragile (bouteilles), police gendarmes ; la camionnette ne doit pas être bloquée par du mobilier (couche 2) |
 | 2 | Tuning du samedi soir | `parts` (casse → annonce → magasin, ou garage si assez de pièces), `assembly`, `test_drive`, `meet` (jury), `drag` | Ginette chineuse, Kévin mécano, Gégé ambianceur | 720 s / 437 s | Voiture `Car` ; piste de drag cherchée sur le terrain le plus plat |
 | 3 | Battle de sono | `setup` (3 objets), `round` ×3 (rythme, sabotages, gendarmes), fin | Kévin électricien, Ginette videur, Gégé saboteur | 297 s de mise en place / rythme 100 % | Mini-jeu de rythme ; nuisance sonore ; 3 manches |
 | 4 | Méchoui de la Saint-Jean | `gather` (agneau, broche, charbon), `fire`, `serve` (4 tables), `bonfire` | Gégé cuisinier, Ginette gardienne, Kévin serveur | 570 s / 335 s | Chiens qui volent les gigots, cuisson à surveiller |
 | 5 | Les vaches sont de sortie | `herd` (8 vaches, sifflet), `gate` | Kévin rabatteur, Ginette guetteuse, Gégé barrière | 480 s / ≈ 402 s | Agents « purs état » répliqués ; Kévin garde sa vache et vise les retardataires si un humain est actif |
 | 6 | Les courses de 8 h | `shop` (liste, 2 km/h), `pay` (file + mini-jeu de pièces), `exit` | Ginette bavarde, Gégé caddie | 540 s / or en 236 s | Vitesse plafonnée (`Player.speed_cap`), clients qui s'impatientent, éviction |
-| 7 | Le jus de pomme | `run` (pression qui monte), `door`, fin (accident, toilettes publiques, chez soi) | Ginette portier, Kévin diversion, Kévin Radio file | 150 s | Serrer (E), endurance, Mme Hubert, chien, clé sous le pot ; **nuages de fumée** et sons (`smoke_puff.gd`) |
+| 7 | Le jus de pomme | `run` (pression qui monte), `door`, fin (accident, toilettes publiques, chez soi) | Ginette portier, Kévin diversion, Paulo file | 150 s | Serrer (E), endurance, Mme Hubert, chien, clé sous le pot ; **nuages de fumée** et sons (`smoke_puff.gd`) |
 | 8 | Les oies font grève | `gather` (HONK ! rassemble les oies de la mare), `block` (tenir la voie 30 s) | Kévin rabatteuse, Ginette sentinelle, Gégé ferme-file | 480 s / argent en 145 s | Joueur = oie (`goose_model.gd`) ; le train freine toujours ; garde-barrière ; gare et voyageurs ; spawn près de la mare (`spawn_hint`) |
 | 9 | Le siège des Bretons (bonus) | `defend` (porter dix camemberts des étals à la catapulte, beurre lancé SUR les joueurs, 240 s), `launch` (le tir : cinématique `m09_launch`, fumée verte, fuite des Bretons), `done` / `failed` | Gégé et Kévin font la navette, Ginette guette (Kévin = héros : pas de double IA). Bretons déterministes (`breton_pos` d'après `elapsed`). Beurre décidé par le serveur et répliqué (`bshots`) : vraie trajectoire balistique visant un joueur à portée (avance partielle, erreur ≤ 2,2 m), sinon une façade ; anneau d'alerte pendant la chute ; flaque (`slicks`) à l'endroit exact de l'impact ; une flaque fait GLISSER (`Player.traction` = 0,07 : on garde son élan, on peine à tourner et à s'arrêter) ; bloc reçu de plein fouet = joueur beurré 2,5 s. Musique `musique_perso/m09`. |
 
@@ -48,12 +48,12 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 | 19 | Top à la vachette | `drapeau` (goto) → `course` (goto) | gege | 240 s | 6 |
 | 20 | C'est pas mon soutif ! | `indices` (collect) → `lavoir` (goto) → `revelation` (rhythm) | ginette | 450 s | 5 |
 | 21 | Kenavo again ! | `buvette` (defend) | gege | 150 s | 5 |
-| 22 | Pastèque en piqué | `pasteques` (collect) → `tir` (shoot) | kevin_radio | 320 s | 5 |
+| 22 | Pastèque en piqué | `pasteques` (collect) → `tir` (shoot) | paulo | 320 s | 5 |
 | 23 | Les sangliers contre-attaquent | `pique_nique` (chase) | gege | 150 s | 5 |
 | 24 | Ta mère la caissière | `caisse` (rhythm) → `vol` (defend) | ginette | 110 s | 5 |
 | 25 | Savonnette les Bains | `poussee` (rhythm) → `descente` (goto) | kevin | 90 s | 5 |
 | 26 | Frouch Beach | `serviettes` (stealth) | gege | 300 s | 4 |
-| 27 | DJ Musette | `mix` (rhythm) → `feu` (rhythm) | kevin_radio | 0 s | 6 |
+| 27 | DJ Musette | `mix` (rhythm) → `feu` (rhythm) | paulo | 0 s | 6 |
 | 28 | Kikinoa Clash | `vague1` (defend) → `vague2` (defend) | gege | 240 s | 6 |
 | 29 | La cave de la carrière | `fut` (stealth + livraison à pied, distillerie → carrière) → `inspection` (defend) → `trinquer` (rhythm) ; **décor : cave d'affinage** | gege | 470 s + 130 s + 14 temps | 5 |
 | 30 | Assaut Poul(allié) | `camembert` (collect) → `piste` (takeoff) → `bombe` (bombing, en vol, poules alliées) → `fonte` (goto) ; **décors : usine VITEFRINGUE qui fond, Mémé Odette** ; joueurs = oies | odette | 170 s + 140 s + 170 s + 90 s | 5 |
@@ -75,7 +75,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 
 ### Mission 7 : parcours en deux temps
 
-D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introduction y mènent ; une file de cinq clients) : on y est rangé automatiquement dans la file (9 s, 4,5 s si Kévin Radio la garde), « trop de monde, la queue ne bouge pas » ; **ensuite seulement** la maison (flèche et objectif changent, la porte devient l'objectif). Plus d'issue « soulagé au public » (médaille de bronze supprimée du jeu, la fonction pure `medal_for` la gère encore). Départ à 10 % de pression (détour de 279 m).
+D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introduction y mènent ; une file de cinq clients) : on y est rangé automatiquement dans la file (9 s, 4,5 s si Paulo la garde), « trop de monde, la queue ne bouge pas » ; **ensuite seulement** la maison (flèche et objectif changent, la porte devient l'objectif). Plus d'issue « soulagé au public » (médaille de bronze supprimée du jeu, la fonction pure `medal_for` la gère encore). Départ à 10 % de pression (détour de 279 m).
 
 ### Corrections de jouabilité m02, m04, m08 (et HUD)
 

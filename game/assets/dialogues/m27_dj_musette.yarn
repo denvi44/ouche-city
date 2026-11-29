@@ -1,16 +1,16 @@
 // DJ Musette — dialogues de la mission 27 (générés par tools/gen_bonus_missions.py).
 title: m27_intro
 ---
-Kévin Radio: Je suis le DJ, l'artificier et la cible des mamies. #line:m27_intro_01
+Paulo: Je suis le DJ, l'artificier et la cible des mamies. #line:m27_intro_01
 Mémé Odette: Mets Dalida. #line:m27_intro_02
 ===
 title: m27_mix
 ---
-Kévin Radio: Il faut mixer au tempo et esquiver les mamies. Facile. #line:m27_mix_01
+Paulo: Il faut mixer au tempo et esquiver les mamies. Facile. #line:m27_mix_01
 ===
 title: m27_feu
 ---
-Kévin Radio: Feu d'artifice dans dix temps. Prêt ? #line:m27_feu_01
+Paulo: Feu d'artifice dans dix temps. Prêt ? #line:m27_feu_01
 ===
 title: m27_oups
 ---
@@ -18,19 +18,19 @@ Mémé Josette: Mon petit, où sont mes lunettes ? #line:m27_oups_01
 ===
 title: m27_repel
 ---
-Kévin Radio: Voilà. #line:m27_repel_01
+Paulo: Voilà. #line:m27_repel_01
 ===
 title: m27_item
 ---
-Kévin Radio: Voilà. #line:m27_item_01
+Paulo: Voilà. #line:m27_item_01
 ===
 title: m27_catch
 ---
-Kévin Radio: Voilà. #line:m27_catch_01
+Paulo: Voilà. #line:m27_catch_01
 ===
 title: m27_hit
 ---
-Kévin Radio: Voilà. #line:m27_hit_01
+Paulo: Voilà. #line:m27_hit_01
 ===
 title: m27_done
 ---

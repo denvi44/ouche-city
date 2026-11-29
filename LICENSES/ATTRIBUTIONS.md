@@ -46,3 +46,7 @@ Under A Thousand Suns (musique des manches de rythme de la mission 3) : morceau 
 
 `game/shaders/eau_toon.gdshader` est dérivé de « Stylized Toon Water » de Renka (https://renka-exe.itch.io/), licence MIT (texte : `LICENSES/MIT-RenkaToonWater.txt`) ; modifié (renommé, texture d'écran retirée).
 Les rochers de ce pack (CC0, Quaternius, Stylized Nature MegaKit) n'ont pas été importés.
+
+## Polices des logos « À suivre » et « Radio Pommiers »
+
+`game/assets/ui/radio_pommiers.png` est générée par `tools/make_logo.py` (hors macOS, `TITLE_FONT`) avec Anton et Pacifico ; `game/assets/ui/missions/a_suivre.png` (étiquette de cidre) par `tools/make_a_suivre.py etiquette` avec Pacifico, Alfa Slab One et Special Elite. Anton, Pacifico, Alfa Slab One : SIL Open Font 1.1 ; Special Elite : Apache 2.0 (Google Fonts). Aucun fichier de police n'est embarqué dans le jeu.

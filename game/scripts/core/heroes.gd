@@ -4,8 +4,8 @@ extends RefCounted
 ## Le héros prend la tenue et le nom du personnage ; son compagnon IA disparaît (c'est lui). Absent en headless (serveur dédié, tests)
 ## sauf `Heroes.force`, pour ne pas changer les compagnons dont dépendent les tests.
 
-const IDS := {"gege": -1, "ginette": -2, "kevin_radio": -3, "kevin": -4, "odette": -5, "cindy": -6}
-const NAMES := {-1: "Tonton Gégé", -2: "Ginette", -3: "Kévin Radio", -4: "Kévin", -5: "Mémé Odette", -6: "La Cindy"}
+const IDS := {"gege": -1, "ginette": -2, "paulo": -3, "kevin": -4, "odette": -5, "cindy": -6}
+const NAMES := {-1: "Tonton Gégé", -2: "Ginette", -3: "Paulo", -4: "Kévin", -5: "Mémé Odette", -6: "La Cindy"}
 const MISSIONS_DIR := "res://assets/missions/"
 
 static var force := false

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "m16_radio",
+  "mission": "m16",
+  "when": "radio",
+  "studio": true,
+  "shots": [
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          -1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          -0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Dylan abandonne : ça sentait trop fort pour continuer. Marguerite est élue meilleure artificière du canton."
+      }
+    },
+    {
+      "dur": 3.0,
+      "cam": {
+        "at": "studio_platine",
+        "off": [
+          0.3,
+          1.12,
+          0.42
+        ]
+      },
+      "cam_to": {
+        "at": "studio_platine",
+        "off": [
+          0.45,
+          1.0,
+          0.3
+        ]
+      },
+      "look": {
+        "at": "studio_platine",
+        "off": [
+          -0.05,
+          0.7,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_platine",
+        "off": [
+          0.35,
+          0.7,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Jingle",
+        "text": "♪ « Radio Pommiers… la radio qui a du jus ! »"
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Au stade, l'AS Frouch est menée deux à zéro par le Picogny FC. Tonton Gégé a une idée. Et un fût."
+      }
+    },
+    {
+      "dur": 4.0,
+      "wide": true,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          0.5,
+          1.9,
+          4.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          0.3,
+          1.8,
+          3.9
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Paulo",
+        "text": "Petit message pour Mémé Odette : votre tarte est prête. Et pour les autres : la musique !"
+      }
+    }
+  ]
+}

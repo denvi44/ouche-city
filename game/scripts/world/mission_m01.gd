@@ -883,7 +883,7 @@ func _radio(key: String, text: String) -> void:
 	if _radio_flags.has(key) or actor(ID_RADIO) == null:
 		return
 	_radio_flags[key] = true
-	_log("Kévin Radio : " + text)
+	_log("Paulo : " + text)
 	_mark()
 
 
@@ -1149,7 +1149,7 @@ func _audio_events() -> void:
 			Sfx.play("jingle_win" if medal != "" else "chime")
 		elif now.step == "failed":
 			Sfx.play("jingle_fail")
-	if now.last != _snd.last and String(now.last).begins_with("Kévin Radio"):
+	if now.last != _snd.last and String(now.last).begins_with("Paulo"):
 		Sfx.play("radio_blip")
 	_snd = now
 

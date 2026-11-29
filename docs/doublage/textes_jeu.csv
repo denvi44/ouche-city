@@ -26,17 +26,17 @@ m01,consigne (objectif),mission_m01.gd,,"Le barrage est ouvert. Le stand du Comi
 m01,consigne (objectif),mission_m01.gd,,Mission accomplie.
 m01,consigne (objectif),mission_m01.gd,,Mission échouée.
 m01,consigne (objectif),mission_m01.gd,,"Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d."
-m01,message radio,mission_m01.gd,Kévin Radio,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
-m01,message radio,mission_m01.gd,Kévin Radio,"Dernier checkpoint ! Le barrage est devant vous, doucement."
-m01,message radio,mission_m01.gd,Kévin Radio,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
-m01,message radio,mission_m01.gd,Kévin Radio,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
-m01,message radio,mission_m01.gd,Kévin Radio,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
-m01,message radio,mission_m01.gd,Kévin Radio,Plus que trois minutes avant la fin de la foire !
-m01,message radio,mission_m01.gd,Kévin Radio,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
-m01,message radio,mission_m01.gd,Kévin Radio,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
-m01,message radio,mission_m01.gd,Kévin Radio,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
-m01,message radio,mission_m01.gd,Kévin Radio,Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.
-m01,message radio,mission_m01.gd,Kévin Radio,Vous passez à contresens : refaites le checkpoint %d dans le bon sens !
+m01,message radio,mission_m01.gd,Paulo,"Barrage en vue plus loin : un gendarme et sa moustache. Ginette est en position, Kévin aussi."
+m01,message radio,mission_m01.gd,Paulo,"Dernier checkpoint ! Le barrage est devant vous, doucement."
+m01,message radio,mission_m01.gd,Paulo,"La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici."
+m01,message radio,mission_m01.gd,Paulo,Le barrage est devant vous ! Moi je dis : laissez parler Ginette.
+m01,message radio,mission_m01.gd,Paulo,"Les vaches ! Elles sont trois, elles broutent le bitume. Un coup de klaxon et elles décampent."
+m01,message radio,mission_m01.gd,Paulo,Plus que trois minutes avant la fin de la foire !
+m01,message radio,mission_m01.gd,Paulo,"Sur la route : des nids-de-poule, un tracteur et, paraît-il, des vaches. Klaxonnez [H] !"
+m01,message radio,mission_m01.gd,Paulo,Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.
+m01,message radio,mission_m01.gd,Paulo,"Tracteur devant ! Il fait du 11 à l'heure, c'est Lepommier, il ne s'arrête jamais."
+m01,message radio,mission_m01.gd,Paulo,Vous arrivez au barrage sans passer les checkpoints : retournez au checkpoint %d.
+m01,message radio,mission_m01.gd,Paulo,Vous passez à contresens : refaites le checkpoint %d dans le bon sens !
 m01,journal de mission,mission_m01.gd,,%s prend une caisse (%s).
 m01,journal de mission,mission_m01.gd,,Aïe ! %d bouteille%s cassée%s (choc à %d km/h).
 m01,journal de mission,mission_m01.gd,,Barrage ! [1] Bluffer · [2] Contourner (+%d s) · [3] Diversion de Kévin. Décidez vite.
@@ -47,7 +47,6 @@ m01,journal de mission,mission_m01.gd,,Dernier checkpoint passé : le barrage es
 m01,journal de mission,mission_m01.gd,,"Des vaches traversent la route ! Freinez, ou klaxonnez [H] pour les presser."
 m01,journal de mission,mission_m01.gd,,Détour par les chemins de terre : +%d s au compteur.
 m01,journal de mission,mission_m01.gd,,"Ginette s'avance : « Bonjour mon p'tit gars, c'est pour la bonne cause ! »"
-m01,journal de mission,mission_m01.gd,,Kévin Radio : 
 m01,journal de mission,mission_m01.gd,,Kévin hurle « Au feu ! » en agitant un fanion : tous les gendarmes courent. La voie est libre !
 m01,journal de mission,mission_m01.gd,,Le tracteur tourne dans un champ : la route est libre.
 m01,journal de mission,mission_m01.gd,,Les vaches ont dégagé la route. Bonne continuation !
@@ -55,6 +54,7 @@ m01,journal de mission,mission_m01.gd,,Livré ! %d bouteilles au stand du Comit�
 m01,journal de mission,mission_m01.gd,,"Nid-de-poule : vous passez doucement, rien de cassé."
 m01,journal de mission,mission_m01.gd,,Nid-de-poule à %d km/h : %d bouteille%s de moins !
 m01,journal de mission,mission_m01.gd,,Pas de Kévin à portée : la diversion tombe à plat (+%d s). Choisissez autre chose.
+m01,journal de mission,mission_m01.gd,,Paulo : 
 m01,journal de mission,mission_m01.gd,,Personne ne dit rien : Ginette prend la parole.
 m01,journal de mission,mission_m01.gd,,Personne ne dit rien : on contourne par les chemins.
 m01,journal de mission,mission_m01.gd,,Pouet pouet !
@@ -111,7 +111,7 @@ m03,carton de cinématique (subtitle),m03_bridge,,Chapitre 4 · Le méchoui de l
 m03,carton de cinématique (subtitle),m03_intro,,Dimanche · 14 h 00 · lotissement des Pommiers
 m03,carton de cinématique (title),m03_bridge,,À suivre…
 m03,carton de cinématique (title),m03_intro,,Battle de sono
-m03,consigne (objectif),mission_m03.gd,,"Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (Retour au menu, puis Continuer)."
+m03,consigne (objectif),mission_m03.gd,,"Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (suivez le rendez-vous sur la carte)."
 m03,consigne (objectif),mission_m03.gd,,Battle perdue.
 m03,consigne (objectif),mission_m03.gd,,"Les gendarmes sont là : répondez (touches 1 à 3), %d s !"
 m03,consigne (objectif),mission_m03.gd,,Manche %d terminée. Prochaine manche dans %d s.
@@ -262,6 +262,7 @@ m09,consigne (objectif),mission_m09.gd,,Le village est englouti sous le beurre s
 m09,consigne (objectif),mission_m09.gd,,Les Bretons sont repartis sous la pluie. Frouch est sauvée.
 m09,consigne (objectif),mission_m09.gd,,Portez votre camembert à la catapulte (marqueur) et chargez-le (E) : %d sur %d.
 m09,consigne (objectif),mission_m09.gd,,"Prenez un camembert à un étal (E), portez-le à la catapulte, chargez-le : %d sur %d. Fuyez les flaques de beurre !"
+m09,journal de mission,mission_m09.gd,,%s prend un bloc de beurre salé de plein fouet : ça glisse !
 m09,journal de mission,mission_m09.gd,,%s prend un camembert.
 m09,journal de mission,mission_m09.gd,,Camembert chargé : %d sur %d.
 m09,journal de mission,mission_m09.gd,,Dix camemberts à bord : FEU !
@@ -351,7 +352,7 @@ m14,mission (done_text),m14_tir_de_slip.json,,Mission accomplie : Le tir de slip
 m14,mission (failed_text),m14_tir_de_slip.json,,Mission ratée : Le tir de slip.
 m14,mission (guards/label),m14_tir_de_slip.json,,Témoin n°1
 m14,mission (guards/label),m14_tir_de_slip.json,,Témoin n°2
-m14,mission (intro_log),m14_tir_de_slip.json,,Soyez discret : un « OUILLE ! » attire les regards. Visez ceux qui tournent le dos.
+m14,mission (intro_log),m14_tir_de_slip.json,,Chaque victime surveille devant elle (cône jaune au sol) : on ne remonte un slip que par derrière.
 m14,mission (items/act),m14_tir_de_slip.json,,"Gégé : « OUILLE ! » Puis : « Bien joué, mon grand. »"
 m14,mission (items/act),m14_tir_de_slip.json,,"Josette : « OUILLE ! » Petit bond, grand sourire."
 m14,mission (items/act),m14_tir_de_slip.json,,Le gendarme : « OUILLE ! » Il fait semblant de n'avoir rien senti.
@@ -362,7 +363,7 @@ m14,mission (items/label),m14_tir_de_slip.json,,Mme Hubert
 m14,mission (items/label),m14_tir_de_slip.json,,Père Bernard
 m14,mission (items/label),m14_tir_de_slip.json,,Tonton Gégé
 m14,mission (summary),m14_tir_de_slip.json,,"La kermesse bat son plein. Kévin a parié avec Dylan qu'il pouvait « remonter » le slip de cinq personnes sans se faire repérer. Slapstick pur : un « OUILLE ! », un petit bond, et tout le monde finit par en rire au repas du soir."
-m14,mission (text),m14_tir_de_slip.json,,Remontez le slip de cinq personnes sans vous faire voir (touche E par-derrière)
+m14,mission (text),m14_tir_de_slip.json,,"Remontez le slip de cinq personnes : approchez-les par derrière, hors de leur cône de vision (touche E)"
 m14,réplique dans le texte,m14_tir_de_slip.json,Gégé,OUILLE !
 m14,réplique dans le texte,m14_tir_de_slip.json,Puis,"Bien joué, mon grand."
 m14,réplique dans le texte,m14_tir_de_slip.json,Josette,OUILLE !
@@ -423,13 +424,13 @@ m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Avril pose devant les s
 m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Décembre en bonnet de Noël et maillot à pois. Flash !
 m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Février : « Mon bonnet de bain à fleurs, il est parfait ? »"
 m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Janvier : « Pose du phoque sur la serviette. Flash ! »
-m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Juillet saute sur la serviette. Photo floue, mais joyeuse."
-m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Juin : « Faites-moi un petit air de dignité. » C'est fait.
-m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Mai a apporté son propre transat. Flash !
+m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Juillet saute sous les fanions. Photo floue, mais joyeuse."
+m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Juin, au bord de l'étang : « Faites-moi un petit air de dignité. » Les oies, elles, refusent."
+m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Mai a apporté son propre transat. Et sa piscine. Flash !
 m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Mars exige une retouche : « On ne voit pas assez ma fierté. »
 m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Novembre apporte un thermos : « Il fait frisquet pour les maillots. »
 m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Octobre : « Quel est mon bon profil ? » Les deux.
-m18,mission (items/act),m18_miss_patelin_2027.json,,Miss Septembre pose à côté des WC : « Pas de commentaire. »
+m18,mission (items/act),m18_miss_patelin_2027.json,,"Miss Septembre, en maillot vache, pose contre le tracteur : « Pas de commentaire. »"
 m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Août
 m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Avril
 m18,mission (items/label),m18_miss_patelin_2027.json,,Miss Décembre
@@ -450,11 +451,10 @@ m18,mission (text),m18_miss_patelin_2027.json,,Retrouvez les douze Miss du villa
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Avril,Ça fait vacances.
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Février,"Mon bonnet de bain à fleurs, il est parfait ?"
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Janvier,Pose du phoque sur la serviette. Flash !
-m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Juin,Faites-moi un petit air de dignité.
+m18,réplique dans le texte,m18_miss_patelin_2027.json,"Miss Juin,",Faites-moi un petit air de dignité.
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Mars,On ne voit pas assez ma fierté.
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Novembre,Il fait frisquet pour les maillots.
 m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Octobre,Quel est mon bon profil ?
-m18,réplique dans le texte,m18_miss_patelin_2027.json,Miss Septembre,Pas de commentaire.
 m19,carton de cinématique (subtitle),m19_intro,,sauve qui peut
 m19,carton de cinématique (title),m19_intro,,Top à la vachette
 m19,mission (done_text),m19_top_a_la_vachette.json,,Mission accomplie : Top à la vachette.
@@ -514,18 +514,31 @@ m21,mission (target/label),m21_kenavo_again.json,,Buvette de Gégé
 m21,mission (text),m21_kenavo_again.json,,Servez les supporters avant qu'ils n'aillent chez les Bretons
 m22,carton de cinématique (subtitle),m22_intro,,la Cindy contre-attaque
 m22,carton de cinématique (title),m22_intro,,Pastèque en piqué
+m22,consigne (objectif),mission_m22.gd,,"%s (%d/%d) · pastèques : %d à la fronde, %d à l'étal"
+m22,journal de mission,mission_m22.gd,,La poche revient en place : reculez avec elle pour tendre le soutif avant de lâcher.
+m22,journal de mission,mission_m22.gd,,La poche vous échappe des mains et revient en claquant. La pastèque est toujours dedans.
+m22,journal de mission,mission_m22.gd,,Pastèque chargée (%d à la fronde).
+m22,journal de mission,mission_m22.gd,,Paulo : « Et une pastèque de plus dans le soutif ! »
+m22,journal de mission,mission_m22.gd,,"Plus une seule pastèque, ni à la fronde ni à l'étal. Dylan repart en klaxonnant."
+m22,journal de mission,mission_m22.gd,,"SPLAAASH ! Dylan cale au milieu de la rue, le pare-brise tout rose. Il sort son chiffon."
+m22,journal de mission,mission_m22.gd,,SPLASH ! Pare-brise rose. Dylan met les essuie-glaces à fond… et accélère pour faire le malin.
+m22,journal de mission,mission_m22.gd,,"SPLOTCH ! Dylan panique : coups de frein, demi-tours, il ne sait plus où aller."
 m22,mission (deliver/at/label),m22_pasteque_en_pique.json,,La fronde géante
 m22,mission (done_text),m22_pasteque_en_pique.json,,Mission accomplie : Pastèque en piqué.
+m22,mission (etal/label),m22_pasteque_en_pique.json,,L'étal du primeur
 m22,mission (failed_text),m22_pasteque_en_pique.json,,Mission ratée : Pastèque en piqué.
-m22,mission (hit_text),m22_pasteque_en_pique.json,,Splash ! Pare-brise rose : Dylan fait semblant de ne rien voir.
-m22,mission (intro_log),m22_pasteque_en_pique.json,,"La voiture de Dylan fait des allers-retours devant la mairie. Depuis la fronde (le soutif rose), lâchez la pastèque quand elle passe au repère."
+m22,mission (intro_log),m22_pasteque_en_pique.json,,"Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."
 m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°1
 m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°2
 m22,mission (items/label),m22_pasteque_en_pique.json,,Pastèque n°3
 m22,mission (label),m22_pasteque_en_pique.json,,Voiture de Dylan
-m22,mission (summary),m22_pasteque_en_pique.json,,"La Cindy transforme le soutien-gorge de l'enquête en cuir d'une fronde géante accrochée entre deux tilleuls. Munitions : des pastèques. Cible : la voiture de Dylan, qui fait des allers-retours sur la route pour frimer. Aucun blessé : seul son pare-brise prend un coup de jus."
-m22,mission (text),m22_pasteque_en_pique.json,,Rapportez trois pastèques à la fronde géante
-m22,mission (text),m22_pasteque_en_pique.json,,À la fronde : lâchez la pastèque quand la voiture de Dylan passe au repère (E)
+m22,mission (summary),m22_pasteque_en_pique.json,,"La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus."
+m22,mission (targets/label),m22_pasteque_en_pique.json,,La pyramide de packs
+m22,mission (targets/label),m22_pasteque_en_pique.json,,Le barbecue de Dylan
+m22,mission (targets/label),m22_pasteque_en_pique.json,,Le flamant gonflable
+m22,mission (text),m22_pasteque_en_pique.json,,Chargez la fronde : trois pastèques de l'étal du primeur
+m22,mission (text),m22_pasteque_en_pique.json,,"Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan"
+m22,réplique dans le texte,mission_m22.gd,Paulo,Et une pastèque de plus dans le soutif !
 m23,carton de cinématique (subtitle),m23_intro,,"aire de pique-nique, aire de panique"
 m23,carton de cinématique (title),m23_intro,,Les sangliers contre-attaquent
 m23,mission (catch_text),m23_sangliers_contre_attaquent.json,,Un Parigot hurle et lâche son sandwich !
@@ -585,7 +598,7 @@ m27,mission (failed_text),m27_dj_musette.json,,Mission ratée : DJ Musette.
 m27,mission (intro_log),m27_dj_musette.json,,"Les mamies arrivent : « c'est trop fort », « mets Dalida », « où sont mes lunettes ? »."
 m27,mission (pests/hit_text),m27_dj_musette.json,,Une mamie vous parle de ses lunettes pendant le mix !
 m27,mission (pests/label),m27_dj_musette.json,,Mamie aux doléances
-m27,mission (summary),m27_dj_musette.json,,"C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Kévin Radio aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice."
+m27,mission (summary),m27_dj_musette.json,,"C'est la fête régionale : trois cents personnes sur la place, une scène, des guirlandes, et Paulo aux platines. Il est DJ officiel et artificier. Toutes les mamies ont des doléances et le suivent dans la foule : il doit passer sa musique en rythme tout en les évitant, avant de lancer le feu d'artifice."
 m27,mission (text),m27_dj_musette.json,,Feu d'artifice : lancez les fusées sur le temps fort (E)
 m27,mission (text),m27_dj_musette.json,,Mixez au tempo (E) et évitez les mamies qui vous suivent
 m27,réplique dans le texte,m27_dj_musette.json,Les,c'est trop fort

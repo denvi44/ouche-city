@@ -183,7 +183,7 @@ func _build_van_and_mission() -> void:
 
 
 ## Compagnons IA : en solo, ils tiennent les rôles que le joueur ne tient pas (conducteur) :
-## Gégé arrimeur, Ginette négociatrice, Kévin Radio guetteur, Kévin diversion.
+## Gégé arrimeur, Ginette négociatrice, Paulo guetteur, Kévin diversion.
 ## `--no-companions` les désactive (tests) ; `--companions=gege,ginette` en choisit.
 func _spawn_companions() -> void:
 	if Net.mode != Net.Mode.SOLO or Net.arg("no-companions") != null or mission == null:

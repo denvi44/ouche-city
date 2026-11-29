@@ -18,8 +18,8 @@ def text_mask(txt,font_path,size,pos,index=0,spacing=0,stretch=1.0):
     return np.asarray(m)>128
 def dil(mask,r): return ndi.distance_transform_edt(~mask)<=r
 def ero(mask,r): return ndi.distance_transform_edt(mask)>r
-# --- titre : Impact, étiré en hauteur comme sur les autres logos
-tm=text_mask(TITLE,'/System/Library/Fonts/Supplemental/Impact.ttf',400 if len(TITLE)<=9 else 190,(10,560),spacing=4)
+# --- titre : Impact (ou TITLE_FONT, ex. Anton hors macOS), étiré en hauteur comme sur les autres logos
+tm=text_mask(TITLE,os.environ.get('TITLE_FONT','/System/Library/Fonts/Supplemental/Impact.ttf'),400 if len(TITLE)<=9 else 190,(10,560),spacing=4)
 ys,xs=np.where(tm); 
 tw=xs.max()-xs.min(); 
 # recentre et étire verticalement

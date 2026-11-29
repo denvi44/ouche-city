@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "m12_radio",
+  "mission": "m12",
+  "when": "radio",
+  "studio": true,
+  "shots": [
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          -1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          -0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Visite terminée : l'Inspectrice trouve tout en ordre. Elle trouve ça suspect, mais en ordre. On prend."
+      }
+    },
+    {
+      "dur": 3.0,
+      "cam": {
+        "at": "studio_platine_d",
+        "off": [
+          -0.3,
+          1.12,
+          0.42
+        ]
+      },
+      "cam_to": {
+        "at": "studio_platine_d",
+        "off": [
+          -0.45,
+          1.0,
+          0.3
+        ]
+      },
+      "look": {
+        "at": "studio_platine_d",
+        "off": [
+          0.05,
+          0.7,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_platine_d",
+        "off": [
+          -0.35,
+          0.7,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Jingle",
+        "text": "♪ « Radio Pommiers… même les vaches nous écoutent ! »"
+      }
+    },
+    {
+      "dur": 5.0,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          1.6,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          0.9,
+          1.6,
+          2.8
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Paulo",
+        "text": "Bientôt, la nuit des lanternes : six lanternes à allumer, une colline à grimper et un feu d'artifice en musique."
+      }
+    },
+    {
+      "dur": 4.0,
+      "wide": true,
+      "cam": {
+        "at": "studio_paulo",
+        "off": [
+          1.4,
+          1.9,
+          4.6
+        ]
+      },
+      "cam_to": {
+        "at": "studio_paulo",
+        "off": [
+          0.84,
+          1.8,
+          3.9
+        ]
+      },
+      "look": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.4,
+          0
+        ]
+      },
+      "look_to": {
+        "at": "studio_paulo",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 55,
+      "caption": {
+        "who": "Paulo",
+        "text": "C'était Paulo, sur Radio Pommiers. Ne touchez pas au bouton, il est collé de toute façon !"
+      }
+    }
+  ]
+}

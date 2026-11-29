@@ -78,7 +78,7 @@ func _run() -> void:
 	check(longest_still < 12.0, "jamais bloqué plus de 12 s (%.0f s)" % longest_still)
 	check(not gege.carrying or mission.carried_by(-1) != "", "porteur cohérent avec l'état de la mission")
 	# --- Les autres compagnons sont à leur poste ---------------------------------------------------------
-	for entry in [[-2, "ginette", "Ginette"], [-3, "radio", "Kévin Radio"], [-4, "kevin", "Kévin"]]:
+	for entry in [[-2, "ginette", "Ginette"], [-3, "radio", "Paulo"], [-4, "kevin", "Kévin"]]:
 		var c = world.players_root.get_node_or_null(str(entry[0]))
 		if check(c != null and c.is_ai and c.brain != null, "%s est un compagnon IA" % entry[2]):
 			var spot: Vector3 = mission.spot(entry[1])
@@ -103,7 +103,7 @@ func _run() -> void:
 		for i in 10:
 			await physics_frame
 		check(mission.step == "checkpoint", "la camionnette arrive au barrage : choix d'équipe")
-		check(mission._radio_flags.has("chargement") and mission._radio_flags.has("barrage"), "Kévin Radio commente la route (%d messages)" % mission._radio_flags.size())
+		check(mission._radio_flags.has("chargement") and mission._radio_flags.has("barrage"), "Paulo commente la route (%d messages)" % mission._radio_flags.size())
 		mission.test_roll = 0.5          # 0,5 < 0,9 : le bluff passe avec Ginette (il aurait raté à 50 % sans elle)
 		mission.choose("bluff")
 		for i in 40:
@@ -129,7 +129,7 @@ func _run() -> void:
 				said = true
 		check(said, "le journal consigne l'intervention de Ginette")
 		mission.test_roll = -1.0
-		check(root.get_node("Sfx").counts.get("radio_blip", 0) >= 2, "son : Kévin Radio fait grésiller la radio (%d fois)" % root.get_node("Sfx").counts.get("radio_blip", 0))
+		check(root.get_node("Sfx").counts.get("radio_blip", 0) >= 2, "son : Paulo fait grésiller la radio (%d fois)" % root.get_node("Sfx").counts.get("radio_blip", 0))
 		check(root.get_node("Sfx").counts.get("crate", 0) >= 4, "son : Gégé fait claquer les caisses (%d)" % root.get_node("Sfx").counts.get("crate", 0))
 	print("[companion] %s" % ("ÉCHEC : %d vérification(s)" % fails if fails > 0 else "toutes les vérifications passent"))
 	quit(1 if fails > 0 else 0)

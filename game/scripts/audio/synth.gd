@@ -318,7 +318,7 @@ static func step() -> PackedFloat32Array:
 	return normalized(out, 0.5)
 
 
-## « Bip » de radio : un son de 1 kHz et un peu de grésillement (Kévin Radio prend la parole).
+## « Bip » de radio : un son de 1 kHz et un peu de grésillement (Paulo prend la parole).
 static func radio_blip() -> PackedFloat32Array:
 	_rng.seed = 5
 	var out := _buf(0.22)

@@ -36,7 +36,7 @@ func _run() -> void:
 	var ginette = world.players_root.get_node_or_null("-2")
 	var kevin = world.players_root.get_node_or_null("-4")
 	var gege = world.players_root.get_node_or_null("-1")
-	if not check(ginette != null and kevin != null and gege != null and world.players_root.get_node_or_null("-3") == null, "3 compagnons en mission 2 (Gégé, Ginette, Kévin), pas de Kévin Radio"):
+	if not check(ginette != null and kevin != null and gege != null and world.players_root.get_node_or_null("-3") == null, "3 compagnons en mission 2 (Gégé, Ginette, Kévin), pas de Paulo"):
 		quit(1)
 		return
 	check(mission.companion_roles() == {-1: "ambianceur", -2: "chineuse", -4: "mecano"}, "rôles : ambianceur, chineuse, mécano")

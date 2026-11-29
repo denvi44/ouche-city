@@ -1,6 +1,6 @@
 # Frouch City — missions supplémentaires (propositions)
 
-Ton : « Normandie profonde », tendre, jamais méprisant. Personnages existants : Tonton Gégé, Ginette, Kévin, Kévin Radio, Mémé Odette, Dylan,
+Ton : « Normandie profonde », tendre, jamais méprisant. Personnages existants : Tonton Gégé, Ginette, Kévin, Paulo, Mémé Odette, Dylan,
 Josette, le gendarme, l'Inspectrice Hautefeuille, les Parisiens, les Bretons. Chaque mission se joue de 1 à 4 joueurs, les rôles vides sont tenus
 par des compagnons IA. Chaque proposition réutilise une mécanique déjà présente dans le moteur (indiquée entre crochets).
 
@@ -22,7 +22,7 @@ rapatrier les fromages avant qu'ils ne coulent, sans les secouer. Les Bretons on
 **Dialogues (exemple).**
 - GÉGÉ : « Un camembert, c'est comme un secret : plus on le secoue, plus ça se répand. »
 - GINETTE : « Quarante-deux degrés dans la camionnette, Gégé. Ils ne coulent plus, ils déménagent. »
-- KÉVIN RADIO : « Alerte fromage : l'odeur est signalée à trois communes de Frouch. »
+- PAULO : « Alerte fromage : l'odeur est signalée à trois communes de Frouch. »
 - ESPION BRETON : « Je… je passais par là. C'est pour un sondage. »
 - LE JURY : « Un peu jeune, mais il a du caractère. Comme vous, Gégé. »
 
@@ -64,7 +64,7 @@ qu'elle découvre l'alambic clandestin de Gégé ni les oies dans la cuisine du 
 **Dialogues (exemple).**
 - L'INSPECTRICE : « Qu'est-ce que c'est que cette odeur ? — GÉGÉ : Du terroir, madame. »
 - GINETTE : « Ne regardez pas à gauche. Ni à droite. Regardez-moi, je suis très intéressante. »
-- KÉVIN RADIO : « L'Inspectrice approche du tonneau. Je répète : l'Inspectrice approche du tonneau. »
+- PAULO : « L'Inspectrice approche du tonneau. Je répète : l'Inspectrice approche du tonneau. »
 - L'INSPECTRICE : « Je n'ai rien vu. — GÉGÉ : Elle est des nôtres. »
 
 ---
@@ -104,7 +104,7 @@ sont des adultes consentants… par la suite : tout le monde finit par en rire a
 
 **Dialogues (exemple).**
 - KÉVIN : « Pari tenu, Dylan : cinq slips, zéro témoin. — DYLAN : Tu n'y arriveras pas, tu cours comme une pendule. »
-- KÉVIN RADIO : « Cible numéro un en vue : cravate de travers, regard de ceux qui ont déjà tout compris. »
+- PAULO : « Cible numéro un en vue : cravate de travers, regard de ceux qui ont déjà tout compris. »
 - LA CIBLE (touchée) : « OUILLE ! Qui c'est, le coquin ?! Espèce de gros lourd ! »
 - LE GENDARME : « Y'a quelqu'un qui s'amuse, ici. Et ça m'amuse moins que lui. »
 - GINETTE (diversion) : « Dites, monsieur, vous n'auriez pas vu mon chat ? — LA CIBLE : Quel chat ? — GINETTE : Justement. »
@@ -141,7 +141,7 @@ en observant, en choisissant sa route. Pas de combat : l'arme, c'est l'ombre, le
 | **Patrouilles** | Itinéraires cadencés (Dylan : cuisine → cour → garage toutes les 2 min ; le chien : tournée dans l'enclos). Un joueur attentif apprend les horaires ; une montre de poche indique le prochain passage. |
 | **Cachettes** | Seau, tonneau, haie, camionnette, toit : un garde qui cherche peut les fouiller (probabilité faible mais non nulle) ; on ne peut rester caché que 12 s sans refroidir. |
 | **Crochetage et mini-jeux** | Cadenas : ouvrir par rotation de clé (mini-jeu de timing, bruit proportionnel à la difficulté) ; décrochage de pièce : clé à molette, maintien de E avec jauge de vibration (trop fort = bruit). |
-| **Diversions** | Jeter un caillou ou une bouteille ; klaxon de Gégé ; radio de Kévin Radio ; coup de fil de Ginette sur le fixe de Dylan ; coupure du disjoncteur (plonge une zone dans le noir 30 s, mais le chien aboie). |
+| **Diversions** | Jeter un caillou ou une bouteille ; klaxon de Gégé ; radio de Paulo ; coup de fil de Ginette sur le fixe de Dylan ; coupure du disjoncteur (plonge une zone dans le noir 30 s, mais le chien aboie). |
 | **Coup d'état « seau »** (non létal, comique) | Dans le dos d'un garde seul et inattentif, on lui enfile un seau : il est neutralisé 10 s (il crie « C'est quoi ça ?! », bruit modéré). Trop souvent, ça devient suspect. |
 
 ### 3. Déroulé (chapitres, sauvegardes entre chaque)
@@ -155,7 +155,7 @@ en observant, en choisissant sa route. Pas de combat : l'arme, c'est l'ombre, le
 - **Kévin — Éclaireur** : se faufile, repère les gardes, peut se glisser dans le fossé.
 - **Ginette — Diversion** : au portail, entretient Dylan par un bavardage (jauge de patience de Dylan).
 - **Gégé — Mécano** : décroche les pièces lourdes (le pot), conduit la camionnette d'évacuation, klaxonne en diversion.
-- **Kévin Radio — Guetteur** : annonce les patrouilles (« Dylan passe au garage dans 15 secondes »).
+- **Paulo — Guetteur** : annonce les patrouilles (« Dylan passe au garage dans 15 secondes »).
 - En solo, les compagnons suivent des consignes simples ; on peut leur donner un ordre (rester / suivre / faire diversion) par raccourci.
 
 ### 5. Notation et rejouabilité
@@ -169,8 +169,8 @@ en observant, en choisissant sa route. Pas de combat : l'arme, c'est l'ombre, le
 ### 6. Dialogues (exemples)
 - KÉVIN : « Opération Splinter Tuning. Je répète : Splinter Tuning. — GINETTE : Tu l'as prononcé « splinter » comme « sandwich ». »
 - GÉGÉ : « Pourquoi de nuit ? — KÉVIN : C'est plus discret. — GÉGÉ : Dylan est à la maison. — KÉVIN : Il dort. — GÉGÉ : Il est assis juste là. »
-- KÉVIN RADIO : « Patrouille : Dylan quitte la cuisine, lampe de poche en main, direction le garage. Vous avez 15 secondes. »
-- KÉVIN RADIO : « Le chien lève la tête. Je répète : le chien a une opinion. »
+- PAULO : « Patrouille : Dylan quitte la cuisine, lampe de poche en main, direction le garage. Vous avez 15 secondes. »
+- PAULO : « Le chien lève la tête. Je répète : le chien a une opinion. »
 - DYLAN (pyjama, lampe de poche) : « Qui est là ? C'est toi, Kévin ? — KÉVIN (derrière un seau) : Non. Je suis un seau. »
 - GINETTE (diversion au portail) : « Dylan ! Votre chat est dans mon poulailler. — DYLAN : Je n'ai pas de chat. — GINETTE : C'est pour ça qu'il est perdu. »
 - LA CINDY : « Ah ! Les jantes ! Elles brillent comme mon vernis. — DYLAN : Ce sont MES jantes. — LA CINDY : Plus maintenant, mon grand. »
@@ -214,7 +214,7 @@ tient le projecteur pour éclairer les voleurs (les rend plus visibles, donc plu
 **Dialogues (exemples).**
 - KÉVIN : « Marguerite, ma grande, c'est le moment de montrer qui tu es. — MARGUERITE : MEUUUH. — KÉVIN : Exactement. »
 - DYLAN : « Rendez-moi mes jantes ! — KÉVIN : Elles sont à la Cindy, maintenant. — DYLAN : Quelle Cindy ?! »
-- KÉVIN RADIO : « Direction du vent : ouest-sud-ouest. Je répète : la fumée ira où l'orage la poussera. »
+- PAULO : « Direction du vent : ouest-sud-ouest. Je répète : la fumée ira où l'orage la poussera. »
 - UN COPAIN DE DYLAN (toussant) : « Ça… sent… la… campagne. — LE DEUXIÈME : C'est un traquenard, Dylan, ça pique les yeux. »
 - GINETTE : « Doucement sur le rythme, Kévin. Pas de gros « prout » à contretemps : Marguerite a sa fierté. »
 - **Fin réussie** : « Dylan repart en courant, drapeau blanc en main. Marguerite reçoit une pomme et une médaille en carton. »
@@ -244,13 +244,13 @@ tient le projecteur pour éclairer les voleurs (les rend plus visibles, donc plu
    s'arrêtent net, plient les genoux et regardent le ciel (dessin animé : nuages verts, bruits de tuyauterie, porte qui claque, panneau « OCCUPÉ »). Rien d'explicite : on **entend** et on **voit les conséquences**.
 5. *Score final* — l'AS Frouch renverse le match (2-0 → 3-2, 4-2 ou plus selon la puissance) ; le résultat dépend du nombre de Picogny servis **et** de la puissance. Scène finale : l'équipe de Frouch porte Gégé en triomphe… sous les huées du Picogny.
 
-**Coopération (1 à 4 joueurs).** Gégé sert ; Ginette prépare les gobelets ; Kévin récolte les ingrédients ; Kévin Radio commente et annonce les arrivants de Picogny. Les rôles vides sont tenus par des compagnons IA.
+**Coopération (1 à 4 joueurs).** Gégé sert ; Ginette prépare les gobelets ; Kévin récolte les ingrédients ; Paulo commente et annonce les arrivants de Picogny. Les rôles vides sont tenus par des compagnons IA.
 
 **Médailles.** Or : 9 joueurs du Picogny servis (dont le gardien), puissance ≥ 80 %, aucun carton, victoire par 3 buts ou plus. Argent : 6 joueurs, victoire. Bronze : égalité ou victoire d'un but. Échec : défaite, ou deux cartons.
 
 **Dialogues (exemples).**
 - GÉGÉ : « Les gars, c'est la mi-temps, on se calme. Je vous sers la spécialité du village. »
-- KÉVIN RADIO : « Maillot rouge numéro 9 en approche : le buteur du Picogny. Je répète : le buteur. »
+- PAULO : « Maillot rouge numéro 9 en approche : le buteur du Picogny. Je répète : le buteur. »
 - UN PICOGNY : « C'est quoi, ce truc ? — GÉGÉ : De la tisane. — UN PICOGNY : Ça sent la prune qui a de la rancune. »
 - GINETTE : « Gégé, celui-là est de chez nous. — GÉGÉ : Ah. Je me disais qu'il avait le teint trop sain. »
 - L'ARBITRE : « Monsieur Gégé, vous me servez un breuvage ?! — GÉGÉ : C'est pour… l'hydratation, monsieur l'arbitre. — L'ARBITRE : Carton jaune. »
@@ -283,7 +283,7 @@ Chacune a une **personnalité**, un **lieu favori** (décor de la photo), un **a
 4. *Mises en page* — on compose les douze pages (sélection de la meilleure photo), puis on file chez l'imprimeur avant la fête de l'église.
 5. *Remise du calendrier* — cinématique : défilé de pages, réactions du village, première vente.
 
-**Coopération (1 à 4 joueurs).** Photographe, maquilleuse (Ginette), régisseur (Gégé : décors, accessoires), diplomate (Kévin Radio : persuasion). Les rôles vides sont tenus par des compagnons IA.
+**Coopération (1 à 4 joueurs).** Photographe, maquilleuse (Ginette), régisseur (Gégé : décors, accessoires), diplomate (Paulo : persuasion). Les rôles vides sont tenus par des compagnons IA.
 
 **Médailles.** Or : douze Miss recrutées, 9 photos « parfaites » ou plus, calendrier livré avant la fête, aucune dame vexée. Argent : dix Miss. Bronze : huit Miss. Échec : moins de huit ou délai dépassé.
 
@@ -301,7 +301,7 @@ Chacune a une **personnalité**, un **lieu favori** (décor de la photo), un **a
 - KÉVIN : « Madame, c'est pour la bonne cause : le toit de l'église. — JOSETTE : Si c'est pour le Bon Dieu, je mets même un bonnet à fleurs. »
 - GINETTE : « Doucement sur le rouge à lèvres, ma poule. On fait Miss Patelin, pas Miss Tuyauterie. »
 - LA PHARMACIENNE : « À mon âge, on n'est plus des jeunes premières. Mais on est des rôles de composition. »
-- KÉVIN RADIO : « Alerte pose : la bouchère tient son jambon comme un bouquet. Je répète : un bouquet. »
+- PAULO : « Alerte pose : la bouchère tient son jambon comme un bouquet. Je répète : un bouquet. »
 - MLLE HAUTEFEUILLE : « Je veux bien poser. Mais le règlement dit : pas de rire pendant la prise. — LA PHOTOGRAPHE : On va y arriver. »
 - **Fin réussie** : « 600 exemplaires vendus avant midi. Le toit de l'église est sauvé, et Mémé Odette demande déjà l'édition 2028. »
 - **Fin ratée** : « Le calendrier n'a que sept mois. Les cinq autres sont une photo de vache. On vendra « La Vachette de l'année » à la place. »
@@ -327,7 +327,7 @@ petites voitures. Le maire a une idée : on la fait revenir au pré avec un **dr
 
 **Dialogues (exemples).**
 - LE MAIRE : « Mes amis, la vache est folle. Je dis bien : la vache. — KÉVIN : Vous êtes sûr que c'est pas vous ? — LE MAIRE : Silence, ou je vous colle une amende. »
-- KÉVIN RADIO : « Titine à trois heures. Je répète : Titine à trois heures. Elle a l'air contrariée. »
+- PAULO : « Titine à trois heures. Je répète : Titine à trois heures. Elle a l'air contrariée. »
 - GÉGÉ : « Mon p'tit, faut pas lui montrer le rouge avant d'être prêt. — KÉVIN : Pourquoi ? — GÉGÉ : Parce que c'est un drapeau, pas une assurance. »
 - LA SERVEUSE DU CAFÉ : « Le drapeau est derrière le comptoir. Mais il a un peu servi de nappe, ne le jugez pas. »
 - TITINE : « MEUUUH ! » *(sous-titre : [Titine n'est pas d'accord])*
@@ -348,7 +348,7 @@ au ralenti, « la vérité est ailleurs » prononcé devant une botte de paille.
 
 **Principe (enquête à choix, vingt suspectes, tout en ridicule affectueux).**
 1. *Le générique* — cinématique d'ouverture : la Cindy remonte la rue au ralenti, lunettes de soleil, cheveux au vent, une poule traverse devant elle. Titre : « LES EXPERTS DE FROUCH ».
-2. *La scène de crime* — le lavoir : on **relève les indices** à la loupe (zoom comique) : dentelle ancienne, monogramme « G. D. » à moitié effacé, odeur de lavande, un bouton de nacre, la pince à linge « Maison Duchesne » (une mercerie fermée en 1987). Chaque indice déclenche un **« plan du labo »** : Kévin Radio en blouse de boucher, absurde et très sûr de lui.
+2. *La scène de crime* — le lavoir : on **relève les indices** à la loupe (zoom comique) : dentelle ancienne, monogramme « G. D. » à moitié effacé, odeur de lavande, un bouton de nacre, la pince à linge « Maison Duchesne » (une mercerie fermée en 1987). Chaque indice déclenche un **« plan du labo »** : Paulo en blouse de boucher, absurde et très sûr de lui.
 3. *Les vingt suspectes* — vingt dames du village, chacune avec un **gag de fonction**, un **alibi absurde** et un lieu de vie. La Cindy les **convoque à tour de rôle** pour un « tapis de reconnaissance » improvisé (elles se tiennent en ligne devant la boulangerie, avec numéros en carton).
 4. *Les interrogatoires* — trois styles au choix : **aimable** (« Madame, auriez-vous perdu quelque chose de… rose ? »), **teigneux** (« Où étiez-vous mardi à seize heures ? »), **admiratif** (« Quelle élégance ! »). Chaque style marche sur certaines dames et en vexe d'autres. Une jauge de **confiance** (trop insistant, on vous met dehors avec un torchon) et une jauge de **fou rire** (si la Cindy rit, l'enquête perd en sérieux et un indice s'envole).
 5. *Les fausses pistes* — Kévin, jaloux, lance de **faux indices** (« J'ai vu un truc rose près du pressoir. — C'était un cochon. »), Dylan croise la Cindy et plaide l'alibi (« J'étais chez ma tante. — LA CINDY : Laquelle ? — DYLAN : La… plus âgée. »). Mini-jeu de **filature** : on suit un suspect de loin sans se faire repérer (cônes de vision de la mission 14).
@@ -379,14 +379,14 @@ au ralenti, « la vérité est ailleurs » prononcé devant une botte de paille.
 | 19 | La voyante | Prédit la solution, se trompe, recommence. |
 | 20 | **Mamie Germaine** (ancienne mercière) | Joue la sourde, siffle, regarde ailleurs ; c'est la bonne. |
 
-**Coopération (1 à 4 joueurs).** La Cindy (mène l'enquête), Ginette (experte dentelle, parfums et merceries), Kévin Radio (labo et rumeurs), Gégé (accès, portes, tonneaux de cachette). Les rôles vides sont tenus par des compagnons IA.
+**Coopération (1 à 4 joueurs).** La Cindy (mène l'enquête), Ginette (experte dentelle, parfums et merceries), Paulo (labo et rumeurs), Gégé (accès, portes, tonneaux de cachette). Les rôles vides sont tenus par des compagnons IA.
 
 **Médailles.** Or : bonne suspecte au premier essai, avant 12 minutes, aucun fou rire de la Cindy. Argent : une fausse accusation. Bronze : deux. Échec : trois mauvaises accusations ou temps écoulé.
 
 **Dialogues (exemples, argot et gags).**
 - LE NARRATEUR (voix grave de série policière) : « Frouch. 15 heures 42. Un soutien-gorge rose. Une seule question : à qui ? »
 - LA CINDY (enlevant ses lunettes au ralenti) : « Ici, on ne rigole pas. — KÉVIN : Tu as les lunettes à l'envers. — LA CINDY : Je sais. C'est un style. »
-- KÉVIN RADIO (en blouse) : « Analyse du labo : dentelle de Chantilly cousue main. Je répète : cousue main. Je n'en sais pas plus, mais je le dis avec conviction. »
+- PAULO (en blouse) : « Analyse du labo : dentelle de Chantilly cousue main. Je répète : cousue main. Je n'en sais pas plus, mais je le dis avec conviction. »
 - LA POSTIÈRE : « Le rose ? Moi, je suis plutôt beige. Plutôt café, même. Et je n'ai jamais perdu un colis. »
 - LA BOUCHÈRE (brandissant un jambon) : « Je réponds quand on me regarde dans les yeux, pas dans le jambon. »
 - L'INSTITUTRICE : « Vous avez dit « qui l'a perdu ? ». On dit « qui l'a égaré ». Recommencez. »
@@ -398,7 +398,7 @@ au ralenti, « la vérité est ailleurs » prononcé devant une botte de paille.
 - **Fin réussie** : « Affaire résolue. Mamie Germaine retrouve son bien, Dylan est condamné à porter ses courses pendant un mois, et la Cindy dit : « La prochaine fois, je prends des lunettes à ma vue. » »
 - **Fin ratée** : « Personne n'a retrouvé la propriétaire. Le soutien-gorge rose finit au musée de la mairie, étiquette : « Pièce à conviction n° 1 : ne pas y toucher. » »
 
-**Gags récurrents.** Une poule qui traverse à chaque plan de dramatique ; Kévin Radio qui conclut chaque analyse par « je le dis avec conviction » ; la Cindy qui enlève ses lunettes au ralenti à chaque révélation ; Dylan qui rougit en quatre étapes
+**Gags récurrents.** Une poule qui traverse à chaque plan de dramatique ; Paulo qui conclut chaque analyse par « je le dis avec conviction » ; la Cindy qui enlève ses lunettes au ralenti à chaque révélation ; Dylan qui rougit en quatre étapes
 (rose, rouge, bordeaux, aubergine) ; le fil à linge qui change de couleur selon l'avancement (de plus en plus rose).
 
 **Réalisation.** Dialogues à choix en trois styles (comme le barrage de la mission 1 en multi-tours), carnet d'enquête dans le HUD (indices × suspectes, rempli au fil de l'eau), filature avec cônes de vision (`StealthSenses`),
@@ -426,7 +426,7 @@ Deux buvettes se font face dans le stade (celle de Gégé : calva ; celle des Br
 **Dialogues (exemples).**
 - UN BRETON : « Kenavo, les Normands ! On a ramené le Mont. — GÉGÉ : Il est à nous. — LE BRETON : Alors pourquoi il est gonflable ? »
 - GÉGÉ : « Mon calva a dix-huit ans d'âge. — LE BRETON : Notre chouchen, il a mille ans d'histoire. — GÉGÉ : Et il a le goût du miel qui a fait un tour de manège. »
-- KÉVIN RADIO : « Alerte buvette : le FC Bigouden en rouge et blanc vient d'entrer, ils ont soif et le bagad joue du biniou. Je répète : du biniou. »
+- PAULO : « Alerte buvette : le FC Bigouden en rouge et blanc vient d'entrer, ils ont soif et le bagad joue du biniou. Je répète : du biniou. »
 - GINETTE : « À gauche ! Un supporter hésite entre les deux. Faites-lui sentir le calva. — GÉGÉ : Je ne fais pas sentir, je fais goûter. »
 - UN SUPPORTER BIGOUDEN : « Je veux du chouchen. — GÉGÉ : Il y a de la queue, là-bas. — LE SUPPORTER : Alors je prends les deux. »
 - LE SPEAKER DU STADE : « Information : la buvette de gauche sert du calva, la buvette de droite sert du chouchen. Les deux servent des regrets. »
@@ -464,7 +464,7 @@ ligne de mire. Comédie de balistique à la main, **sans blessé** : seule la fi
 
 **Zones de dégâts (comiques).** Capot : essuie-glaces en folie ; toit : bruit sourd et dégoulinade ; pare-brise : l'écran devient tout rouge (le conducteur ouvre la fenêtre pour regarder) ; coffre : la pastèque roule. Chaque zone a son **score** et sa **réplique** de Dylan.
 
-**Coopération (1 à 4 joueurs).** Le tireur (vise et relâche), le chargeur (Gégé : roule les pastèques et règle la tension), le guetteur (Kévin Radio : annonce la vitesse et le vent), la Cindy elle-même (instructions et moral). Rôles vides tenus par des compagnons IA.
+**Coopération (1 à 4 joueurs).** Le tireur (vise et relâche), le chargeur (Gégé : roule les pastèques et règle la tension), le guetteur (Paulo : annonce la vitesse et le vent), la Cindy elle-même (instructions et moral). Rôles vides tenus par des compagnons IA.
 
 **Règles de sécurité comiques.** Pas de piéton sur la route de la Pommeraie ; si une pastèque touche un passant ou la voiture de Kévin, **pénalité** et réplique de reproche ; la fronde est « conforme à la réglementation municipale » (un panneau le précise).
 
@@ -473,7 +473,7 @@ ligne de mire. Comédie de balistique à la main, **sans blessé** : seule la fi
 **Dialogues (exemples).**
 - LA CINDY (enfilant ses lunettes) : « J'ai trouvé un soutif. Un soutif m'a donné une idée. Dylan a eu une mauvaise idée. »
 - GÉGÉ : « C'est une fronde, ou une assurance de rentabilité ? — LA CINDY : C'est de l'ingénierie, Gégé. »
-- KÉVIN RADIO : « Vent d'ouest, douze nœuds. Dylan à cent mètres, soixante à l'heure. Je répète : il va très vite pour quelqu'un qui n'a pas d'avenir. »
+- PAULO : « Vent d'ouest, douze nœuds. Dylan à cent mètres, soixante à l'heure. Je répète : il va très vite pour quelqu'un qui n'a pas d'avenir. »
 - GINETTE : « Tire devant, pas dessus ! Tu n'es pas à la fête foraine ! — LA CINDY : Je suis une artiste. »
 - DYLAN (voiture, vitres baissées) : « Salut les gars ! J'ai fait un truc nouveau avec mes jantes ! — SPLOUCH. — DYLAN : …Quelqu'un a mis du jus sur mon capot ? »
 - DYLAN (impact pare-brise) : « Je vois rouge ! Je vois du rouge ! C'est de la pastèque ou c'est ma vie qui défile ? »
@@ -515,7 +515,7 @@ Une **mission en inversion** (comme la mission 8, où l'on joue l'oie) : le joue
 **Médailles.** Or : trois cars immobilisés, tous les déjeuners pourris, aucun sanglier capturé, moins de 6 min. Argent : trois cars. Bronze : deux cars. Échec : alarme maximale ou temps écoulé (8 min).
 
 **Dialogues (exemples).**
-- KÉVIN RADIO (voix de documentaire animalier) : « Voici le sanglier de Frouch, majestueux, patient, et profondément contrarié par un sandwich au saumon. »
+- PAULO (voix de documentaire animalier) : « Voici le sanglier de Frouch, majestueux, patient, et profondément contrarié par un sandwich au saumon. »
 - UN TOURISTE : « Chérie, il y a un cochon ! — SA FEMME : Un sanglier, Philippe. C'est plus rapide. »
 - UN CHAUFFEUR : « Pas mon pneu ! Pas mon pneu ! J'en ai changé trois cette semaine ! »
 - UN GAMIN : « Papa, il m'a volé mon goûter. — PAPA : Tu as un sac plein de goûters. — LE GAMIN : Le sien était à moi. »
@@ -562,7 +562,7 @@ enfant avec un goûter, Mémé Odette avec un bonbon). Personne n'est blessé : 
 - LE GENDARME : « C'est quoi, l'urgence ? — JUDITH : Un homme avec un fromage dans la manche. — LE GENDARME : Un camembert ? — JUDITH : Un reblochon. — LE GENDARME : …ça change tout. »
 - UN ENFANT : « Maman, j'ai pris un bonbon. — LA MÈRE : Rends-le. — L'ENFANT : Mais il est déjà mort. »
 - MÉMÉ ODETTE (un bonbon dans la main) : « Je le prends pour le goûter de ma voisine. — JUDITH : Madame, on va dire que c'est un cadeau de la maison. »
-- KÉVIN RADIO (haut-parleur du magasin) : « Attention clients : en caisse 3, une dame regarde tout le monde comme si elle avait un radar. Elle est sympathique. »
+- PAULO (haut-parleur du magasin) : « Attention clients : en caisse 3, une dame regarde tout le monde comme si elle avait un radar. Elle est sympathique. »
 - LA PETITE MUSIQUE DU MAGASIN : « Ta mère la caissière, elle scanne avec le sourire. »
 - **Fin réussie** : « Médaille de la vigilance. Judith est promue « responsable Caisse, Sécurité et Paix des Ménages ». »
 - **Fin ratée** : « Le magasin a perdu douze baguettes, un reblochon et trois pots de moutarde. Judith dit : « Demain, je prends le gros miroir. » »
@@ -605,7 +605,7 @@ Trop douce pour une vraie descente : la mission utilise donc une **rampe de lanc
 **Dialogues (exemples).**
 - GÉGÉ : « Ma caisse à savon est en tonneau de chêne. — KÉVIN : Elle roule ? — GÉGÉ : Elle a de la tenue. Elle roule au pas. »
 - LA CINDY : « Mes néons éclairent le chemin. — DYLAN : On est en plein jour. — LA CINDY : C'est pour le style. »
-- KÉVIN RADIO : « Départ imminent : cinq caisses, zéro frein, un étang. Je répète : un étang. »
+- PAULO : « Départ imminent : cinq caisses, zéro frein, un étang. Je répète : un étang. »
 - MÉMÉ ODETTE (jury, levant sa pancarte) : « Sept. Parce que j'aime bien le canard. »
 - L'INSPECTRICE : « Le règlement dit : on tombe dans l'eau, mais avec élégance. — DYLAN : Je tombe avec ce que j'ai. »
 - LE COMMENTATEUR (haut-parleur) : « Et le voilà, droit comme un I, avec sa casserole sur la tête : c'est la grande classe, mesdames et messieurs ! »
@@ -648,7 +648,7 @@ a une méthode : **dès qu'un Parigot va se baigner, on lui pique sa serviette e
 
 **Dialogues (exemples, argot de bon ton).**
 - GÉGÉ : « La plage, c'est comme la cave de mon père : c'est pas ouvert à tout le monde. Surtout à ceux qui apportent des quinoas. »
-- KÉVIN RADIO (voix de reportage d'été) : « Température de l'eau : dix-huit degrés. Taux de panique parisienne : en hausse. »
+- PAULO (voix de reportage d'été) : « Température de l'eau : dix-huit degrés. Taux de panique parisienne : en hausse. »
 - UN PARIGOT (sortant de l'eau) : « Chéri, tu n'as pas vu ma serviette ? — SA FEMME : Elle était là. Avec le champagne. — LE PARIGOT : Il y a eu un… vol. De… serviette. »
 - LE MAÎTRE-NAGEUR (sifflet) : « FIIIIT ! Quelqu'un a retourné la plage ! — GÉGÉ (bras chargés) : Moi, je rangeais. »
 - GINETTE : « Gégé, le pique-nique à la poubelle, c'est un geste de salubrité. — GÉGÉ : C'est un geste de survie. »
@@ -668,7 +668,7 @@ a une méthode : **dès qu'un Parigot va se baigner, on lui pique sa serviette e
 
 ## Mission 27 — « DJ Musette » *(néon : « on mixe, on esquive »)*
 
-**Pitch.** C'est la **fête régionale** : trois cents personnes sur la place, une scène, des guirlandes, et **Kévin Radio** aux platines. Il est le DJ officiel **et** l'artificier : à 22 h 30, il doit lancer le **feu d'artifice** au bon moment de la musique.
+**Pitch.** C'est la **fête régionale** : trois cents personnes sur la place, une scène, des guirlandes, et **Paulo** aux platines. Il est le DJ officiel **et** l'artificier : à 22 h 30, il doit lancer le **feu d'artifice** au bon moment de la musique.
 Problème : **toutes les mamies du village ont des doléances** et le suivent dans la foule pour les lui présenter : « c'est trop fort », « c'est trop faible », « mets Dalida », « mon petit-fils veut du rap »,
 « où sont mes lunettes ? ». Kévin doit **passer sa musique correctement** tout en les **évitant**. Mission de rythme (comme la battle de sono) avec une couche de **déplacement et de poursuite comique**.
 
@@ -692,7 +692,7 @@ Problème : **toutes les mamies du village ont des doléances** et le suivent da
 **Médailles.** Or : foule au maximum (piste pleine), aucune doléance non traitée, bouquet final parfait. Argent : une doléance non traitée. Bronze : trois. Échec : la jauge d'agacement atteint 100 % (la sono est débranchée) ou le bouquet est raté.
 
 **Dialogues (exemples, argot et mamies).**
-- KÉVIN RADIO (au micro) : « Bonsoir Frouch ! C'est DJ Musette. Mes amis, ce soir, on mixe. Et on esquive. »
+- PAULO (au micro) : « Bonsoir Frouch ! C'est DJ Musette. Mes amis, ce soir, on mixe. Et on esquive. »
 - UNE MAMIE (le tricot à la main) : « Mon petit, c'est trop fort. Je l'entends même quand je ne suis pas là. »
 - UNE AUTRE MAMIE : « Tu mets du Dalida ? — KÉVIN : Pas ce soir. — LA MAMIE : Alors tu mets du Dalida quand ? — KÉVIN : Dans trois morceaux. — LA MAMIE : Je note. »
 - UNE TROISIÈME : « Mon sonotone siffle. — KÉVIN : Madame, c'est le larsen. — LA MAMIE : Non, c'est mon mari. »
@@ -742,7 +742,7 @@ Comédie de **défense de place** dans l'esprit de la mission 9 (catapulte et é
 **Dialogues (exemples).**
 - UN DISTRIBUTEUR : « Bonjour, avez-vous déjà goûté la graine d'Andes ? — GÉGÉ : Non. Et je vais le regretter. — LE DISTRIBUTEUR : Pas du tout. »
 - GWENN (la crêpière bretonne) : « Kenavo, mes cocos ! On est là, vous êtes pas tout seuls. — GÉGÉ : Les Bretons ! Je croyais que vous alliez voler mon calva. — GWENN : On a un ennemi commun. Le sans-gluten. »
-- KÉVIN RADIO : « Alerte quinoa : un cargo de bols est signalé place du marché. Je répète : un cargo de bols. Il y a un bol pour chaque habitant. »
+- PAULO : « Alerte quinoa : un cargo de bols est signalé place du marché. Je répète : un cargo de bols. Il y a un bol pour chaque habitant. »
 - GINETTE (lisant la brochure) : « « Le quinoa : la graine qui va changer votre vie. » Moi, ma vie, elle me plaît telle qu'elle est. »
 - YANNIG LE MARIN : « Normands, Bretons, même combat ! — GÉGÉ : Sauf pour le beurre. — YANNIG : Salé. — GÉGÉ : Non. — YANNIG : On en reparlera. »
 - UN INFLUENCEUR : « Salut les foodies ! Je suis en direct de la place du marché, et ils me lancent des crêpes. C'est très… authentique. »
@@ -751,7 +751,7 @@ Comédie de **défense de place** dans l'esprit de la mission 9 (catapulte et é
 - **Fin réussie** : « Les food-trucks repartent vides. Bretons et Normands trinquent à l'alliance de la crêpe et du camembert. Le quinoa, lui, est converti en nourriture pour les oies. »
 - **Fin ratée** : « Le village est quinoa-isé. Les mamies mangent des bols en silence. Un breton dit : « Kenavo. » Un normand dit : « Kikinoa. » »
 
-**Gags récurrents.** Les brochures qui reviennent comme boomerangs ; les influenceurs qui se figent pour un selfie ; Kévin Radio qui annonce un « cargo de bols » ; le « Kenavo » breton répondu par un « Kikinoa » normand ; la conversion qui se solde par une larme.
+**Gags récurrents.** Les brochures qui reviennent comme boomerangs ; les influenceurs qui se figent pour un selfie ; Paulo qui annonce un « cargo de bols » ; le « Kenavo » breton répondu par un « Kikinoa » normand ; la conversion qui se solde par une larme.
 
 **Améliorations proposées.**
 1. **Alliance durable** — après la mission, Gwenn et Yannig rejoignent le village (nouveaux PNJ dans les missions suivantes).

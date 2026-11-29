@@ -22,7 +22,7 @@ Le bâti était des volumes extrudés (murs peints par shader, toit à deux pans
 - Visage : yeux (blanc et pupille), sourcils, bouche, oreilles ; cheveux (court, chignon, long, chauve), moustache, barbe, lunettes.
 - Vêtements : col, boutons, poches, ceinture à boucle, gilet (coque autour du torse, ouverte devant), tablier à bavette, foulard ; manchettes, pouces, semelles.
 - Couvre-chefs : béret (défaut), casquette (visière devant ou derrière), casque audio, foulard noué, chapeau de paille, képi.
-- Un `style` par personnage (dictionnaire facultatif de `CharacterModel.make`) : Gégé (cheveux gris, moustache, gilet brun), Ginette (chignon, lunettes, tablier), Kévin Radio (casque audio, lunettes), Kévin (casquette à l'envers, barbiche), le gendarme (képi, moustache), le fermier (chapeau de paille, barbe, gilet). Les joueurs humains reçoivent un style stable selon leur identifiant (`Player.default_style`).
+- Un `style` par personnage (dictionnaire facultatif de `CharacterModel.make`) : Gégé (cheveux gris, moustache, gilet brun), Ginette (chignon, lunettes, tablier), Paulo (casque audio, lunettes), Kévin (casquette à l'envers, barbiche), le gendarme (képi, moustache), le fermier (chapeau de paille, barbe, gilet). Les joueurs humains reçoivent un style stable selon leur identifiant (`Player.default_style`).
 - Matériaux partagés par couleur ; pas de contour sur les petits détails (il les noierait).
 - L'animation (marche, course, saut, portage) est inchangée : la hiérarchie `Bassin / Tronc / Tete` est conservée.
 

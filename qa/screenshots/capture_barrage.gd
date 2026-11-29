@@ -87,10 +87,10 @@ func _run() -> void:
 	var side: Vector3 = b + Vector3(-d.y, 0, d.x) * 9.0 + Vector3(0, 2.0, 0)
 	cam.look_at_from_position(side - Vector3(d.x, 0, d.y) * 3.0, b + Vector3(0, 1.4, 0), Vector3.UP)
 	await shot(out_dir, "barrage_2_bluff_reussi")
-	# Plan 3 : Kévin Radio à son poste, près du stand.
+	# Plan 3 : Paulo à son poste, près du stand.
 	var rp: Vector3 = rad.global_position
 	cam.look_at_from_position(rp + Vector3(3.0, 1.8, 5.0), rp + Vector3(0, 1.1, 0), Vector3.UP)
-	await shot(out_dir, "barrage_3_kevin_radio")
+	await shot(out_dir, "barrage_3_paulo")
 	# Plan 4 : les quatre compagnons côte à côte (portrait de groupe).
 	var row: Vector3 = b + Vector3(-d.y, 0, d.x) * 12.0
 	var ids := [-1, -2, -3, -4]

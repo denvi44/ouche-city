@@ -5,12 +5,12 @@ extends Node3D
 ## sinon le joueur local. Sans rendu en mode headless.
 
 const SPEAKER_NODES := {
-	"Gégé": "-1", "Tonton Gégé": "-1", "Ginette": "-2", "Kévin Radio": "-3", "Kévin": "-4",
+	"Gégé": "-1", "Tonton Gégé": "-1", "Ginette": "-2", "Paulo": "-3", "Kévin": "-4",
 	"Mme Hubert": "MmeHubert", "Gégé du stand": "GegeStand", "Josette": "Josette", "Dylan": "Dylan", "Gendarme": "Gardien", "Marguerite": "Vache_0", "Breton": "Breton_0",
 }
 const PIXEL := 0.0055
 const MAX_WIDTH_PX := 460
-const COLORS := {"Gégé": Color(0.78, 0.55, 0.3), "Ginette": Color(0.85, 0.4, 0.55), "Kévin": Color(0.95, 0.8, 0.25), "Kévin Radio": Color(0.3, 0.65, 0.65)}
+const COLORS := {"Gégé": Color(0.78, 0.55, 0.3), "Ginette": Color(0.85, 0.4, 0.55), "Kévin": Color(0.95, 0.8, 0.25), "Paulo": Color(0.3, 0.65, 0.65)}
 
 var _bubbles := {}                   # locuteur -> Node3D
 var shown := 0                       ## bulles de dialogue posées (tests)

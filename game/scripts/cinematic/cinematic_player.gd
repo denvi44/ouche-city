@@ -27,7 +27,11 @@ var _fade: ColorRect
 var _who: Label
 var _text: Label
 var _title: Label
-var _logo: TextureRect           # logo de mission (intro) ou carton « mission terminée / ratée » : remplace le titre en lettres, en fondu
+var _cards := {}                 # plan -> carton plein écran (logo de mission, « mission terminée / ratée », jingle radio, « À suivre »), sur un plan sans légende
+var _card_logos := {}            # plan -> TextureRect du carton (logo principal, puis titre de la mission suivante pour « À suivre »)
+var _card_paths := {}            # plan -> chemins des logos (venant de plan_cards)
+var _studio: Node3D              # décor du studio de Radio Pommiers (scènes « studio »)
+var _dial: Control               # cadran FM des scènes radio
 var _sub: Label
 var _hint: Label
 var _shot := -1
@@ -46,8 +50,8 @@ var _last_spot := Vector3.ZERO
 ## Tempérament de parole de chaque voix (voir CharacterModel.TALK_STYLES) et identifiant de tenue des personnages connus.
 const STYLE_OF := {"Gégé": "exuberant", "Tonton Gégé": "exuberant", "Dylan": "exuberant", "Breton": "exuberant", "Josette": "exuberant",
 	"Ginette": "precise", "Mémé Odette": "precise", "Inspectrice Hautefeuille": "precise",
-	"Kévin Radio": "nervous", "Kévin": "nervous", "La Cindy": "exuberant", "Cindy": "exuberant", "Parisien": "nervous", "Parisienne": "nervous"}
-const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Kévin Radio": -3, "Kévin": -4, "Mémé Odette": -5, "La Cindy": -6, "Cindy": -6}
+	"Paulo": "exuberant", "Kévin": "nervous", "La Cindy": "exuberant", "Cindy": "exuberant", "Parisien": "nervous", "Parisienne": "nervous"}
+const OUTFIT_OF := {"Gégé": -1, "Tonton Gégé": -1, "Ginette": -2, "Paulo": -3, "Kévin": -4, "Mémé Odette": -5, "La Cindy": -6, "Cindy": -6}
 const ACTOR_MAX_DIST := 30.0      # au-delà (plan aérien, vue lointaine), pas de marionnette : on ne verrait qu'un point
 
 
@@ -100,7 +104,7 @@ static func make_actor(who: String) -> CharacterModel:
 
 ## Position au sol de la marionnette pour un plan, ou null : la caméra doit regarder un lieu à hauteur de tête (≈ 1,4 m) et rester proche.
 static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> Variant:
-	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous", "Jingle"]:
 		return null
 	var look = resolve(shot.look, anchors)
 	if look == null:
@@ -116,7 +120,7 @@ static func actor_spot(shot: Dictionary, anchors: Dictionary, cam: Vector3) -> V
 
 ## Où se tient celui qui parle quand le plan est trop large ou trop haut pour `actor_spot` (vue aérienne, caméra lointaine) : au sol, sous le point regardé.
 static func speaker_spot(shot: Dictionary, anchors: Dictionary) -> Variant:
-	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous"]:
+	if not shot.has("caption") or str(shot.caption.get("who", "")) in ["", "Vous", "Jingle"]:
 		return null
 	var look = resolve(shot.look, anchors)
 	var anc = anchors.get(str(shot.look.get("at", "")), null)
@@ -180,7 +184,9 @@ static func total_duration(d: Dictionary) -> float:
 # --- Lecture ---------------------------------------------------------------------------------------------------------------------------------
 
 func start(definition: Dictionary, anchor_map: Dictionary) -> void:
-	def = definition
+	var plan := plan_cards(definition)
+	def = plan.def
+	_card_paths = plan.cards
 	anchors = anchor_map
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -188,6 +194,10 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	_total = total_duration(def) * _pace
 	active = true
 	var host := get_parent()
+	if bool(def.get("studio", false)):
+		_studio = RadioStudio.new()
+		host.add_child(_studio)
+		anchors.merge(RadioStudio.anchors(), true)
 	_prev_cam = get_viewport().get_camera_3d()
 	_cam = Camera3D.new()
 	_cam.name = "CameraCinematique"
@@ -254,20 +264,17 @@ func _build_ui() -> void:
 	_sub.text = str(def.get("subtitle", ""))
 	_title.modulate.a = 0.0
 	_sub.modulate.a = 0.0
-	var logo_tex := _logo_texture()
-	if logo_tex != null:
-		_logo = TextureRect.new()
-		_logo.texture = logo_tex
-		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lw := 760.0
-		_logo.custom_minimum_size = Vector2(lw, lw * logo_tex.get_height() / logo_tex.get_width())
-		_logo.pivot_offset = _logo.custom_minimum_size * 0.5
-		_logo.modulate.a = 0.0
-		tbox.add_child(_logo)
+	for idx in _card_paths:
+		_build_card(int(idx), _card_paths[idx])
+	if not _cards.is_empty():
 		_title.visible = false
 		_sub.visible = false
+	if bool(def.get("studio", false)):
+		_dial = RadioDial.new()
+		_dial.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dial.bar = BAR
+		add_child(_dial)
 	_hint = Label.new()
 	var Bindings = preload("res://scripts/core/input_bindings.gd")
 	_hint.text = "[%s] Passer" % Bindings.key_text(Bindings.key_of("dialogue_skip"))
@@ -314,7 +321,7 @@ func _next_shot() -> void:
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:
 		get_node("/root/Sfx").say_onoma(str(s.onoma), null, "loud")
 	_spawn_actors(s)
-	if cap.has("text") and _voice:
+	if cap.has("text") and _voice and str(cap.get("who", "")) != "Jingle":          # « Jingle » : l'indicatif de la radio, sans voix ni marionnette
 		_voice.speak(str(cap.get("who", "")), str(cap.text), float(s.dur) * _pace)      # la voix marmonne pendant tout le plan
 	_apply(0.0)
 
@@ -337,6 +344,10 @@ func _spawn_actors(shot: Dictionary) -> void:
 	var spot = actor_spot(shot, anchors, a)
 	if spot == null:
 		spot = speaker_spot(shot, anchors)          # plan large : l'orateur est quand même posé là, la caméra viendra le cadrer
+		var host0 := get_parent()
+		if spot != null and host0 != null and host0.get("builder") != null:
+			var sp: Vector3 = spot
+			spot = Vector3(sp.x, float(host0.builder.height_at(sp.x, sp.z)), sp.z)      # au sol réel (ex. Dylan dans la rue, trente mètres sous le point d'ancrage)
 	var who := str(shot.get("caption", {}).get("who", ""))
 	if spot == null:
 		_last_who = ""
@@ -361,7 +372,7 @@ func _spawn_actors(shot: Dictionary) -> void:
 		var shots_all: Array = def.get("shots", [])
 		if _shot + 1 < shots_all.size():
 			var nw := str((shots_all[_shot + 1] as Dictionary).get("caption", {}).get("who", ""))
-			if nw != "" and nw != "Vous" and nw != who:
+			if nw != "" and nw != "Vous" and nw != "Jingle" and nw != who:
 				listener_who = nw
 	if listener_who != "":
 		var dn := to_cam.normalized() if to_cam.length() > 0.01 else Vector2(0, 1)
@@ -427,7 +438,7 @@ func _apply(u: float) -> void:
 	var st = shot_state(shots[_shot], u, anchors)
 	if st == null:
 		return
-	if _actors.size() > 0 and is_instance_valid(_actors[0]):
+	if _actors.size() > 0 and is_instance_valid(_actors[0]) and not bool((shots[_shot] as Dictionary).get("wide", false)):      # « wide » : plan d'ensemble gardé, pas de gros plan
 		var cu = closeup_state(u, (_actors[0] as Node3D).global_position, (shot_state(shots[_shot], 0.0, anchors).cam as Vector3), _shot, shots[_shot].has("pose"))
 		if cu != null:
 			var head: Vector3 = (_actors[0] as Node3D).global_position + Vector3(0, 1.6, 0)      # le rayon part du visage, pas du point visé (décalé au tiers)
@@ -470,35 +481,187 @@ func _process(delta: float) -> void:
 			_next_shot()
 	# Fondus d'ouverture et de fermeture, bandes, carton de titre (premier plan).
 	_fade.color.a = clampf(1.0 - _t / FADE, 0.0, 1.0) if _t < FADE else clampf((_t - (_total - FADE)) / FADE, 0.0, 1.0)
-	if _shot == 0:
+	if _shot == 0 and _cards.is_empty():
 		var a := clampf((_shot_t - 0.5) / 0.8, 0.0, 1.0) * clampf((3.6 - _shot_t) / 0.8, 0.0, 1.0)
 		_title.modulate.a = a
 		_sub.modulate.a = a
-		if _logo:
-			_logo.modulate.a = a                                                             # fondu progressif
-			_logo.scale = Vector2.ONE * lerpf(0.92, 1.0, smooth(clampf(_shot_t / 2.4, 0.0, 1.0)))     # et léger zoom d'arrivée
 	else:
 		_title.modulate.a = 0.0
 		_sub.modulate.a = 0.0
-		if _logo:
-			_logo.modulate.a = 0.0
+	for idx in _cards:
+		var card: Control = _cards[idx]
+		if _shot == idx and _shot < shots.size():
+			var dur := float(shots[_shot].dur) * _pace
+			card.modulate.a = card_alpha(_shot_t, dur)
+			var logos: Array = _card_logos[idx]
+			for i in logos.size():
+				(logos[i] as TextureRect).scale = Vector2.ONE * card_scale(_shot_t - 0.25 * i)   # arrivée en « tampon » : un peu trop grand, puis se pose ; le second logo suit
+		else:
+			card.modulate.a = 0.0
 	_text.modulate.a = clampf(_shot_t / 0.4, 0.0, 1.0)
 
 
-## Logo affiché en ouverture de la scène : le titre de la mission (intro), ou le carton « mission terminée » / « mission ratée » (done / failed).
-func _logo_texture() -> Texture2D:
-	var when := str(def.get("when", ""))
-	var path := ""
-	match when:
+## Cartons : un plan sans légende ajouté à la scène, où un logo plein écran se pose sur l'image assombrie. En ouverture : le titre de la mission
+## (intro), « mission terminée / ratée » (done / failed), le jingle de Radio Pommiers (radio). En clôture de la dernière scène qui suit une
+## réussite (épilogue s'il y en a un, sinon liaison, sinon flash radio) : « À suivre » puis le titre de la mission suivante.
+## Renvoie {"def": scène avec les plans cartons, "cards": {indice du plan: [chemins des logos]}}.
+const CARD_DUR := 3.4
+const UI := "res://assets/ui/"
+
+static func opening_logo(d: Dictionary) -> String:
+	var m := str(d.get("mission", ""))
+	match str(d.get("when", "")):
 		"intro":
-			path = "res://assets/ui/missions/%s_titre.png" % str(def.get("mission", ""))
+			return UI + "missions/%s_titre.png" % m
 		"done":
-			path = "res://assets/ui/missions/mission_terminee.png"
+			return UI + "missions/mission_terminee.png"
 		"failed":
-			path = "res://assets/ui/missions/mission_ratee.png"
-	if path == "" or not ResourceLoader.exists(path):
-		return null
-	return load(path) as Texture2D
+			return UI + "missions/mission_ratee.png"
+		"radio":
+			return UI + "radio_pommiers.png"
+	return ""
+
+
+static func next_mission(m: String) -> String:
+	return "m%02d" % (int(m.substr(1)) + 1) if m.length() == 3 else ""
+
+
+## Dernière scène jouée après la réussite de la mission `m` : celle qui porte le carton « À suivre ».
+static func last_after_done(m: String) -> String:
+	for w in ["epilogue", "bridge", "radio"]:
+		if FileAccess.file_exists(DIR + "%s_%s.json" % [m, w]):
+			return w
+	return ""
+
+
+static func closing_logos(d: Dictionary) -> Array:
+	var m := str(d.get("mission", ""))
+	var when := str(d.get("when", ""))
+	if not when in ["epilogue", "bridge", "radio"] or last_after_done(m) != when:
+		return []
+	var nxt := UI + "missions/%s_titre.png" % str(d.get("next", next_mission(m)))
+	if not ResourceLoader.exists(nxt) or not ResourceLoader.exists(UI + "missions/a_suivre.png"):
+		return []
+	return [UI + "missions/a_suivre.png", nxt]
+
+
+static func plan_cards(d: Dictionary) -> Dictionary:
+	var shots: Array = d.get("shots", [])
+	if shots.is_empty():
+		return {"def": d, "cards": {}}
+	var open := opening_logo(d)
+	var close := closing_logos(d)
+	if not ResourceLoader.exists(open):
+		open = ""
+	if open == "" and close.is_empty():
+		return {"def": d, "cards": {}}
+	var out := d.duplicate(true)
+	var all: Array = out.shots
+	var cards := {}
+	if open != "":
+		var first: Dictionary = all[0]
+		var card := {"dur": CARD_DUR, "cam": first.cam, "look": first.look, "fov": float(first.get("fov", 55.0)), "card": true}
+		for k in ["cam_to", "look_to"]:
+			if first.has(k):
+				card[k] = first[k]
+		all.insert(0, card)
+		cards[0] = [open]
+	if not close.is_empty():                # en clôture : la caméra reste sur la fin du dernier plan
+		var last: Dictionary = all[all.size() - 1]
+		all.append({"dur": CARD_DUR + 0.6, "cam": last.get("cam_to", last.cam), "look": last.get("look_to", last.look), "fov": float(last.get("fov", 55.0)), "card": true})
+		cards[all.size() - 1] = close
+	return {"def": out, "cards": cards}
+
+
+## Opacité du carton pendant son plan : arrivée rapide, tenue, sortie en fondu.
+static func card_alpha(t: float, dur: float) -> float:
+	return clampf(t / 0.3, 0.0, 1.0) * clampf((dur - t) / 0.5, 0.0, 1.0)
+
+
+## Échelle du logo : arrive à 118 %, rebondit sous 100 %, se pose (t en secondes depuis le début du carton).
+static func card_scale(t: float) -> float:
+	if t <= 0.0:
+		return 1.18
+	var k := clampf(t / 0.55, 0.0, 1.0)
+	return 1.0 + 0.18 * (1.0 - k) * cos(k * PI * 1.5)
+
+
+func _build_card(idx: int, paths: Array) -> void:
+	var card := Control.new()
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.modulate.a = 0.0
+	add_child(card)
+	_cards[idx] = card
+	_card_logos[idx] = []
+	var dim := ColorRect.new()
+	dim.color = Color(0.04, 0.02, 0.06, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(center)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 18)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(box)
+	var m := str(def.get("mission", ""))
+	if idx == 0 and str(def.get("when", "")) == "intro" and m.length() == 3:
+		var num := _label(box, 34, Color(1.0, 0.85, 0.4))
+		num.text = "MISSION %d" % int(m.substr(1))
+	for i in paths.size():
+		var tex := load(paths[i]) as Texture2D
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var w := 900.0 if i == 0 else 560.0
+		var h := minf(w * tex.get_height() / tex.get_width(), 440.0 if i == 0 else 260.0)
+		tr.custom_minimum_size = Vector2(h * tex.get_width() / tex.get_height(), h)
+		tr.pivot_offset = tr.custom_minimum_size * 0.5
+		box.add_child(tr)
+		(_card_logos[idx] as Array).append(tr)
+
+
+## Cadran de poste à lampes dans la bande du haut (scènes radio) : l'aiguille rouge balaie la bande FM et se cale sur 98.3,
+## et un voyant « À L'ANTENNE » clignote dans la bande du bas.
+class RadioDial extends Control:
+	var bar := 0.12
+	var t := 0.0
+
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var sz := size
+		var bh := sz.y * bar
+		var r := Rect2(sz.x * 0.2, bh * 0.2, sz.x * 0.6, bh * 0.6)
+		draw_rect(r.grow(6), Color(0.42, 0.26, 0.14))               # cadre bois
+		draw_rect(r, Color(0.96, 0.9, 0.72))                         # verre crème
+		var font := get_theme_default_font()
+		for f in range(88, 109):
+			var x := r.position.x + (f - 88) / 20.0 * r.size.x
+			var big := f % 2 == 0
+			draw_line(Vector2(x, r.end.y - (r.size.y * (0.42 if big else 0.22))), Vector2(x, r.end.y - 4), Color(0.3, 0.2, 0.12), 2.0 if big else 1.0)
+			if big and f > 88 and f < 108:
+				draw_string(font, Vector2(x - 24, r.position.y + 22), str(f), HORIZONTAL_ALIGNMENT_CENTER, 48, 18, Color(0.3, 0.2, 0.12))
+		# Aiguille : balaie depuis 88, dépasse un peu et se cale sur 98.3.
+		var k := clampf(t / 1.4, 0.0, 1.0)
+		var f := 88.0 + 10.3 * (1.0 - pow(1.0 - k, 3.0)) + 0.6 * sin(k * PI * 3.0) * (1.0 - k)
+		var nx := r.position.x + (f - 88.0) / 20.0 * r.size.x
+		draw_line(Vector2(nx, r.position.y - 4), Vector2(nx, r.end.y + 4), Color(0.85, 0.1, 0.08), 4.0)
+		draw_string(font, Vector2(r.position.x - 250, r.position.y + r.size.y * 0.7), "RADIO POMMIERS", HORIZONTAL_ALIGNMENT_RIGHT, 230, 26, Color(0.98, 0.85, 0.45))
+		draw_string(font, Vector2(r.end.x + 20, r.position.y + r.size.y * 0.7), "98.3 FM", HORIZONTAL_ALIGNMENT_LEFT, 230, 26, Color(0.98, 0.85, 0.45))
+		# Voyant « À L'ANTENNE » en bas à gauche.
+		var on := fmod(t, 1.0) < 0.6
+		var c := Vector2(60, sz.y - bh * 0.5)
+		draw_circle(c, 11.0, Color(1.0, 0.15, 0.1) if on else Color(0.35, 0.08, 0.06))
+		draw_string(font, c + Vector2(22, 9), "À L'ANTENNE", HORIZONTAL_ALIGNMENT_LEFT, 300, 24, Color(1.0, 0.92, 0.85))
 
 
 func _input(event: InputEvent) -> void:
@@ -522,6 +685,8 @@ func _end() -> void:
 	if _we_paused:
 		get_tree().paused = false
 	_clear_actors()
+	if is_instance_valid(_studio):
+		_studio.queue_free()
 	if _voice:
 		_voice.stop()
 	for b in _hidden_bodies:

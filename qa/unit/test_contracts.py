@@ -228,7 +228,7 @@ def _yarn_files():
 def test_dialogues_valides():
     """Chaque réplique : « Locuteur: texte #line:identifiant », identifiants uniques et stables, nœuds préfixés par la mission."""
     import re
-    locuteurs = {"Gégé", "Ginette", "Kévin", "Kévin Radio", "Dylan", "Gendarme", "Père Bernard", "Marguerite", "Josette", "Mme Hubert",
+    locuteurs = {"Gégé", "Ginette", "Kévin", "Paulo", "Dylan", "Gendarme", "Père Bernard", "Marguerite", "Josette", "Mme Hubert",
                  "Lemoine", "Lebrun", "Client pressé", "Client", "Vous", "Mémé Odette", "Garde-barrière", "Parisien", "Parisienne", "Breton", "Le speaker du stade", "Le soigneur", "L'arbitre", "Joueur du Picogny",
                  "La Cindy", "L'Inspectrice", "Judith", "Le maire", "Mémé Josette", "Un Breton", "Un Parisien", "Une Parisienne", "Un vendeur de quinoa", "Le gendarme", "Le maître-nageur"}
     ids, titres = set(), set()

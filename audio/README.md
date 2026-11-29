@@ -15,7 +15,7 @@ Tous les sons sont synthétisés par le code (voir `docs/decisions/0006-audio-sy
 | Échec | `fail` | mission échouée | [Échec] |
 | Fanfare | `fanfare` | médaille obtenue | [Fanfare de victoire] |
 | Pas | `step` | à chaque pas du joueur local | — |
-| Bip de radio | `radio_blip` | message de Kévin Radio | [Radio : Kévin Radio parle] |
+| Bip de radio | `radio_blip` | message de Paulo | [Radio : Paulo parle] |
 | Cloches | `bell` | à chaque heure de jeu (8 h à 20 h), près de l'église | [Cloches de l'église] |
 | Vent | `wind_loop` | boucle d'ambiance | — |
 | Oiseaux | `bird` | le jour, toutes les 6 à 14 s | — |
