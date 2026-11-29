@@ -22,7 +22,7 @@ REGLAGES = {"stability": 0.0, "similarity_boost": 0.8, "style": 0.9, "use_speake
 # Distribution validée le 29/11/2026 (voir /mnt/project-files/voix-essais/distribution_voix.json).
 VOIX = {
     "Paulo": "mhMNR2LzRYOMSrEOkk2Z",
-    "Gégé": "8QpCKmZCJd3ewnZFwPSd", "Tonton Gégé": "8QpCKmZCJd3ewnZFwPSd",
+    "Gégé": "q3K2iA3jWLcXe5EmgrZ8", "Tonton Gégé": "q3K2iA3jWLcXe5EmgrZ8",
     "Mémé Odette": "hyY6EVYWbO2g2oQ6lAP1",
     "Gendarme": "7paflozzjSCHjwWkBzH5", "Le gendarme": "7paflozzjSCHjwWkBzH5",
     "Ginette": "1T2MOlQA0Xp3hNv1dBxp",
@@ -61,12 +61,21 @@ def repliques(mission: str) -> list:
     return out
 
 
-def texte_dit(r: dict) -> str:
-    t = r["texte"]
+def jeu(mission: str) -> dict:
+    """Jeu écrit réplique par réplique (narrative/voix/<mission>_jeu.json) : émotion par bout de phrase, mêmes mots que le sous-titre."""
+    f = RACINE / f"narrative/voix/{mission}_jeu.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def texte_dit(r: dict, joue: dict | None = None) -> str:
+    joue = joue or {}
+    if r["cle"] in joue:
+        t = joue[r["cle"]]
+    else:
+        t = f'{TON.get(r["qui"], "")} {r["texte"]}'.strip()      # pas encore de jeu écrit : un ton de base par personnage
     for a, b in DIT:
         t = re.sub(a, b, t)
-    ton = TON.get(r["qui"], "")
-    return f"{ton} {t}".strip()
+    return t
 
 
 def tts(voix: str, texte: str) -> bytes:
@@ -106,13 +115,14 @@ def main() -> None:
     todo = [r for r in repliques(mission) if not (SORTIE / f"{r['cle']}.ogg").exists()]
     sans_voix = sorted({r["qui"] for r in todo if r["qui"] not in VOIX})
     todo = [r for r in todo if r["qui"] in VOIX]
-    print(f"{len(todo)} répliques à générer, {sum(len(texte_dit(r)) for r in todo)} caractères"
+    joue = jeu(mission)
+    print(f"{len(todo)} répliques à générer, {sum(len(texte_dit(r, joue)) for r in todo)} caractères"
           + (f" ; sans voix attribuée : {', '.join(sans_voix)}" if sans_voix else ""))
     for r in todo:
         if liste:
-            print(f"  {r['cle']:32} {r['qui']:24} {texte_dit(r)}")
+            print(f"  {r['cle']:32} {r['qui']:24} {texte_dit(r, joue)}")
             continue
-        en_ogg(tts(VOIX[r["qui"]], texte_dit(r)), SORTIE / f"{r['cle']}.ogg", radio=r["qui"] == "Paulo")
+        en_ogg(tts(VOIX[r["qui"]], texte_dit(r, joue)), SORTIE / f"{r['cle']}.ogg", radio=r["qui"] == "Paulo")
         print("ok", r["cle"])
 
 
