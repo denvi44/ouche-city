@@ -369,13 +369,13 @@ M10-04,m10,27.1,m10_hit_01,Gégé,Touché !
 M10-05,m10,12.0,m10_jury_01,Josette,"Voyons voir ça de près. Du nez d'abord, de la bouche ensuite."
 M10-05,m10,12.0,m10_done_01,Josette,"Cœur coulant, croûte fleurie. Gégé gagne la foire."
 M10-05,m10,12.0,m10_failed_01,Josette,Trop mou. Même le chien n'en veut pas.
-M11-01,m11,19.3,m11_done_plan1,L'Inspectrice,Un sans-faute. Je le dirai à Dylan avec tact.
+M11-01,m11,19.3,m11_done_plan1,Inspectrice Hautefeuille,Un sans-faute. Je le dirai à Dylan avec tact.
 M11-01,m11,19.3,m11_done_plan2,Dylan,Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.
 M11-01,m11,19.3,m11_failed_plan1,Dylan,"Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."
 M11-01,m11,19.3,m11_failed_plan2,Gégé,"On s'est fait battre par un turbo à purin. Ça, c'est dur."
 M11-02,m11,22.0,m11_intro_plan1,Dylan,"Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."
 M11-02,m11,22.0,m11_intro_plan2,Gégé,"Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."
-M11-02,m11,22.0,m11_intro_plan3,L'Inspectrice,"Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire."
+M11-02,m11,22.0,m11_intro_plan3,Inspectrice Hautefeuille,"Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire."
 M11-03,m11,27.0,m11_radio_plan1,Paulo,Sans-faute au concours de tracteurs ! Le turbo à purin de Dylan avait un défaut : il sentait trop fort pour gagner.
 M11-03,m11,27.0,m11_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
 M11-03,m11,27.0,m11_radio_plan3,Paulo,"Attention, l'Inspectrice Hautefeuille visite Frouch. L'alambic de Gégé et les oies du café doivent devenir invisibles."
@@ -390,11 +390,11 @@ M11-04,m11,29.4,m11_catch_01,Gégé,Hop.
 M11-04,m11,29.4,m11_hit_01,Gégé,Hop.
 M11-04,m11,29.4,m11_done_01,L'Inspectrice,Un sans-faute. Je suis presque émue.
 M11-05,m11,2.7,m11_failed_01,Dylan,Mon tracteur a gagné. Quelle surprise.
-M12-01,m12,15.1,m12_done_plan1,L'Inspectrice,"Tout est en ordre. C'est suspect, mais c'est en ordre."
+M12-01,m12,15.1,m12_done_plan1,Inspectrice Hautefeuille,"Tout est en ordre. C'est suspect, mais c'est en ordre."
 M12-01,m12,15.1,m12_done_plan2,Gégé,"Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus."
-M12-01,m12,15.1,m12_failed_plan1,L'Inspectrice,Une oie. Dans la cuisine. Avec un tablier.
+M12-01,m12,15.1,m12_failed_plan1,Inspectrice Hautefeuille,Une oie. Dans la cuisine. Avec un tablier.
 M12-01,m12,15.1,m12_failed_plan2,Ginette,Elle voulait juste aider.
-M12-02,m12,16.2,m12_intro_plan1,L'Inspectrice,Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
+M12-02,m12,16.2,m12_intro_plan1,Inspectrice Hautefeuille,Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
 M12-02,m12,16.2,m12_intro_plan2,Gégé,Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
 M12-02,m12,16.2,m12_intro_plan3,Ginette,Et il y a des oies dans la cuisine du café. Chut.
 M12-03,m12,23.9,m12_radio_plan1,Paulo,"Visite terminée : l'Inspectrice trouve tout en ordre. Elle trouve ça suspect, mais en ordre. On prend."
@@ -796,9 +796,9 @@ M28-03,m28,14.4,m28_catch_01,Gégé,Voilà.
 M28-03,m28,14.4,m28_hit_01,Gégé,Voilà.
 M28-03,m28,14.4,m28_done_01,Un Breton,"Kenavo, Frouch. Merci pour le calva."
 M28-03,m28,14.4,m28_failed_01,Un vendeur de quinoa,Dégustation pour tout le monde !
-M29-01,m29,17.8,m29_done_plan1,L'Inspectrice,"Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."
+M29-01,m29,17.8,m29_done_plan1,Inspectrice Hautefeuille,"Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."
 M29-01,m29,17.8,m29_done_plan2,Gégé,Trente-sept ans de patience. Et une bonne cave.
-M29-01,m29,17.8,m29_failed_plan1,L'Inspectrice,"Un fût de 1987, sans déclaration. Je vais devoir noter ça."
+M29-01,m29,17.8,m29_failed_plan1,Inspectrice Hautefeuille,"Un fût de 1987, sans déclaration. Je vais devoir noter ça."
 M29-01,m29,17.8,m29_failed_plan2,Gégé,Je n'étais pas là. Le fût non plus.
 M29-02,m29,18.5,m29_intro_plan1,Gégé,Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité.
 M29-02,m29,18.5,m29_intro_plan2,Ginette,"Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."

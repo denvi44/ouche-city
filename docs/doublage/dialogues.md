@@ -14,17 +14,17 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 | Kévin | 77 | Kévin : jeune homme (~25 ans), nerveux, enthousiaste, un peu maladroit. |
 | Mémé Odette | 40 | Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme. |
 | Jingle | 30 |  |
+| Inspectrice Hautefeuille | 27 | Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide. |
 | Dylan | 24 | Dylan : rival, jeune, fanfaron, exubérant, ricaneur. |
 | Josette | 23 | Josette : commerçante, femme mûre, exubérante, bavarde. |
-| Inspectrice Hautefeuille | 20 | Même voix que l'Inspectrice. |
 | Vous | 20 | Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission). |
 | La Cindy | 20 | La Cindy : jeune femme (~25 ans), exubérante, séductrice et espiègle. |
-| L'Inspectrice | 16 | Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide. |
 | Gendarme | 13 | Gendarme : moustache, autorité bonhomme, un peu lent. |
 | Le speaker du stade | 13 | Speaker du stade : voix de stade, emphatique, micro un peu saturé. |
 | Judith | 13 | Judith : caissière, femme jeune ou mûre, vive, ironique, blasée avec tendresse. |
 | Le maire | 11 | Le maire : homme mûr, solennel et dépassé, ton d'élu de village. |
 | Un Parisien | 9 | Même voix que Parisien. |
+| L'Inspectrice | 9 |  |
 | Un Breton | 8 | Breton : exubérant, accent breton léger (taquin). |
 | Tonton Gégé | 7 | Même voix que Gégé. |
 | Parisien | 4 | Parisien : nerveux, citadin, un peu condescendant malgré lui. |
@@ -1033,7 +1033,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m11_done** (done)
 
-1. **L'Inspectrice** : Un sans-faute. Je le dirai à Dylan avec tact.
+1. **Inspectrice Hautefeuille** : Un sans-faute. Je le dirai à Dylan avec tact.
 2. **Dylan** : Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.
 
 **m11_failed** (failed)
@@ -1045,7 +1045,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 1. **Dylan** : Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari.
 2. **Gégé** : Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
-3. **L'Inspectrice** : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
+3. **Inspectrice Hautefeuille** : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
 
 **m11_radio** (radio)
 
@@ -1099,17 +1099,17 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m12_done** (done)
 
-1. **L'Inspectrice** : Tout est en ordre. C'est suspect, mais c'est en ordre.
+1. **Inspectrice Hautefeuille** : Tout est en ordre. C'est suspect, mais c'est en ordre.
 2. **Gégé** : Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus.
 
 **m12_failed** (failed)
 
-1. **L'Inspectrice** : Une oie. Dans la cuisine. Avec un tablier.
+1. **Inspectrice Hautefeuille** : Une oie. Dans la cuisine. Avec un tablier.
 2. **Ginette** : Elle voulait juste aider.
 
 **m12_intro** (intro)
 
-1. **L'Inspectrice** : Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
+1. **Inspectrice Hautefeuille** : Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
 2. **Gégé** : Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
 3. **Ginette** : Et il y a des oies dans la cuisine du café. Chut.
 
@@ -2305,12 +2305,12 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m29_done** (done)
 
-1. **L'Inspectrice** : Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse.
+1. **Inspectrice Hautefeuille** : Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse.
 2. **Gégé** : Trente-sept ans de patience. Et une bonne cave.
 
 **m29_failed** (failed)
 
-1. **L'Inspectrice** : Un fût de 1987, sans déclaration. Je vais devoir noter ça.
+1. **Inspectrice Hautefeuille** : Un fût de 1987, sans déclaration. Je vais devoir noter ça.
 2. **Gégé** : Je n'étais pas là. Le fût non plus.
 
 **m29_intro** (intro)

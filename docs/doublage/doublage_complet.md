@@ -45,17 +45,17 @@ Il est généré automatiquement par `tools/export_dialogues.py` (ne pas l'édit
 | Kévin | 77 | Kévin : jeune homme (~25 ans), nerveux, enthousiaste, un peu maladroit. |
 | Mémé Odette | 40 | Mémé Odette : très vieille dame, fermière, précise, pince-sans-rire, voix cassée mais ferme. |
 | Jingle | 30 | voix secondaire, à définir selon le rôle |
+| Inspectrice Hautefeuille | 27 | Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide. |
 | Dylan | 24 | Dylan : rival, jeune, fanfaron, exubérant, ricaneur. |
 | Josette | 23 | Josette : commerçante, femme mûre, exubérante, bavarde. |
-| Inspectrice Hautefeuille | 20 | Même voix que l'Inspectrice. |
 | Vous | 20 | Le joueur : prend la voix du HÉROS de la mission (indiquée dans l'en-tête de chaque mission). |
 | La Cindy | 20 | La Cindy : jeune femme (~25 ans), exubérante, séductrice et espiègle. |
-| L'Inspectrice | 16 | Inspectrice Hautefeuille : fonctionnaire du Label, voix posée, précise, sèche mais pas froide. |
 | Gendarme | 13 | Gendarme : moustache, autorité bonhomme, un peu lent. |
 | Le speaker du stade | 13 | Speaker du stade : voix de stade, emphatique, micro un peu saturé. |
 | Judith | 13 | Judith : caissière, femme jeune ou mûre, vive, ironique, blasée avec tendresse. |
 | Le maire | 11 | Le maire : homme mûr, solennel et dépassé, ton d'élu de village. |
 | Un Parisien | 9 | Même voix que Parisien. |
+| L'Inspectrice | 9 | voix secondaire, à définir selon le rôle |
 | Un Breton | 8 | Breton : exubérant, accent breton léger (taquin). |
 | Tonton Gégé | 7 | Même voix que Gégé. |
 | Parisien | 4 | Parisien : nerveux, citadin, un peu condescendant malgré lui. |
@@ -675,13 +675,13 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 
 | id | Moment | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m11_done_plan1` | done | **L'Inspectrice** | Un sans-faute. Je le dirai à Dylan avec tact. |
+| `m11_done_plan1` | done | **Inspectrice Hautefeuille** | Un sans-faute. Je le dirai à Dylan avec tact. |
 | `m11_done_plan2` | done | **Dylan** | Le turbo à purin avait un défaut. Il sentait trop fort pour gagner. |
 | `m11_failed_plan1` | failed | **Dylan** | Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému. |
 | `m11_failed_plan2` | failed | **Gégé** | On s'est fait battre par un turbo à purin. Ça, c'est dur. |
 | `m11_intro_plan1` | intro | **Dylan** | Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari. |
 | `m11_intro_plan2` | intro | **Gégé** | Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien. |
-| `m11_intro_plan3` | intro | **L'Inspectrice** | Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire. |
+| `m11_intro_plan3` | intro | **Inspectrice Hautefeuille** | Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire. |
 | `m11_radio_plan1` | radio | **Paulo** | Sans-faute au concours de tracteurs ! Le turbo à purin de Dylan avait un défaut : il sentait trop fort pour gagner. |
 | `m11_radio_plan2` | radio | **Jingle** | ♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! » |
 | `m11_radio_plan3` | radio | **Paulo** | Attention, l'Inspectrice Hautefeuille visite Frouch. L'alambic de Gégé et les oies du café doivent devenir invisibles. |
@@ -710,11 +710,11 @@ Héros (voix de « Vous ») : **Ginette**
 
 | id | Moment | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m12_done_plan1` | done | **L'Inspectrice** | Tout est en ordre. C'est suspect, mais c'est en ordre. |
+| `m12_done_plan1` | done | **Inspectrice Hautefeuille** | Tout est en ordre. C'est suspect, mais c'est en ordre. |
 | `m12_done_plan2` | done | **Gégé** | Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus. |
-| `m12_failed_plan1` | failed | **L'Inspectrice** | Une oie. Dans la cuisine. Avec un tablier. |
+| `m12_failed_plan1` | failed | **Inspectrice Hautefeuille** | Une oie. Dans la cuisine. Avec un tablier. |
 | `m12_failed_plan2` | failed | **Ginette** | Elle voulait juste aider. |
-| `m12_intro_plan1` | intro | **L'Inspectrice** | Je viens contrôler les conditions de conservation du calva. Entièrement par hasard. |
+| `m12_intro_plan1` | intro | **Inspectrice Hautefeuille** | Je viens contrôler les conditions de conservation du calva. Entièrement par hasard. |
 | `m12_intro_plan2` | intro | **Gégé** | Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ? |
 | `m12_intro_plan3` | intro | **Ginette** | Et il y a des oies dans la cuisine du café. Chut. |
 | `m12_radio_plan1` | radio | **Paulo** | Visite terminée : l'Inspectrice trouve tout en ordre. Elle trouve ça suspect, mais en ordre. On prend. |
@@ -1384,9 +1384,9 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 
 | id | Moment | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m29_done_plan1` | done | **L'Inspectrice** | Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse. |
+| `m29_done_plan1` | done | **Inspectrice Hautefeuille** | Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse. |
 | `m29_done_plan2` | done | **Gégé** | Trente-sept ans de patience. Et une bonne cave. |
-| `m29_failed_plan1` | failed | **L'Inspectrice** | Un fût de 1987, sans déclaration. Je vais devoir noter ça. |
+| `m29_failed_plan1` | failed | **Inspectrice Hautefeuille** | Un fût de 1987, sans déclaration. Je vais devoir noter ça. |
 | `m29_failed_plan2` | failed | **Gégé** | Je n'étais pas là. Le fût non plus. |
 | `m29_intro_plan1` | intro | **Gégé** | Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité. |
 | `m29_intro_plan2` | intro | **Ginette** | Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle. |
@@ -1794,6 +1794,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _mission (done_text)_ : Mission accomplie : L'Inspectrice débarque.
 - _mission (failed_text)_ : Mission ratée : L'Inspectrice débarque.
 - _mission (guards/label)_ : Adjoint de l'Inspectrice
+- _mission (guards/label)_ : Inspectrice Hautefeuille
 - _mission (intro_log)_ : Elle arrive par la rue. Cachez tout ce qui sent le calva ou la plume.
 - _mission (items/act)_ : Alambic planqué sous une bâche.
 - _mission (items/act)_ : Fût déplacé « pour le nettoyage ».

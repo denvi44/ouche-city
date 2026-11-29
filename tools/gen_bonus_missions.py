@@ -556,14 +556,14 @@ add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 
     ],
     intro=[(*plan_piste(-10, 12, 4.0, 0, LANES[1], 1.6), "Dylan", "Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari."),
            (*plan_piste(-7, -12, 3.5, 0, LANES[2], 1.8), "Gégé", "Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien."),
-           (*plan_piste(22, 13, 4.5, 10, 0.0, 1.5), "L'Inspectrice", "Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.")],
-    done=[(*plan_piste(12, 13, 4.0, 0, 0.0, 1.6), "L'Inspectrice", "Un sans-faute. Je le dirai à Dylan avec tact."), (*plan_piste(-8, -12, 4.0, 4, LANES[1], 1.8), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
+           (*plan_piste(22, 13, 4.5, 10, 0.0, 1.5), "Inspectrice Hautefeuille", "Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.")],
+    done=[(*plan_piste(12, 13, 4.0, 0, 0.0, 1.6), "Inspectrice Hautefeuille", "Un sans-faute. Je le dirai à Dylan avec tact."), (*plan_piste(-8, -12, 4.0, 4, LANES[1], 1.8), "Dylan", "Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.")],
     failed=[(*plan_piste(12, 13, 4.0, 0, 0.0, 1.6), "Dylan", "Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému."), (*plan_piste(-8, -12, 4.0, 4, LANES[1], 1.8), "Gégé", "On s'est fait battre par un turbo à purin. Ça, c'est dur.")],
     lines={"intro": [("Dylan", "Pas de vitesse, de la précision ! Moi je suis précis comme un cabri sur un trampoline."), ("Gégé", "Huit à l'heure, on a le temps de voir les poules.")],
            "course": [("Gégé", "Ça glisse comme un camembert au soleil. On lève le pied dans les flaques et on garde le sourire.")],
-           "oups": [("L'Inspectrice", "Une poule, monsieur. Une.")], "repel": [("Gégé", "Pousse-toi, la poule, c'est un concours officiel.")],
+           "oups": [("Inspectrice Hautefeuille", "Une poule, monsieur. Une.")], "repel": [("Gégé", "Pousse-toi, la poule, c'est un concours officiel.")],
            "item": [("Gégé", "Balise validée.")], "catch": [("Gégé", "Hop.")], "hit": [("Gégé", "Hop.")],
-           "done": [("L'Inspectrice", "Un sans-faute. Je suis presque émue.")], "failed": [("Dylan", "Mon tracteur a gagné. Quelle surprise.")]})
+           "done": [("Inspectrice Hautefeuille", "Un sans-faute. Je suis presque émue.")], "failed": [("Dylan", "Mon tracteur a gagné. Quelle surprise.")]})
 
 add(key="m12", slug="inspectrice_debarque", title="L'Inspectrice débarque", sub="chut", hero="ginette",
     summary="L'Inspectrice Hautefeuille visite Frouch. Il faut lui faire visiter le village sans qu'elle voie l'alambic clandestin de Gégé ni les oies dans la cuisine du café : on cache tout, puis on la conduit à la mairie.",
@@ -574,21 +574,21 @@ add(key="m12", slug="inspectrice_debarque", title="L'Inspectrice débarque", sub
                  {"at": at("fete_pomme", -8, 8), "label": "Oie dans la cuisine", "k": "item", "col": "#f4f0e6", "act": "L'oie est partie bouder dans le jardin."},
                  {"at": at("comite_fetes", 12, 4), "label": "Fût de calva", "k": "item", "col": "#8b5a2b", "act": "Fût déplacé « pour le nettoyage »."},
                  {"at": at("eglise", -14, 6), "label": "Oie dans le café", "k": "item", "col": "#f4f0e6", "act": "Oie rangée derrière le comptoir."}],
-                [guard("L'Inspectrice", "mairie", [(-20, 30), (0, -10), (20, -40)], speed=1.5, rng=11, cone=80, col="#2c3e50"),
+                [guard("Inspectrice Hautefeuille", "mairie", [(-20, 30), (0, -10), (20, -40)], speed=1.5, rng=11, cone=80, col="#2c3e50"),
                  guard("Adjoint de l'Inspectrice", "cave_gege", [(-10, 0), (14, -6)], speed=1.2, rng=8, cone=60, col="#34495e", phase=6)],
                 300, goal=at("mairie", 5, 14, "Mairie"), verb="Cacher", rate=48,
                 log="Elle arrive par la rue. Cachez tout ce qui sent le calva ou la plume."),
     ],
-    intro=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Je viens contrôler les conditions de conservation du calva. Entièrement par hasard."),
+    intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Inspectrice Hautefeuille", "Je viens contrôler les conditions de conservation du calva. Entièrement par hasard."),
            ("cave_gege", (-10, 5, 12), (0, 1.5, 0), "Gégé", "Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?"),
            ("fete_pomme", (12, 5, 14), (0, 1.5, 0), "Ginette", "Et il y a des oies dans la cuisine du café. Chut.")],
-    done=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Tout est en ordre. C'est suspect, mais c'est en ordre."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Gégé", "Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus.")],
-    failed=[("mairie", (-16, 8, 18), (0, 2, 0), "L'Inspectrice", "Une oie. Dans la cuisine. Avec un tablier."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Ginette", "Elle voulait juste aider.")],
+    done=[("mairie", (-16, 8, 18), (0, 2, 0), "Inspectrice Hautefeuille", "Tout est en ordre. C'est suspect, mais c'est en ordre."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Gégé", "Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus.")],
+    failed=[("mairie", (-16, 8, 18), (0, 2, 0), "Inspectrice Hautefeuille", "Une oie. Dans la cuisine. Avec un tablier."), ("cave_gege", (12, 5, 12), (0, 1.5, 0), "Ginette", "Elle voulait juste aider.")],
     lines={"intro": [("Ginette", "L'Inspectrice arrive. Cachez l'alambic, cachez les oies, cachez Gégé."), ("Gégé", "Je suis très caché. C'est juste moi qui dépasse.")],
            "cacher": [("Paulo", "Inspectrice en approche : cône de vision large. Restez derrière les murs !")],
-           "oups": [("L'Inspectrice", "Pardon ? Qu'est-ce que c'est que ce bruit de cloche ?")], "repel": [("Ginette", "Rien à voir, madame.")],
+           "oups": [("Inspectrice Hautefeuille", "Pardon ? Qu'est-ce que c'est que ce bruit de cloche ?")], "repel": [("Ginette", "Rien à voir, madame.")],
            "item": [("Ginette", "Planqué. Ni vu ni connu.")], "catch": [("Ginette", "Voilà.")], "hit": [("Ginette", "Voilà.")],
-           "done": [("L'Inspectrice", "Tout est en ordre. C'est suspect, mais en ordre.")], "failed": [("L'Inspectrice", "Une oie avec un tablier. Je note.")]})
+           "done": [("Inspectrice Hautefeuille", "Tout est en ordre. C'est suspect, mais en ordre.")], "failed": [("Inspectrice Hautefeuille", "Une oie avec un tablier. Je note.")]})
 
 add(key="m13", slug="nuit_des_lanternes", title="La nuit des lanternes", sub="douce et lumineuse", hero="ginette",
     hour={"from": 18.9, "to": 21.9, "span": 420.0},          # la mission commence au crépuscule ; la nuit tombe pendant qu'on allume les lanternes
@@ -984,15 +984,15 @@ add(key="m29", slug="cave_de_la_carriere", title="La cave de la carrière", sub=
     intro=[("usine_calva", (-20, 8, 26), (0, 3, 0), "Gégé", "Mon fût de 1987 ne doit pas dormir ici cette nuit. Il a besoin d'air frais. Et d'obscurité."),
            ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Ginette", "Deux contrôleurs dans la cour. Et un troisième, plus loin, qui renifle."),
            ("carriere_pierres", (-44, 14, 20), (24, 3, -6), "Paulo", "Cave d'affinage au fond de la carrière. Sept cent quatre-vingts mètres à pied. Bonne promenade.")],
-    done=[("carriere_pierres", (-44, 14, 20), (24, 3, -6), "L'Inspectrice", "Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."), ("carriere_pierres", (6, 8, 34), (24, 3, -6), "Gégé", "Trente-sept ans de patience. Et une bonne cave.")],
-    failed=[("usine_calva", (-20, 8, 26), (0, 3, 0), "L'Inspectrice", "Un fût de 1987, sans déclaration. Je vais devoir noter ça."), ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Gégé", "Je n'étais pas là. Le fût non plus.")],
+    done=[("carriere_pierres", (-44, 14, 20), (24, 3, -6), "Inspectrice Hautefeuille", "Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse."), ("carriere_pierres", (6, 8, 34), (24, 3, -6), "Gégé", "Trente-sept ans de patience. Et une bonne cave.")],
+    failed=[("usine_calva", (-20, 8, 26), (0, 3, 0), "Inspectrice Hautefeuille", "Un fût de 1987, sans déclaration. Je vais devoir noter ça."), ("usine_calva", (18, 6, 22), (0, 2.5, 0), "Gégé", "Je n'étais pas là. Le fût non plus.")],
     lines={"intro": [("Gégé", "Demain à l'aube, l'Inspectrice contrôle la distillerie. Mon fût de 1987 prend l'air."), ("Ginette", "À pied. Sur sept cents mètres. En roulant un fût.")],
            "fut": [("Paulo", "Contrôleurs en patrouille dans la cour. Un fût, une brouette, et du sang-froid.")],
            "inspection": [("Paulo", "Ils ont suivi le parfum jusqu'à la carrière. Jus de pomme en réserve ?")],
-           "trinquer": [("L'Inspectrice", "Un petit verre ? Strictement pour le contrôle.")],
-           "oups": [("L'Inspectrice", "Ça sent la pomme, ici. Beaucoup.")], "repel": [("Gégé", "Un jus de pomme ? C'est la maison qui offre.")],
+           "trinquer": [("Inspectrice Hautefeuille", "Un petit verre ? Strictement pour le contrôle.")],
+           "oups": [("Inspectrice Hautefeuille", "Ça sent la pomme, ici. Beaucoup.")], "repel": [("Gégé", "Un jus de pomme ? C'est la maison qui offre.")],
            "item": [("Gégé", "Il est lourd, mais il est vieux, il a le droit.")], "catch": [("Gégé", "Voilà.")], "hit": [("Gégé", "Voilà.")],
-           "done": [("L'Inspectrice", "Rien à signaler. Strictement rien. Vraiment rien.")], "failed": [("L'Inspectrice", "Un fût sans déclaration. Je note.")]})
+           "done": [("Inspectrice Hautefeuille", "Rien à signaler. Strictement rien. Vraiment rien.")], "failed": [("Inspectrice Hautefeuille", "Un fût sans déclaration. Je note.")]})
 
 
 # Mission 30 « Assaut Poul(allié) » : le nouveau maire inaugure une usine de fast fashion (fictive : VITEFRINGUE) sur le pré de Mémé Odette ; ses oies mangent du camembert, décollent en formation

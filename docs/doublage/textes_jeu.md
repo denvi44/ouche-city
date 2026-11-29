@@ -596,6 +596,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 ### mission (guards/label)
 
 - Adjoint de l'Inspectrice  `m12_inspectrice_debarque.json`
+- Inspectrice Hautefeuille  `m12_inspectrice_debarque.json`
 
 ### mission (intro_log)
 

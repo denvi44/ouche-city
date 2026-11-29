@@ -1148,13 +1148,13 @@ Identifiants : `m10_jury_01` (Josette), `m10_done_01` (Josette), `m10_failed_01`
 Scènes : m11_done, m11_failed
 
 ```text
-L'Inspectrice : Un sans-faute. Je le dirai à Dylan avec tact.
+Inspectrice Hautefeuille : Un sans-faute. Je le dirai à Dylan avec tact.
 Dylan : Le turbo à purin avait un défaut. Il sentait trop fort pour gagner.
 Dylan : Mon tracteur a gagné. Ne me remerciez pas, je suis déjà ému.
 Gégé : On s'est fait battre par un turbo à purin. Ça, c'est dur.
 ```
 
-Identifiants : `m11_done_plan1` (L'Inspectrice), `m11_done_plan2` (Dylan), `m11_failed_plan1` (Dylan), `m11_failed_plan2` (Gégé)
+Identifiants : `m11_done_plan1` (Inspectrice Hautefeuille), `m11_done_plan2` (Dylan), `m11_failed_plan1` (Dylan), `m11_failed_plan2` (Gégé)
 
 ### Bloc M11-02 — ≈ 22 s, 56 mots
 
@@ -1163,10 +1163,10 @@ Scènes : m11_intro
 ```text
 Dylan : Mon tracteur, il a un moteur de Ferrari. Enfin, le moteur de la tondeuse d'une Ferrari.
 Gégé : Quatre de front dans la boue, comme à la foire. On n'est pas là pour aller vite. On est là pour aller bien.
-L'Inspectrice : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
+Inspectrice Hautefeuille : Propreté, sourire, et zéro poule écrasée. Avec toute cette boue, je note surtout le sourire.
 ```
 
-Identifiants : `m11_intro_plan1` (Dylan), `m11_intro_plan2` (Gégé), `m11_intro_plan3` (L'Inspectrice)
+Identifiants : `m11_intro_plan1` (Dylan), `m11_intro_plan2` (Gégé), `m11_intro_plan3` (Inspectrice Hautefeuille)
 
 ### Bloc M11-03 — ≈ 27 s, 69 mots
 
@@ -1216,25 +1216,25 @@ Identifiants : `m11_failed_01` (Dylan)
 Scènes : m12_done, m12_failed
 
 ```text
-L'Inspectrice : Tout est en ordre. C'est suspect, mais c'est en ordre.
+Inspectrice Hautefeuille : Tout est en ordre. C'est suspect, mais c'est en ordre.
 Gégé : Jamais vu de cave aussi propre. Même moi, je ne la reconnais plus.
-L'Inspectrice : Une oie. Dans la cuisine. Avec un tablier.
+Inspectrice Hautefeuille : Une oie. Dans la cuisine. Avec un tablier.
 Ginette : Elle voulait juste aider.
 ```
 
-Identifiants : `m12_done_plan1` (L'Inspectrice), `m12_done_plan2` (Gégé), `m12_failed_plan1` (L'Inspectrice), `m12_failed_plan2` (Ginette)
+Identifiants : `m12_done_plan1` (Inspectrice Hautefeuille), `m12_done_plan2` (Gégé), `m12_failed_plan1` (Inspectrice Hautefeuille), `m12_failed_plan2` (Ginette)
 
 ### Bloc M12-02 — ≈ 16 s, 40 mots
 
 Scènes : m12_intro
 
 ```text
-L'Inspectrice : Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
+Inspectrice Hautefeuille : Je viens contrôler les conditions de conservation du calva. Entièrement par hasard.
 Gégé : Il y a un alambic dans ma cave. Qui a dit qu'il fallait le cacher ?
 Ginette : Et il y a des oies dans la cuisine du café. Chut.
 ```
 
-Identifiants : `m12_intro_plan1` (L'Inspectrice), `m12_intro_plan2` (Gégé), `m12_intro_plan3` (Ginette)
+Identifiants : `m12_intro_plan1` (Inspectrice Hautefeuille), `m12_intro_plan2` (Gégé), `m12_intro_plan3` (Ginette)
 
 ### Bloc M12-03 — ≈ 24 s, 61 mots
 
@@ -2277,13 +2277,13 @@ Identifiants : `m28_vague1_01` (Paulo), `m28_vague2_01` (Paulo), `m28_oups_01` (
 Scènes : m29_done, m29_failed
 
 ```text
-L'Inspectrice : Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse.
+Inspectrice Hautefeuille : Rien dans la distillerie, rien dans la carrière. Je n'ai pourtant jamais été aussi suspicieuse.
 Gégé : Trente-sept ans de patience. Et une bonne cave.
-L'Inspectrice : Un fût de 1987, sans déclaration. Je vais devoir noter ça.
+Inspectrice Hautefeuille : Un fût de 1987, sans déclaration. Je vais devoir noter ça.
 Gégé : Je n'étais pas là. Le fût non plus.
 ```
 
-Identifiants : `m29_done_plan1` (L'Inspectrice), `m29_done_plan2` (Gégé), `m29_failed_plan1` (L'Inspectrice), `m29_failed_plan2` (Gégé)
+Identifiants : `m29_done_plan1` (Inspectrice Hautefeuille), `m29_done_plan2` (Gégé), `m29_failed_plan1` (Inspectrice Hautefeuille), `m29_failed_plan2` (Gégé)
 
 ### Bloc M29-02 — ≈ 19 s, 49 mots
 

@@ -313,6 +313,7 @@ m12,carton de cinématique (title),m12_intro,,L'Inspectrice débarque
 m12,mission (done_text),m12_inspectrice_debarque.json,,Mission accomplie : L'Inspectrice débarque.
 m12,mission (failed_text),m12_inspectrice_debarque.json,,Mission ratée : L'Inspectrice débarque.
 m12,mission (guards/label),m12_inspectrice_debarque.json,,Adjoint de l'Inspectrice
+m12,mission (guards/label),m12_inspectrice_debarque.json,,Inspectrice Hautefeuille
 m12,mission (intro_log),m12_inspectrice_debarque.json,,Elle arrive par la rue. Cachez tout ce qui sent le calva ou la plume.
 m12,mission (items/act),m12_inspectrice_debarque.json,,Alambic planqué sous une bâche.
 m12,mission (items/act),m12_inspectrice_debarque.json,,Fût déplacé « pour le nettoyage ».
