@@ -28,6 +28,9 @@ var port: int = DEFAULT_PORT
 var open_to_others := false
 ## Pilotage automatique du joueur local (bots de playtest QA).
 var bot := false
+## Jeu en ligne proposé dans les menus (héberger, rejoindre, ouvrir aux amis). Coupé pour le moment à la demande du propriétaire
+## (29/11/2026) : le code réseau reste (le solo lance toujours un serveur local, et `--host` / `--join` / `--server` marchent pour les tests).
+const ONLINE_ENABLED := false
 ## Mission jouée : "m01" à "m30" (menu principal ou `--mission=`), toujours dans la saison active (voir `season_guard`).
 var mission_id := "m01"
 ## peer_id -> { "name": String, "os": String, "ready": bool }

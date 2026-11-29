@@ -160,12 +160,13 @@ func _build() -> void:
 	_button(box, "Touches et souris", func():
 		var cm = preload("res://ui/controls_menu.gd").new()
 		add_child(cm))
-	_button(box, "Héberger une partie", _host)
-	_address = LineEdit.new()
-	_address.placeholder_text = "Adresse de l'hôte (ex. 192.168.1.20)"
-	_address.text = "127.0.0.1"
-	box.add_child(_address)
-	_button(box, "Rejoindre", func(): _join(_address.text))
+	if Net.ONLINE_ENABLED:                                # jeu en ligne masqué pour le moment (voir Net.ONLINE_ENABLED)
+		_button(box, "Héberger une partie", _host)
+		_address = LineEdit.new()
+		_address.placeholder_text = "Adresse de l'hôte (ex. 192.168.1.20)"
+		_address.text = "127.0.0.1"
+		box.add_child(_address)
+		_button(box, "Rejoindre", func(): _join(_address.text))
 	_button(box, "Quitter", func(): get_tree().quit(), &"TextButton")
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

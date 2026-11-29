@@ -18,6 +18,10 @@ func check(cond: bool, label: String) -> bool:
 	return cond
 
 
+func Net_online() -> bool:
+	return bool(load("res://scripts/net/network_manager.gd").ONLINE_ENABLED)
+
+
 func _run() -> void:
 	var prog = root.get_node("Progress")
 	var Menu = load("res://ui/main_menu.gd")
@@ -83,6 +87,7 @@ func _run() -> void:
 		stack.append_array(n.get_children())
 	check(buttons >= 10, "le menu construit ses boutons (%d)" % buttons)
 	check(texts.any(func(t): return t.begins_with("Continuer")), "bouton « Continuer »")
+	check(Net_online() or not texts.any(func(t): return t in ["Héberger une partie", "Rejoindre"]), "jeu en ligne masqué : ni « Héberger » ni « Rejoindre »")
 	check(texts.any(func(t): return t.begins_with("Nouvelle partie (efface")), "bouton « Nouvelle partie » avec confirmation")
 	check(Menu.SOLO_MISSIONS.size() == Menu.CHAIN.size(), "menu : une entrée de mission par maillon de la chaîne")
 	var mth: Theme = load("res://ui/theme_util.gd").make_material_theme()

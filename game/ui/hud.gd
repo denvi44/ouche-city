@@ -410,6 +410,7 @@ func _build_pause(root: Control) -> void:
 		Net.open_to_friends()
 		_open_btn.text = "Ouverte sur le port %d" % Net.port
 		_open_btn.disabled = true)
+	_open_btn.visible = Net.ONLINE_ENABLED                # jeu en ligne masqué pour le moment
 	box.add_child(_open_btn)
 	var quit := Button.new()
 	quit.text = "Retour au menu"
@@ -454,7 +455,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _toggle_pause() -> void:
 	_pause.visible = not _pause.visible
-	_open_btn.visible = Net.mode == Net.Mode.SOLO
+	_open_btn.visible = Net.ONLINE_ENABLED and Net.mode == Net.Mode.SOLO
 	# Le monde ne se fige qu'en solo sans invité ; en ligne, le menu s'ouvre par-dessus.
 	get_tree().paused = _pause.visible and Net.can_pause()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _pause.visible else Input.MOUSE_MODE_CAPTURED
