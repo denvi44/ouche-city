@@ -1,7 +1,7 @@
 // Les sangliers contre-attaquent — dialogues de la mission 23 (générés par tools/gen_bonus_missions.py).
 title: m23_intro
 ---
-Gégé: Les sangliers contre-attaquent. Vous êtes le meneur de harde. #line:m23_intro_01
+Gégé: Les sangliers contre-attaquent. Menez la harde ! #line:m23_intro_01
 Un Parisien: Oh, la jolie nature. Prenez une photo. #line:m23_intro_02
 ===
 title: m23_pique_nique

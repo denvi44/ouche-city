@@ -1918,7 +1918,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 
 **m23_intro**
 
-- **Gégé** : Les sangliers contre-attaquent. Vous êtes le meneur de harde.  `m23_intro_01`
+- **Gégé** : Les sangliers contre-attaquent. Menez la harde !  `m23_intro_01`
 - **Un Parisien** : Oh, la jolie nature. Prenez une photo.  `m23_intro_02`
 
 **m23_pique_nique**

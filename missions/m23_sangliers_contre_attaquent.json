@@ -146,7 +146,7 @@
           ]
         },
         "catch_text": "Un Parigot hurle et lâche son sandwich !",
-        "intro_log": "Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent."
+        "intro_log": "Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent."
       }
     ],
     "max_mistakes": 5,

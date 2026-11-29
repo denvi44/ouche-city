@@ -675,16 +675,16 @@ M23-02,m23,27.4,m23_radio_plan1,Paulo,L'aire de repos est libérée. Les sanglie
 M23-02,m23,27.4,m23_radio_plan2,Jingle,"♪ « Radio Pommiers, 98.3 : on presse, on mixe, on vous informe ! »"
 M23-02,m23,27.4,m23_radio_plan3,Paulo,"Samedi de rush au supermarché : Judith tient la caisse et la sécurité. Deux casquettes, un seul gilet."
 M23-02,m23,27.4,m23_radio_plan4,Paulo,"La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normandie. Allez, un disque !"
-M23-03,m23,22.8,m23_intro_01,Gégé,Les sangliers contre-attaquent. Vous êtes le meneur de harde.
-M23-03,m23,22.8,m23_intro_02,Un Parisien,"Oh, la jolie nature. Prenez une photo."
-M23-03,m23,22.8,m23_pique_nique_01,Paulo,"Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls."
-M23-03,m23,22.8,m23_oups_01,Gégé,Raté.
-M23-03,m23,22.8,m23_repel_01,Gégé,Hop.
-M23-03,m23,22.8,m23_item_01,Gégé,Hop.
-M23-03,m23,22.8,m23_catch_01,Un Parisien,Au secours ! Mon sandwich !
-M23-03,m23,22.8,m23_hit_01,Gégé,Hop.
-M23-03,m23,22.8,m23_done_01,Un Parisien,Les cars repartent. On a oublié les chaises.
-M23-03,m23,22.8,m23_failed_01,Une Parisienne,On reste déjeuner. L'ambiance est conviviale.
+M23-03,m23,21.7,m23_intro_01,Gégé,Les sangliers contre-attaquent. Menez la harde !
+M23-03,m23,21.7,m23_intro_02,Un Parisien,"Oh, la jolie nature. Prenez une photo."
+M23-03,m23,21.7,m23_pique_nique_01,Paulo,"Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls."
+M23-03,m23,21.7,m23_oups_01,Gégé,Raté.
+M23-03,m23,21.7,m23_repel_01,Gégé,Hop.
+M23-03,m23,21.7,m23_item_01,Gégé,Hop.
+M23-03,m23,21.7,m23_catch_01,Un Parisien,Au secours ! Mon sandwich !
+M23-03,m23,21.7,m23_hit_01,Gégé,Hop.
+M23-03,m23,21.7,m23_done_01,Un Parisien,Les cars repartent. On a oublié les chaises.
+M23-03,m23,21.7,m23_failed_01,Une Parisienne,On reste déjeuner. L'ambiance est conviviale.
 M24-01,m24,27.4,m24_done_plan1,Judith,"Caisse 3 fermée. Rien volé, tout le monde a ri."
 M24-01,m24,27.4,m24_done_plan2,Le gendarme,"Judith, vous nous faites gagner un temps fou."
 M24-01,m24,27.4,m24_failed_plan1,Judith,Trop de voleurs. Pas assez de mains.
