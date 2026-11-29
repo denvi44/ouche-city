@@ -66,8 +66,8 @@
     "spawn": {
       "poi": "stock_fromage_2",
       "off": [
-        -6.0,
-        4.0
+        3.0,
+        6.0
       ]
     },
     "stages": [

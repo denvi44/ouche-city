@@ -143,6 +143,53 @@ class Minimap:
 		custom_minimum_size = Vector2(210, 210)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	static var _boxes := {}                # anneau (forêt, eau) -> Rect2, calculé une fois
+
+	static func _box_of(ring: PackedVector2Array) -> Rect2:
+		var key := ring.size() * 100003 + int(ring[0].x * 7.0 + ring[0].y * 13.0)
+		if not _boxes.has(key):
+			var b := Rect2(ring[0], Vector2.ZERO)
+			for q in ring:
+				b = b.expand(q)
+			_boxes[key] = b
+		return _boxes[key]
+
+	## Bois, eau et bâtiments autour du joueur (comme la grande carte) : hors du bourg, là où il n'y a pas de route, la minicarte
+	## n'est plus un disque vide et l'on se repère aux bois, aux mares et aux fermes.
+	func _draw_land(c: Vector2, r: float, k: float) -> void:
+		MapData.ensure_loaded()
+		var view := Rect2(player_pos - Vector2(RADIUS_M, RADIUS_M), Vector2(RADIUS_M, RADIUS_M) * 2.0)
+		var r2 := (r - 2.0) * (r - 2.0)
+		for layer in [[MapData.forest, Color(0.22, 0.34, 0.27)], [MapData.water, Color(0.24, 0.45, 0.68)], [MapData.buildings, Color(0.36, 0.39, 0.5)]]:
+			var col: Color = layer[1]
+			for v in layer[0]:
+				var ring: PackedVector2Array = v.ring
+				var box: Rect2 = v.box if v.has("box") else _box_of(ring)
+				if not view.intersects(box):
+					continue
+				var tri: PackedInt32Array = v.tri
+				for i in range(0, tri.size(), 3):
+					var a := HudWidgets.to_map(ring[tri[i]], player_pos, k, c)
+					var b := HudWidgets.to_map(ring[tri[i + 1]], player_pos, k, c)
+					var d := HudWidgets.to_map(ring[tri[i + 2]], player_pos, k, c)
+					if a.distance_squared_to(c) > r2 and b.distance_squared_to(c) > r2 and d.distance_squared_to(c) > r2:
+						continue
+					var clipped := Geometry2D.intersect_polygons(PackedVector2Array([a, b, d]), _disc(c, r - 1.0))
+					for poly in clipped:
+						if poly.size() >= 3:
+							draw_colored_polygon(poly, col)
+
+	var _disc_cache := PackedVector2Array()
+	var _disc_key := Vector3.INF
+
+	func _disc(c: Vector2, r: float) -> PackedVector2Array:
+		if _disc_key != Vector3(c.x, c.y, r):
+			_disc_key = Vector3(c.x, c.y, r)
+			_disc_cache.clear()
+			for i in 40:
+				_disc_cache.append(c + Vector2(cos(TAU * float(i) / 40.0), sin(TAU * float(i) / 40.0)) * r)
+		return _disc_cache
+
 	static func load_roads() -> void:
 		if not _roads.is_empty():
 			return
@@ -152,7 +199,10 @@ class Minimap:
 				var pts := PackedVector2Array()
 				for p in e.points:
 					pts.append(Vector2(float(p[0]), float(p[1])))
-				_roads.append({"pts": pts, "kind": str(e.get("kind", ""))})
+				var rb := Rect2(pts[0], Vector2.ZERO) if pts.size() > 0 else Rect2()
+				for q in pts:
+					rb = rb.expand(q)
+				_roads.append({"pts": pts, "kind": str(e.get("kind", "")), "box": rb})
 
 	func _draw() -> void:
 		var c := size * 0.5
@@ -160,6 +210,7 @@ class Minimap:
 		var k := r / RADIUS_M
 		draw_circle(c, r + 4.0, HudWidgets.INK)
 		draw_circle(c, r, Color(0.2, 0.24, 0.33))          # fond ardoise : jamais de vert sous les routes
+		_draw_land(c, r, k)
 		load_roads()
 		# Disque de découpe : les routes sont coupées proprement au bord, jamais abandonnées parce qu'un sommet est loin.
 		var disc := PackedVector2Array()
@@ -169,13 +220,8 @@ class Minimap:
 		for layer in [0, 1]:      # 0 : liseré sombre, 1 : remplissage clair
 			for road in _roads:
 				var pts: PackedVector2Array = road.pts
-				var near := false
-				for p in pts:
-					if p.distance_to(player_pos) < RADIUS_M * 1.6:
-						near = true
-						break
-				if not near:
-					continue
+				if not (road.box as Rect2).grow(2.0).intersects(Rect2(player_pos - Vector2(RADIUS_M, RADIUS_M), Vector2(RADIUS_M, RADIUS_M) * 2.0)):
+					continue          # boîte de la route : une longue route de campagne aux sommets lointains traverse quand même le disque
 				var poly := PackedVector2Array()
 				for p in pts:
 					poly.append(HudWidgets.to_map(p, player_pos, k, c))

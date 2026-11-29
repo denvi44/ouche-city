@@ -61,8 +61,28 @@ func _anchor(pos: Variant) -> Vector3:
 	if players and multiplayer.has_multiplayer_peer():
 		var me := players.get_node_or_null(str(multiplayer.get_unique_id())) as Node3D
 		if me:
-			return me.global_position + Vector3(0, 2.9, 0)
+			# Fin de mission : le titre du résultat occupe le haut de l'écran, la bulle descend à hauteur de poitrine pour ne pas le cacher.
+			return me.global_position + Vector3(0, 1.0 if _result_shown() else 2.9, 0)
 	return Vector3(0, 3.0, 0)
+
+
+func _result_shown() -> bool:
+	var world := get_parent()
+	var m = world.get("mission") if world else null
+	return m != null and str(m.get("step")) in ["done", "failed"]
+
+
+## Décalage latéral (vers la droite de l'écran) pour qu'une nouvelle bulle ne recouvre pas celles encore affichées.
+func _side_offset() -> Vector3:
+	var alive := 0
+	for b in _bubbles:
+		if is_instance_valid(b) and (b as Node3D).scale.x > 0.05:
+			alive += 1
+	if alive == 0:
+		return Vector3.ZERO
+	var cam := get_viewport().get_camera_3d() if get_viewport() else null
+	var right := cam.global_transform.basis.x if cam else Vector3.RIGHT
+	return right * (2.2 * float(alive) * (1.0 if alive % 2 == 1 else -1.0))
 
 
 ## Réglage d'accessibilité lu sans identifiant d'autoload (compatible avec les scripts de test `-s`).
@@ -86,7 +106,8 @@ func spawn(text: String, at: Vector3, tone := "loud") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Onoma"
 	add_child(root)
-	root.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+	var side := _side_offset()
+	root.global_position = at + side + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 	var color: Color = TONES.get(tone, TONES.loud)
 	var w := clampf(0.9 + float(text.length()) * 0.2, 1.6, 4.6)
 	var outline := MeshInstance3D.new()

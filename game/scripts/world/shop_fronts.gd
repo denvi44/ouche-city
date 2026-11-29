@@ -91,6 +91,7 @@ static func build(p: Dictionary, seed: int, free_depth: float) -> Node3D:
 			_family_c(k, labels, label, trade)
 	var sign := k.build()
 	_set_range(sign, SIGN_RANGE)
+	sign.add_child(k.solid_body(1 | StreetFurniture.LAYER_FURNITURE, 6.0, 0.15))      # enseigne pleine : la caméra et les passants ne la traversent plus
 	root.add_child(sign)
 	for l in labels:
 		l.visibility_range_end = SIGN_RANGE
@@ -103,6 +104,7 @@ static func build(p: Dictionary, seed: int, free_depth: float) -> Node3D:
 			var dn := d.build()
 			dn.name = "Devanture"
 			_set_range(dn, DRESS_RANGE)
+			dn.add_child(d.solid_body(1 | StreetFurniture.LAYER_FURNITURE))      # étals, tonneaux, ardoises : on ne les traverse plus
 			root.add_child(dn)
 		for l in dl:
 			l.visibility_range_end = DRESS_RANGE * 0.7

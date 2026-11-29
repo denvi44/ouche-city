@@ -417,7 +417,7 @@ JURY, JURY_DEPOT, JURY_FACE = stand("place_fete", 10, 0, "stock_fromage_2", jure
 
 add(key="m10", slug="foire_aux_fromages", title="La foire aux fromages", sub="coulants, mais pas trop", hero="gege",
     summary="La foire ouvre à 14 h et la fromagerie est en panne de froid : rapatrier cinq camemberts jusqu'au stand du jury sans les laisser couler, pendant qu'un espion breton veut les « goûter pour vérifier ».",
-    roles=["porteur", "guetteur"], spawn=at("stock_fromage_2", -6, 4), decor=[JURY],
+    roles=["porteur", "guetteur"], spawn=at("stock_fromage_2", 3, 6), decor=[JURY],
     stages=[
         collect("fromages", "Rapportez les camemberts au stand du jury avant qu'ils ne coulent", ring("stock_fromage_2", 5, 12, "Camembert n°{}", col="#f1e3a1"), 340,
                 deliver={"at": JURY_DEPOT, "label": "Plateau du jury", "what": "Camembert"}, verb="Prendre",

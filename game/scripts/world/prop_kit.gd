@@ -208,6 +208,48 @@ func bounds() -> AABB:
 	return box
 
 
+## Corps de collision du kit (repère local) : les pièces qui se touchent sont regroupées et chaque groupe devient une boîte,
+## coupée à `max_h` (ce qui est plus haut ne gêne pas un passant). Ignore les groupes plus bas que `min_h` (paillassons, pavés).
+func solid_body(layer: int, max_h := 2.2, min_h := 0.35) -> StaticBody3D:
+	var boxes: Array = []
+	for key in _parts:
+		for p in _parts[key]:
+			var b: AABB = (p[1] as Transform3D) * (p[0] as Mesh).get_aabb()
+			if b.position.y < max_h:
+				boxes.append(b)
+	var group := range(boxes.size())
+	var changed := true
+	while changed:
+		changed = false
+		for i in boxes.size():
+			for j in range(i + 1, boxes.size()):
+				if group[i] != group[j] and (boxes[i] as AABB).grow(0.04).intersects(boxes[j]):
+					var g: int = group[j]
+					for t in boxes.size():
+						if group[t] == g:
+							group[t] = group[i]
+					changed = true
+	var merged := {}
+	for i in boxes.size():
+		merged[group[i]] = (boxes[i] as AABB) if not merged.has(group[i]) else (merged[group[i]] as AABB).merge(boxes[i])
+	var body := StaticBody3D.new()
+	body.name = "Solide"
+	body.collision_layer = layer
+	body.collision_mask = 0
+	for g in merged:
+		var b: AABB = merged[g]
+		var top := minf(b.end.y, max_h)
+		if top - b.position.y < min_h:
+			continue
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(maxf(b.size.x, 0.1), top - b.position.y, maxf(b.size.z, 0.1))
+		cs.shape = sh
+		cs.position = Vector3(b.get_center().x, (b.position.y + top) * 0.5, b.get_center().z)
+		body.add_child(cs)
+	return body
+
+
 ## Nœud prêt à poser : corps et contour.
 func build(outline := true) -> Node3D:
 	var root := Node3D.new()
