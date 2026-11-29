@@ -184,7 +184,8 @@ func _build_visuals() -> void:
 	if zones.is_empty():
 		return
 	# Tonton Gégé au stand ; Mme Hubert sur le trajet ; le chien du portail ; deux clients à la file des toilettes ; le pot de fleurs.
-	var gege := CharacterModel.make(Color(0.72, 0.52, 0.3), Color(0.3, 0.38, 0.55), Color(0.6, 0.5, 0.35), Player.OUTFITS[-1].style)
+	var go: Dictionary = Player.OUTFITS[-1]          # le même Gégé que partout ailleurs (veste à carreaux, T-shirt blanc)
+	var gege := CharacterModel.make(go.shirt, go.trousers, go.hat, go.style)
 	gege.name = "GegeStand"
 	gege.pose_override = {"speed": 0.0}
 	w.add_child(gege)

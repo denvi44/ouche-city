@@ -152,6 +152,25 @@ func _run() -> void:
 		if c is Node3D and not (c is MeshInstance3D) and c.name != "Tete" and c.name != "Porte":
 			limbs += 1       # 2 bras
 	check(limbs == 4, "deux bras et deux jambes (%d membres)" % limbs)
+	# Visages : chaque pièce de face (yeux, sourcils, joues, nez, bouche, moustache, lunettes) est posée sur le crâne, ni enfouie ni flottante ;
+	# le nez n'a qu'un contour fin (l'épais contour à facettes barrait les joues).
+	var PL = load("res://scripts/player/player.gd")
+	var bad_face := []
+	for oid in PL.OUTFITS:
+		var o: Dictionary = PL.OUTFITS[oid]
+		var fm = CM.make(o.shirt, o.trousers, o.hat, o.get("style", {}))
+		var tete: Node3D = fm.get_node("Bassin/Tronc/Tete")
+		for c in tete.get_children():
+			if c is MeshInstance3D and c.position.z < -0.1 and c.position.y > -0.12 and c.position.y < 0.1:
+				var r: float = c.position.length()
+				if r < 0.17 or r > 0.26:
+					bad_face.append("%s %s r=%.3f" % [o.nom, c.position, r])
+		var nez: MeshInstance3D = tete.get_node("Nez")
+		var np: Material = (nez.mesh as PrimitiveMesh).material.next_pass
+		if np == null or float((np as ShaderMaterial).get_shader_parameter("epaisseur")) > 0.006:
+			bad_face.append("%s : contour du nez trop épais" % o.nom)
+		fm.free()
+	check(bad_face.is_empty(), "visages : pièces posées sur le crâne, nez au contour fin %s" % [bad_face])
 	# Tir de slip : la courbe monte, se maintient puis retombe ; le slip n'est visible que pendant l'animation
 	check(CM.wedgie_curve(0.0) == 0.0 and CM.wedgie_curve(0.8) == 1.0 and CM.wedgie_curve(CM.WEDGIE_DUR) < 0.000001 and CM.wedgie_curve(0.3) > 0.2 and CM.wedgie_curve(0.3) < 1.0, "tir de slip : courbe 0 → 1 → 0")
 	var slip: MeshInstance3D = cm.get_node("Bassin/Slip")
