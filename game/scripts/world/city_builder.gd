@@ -2090,7 +2090,27 @@ func _seat_on_slope(n: Node3D, radius: float, color := Color(0.55, 0.47, 0.34)) 
 		return
 	n.position.y += lift
 	n.set_meta("lift", lift)
+	n.set_meta("plinth", Vector2(radius * 0.9, (hmax - hmin) + 0.5))       # demi-côté du sommet, profondeur : pour poser les PNJ dessus
 	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(color)))
+
+
+## Hauteur du dessus d'un socle de lieu de mission en (x, z), ou -INF hors des socles (sommet plat, flancs à 20°).
+static func plinth_surface(places: Node, x: float, z: float) -> float:
+	var best := -INF
+	if places == null:
+		return best
+	for n in places.get_children():
+		if not (n is Node3D) or not n.has_meta("plinth"):
+			continue
+		var pl: Vector2 = n.get_meta("plinth")
+		var loc: Vector3 = (n as Node3D).transform.affine_inverse() * Vector3(x, (n as Node3D).position.y, z)
+		var d := maxf(absf(loc.x), absf(loc.z))
+		var hb := pl.x + pl.y / tan(deg_to_rad(20.0))
+		if d >= hb:
+			continue
+		var top: float = (n as Node3D).position.y + 0.02
+		best = maxf(best, top if d <= pl.x else top - (d - pl.x) * tan(deg_to_rad(20.0)))
+	return best
 
 
 ## Socle de terre solide en tronc de pyramide (pentes à ~20° : on y monte à pied, et les compagnons IA ne s'y coincent plus ; à 30° ils se calaient contre le flanc). Sommet à y = 0.02, il plonge de `depth` m.

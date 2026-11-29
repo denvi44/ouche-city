@@ -286,8 +286,17 @@ func _build_circuit() -> void:
 
 
 ## Sol de la mission : le terrain de la ville, ou la surface du circuit boueux quand on est dessus.
+var _places: Node = null
+
+
 func ground_y(p: Vector3) -> float:
 	var y := super(p)
+	# Lieux de mission posés sur un socle (place en pente) : les PNJ marchent sur le socle, pas dans la terre en dessous.
+	if _places == null or not is_instance_valid(_places):
+		var city = get_parent().get("city") if get_parent() else null
+		_places = city.get_node_or_null("LieuxDeMission") if city is Node else null
+	if _places != null:
+		y = maxf(y, CityBuilder.plinth_surface(_places, p.x, p.z))
 	if _mud != null:
 		var t := _mud.surface_y(p.x, p.z)
 		if not is_nan(t):
