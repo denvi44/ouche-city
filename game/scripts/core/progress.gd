@@ -4,25 +4,58 @@ extends Node
 ## argent, état et médaille de chaque mission, réputation, déblocages, véhicules.
 ## Le client ne décide jamais de ces valeurs. En mode headless (tests, serveur dédié) rien n'est
 ## écrit sur disque sauf si `--save=CHEMIN` est donné.
+## Une sauvegarde par saison (voir `Seasons`) : user://saves/saison1.json, saison2.json, saison3.json. L'ancienne sauvegarde unique
+## (solo.json) est répartie entre les saisons la première fois qu'on ouvre chacune, sans être effacée.
 
 signal changed
 
-const DEFAULT_PATH := "user://saves/solo.json"
+const LEGACY_PATH := "user://saves/solo.json"      # sauvegarde unique d'avant le découpage en saisons
 const SCHEMA_VERSION := 1
 
-var path := DEFAULT_PATH
+var season := 1
+var path := Seasons.save_path(1)
 var persist := true
 var data := {}
+var _custom := ""          # `--save=CHEMIN` : chemin imposé (tests) ; les saisons 2 et 3 y ajoutent « _saisonN »
 
 
 func _ready() -> void:
+	var wanted := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--save="):
-			path = a.substr(7)
-			persist = true
-	if DisplayServer.get_name() == "headless" and path == DEFAULT_PATH:
-		persist = false
+			_custom = a.substr(7)
+		elif a.begins_with("--saison=") and a.substr(9).is_valid_int():
+			wanted = int(a.substr(9))
+	persist = _custom != "" or DisplayServer.get_name() != "headless"
+	if not Seasons.is_valid(wanted):
+		wanted = Seasons.exported_season()
+	if not Seasons.is_valid(wanted):
+		wanted = Settings.last_season if Seasons.is_valid(Settings.last_season) else 1
+	set_season(wanted, false)
+
+
+## Une seule saison si l'appli a été exportée pour elle (étiquette `saisonN`), sinon le menu propose de changer.
+func locked_season() -> bool:
+	return Seasons.exported_season() != 0
+
+
+func path_for(s: int) -> String:
+	if _custom == "":
+		return Seasons.save_path(s)
+	return _custom if s == 1 else "%s_saison%d.%s" % [_custom.get_basename(), s, _custom.get_extension() if _custom.get_extension() != "" else "json"]
+
+
+## Change de saison : charge sa sauvegarde. `remember` garde le choix pour le prochain lancement.
+func set_season(s: int, remember := true) -> void:
+	if not Seasons.is_valid(s):
+		return
+	season = s
+	path = path_for(s)
+	if remember and Settings.last_season != s:
+		Settings.last_season = s
+		Settings.save_settings()
 	load_save()
+	changed.emit()
 
 
 static func fresh() -> Dictionary:
@@ -43,7 +76,10 @@ static func is_valid(d) -> bool:
 
 func load_save() -> void:
 	data = fresh()
-	if not persist or not FileAccess.file_exists(path):
+	if not persist:
+		return
+	if not FileAccess.file_exists(path):
+		_import_legacy()
 		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if is_valid(parsed):
@@ -51,6 +87,19 @@ func load_save() -> void:
 		data.money = int(data.money)
 	else:
 		push_warning("[progress] sauvegarde illisible, nouvelle partie : %s" % path)
+
+
+## Première ouverture d'une saison : on reprend la partie de l'ancienne sauvegarde unique qui la concerne (rien n'est effacé).
+func _import_legacy() -> void:
+	if _custom != "" or not FileAccess.file_exists(LEGACY_PATH):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(LEGACY_PATH))
+	if not is_valid(parsed):
+		return
+	data = Seasons.split_legacy(parsed, season)
+	data.money = int(data.money)
+	print("[progress] saison %d reprise de l'ancienne sauvegarde (%d mission(s))" % [season, data.missions.size()])
+	save()
 
 
 func save() -> void:

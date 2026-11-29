@@ -387,7 +387,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### carton de cinématique (subtitle)
 
-- Fin de la première saison · merci à tout le village  `m08_epilogue`
+- Le Label est à Frouch · merci à tout le village  `m08_epilogue`
 - Vendredi · 17 h 00 · la mare de Mémé Odette  `m08_intro`
 
 ### carton de cinématique (title)
@@ -422,7 +422,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### carton de cinématique (subtitle)
 
-- Le village tient bon · à suivre  `m09_epilogue`
+- Fin de la saison 1 · le village tient bon  `m09_epilogue`
 - Pluie · beurre salé · camembert  `m09_intro`
 
 ### carton de cinématique (title)

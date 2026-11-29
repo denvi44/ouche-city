@@ -1,5 +1,7 @@
 # L'histoire de Frouch City — saison 1 : « Le Label »
 
+> **Trois saisons, un jeu par saison** (décision du 29/11/2026, `docs/decisions/0024-trois-saisons.md`) : saison 1 = missions 1 à 9 (ce document), saison 2 = missions 10 à 19, saison 3 = missions 20 à 30. Chaque saison a sa sauvegarde et s'arrête à sa dernière mission.
+
 Un seul fil rouge pour les huit missions : **l'inspectrice Hautefeuille**, du *Label Village Enchanté*, visite Frouch **vendredi à 17 h 42**, en descendant du Train des Vacances. Le village a **six jours** pour lui prouver qu'il est vivant. Chaque mission est une « épreuve » involontaire du Label, et chaque réussite fait gagner la réputation d'un quartier (`rewards.reputation`).
 
 | Jour | Mission | Épreuve (réputation) | Ce qui se passe | Ce qui relance la suite (scène « à suivre ») |
@@ -12,7 +14,7 @@ Un seul fil rouge pour les huit missions : **l'inspectrice Hautefeuille**, du *L
 | Mar. 8 h | 6 · Les courses de 8 h | Troisième âge | Faire les courses à 2 km/h au Panier de Frouch. | Pour fêter ça, la cuvée spéciale de Gégé. |
 | Mer. 16 h | 7 · Le jus de pomme de Tonton Gégé | Convivialité (Comité des fêtes) | Rentrer aux toilettes à temps (humour hors champ). | Radio Pommiers : le train arrive, les oies ont un projet. |
 | Ven. 17 h | 8 · Les oies font grève | Accueil (campagne) | Devenir l'oie meneuse et bloquer le train des Parisiens. | **Épilogue** : l'inspectrice décerne le Label « à l'unanimité des oies ». |
-| Bonus (saison 2) | 9 · Le siège des Bretons | Défense du patrimoine | Charger dix camemberts dans la catapulte avant que le village ne soit englouti de beurre salé. | **Épilogue** `m09_epilogue` : « Frouch défend son patrimoine ». |
+| Final de la saison 1 | 9 · Le siège des Bretons | Défense du patrimoine | Charger dix camemberts dans la catapulte avant que le village ne soit englouti de beurre salé. | **Épilogue** `m09_epilogue` : « Fin de la saison 1 · le village tient bon ». |
 
 ## Prologue (avant la mission 1)
 L'introduction de la mission 1 (`m01_intro`) pose l'enjeu avant tout geste : une **lettre de l'inspectrice Hautefeuille** (lue par elle, en gros plan devant la mairie) annonce sa visite vendredi par le train de 17 h 42 pour décider du **Label « Village Enchanté »** ; Ginette dit ce que ça change (touristes, subventions, le rond-point… sinon la poste ferme) ; Gégé lance la première épreuve. Hautefeuille est une inspectrice du Label, tailleur bleu nuit, chignon gris, lunettes et foulard rouge ; elle ne fait rien d'autre en ville que **regarder si Frouch est vivant** : chaque mission est, à son insu, une pièce à conviction.
@@ -37,7 +39,8 @@ Le carnet se consulte aussi depuis le menu pause. Les missions bonus (9 et plus)
 2. `mNN_done` / `mNN_failed` : conclusion immédiate de la mission.
 3. **`mNN_label`** (missions 1 à 8, après une réussite) : l'inspectrice passe, puis le carnet d'épreuves reçoit son tampon (voir plus haut).
 4. **`mNN_bridge`** (missions 1 à 7, après une réussite) : trois plans de liaison et un carton « À suivre… · Chapitre N+1 · titre », qui pose la suite. Peut ancrer ses plans sur les lieux de la mission suivante.
-5. **`m08_epilogue`** (après la réussite de la mission 8) : fin de la saison, quatre plans, carton « Frouch City ».
+5. **`m08_epilogue`** (après la réussite de la mission 8) : le Label est obtenu, quatre plans, carton « Frouch City · Le Label est à Frouch » ; Radio Pommiers annonce que les Bretons n'ont pas apprécié (lance la mission 9).
+6. **`m09_epilogue`** (après la réussite de la mission 9) : fin de la saison 1. Le jeu affiche ensuite « Fin de la saison 1 » au lieu d'un rendez-vous.
 Chaque joueur voit chaque scène une fois par partie ; X (ou Retour) la passe ; elles sont désactivables (option « Cinématiques »).
 
 ## Règles pour prolonger l'histoire

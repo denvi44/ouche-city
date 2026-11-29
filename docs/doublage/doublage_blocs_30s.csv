@@ -283,10 +283,10 @@ M08-01,m08,27.8,m08_done_plan1,Parisien,Pourquoi on s'arrête avant la gare ? Ah
 M08-01,m08,27.8,m08_done_plan2,Parisienne,"Ce sont les oies les plus élégantes que j'aie jamais vues. On reste, finalement."
 M08-01,m08,27.8,m08_done_plan3,Paulo,Le Train des Vacances est à l'arrêt. Les vacances commencent ici.
 M08-01,m08,27.8,m08_epilogue_plan1,Inspectrice Hautefeuille,"Un train arrêté par des oies, un village qui court sur les quais… C'est le comité d'accueil le plus étonnant de ma carrière."
-M08-02,m08,28.5,m08_epilogue_plan2,Inspectrice Hautefeuille,"Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies."
-M08-02,m08,28.5,m08_epilogue_plan3,Gégé,"Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul."
-M08-02,m08,28.5,m08_epilogue_plan4,Paulo,"Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas."
-M08-02,m08,28.5,m08_failed_plan1,Mémé Odette,Il est passé. Les oies ont boudé jusqu'à l'apéro.
+M08-02,m08,28.9,m08_epilogue_plan2,Inspectrice Hautefeuille,"Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies."
+M08-02,m08,28.9,m08_epilogue_plan3,Gégé,"Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul."
+M08-02,m08,28.9,m08_epilogue_plan4,Paulo,"Le Label est à Frouch, sur Radio Pommiers. Restez à l'écoute : on dit que les Bretons n'ont pas apprécié."
+M08-02,m08,28.9,m08_failed_plan1,Mémé Odette,Il est passé. Les oies ont boudé jusqu'à l'apéro.
 M08-03,m08,27.0,m08_intro_plan1,Paulo,"Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet."
 M08-03,m08,27.0,m08_intro_plan2,Mémé Odette,"Mes oies font grève, mon p'tit. Et c'est toi qui les mènes."
 M08-03,m08,27.0,m08_intro_plan3,Gégé,"La gare du Pays de Frouch : trois quais imaginaires et un seul vrai. Le train s'y arrête rarement. Aujourd'hui, il n'aura pas le choix."

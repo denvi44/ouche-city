@@ -2,9 +2,7 @@
   "id": "m10_foire_aux_fromages",
   "title": "La foire aux fromages",
   "hero": "gege",
-  "requires": [
-    "m09_siege_des_bretons"
-  ],
+  "requires": [],
   "players": {
     "min": 1,
     "max": 4

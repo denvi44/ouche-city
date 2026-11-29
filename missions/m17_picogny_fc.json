@@ -2,9 +2,7 @@
   "id": "m17_picogny_fc",
   "title": "Le Picogny FC",
   "hero": "gege",
-  "requires": [
-    "m09_siege_des_bretons"
-  ],
+  "requires": ["m16_dylan_veut_ses_pieces"],
   "players": {
     "min": 1,
     "max": 4

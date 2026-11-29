@@ -35,15 +35,32 @@ func _run() -> void:
 	prog.complete("m08_oies_en_greve", "silver")
 	check(Menu.next_mission_key() == "m09", "après la mission 8 : mission 9 (le siège des Bretons)")
 	prog.complete("m09_siege_des_bretons", "gold")
-	check(Menu.next_mission_key() == "m10", "après la mission 9 : « Continuer » enchaîne sur la mission bonus 10")
-	var reg = load("res://scripts/world/mission_registry.gd")
-	for k in reg.keys():
-		prog.complete(reg.mission_id(k), "bronze")
-	check(Menu.next_mission_key() == "m30", "tout terminé : on peut rejouer la dernière (30)")
-	# Aller-retour disque
+	check(Menu.next_mission_key() == "m09", "saison 1 finie : « Continuer » rejoue la mission 9, pas de mission 10 dans cette saison")
 	var money: int = prog.money()
-	prog.load_save()
-	check(prog.money() == money and prog.is_done("m03_battle_sono") and prog.medal_of("m01_calva_gege") == "silver", "relecture : argent, missions et médailles conservés")
+	# Saison 2 : sa propre sauvegarde, elle s'ouvre sur la mission 10 sans exiger la saison 1
+	var path1: String = prog.path
+	prog.set_season(2, false)
+	check(prog.season == 2 and prog.path != path1, "saison 2 : autre fichier de sauvegarde (%s)" % prog.path)
+	prog.reset()
+	check(prog.money() == 0 and not prog.is_done("m09_siege_des_bretons"), "saison 2 : argent et missions de la saison 1 absents")
+	check(Menu.next_mission_key() == "m10", "saison 2 : on commence à la mission 10")
+	var reg = load("res://scripts/world/mission_registry.gd")
+	for n in range(10, 17):
+		prog.complete(reg.mission_id("m%02d" % n), "bronze")
+	check(Menu.next_mission_key() == "m17", "saison 2 : après la 16, la 17 (le Picogny FC)")
+	check(reg.requires("m17") == "m16_dylan_veut_ses_pieces" and reg.requires("m10") == "" and reg.requires("m20") == "", "registre : chaque saison est une suite simple")
+	for n in range(17, 20):
+		prog.complete(reg.mission_id("m%02d" % n), "bronze")
+	check(Menu.next_mission_key() == "m19", "saison 2 finie : « Continuer » rejoue la 19")
+	prog.set_season(3, false)
+	prog.reset()
+	check(Menu.next_mission_key() == "m20", "saison 3 : on commence à la mission 20")
+	for n in range(20, 31):
+		prog.complete(reg.mission_id("m%02d" % n), "bronze")
+	check(Menu.next_mission_key() == "m30", "tout terminé : on peut rejouer la dernière (30)")
+	prog.set_season(1, false)
+	# Aller-retour disque
+	check(prog.money() == money and prog.is_done("m03_battle_sono") and prog.medal_of("m01_calva_gege") == "silver" and not prog.is_done("m10_foire_aux_fromages"), "relecture de la saison 1 : argent, missions et médailles conservés, rien des autres saisons")
 	# Meilleure médaille conservée
 	prog.complete("m01_calva_gege", "bronze")
 	check(prog.medal_of("m01_calva_gege") == "silver", "une médaille moins bonne n'écrase pas la meilleure")

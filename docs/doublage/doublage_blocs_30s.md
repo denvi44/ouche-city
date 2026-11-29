@@ -869,7 +869,7 @@ Scènes : m08_epilogue, m08_failed
 ```text
 Inspectrice Hautefeuille : Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies.
 Gégé : Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul.
-Paulo : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
+Paulo : Le Label est à Frouch, sur Radio Pommiers. Restez à l'écoute : on dit que les Bretons n'ont pas apprécié.
 Mémé Odette : Il est passé. Les oies ont boudé jusqu'à l'apéro.
 ```
 

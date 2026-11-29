@@ -1,5 +1,5 @@
 extends SceneTree
-## Enchaînement des missions en solo, sans touche Entrée : après une victoire le point de rendez-vous de la mission suivante apparaît (de la 1 à la 30),
+## Enchaînement des missions en solo, sans touche Entrée : après une victoire le point de rendez-vous de la mission suivante apparaît (dans chaque saison : 1-9, 10-19, 20-30),
 ## après un échec celui de la même ; l'atteindre (à pied, en voiture, ou en vol pour l'oie) charge la mission, sans repasser par le menu.
 ## Usage : godot --headless --fixed-fps 60 --path game -s ../qa/integration/chain_audit.gd
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
@@ -34,8 +34,8 @@ func _run() -> void:
 		world.add_child(hud)
 		await physics_frame
 		check(hud != null and world.mission != null, "%s : monde et interface présents" % key)
-		var want := "m%02d" % (i + 1) if i < 30 else ""
-		check(world.after.next_key_for(key, "done") == want, "%s gagnée : suite = %s" % [key, want if want != "" else "aucune (dernière mission)"])
+		var want := "m%02d" % (i + 1) if not (i in [9, 19, 30]) else ""        # fin de saison après 9, 19 et 30
+		check(world.after.next_key_for(key, "done") == want, "%s gagnée : suite = %s" % [key, want if want != "" else "aucune (fin de saison)"])
 		check(world.after.next_key_for(key, "failed") == key, "%s ratée : on rejoue %s" % [key, key])
 		check(world.after.next_key_for(key, "defend" if i == 9 else "parts") == "", "%s en cours : pas de rendez-vous" % key)
 		var after = world.after

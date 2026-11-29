@@ -1052,10 +1052,10 @@ def mid(m):
 
 
 def requires(m):
+    """Mission qui ouvre celle-ci, dans la même saison (saison 1 : 1-9, saison 2 : 10-19, saison 3 : 20-30) ; vide pour la première d'une saison."""
     n = int(m["key"][1:])
-    prev = {10: "m09_siege_des_bretons"}.get(n)
-    if prev:
-        return prev
+    if n in (10, 20):
+        return ""
     if n == 18:
         return "m17_picogny_fc"
     pm = next(x for x in M if int(x["key"][1:]) == n - 1)
@@ -1081,7 +1081,7 @@ def write_mission(m):
         steps.append({"id": s["id"], "type": step_type(s["kind"]), "events": [s["kind"] + "_fait"]})
     steps.append({"id": "outro", "type": "cutscene"})
     roles = [re.sub(r"[^a-z_]", "", r.lower().replace(" ", "_").replace("é", "e").replace("è", "e")) for r in m["roles"]]
-    d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
+    d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)] if requires(m) else [], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
          "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}), **({"hour": m["hour"]} if m.get("hour") else {}),
@@ -1156,7 +1156,7 @@ def write_yarn(m):
 def write_registry():
     p = ROOT / "game/scripts/world/mission_registry.gd"
     s = p.read_text(encoding="utf-8")
-    ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m09_siege_des_bretons"},']
+    ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m16_dylan_veut_ses_pieces"},']
     for m in M:
         ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
     s = re.sub(r"const EXTRA := \{.*?\n\}\n", "const EXTRA := {\n" + "\n".join(ents) + "\n}\n", s, flags=re.S)

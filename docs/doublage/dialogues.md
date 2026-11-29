@@ -787,7 +787,7 @@ Le fichier `dialogues.csv` contient les mêmes répliques une par ligne (colonne
 1. **Inspectrice Hautefeuille** : Un train arrêté par des oies, un village qui court sur les quais… C'est le comité d'accueil le plus étonnant de ma carrière.
 2. **Inspectrice Hautefeuille** : Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies.
 3. **Gégé** : Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul.
-4. **Paulo** : Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas.
+4. **Paulo** : Le Label est à Frouch, sur Radio Pommiers. Restez à l'écoute : on dit que les Bretons n'ont pas apprécié.
 
 **m08_failed** (failed)
 

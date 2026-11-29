@@ -46,8 +46,8 @@ func _handle_cmdline() -> bool:
 	return false
 
 
-## Missions du solo : [clé, texte si disponible, texte si verrouillée]. La première est toujours disponible ;
-## chaque suivante s'ouvre quand la précédente (CHAIN) est terminée.
+## Missions 1 à 9 (saison 1) : [clé, texte si disponible, texte si verrouillée]. Les missions 10 à 30 viennent de MissionRegistry.
+## Dans chaque saison (voir Seasons), la première mission est toujours disponible ; chaque suivante s'ouvre quand la précédente est terminée.
 const SOLO_MISSIONS := [
 	["m01", "Jouer en solo (mission 1 : le Calva de Tonton Gégé)", ""],
 	["m02", "Solo : Tuning du samedi soir (mission 2)", "Mission 2 : terminez d'abord le Calva de Tonton Gégé"],
@@ -127,6 +127,7 @@ func _build() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap)
+	_build_season_picker(box)
 	_name = LineEdit.new()
 	_name.text = Settings.player_name
 	_name.placeholder_text = "Votre nom"
@@ -137,7 +138,7 @@ func _build() -> void:
 	var missions := VBoxContainer.new()
 	missions.add_theme_constant_override("separation", 8)
 	missions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	missions.visible = false                      # 28 missions : le menu entier défile déjà
+	missions.visible = false                      # jusqu'à 11 missions par saison : le menu entier défile déjà
 	var toggle := Button.new()
 	toggle.text = "Choisir une mission  ▾"
 	toggle.pressed.connect(func():
@@ -145,26 +146,17 @@ func _build() -> void:
 		toggle.text = "Choisir une mission  " + ("▴" if missions.visible else "▾"))
 	box.add_child(toggle)
 	box.add_child(missions)
-	for i in SOLO_MISSIONS.size():
-		var m: Array = SOLO_MISSIONS[i]
-		var ok: bool = i == 0 or Progress.is_available(CHAIN[i], [CHAIN[i - 1]])
+	var season_keys: Array = Seasons.keys(Progress.season)
+	for i in season_keys.size():                          # missions de la saison active : chacune s'ouvre quand la précédente est terminée
+		var key: String = season_keys[i]
+		var ok: bool = i == 0 or Progress.is_done(mission_id_of(season_keys[i - 1])) or Progress.is_done(mission_id_of(key))
 		var btn := Button.new()
-		btn.text = m[1] if ok else m[2]
+		btn.text = mission_button_text(key, ok)
 		btn.disabled = not ok
-		var key: String = m[0]
 		btn.pressed.connect(func():
 			Net.mission_id = key
 			_solo())
 		missions.add_child(btn)
-	for ek in MissionRegistry.keys():                     # missions bonus : ouvertes quand la mission demandée est terminée
-		var ok2: bool = Progress.is_done(MissionRegistry.requires(ek))
-		var btn2 := Button.new()
-		btn2.text = ("Solo : %s (mission %d)" % [MissionRegistry.title(ek), int(str(ek).substr(1))]) if ok2 else ("Mission %d : terminez d'abord la mission précédente" % int(str(ek).substr(1)))
-		btn2.disabled = not ok2
-		btn2.pressed.connect(func():
-			Net.mission_id = ek
-			_solo())
-		missions.add_child(btn2)
 	_button(box, "Touches et souris", func():
 		var cm = preload("res://ui/controls_menu.gd").new()
 		add_child(cm))
@@ -215,27 +207,80 @@ const CHAIN := ["m01_calva_gege", "m02_tuning_samedi", "m03_battle_sono", "m04_m
 const MEDAL_TXT := {"": "–", "bronze": "bronze", "silver": "argent", "gold": "or"}
 
 
-## Prochaine mission à jouer : la première de la chaîne non terminée (m01 si rien n'est fait).
+## Identifiant complet d'une mission (« m03 » → « m03_battle_sono », « m12 » → « m12_inspectrice_debarque »).
+static func mission_id_of(key: String) -> String:
+	var n := Seasons.mission_number(key)
+	if n >= 1 and n <= CHAIN.size():
+		return CHAIN[n - 1]
+	return MissionRegistry.mission_id(key)
+
+
+## Titre court d'une mission (« Battle de sono »).
+static func mission_title(key: String) -> String:
+	if MissionRegistry.has(key):
+		return MissionRegistry.title(key)
+	var n := Seasons.mission_number(key)
+	if n < 1 or n > SOLO_MISSIONS.size():
+		return ""
+	return str(SOLO_MISSIONS[n - 1][1]).replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")").get_slice(" (mission", 0)
+
+
+## Libellé du bouton d'une mission dans « Choisir une mission ».
+static func mission_button_text(key: String, available: bool) -> String:
+	var n := Seasons.mission_number(key)
+	if n >= 1 and n <= SOLO_MISSIONS.size():
+		return str(SOLO_MISSIONS[n - 1][1 if available else 2])
+	if available:
+		return "Solo : %s (mission %d)" % [mission_title(key), n]
+	return "Mission %d : terminez d'abord la mission précédente" % n
+
+
+## Prochaine mission à jouer dans la saison active : la première non terminée (sa première mission si rien n'est fait), la dernière
+## si tout est joué.
 static func next_mission_key() -> String:
 	var prog = Engine.get_main_loop().root.get_node("Progress")
-	for i in CHAIN.size():
-		if not prog.is_done(CHAIN[i]):
-			return "m%02d" % (i + 1)
-	var last := "m%02d" % CHAIN.size()
-	for k in MissionRegistry.keys():                  # puis les missions bonus, dans l'ordre
-		last = k
-		if not prog.is_done(MissionRegistry.mission_id(k)):
+	var keys: Array = Seasons.keys(prog.season)
+	for k in keys:
+		if not prog.is_done(mission_id_of(k)):
 			return k
-	return last
+	return keys.back() if not keys.is_empty() else "m01"
+
+
+## Choix de la saison (trois boutons) ; absent quand l'appli est exportée pour une seule saison. La saison choisie charge sa sauvegarde.
+func _build_season_picker(box: VBoxContainer) -> void:
+	if Progress.locked_season():                 # appli d'une seule saison : son nom, sans choix
+		var cur := Label.new()
+		cur.text = Seasons.title(Progress.season)
+		cur.add_theme_font_size_override("font_size", int(30 * Settings.text_scale))
+		cur.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
+		box.add_child(cur)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for n in Seasons.numbers():
+		var b := Button.new()
+		b.text = "Saison %d" % n
+		b.toggle_mode = true
+		b.button_pressed = n == Progress.season
+		b.theme_type_variation = &"TonalButton" if n == Progress.season else &""
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = "%s : missions %d à %d" % [Seasons.title(n), int(Seasons.ALL[n].first), int(Seasons.ALL[n].last)]
+		var season_n: int = n
+		b.pressed.connect(func():
+			if season_n != Progress.season:
+				Progress.set_season(season_n)
+				get_tree().reload_current_scene()
+			else:
+				b.button_pressed = true)
+		row.add_child(b)
+	box.add_child(row)
 
 
 ## Résumé de la sauvegarde, « Continuer » et « Nouvelle partie » (avec confirmation).
 func _build_save_block(box: VBoxContainer) -> void:
 	var done := 0
 	var medals: PackedStringArray = []
-	var all_ids: Array = CHAIN.duplicate()
-	for k in MissionRegistry.keys():
-		all_ids.append(MissionRegistry.mission_id(k))
+	var all_ids: Array = Seasons.keys(Progress.season).map(func(k): return mission_id_of(k))
 	for id in all_ids:
 		if Progress.is_done(id):
 			done += 1
@@ -243,7 +288,7 @@ func _build_save_block(box: VBoxContainer) -> void:
 	var info := Label.new()
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if done == 0 and Progress.money() == 0:
-		info.text = "Aucune sauvegarde : une nouvelle partie commence."
+		info.text = "Aucune sauvegarde pour cette saison : une nouvelle partie commence."
 	else:
 		info.text = "Sauvegarde : %d / %d missions, %d €, médailles : %s." % [done, all_ids.size(), Progress.money(), ", ".join(medals) if medals.size() > 0 else "aucune"]
 	box.add_child(info)
@@ -252,11 +297,10 @@ func _build_save_block(box: VBoxContainer) -> void:
 	chap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chap.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
 	var hero_name := Heroes.name_of(Heroes.raw_hero_of(key))
-	var chap_title := MissionRegistry.title(key) if MissionRegistry.has(key) else str(SOLO_MISSIONS[int(key.substr(1)) - 1][1]).replace("Jouer en solo (mission 1 : ", "").replace("Solo : ", "").trim_suffix(")")
-	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), chap_title, ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
+	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), mission_title(key), ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
 	box.add_child(chap)
 	var cont := Button.new()
-	cont.text = "Continuer (mission %d)" % int(key.substr(1)) if done > 0 else "Nouvelle partie (mission 1)"
+	cont.text = "Continuer (mission %d)" % int(key.substr(1)) if done > 0 else "Nouvelle partie (mission %d)" % int(key.substr(1))
 	cont.theme_type_variation = &"FilledButton"
 	cont.pressed.connect(func():
 		Net.mission_id = key
@@ -264,7 +308,7 @@ func _build_save_block(box: VBoxContainer) -> void:
 	box.add_child(cont)
 	if done > 0 or Progress.money() > 0:
 		var dlg := ConfirmationDialog.new()
-		dlg.dialog_text = "Effacer la sauvegarde et repartir de zéro ?"
+		dlg.dialog_text = "Effacer la sauvegarde de la saison %d et repartir de zéro ? Les autres saisons ne sont pas touchées." % Progress.season
 		dlg.ok_button_text = "Effacer"
 		dlg.cancel_button_text = "Garder"
 		dlg.confirmed.connect(func():

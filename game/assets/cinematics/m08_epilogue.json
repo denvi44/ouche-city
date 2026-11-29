@@ -4,7 +4,7 @@
   "mission": "m08",
   "when": "epilogue",
   "title": "Frouch City",
-  "subtitle": "Fin de la première saison · merci à tout le village",
+  "subtitle": "Le Label est à Frouch · merci à tout le village",
   "shots": [
     {
       "dur": 5.5,
@@ -123,7 +123,7 @@
       "fov": 55,
       "caption": {
         "who": "Paulo",
-        "text": "Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas."
+        "text": "Le Label est à Frouch, sur Radio Pommiers. Restez à l'écoute : on dit que les Bretons n'ont pas apprécié."
       },
       "cam_to": {
         "at": "passage_niveau",

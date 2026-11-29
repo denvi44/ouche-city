@@ -28,7 +28,7 @@ var port: int = DEFAULT_PORT
 var open_to_others := false
 ## Pilotage automatique du joueur local (bots de playtest QA).
 var bot := false
-## Mission jouée : "m01" à "m07" (menu principal ou `--mission=`).
+## Mission jouée : "m01" à "m30" (menu principal ou `--mission=`), toujours dans la saison active (voir `season_guard`).
 var mission_id := "m01"
 ## peer_id -> { "name": String, "os": String, "ready": bool }
 var players: Dictionary = {}
@@ -177,12 +177,40 @@ func _start_server(new_mode: Mode, max_clients: int, local_player: bool) -> Erro
 		return err
 	multiplayer.multiplayer_peer = peer
 	mode = new_mode
+	_apply_season_guard()
 	players.clear()
 	if local_player:
 		players[1] = {"name": Settings.player_name, "os": OS.get_name(), "ready": false}
 	print("[net] serveur %s, port %d, protocole v%d" % [Mode.keys()[new_mode], port, PROTOCOL_VERSION])
 	roster_changed.emit()
 	return OK
+
+
+## Saison et mission jouées par ce serveur (pure, testée) : une appli exportée pour une saison refuse les missions des autres et
+## repart de la première de la sienne ; l'appli complète passe dans la saison de la mission demandée (pour que la réussite soit
+## écrite dans la bonne sauvegarde). Renvoie [saison, clé de mission].
+static func season_guard(key: String, current_season: int, locked: bool) -> Array:
+	var s := Seasons.of(key)
+	if s == 0:
+		return [current_season, Seasons.first_key(current_season)]
+	if s != current_season and locked:
+		return [current_season, Seasons.first_key(current_season)]
+	return [s, key]
+
+
+func _apply_season_guard() -> void:
+	var prog = get_node_or_null("/root/Progress")
+	if prog == null:
+		return
+	var want := str(arg("mission", mission_id))
+	var g := season_guard(want, prog.season, prog.locked_season())
+	if int(g[0]) != prog.season:
+		prog.set_season(int(g[0]), false)
+	if str(g[1]) != want:
+		push_warning("[net] mission %s hors de la saison %d : %s à la place" % [want, prog.season, g[1]])
+		mission_id = str(g[1])
+		if _args.has("mission"):
+			_args["mission"] = mission_id
 
 
 # --- Poignée de main -------------------------------------------------------------
@@ -236,6 +264,16 @@ func _welcome(info: Dictionary) -> void:
 	# La mission est décidée par le serveur : le client charge la même, quoi qu'il ait demandé.
 	mission_id = str(info.get("mission", "m01"))
 	_args["mission"] = mission_id
+	var prog = get_node_or_null("/root/Progress")
+	var s := Seasons.of(mission_id)
+	if prog and s != 0 and s != prog.season:
+		if prog.locked_season():            # appli d'une autre saison : on ne peut pas charger cette mission
+			var reason := "Cette partie joue la saison %d : il faut le jeu de la saison %d pour la rejoindre." % [s, s]
+			print("[net] refusé : ", reason)
+			refused.emit(reason)
+			leave()
+			return
+		prog.set_season(s, false)
 	print("[net] accepté par le serveur (mission %s)" % mission_id)
 	joined.emit()
 

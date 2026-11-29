@@ -25,14 +25,17 @@ var _armed := true
 var _beam: Node3D
 
 
-## Clé de la mission qui suit (pure, testée) : victoire → la suivante (m01 → … → m09 → m10 … → m30), échec → la même ; "" sinon.
+## Clé de la mission qui suit (pure, testée) : victoire → la suivante dans la même saison (m01 → … → m09, m10 → … → m19,
+## m20 → … → m30), rien après la dernière d'une saison ; échec → la même ; "" sinon.
 static func next_key_for(key: String, step: String) -> String:
 	if step == "failed":
 		return key
-	if step != "done" or key.length() < 2:
+	if step != "done" or key.length() < 2 or Seasons.is_last(key):
 		return ""
 	var n := int(key.substr(1)) + 1
 	var nxt := "m%02d" % n
+	if Seasons.of(nxt) != Seasons.of(key):
+		return ""
 	return nxt if (n <= 9 or MissionRegistry.has(nxt)) else ""
 
 
@@ -250,13 +253,23 @@ func markers() -> Array:
 	return [m]
 
 
+## Bandeau quand il n'y a plus de rendez-vous (pure, testée) : fin de saison après sa dernière mission.
+static func end_text(key: String) -> String:
+	var s := Seasons.of(key)
+	if Seasons.is_last(key):
+		var sub := str(Seasons.ALL[s].subtitle)
+		var nxt := "Rendez-vous dans la saison %d !" % (s + 1) if Seasons.is_valid(s + 1) else "Merci d'avoir joué !"
+		return "Fin de la saison %d%s. %s En attendant, baladez-vous dans Frouch." % [s, " : " + sub if sub != "" else "", nxt]
+	return "Toutes les missions sont jouées : baladez-vous dans Frouch !"
+
+
 ## Bandeau sous le résultat : où aller et comment.
 func hint_text() -> String:
 	if not active or _leaving:
 		return ""
 	var me := local_player()
 	if next_key == "":
-		return "Toutes les missions sont jouées : baladez-vous dans Frouch !"
+		return end_text(str(world.get("mission_key")) if world else "")
 	var d := "%d m" % int(distance(me)) if me else ""
 	var how := "à pied ou en voiture"
 	if me and me.avatar == "oie":

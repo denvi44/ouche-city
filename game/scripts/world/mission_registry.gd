@@ -4,10 +4,11 @@ extends RefCounted
 ## Pour ajouter une mission : une entrée ici, un fichier `missions/mNN_<slug>.json` (contrat), un script `scripts/world/missions/mission_mNN.gd` (hérite de MissionScripted),
 ## des dialogues `narrative/dialogues/`, des cinématiques `narrative/cinematics/` et un logo `assets/ui/missions/mNN_titre.png`.
 
-## clé -> {id, script, on_foot (se joue à pied), title, requires (id de la mission qui l'ouvre)}
+## clé -> {id, script, on_foot (se joue à pied), title, requires (id de la mission qui l'ouvre, dans la même saison ; vide pour la première
+## mission d'une saison : m10, m20)}
 const EXTRA := {
-	"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m09_siege_des_bretons"},
-	"m10": {"id": "m10_foire_aux_fromages", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "La foire aux fromages", "requires": "m09_siege_des_bretons"},
+	"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m16_dylan_veut_ses_pieces"},
+	"m10": {"id": "m10_foire_aux_fromages", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "La foire aux fromages", "requires": ""},
 	"m11": {"id": "m11_course_de_tracteurs", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Course de tracteurs", "requires": "m10_foire_aux_fromages"},
 	"m12": {"id": "m12_inspectrice_debarque", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "L'Inspectrice débarque", "requires": "m11_course_de_tracteurs"},
 	"m13": {"id": "m13_nuit_des_lanternes", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "La nuit des lanternes", "requires": "m12_inspectrice_debarque"},
@@ -16,7 +17,7 @@ const EXTRA := {
 	"m16": {"id": "m16_dylan_veut_ses_pieces", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Dylan veut ses pièces", "requires": "m15_splinter_tuning"},
 	"m18": {"id": "m18_miss_patelin_2027", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Miss Patelin 2027", "requires": "m17_picogny_fc"},
 	"m19": {"id": "m19_top_a_la_vachette", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Top à la vachette", "requires": "m18_miss_patelin_2027"},
-	"m20": {"id": "m20_cest_pas_mon_soutif", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "C'est pas mon soutif !", "requires": "m19_top_a_la_vachette"},
+	"m20": {"id": "m20_cest_pas_mon_soutif", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "C'est pas mon soutif !", "requires": ""},
 	"m21": {"id": "m21_kenavo_again", "script": "res://scripts/world/missions/mission_m21.gd", "on_foot": true, "title": "Kenavo again !", "requires": "m20_cest_pas_mon_soutif"},
 	"m22": {"id": "m22_pasteque_en_pique", "script": "res://scripts/world/missions/mission_m22.gd", "on_foot": true, "title": "Pastèque en piqué", "requires": "m21_kenavo_again"},
 	"m23": {"id": "m23_sangliers_contre_attaquent", "script": "res://scripts/world/missions/mission_generic.gd", "on_foot": true, "title": "Les sangliers contre-attaquent", "requires": "m22_pasteque_en_pique"},

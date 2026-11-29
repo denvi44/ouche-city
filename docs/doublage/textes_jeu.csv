@@ -236,7 +236,7 @@ m07,réplique dans le texte,mission_m07.gd,Ginette,J'ai la clé !
 m07,réplique dans le texte,mission_m07.gd,Kévin,"Dites donc, ma tante, vous avez vu mon fanion ?"
 m07,réplique dans le texte,mission_m07.gd,Mme Hubert,"Ah, mais c'est vous ! Je vous raconte pour ma hanche…"
 m07,réplique dans le texte,mission_m07.gd,Toilettes,Occupé !
-m08,carton de cinématique (subtitle),m08_epilogue,,Fin de la première saison · merci à tout le village
+m08,carton de cinématique (subtitle),m08_epilogue,,Le Label est à Frouch · merci à tout le village
 m08,carton de cinématique (subtitle),m08_intro,,Vendredi · 17 h 00 · la mare de Mémé Odette
 m08,carton de cinématique (title),m08_epilogue,,Frouch City
 m08,carton de cinématique (title),m08_intro,,Les oies font grève
@@ -253,7 +253,7 @@ m08,journal de mission,mission_m08.gd,,Trop peu d'oies sur la voie : le train re
 m08,journal de mission,mission_m08.gd,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Rassemblez la basse-cour d'un « HONK ! » et barrez la voie !"
 m08,journal de mission,mission_m08.gd,,"« HONK ! » : le garde-barrière a sursauté, il bat en retraite."
 m08,mission (summary),m08_oies_en_greve.json,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos."
-m09,carton de cinématique (subtitle),m09_epilogue,,Le village tient bon · à suivre
+m09,carton de cinématique (subtitle),m09_epilogue,,Fin de la saison 1 · le village tient bon
 m09,carton de cinématique (subtitle),m09_intro,,Pluie · beurre salé · camembert
 m09,carton de cinématique (title),m09_epilogue,,Frouch City
 m09,carton de cinématique (title),m09_intro,,Le siège des Bretons

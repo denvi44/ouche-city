@@ -549,7 +549,7 @@ Héros (voix de « Vous ») : **Mémé Odette**
 | `m08_epilogue_plan1` | epilogue | **Inspectrice Hautefeuille** | Un train arrêté par des oies, un village qui court sur les quais… C'est le comité d'accueil le plus étonnant de ma carrière. |
 | `m08_epilogue_plan2` | epilogue | **Inspectrice Hautefeuille** | Calva, drag, sono, méchoui, vaches, caddies, jus de pomme : c'est un peu n'importe quoi. Frouch City, vous obtenez le Label. À l'unanimité des oies. |
 | `m08_epilogue_plan3` | epilogue | **Gégé** | Et maintenant, tout le monde à table ! Les Parisiens aussi, il y a du camembert qui marche tout seul. |
-| `m08_epilogue_plan4` | epilogue | **Paulo** | Fin de la première saison sur Radio Pommiers. Restez à l'écoute : l'hiver arrive, et le calva n'attend pas. |
+| `m08_epilogue_plan4` | epilogue | **Paulo** | Le Label est à Frouch, sur Radio Pommiers. Restez à l'écoute : on dit que les Bretons n'ont pas apprécié. |
 | `m08_failed_plan1` | failed | **Mémé Odette** | Il est passé. Les oies ont boudé jusqu'à l'apéro. |
 | `m08_intro_plan1` | intro | **Paulo** | Vendredi, dix-sept heures : le Train des Vacances ramène les Parisiens. Les oies de Mémé Odette ont un projet. |
 | `m08_intro_plan2` | intro | **Mémé Odette** | Mes oies font grève, mon p'tit. Et c'est toi qui les mènes. |
@@ -1705,7 +1705,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 
 ### M08 — Les oies font grève
 
-- _carton de cinématique (subtitle)_ : Fin de la première saison · merci à tout le village
+- _carton de cinématique (subtitle)_ : Le Label est à Frouch · merci à tout le village
 - _carton de cinématique (subtitle)_ : Vendredi · 17 h 00 · la mare de Mémé Odette
 - _carton de cinématique (title)_ : Frouch City
 - _carton de cinématique (title)_ : Les oies font grève
@@ -1725,7 +1725,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 
 ### M09 — Le siège des Bretons
 
-- _carton de cinématique (subtitle)_ : Le village tient bon · à suivre
+- _carton de cinématique (subtitle)_ : Fin de la saison 1 · le village tient bon
 - _carton de cinématique (subtitle)_ : Pluie · beurre salé · camembert
 - _carton de cinématique (title)_ : Frouch City
 - _carton de cinématique (title)_ : Le siège des Bretons

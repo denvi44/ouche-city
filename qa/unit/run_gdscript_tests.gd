@@ -31,6 +31,30 @@ func _run() -> void:
 	check(NetScript.check_admission(NetScript.PROTOCOL_VERSION, 1, false) != "", "refus solo fermé")
 	check(NetScript.check_admission(NetScript.PROTOCOL_VERSION, 16, true) != "", "refus partie pleine")
 
+	# --- Saisons : un jeu par saison (1-9, 10-19, 20-30) ---
+	var Sea = load("res://scripts/core/seasons.gd")
+	var After = load("res://scripts/world/after_mission.gd")
+	check(Sea.of("m01") == 1 and Sea.of("m09_siege_des_bretons") == 1 and Sea.of("m10") == 2 and Sea.of("m19") == 2 and Sea.of("m20") == 3 and Sea.of("m30") == 3, "saison de chaque mission")
+	check(Sea.of("m31") == 0 and Sea.of("") == 0 and Sea.of("menu") == 0, "pas de saison hors des missions 1 à 30")
+	check(Sea.keys(1).size() == 9 and Sea.keys(2).size() == 10 and Sea.keys(3).size() == 11, "9 + 10 + 11 missions")
+	check(Sea.first_key(2) == "m10" and Sea.last_key(3) == "m30" and Sea.is_last("m19") and Sea.is_first("m20") and not Sea.is_last("m18"), "bornes des saisons")
+	check(Sea.save_path(1) != Sea.save_path(2) and Sea.save_path(3).begins_with("user://"), "une sauvegarde par saison")
+	check(After.next_key_for("m08", "done") == "m09" and After.next_key_for("m09", "done") == "" and After.next_key_for("m16", "done") == "m17", "enchaînement : 8 → 9, rien après 9, 16 → 17")
+	check(After.next_key_for("m19", "done") == "" and After.next_key_for("m20", "done") == "m21" and After.next_key_for("m30", "done") == "", "enchaînement : fin de saison après 19 et 30")
+	check(After.next_key_for("m09", "failed") == "m09", "échec en fin de saison : on rejoue")
+	check(After.end_text("m09").begins_with("Fin de la saison 1") and "saison 2" in After.end_text("m09") and "Merci" in After.end_text("m30"), "bandeau de fin de saison")
+	check(NetScript.season_guard("m12", 1, false) == [2, "m12"], "appli complète : la mission 12 passe en saison 2")
+	check(NetScript.season_guard("m12", 1, true) == [1, "m01"], "appli de la saison 1 : mission 12 refusée, retour à la 1")
+	check(NetScript.season_guard("m25", 3, true) == [3, "m25"] and NetScript.season_guard("zz", 2, true) == [2, "m10"], "mission de la saison exportée acceptée, inconnue ramenée à la première")
+	var legacy := {"schemaVersion": 1, "playerId": "solo", "updatedAt": "x", "money": 500, "reputation": {"bourg": 3}, "vehicles": ["c15"], "position": [1.0, 2.0, 3.0],
+		"unlocks": ["m02_tuning_samedi", "m11_course_de_tracteurs", "klaxon"],
+		"missions": {"m01_calva_gege": {"state": "done"}, "m09_siege_des_bretons": {"state": "done"}, "m10_foire_aux_fromages": {"state": "done"}, "m21_kenavo_again": {"state": "in_progress"}}}
+	var leg1: Dictionary = Sea.split_legacy(legacy, 1)
+	var leg2: Dictionary = Sea.split_legacy(legacy, 2)
+	check(leg1.missions.size() == 2 and leg1.money == 500 and leg1.unlocks == ["m02_tuning_samedi", "klaxon"], "ancienne sauvegarde : la saison 1 garde ses missions et l'argent")
+	check(leg2.missions.keys() == ["m10_foire_aux_fromages"] and leg2.money == 0 and leg2.vehicles.is_empty() and leg2.unlocks == ["m11_course_de_tracteurs", "klaxon"], "ancienne sauvegarde : la saison 2 ne garde que ses missions")
+	check(legacy.missions.size() == 4, "ancienne sauvegarde intacte")
+
 	# --- Cycle jour/nuit ---
 	var noon: Dictionary = DN.sample(12.0)
 	var night: Dictionary = DN.sample(23.0)

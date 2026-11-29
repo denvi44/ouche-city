@@ -309,16 +309,23 @@ func _build_pause(root: Control) -> void:
 	resume.text = "Reprendre"
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
-	# Carnet d'épreuves du Label (missions 1 à 8) : combien de tampons, combien avant le Label.
+	# Carnet d'épreuves du Label (missions 1 à 8, saison 1 seulement) : combien de tampons, combien avant le Label.
 	var carnet := Button.new()
 	var carnet_text := func() -> String:
 		return "Carnet du Label : %d / %d tampons" % [LabelCarnet.count(LabelCarnet.stamps_from(Progress.data.get("missions", {}))), LabelCarnet.MISSIONS.size()]
 	carnet.text = carnet_text.call()
-	Progress.changed.connect(func(): carnet.text = carnet_text.call())
+	var refresh := func():
+		if is_instance_valid(carnet):
+			carnet.text = carnet_text.call()
+	Progress.changed.connect(refresh)
+	tree_exiting.connect(func():          # le HUD disparaît avec le monde : on ne garde pas de lien vers un bouton libéré
+		if Progress.changed.is_connected(refresh):
+			Progress.changed.disconnect(refresh))
 	carnet.pressed.connect(func():
 		var c := LabelCarnet.new()
 		add_child(c)
 		c.open("", Progress.data.get("missions", {})))
+	carnet.visible = Seasons.of(str(Net.arg("mission", Net.mission_id))) == 1     # le carnet du Label est le fil rouge de la saison 1
 	box.add_child(carnet)
 	# Réglages audio : volumes par bus et sous-titres sonores.
 	for spec in [["Volume général", "volume_master"], ["Effets", "volume_sfx"], ["Musique", "volume_music"], ["Ambiance", "volume_ambience"]]:
