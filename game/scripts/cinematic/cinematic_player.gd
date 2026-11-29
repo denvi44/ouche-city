@@ -10,6 +10,8 @@ signal finished(id: String)
 ## Vrai pendant qu'une cinématique est jouée : le joueur local ne bouge plus.
 static var active := false
 static var shot_index := -1          # plan en cours de la scène active (-1 : aucune) ; la mission 1 s'en sert pour lever la barrière au dernier plan
+static var studio := false        ## vrai pendant une scène au studio de Radio Pommiers (l'ambiance de la rue s'efface)
+static var chain := false         ## vrai pendant tout un enchaînement de scènes du metteur en scène (attente avant la scène de fin, carnet compris) : les répliques du jeu attendent
 
 const DIR := "res://assets/cinematics/"
 const BAR := 0.12                 # hauteur des bandes (part de l'écran)
@@ -205,6 +207,7 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	def = fit_to_voices(plan.def, _pace)
 	_total = total_duration(def) * _pace
 	active = true
+	studio = bool(def.get("studio", false))
 	var host := get_parent()
 	if bool(def.get("studio", false)):
 		_studio = RadioStudio.new()
@@ -693,6 +696,7 @@ func _end() -> void:
 		return
 	_done = true
 	active = false
+	studio = false
 	shot_index = -1
 	if _we_paused:
 		get_tree().paused = false

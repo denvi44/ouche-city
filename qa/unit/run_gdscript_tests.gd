@@ -492,6 +492,23 @@ func _run() -> void:
 	dp.play("t_deux")
 	dp.skip()
 	check(not dp.is_busy() and dp.queue.is_empty(), "dialogue : passer la scène vide la file")
+	# Pendant une cinématique, les répliques du jeu se taisent : l'introduction attend la fin de la scène, le reste est abandonné.
+	var cut := [0]
+	dp.line_interrupted.connect(func(): cut[0] += 1)
+	dp.nodes.merge(YarnLite.parse("title: t_intro\n---\nGégé: Bonjour. #line:t_intro_01\n===\ntitle: t_done\n---\nGégé: Fini. #line:t_done_01\n===\n"), true)
+	said.clear()
+	dp.play("t_intro")
+	CinematicPlayer.active = true
+	dp._process(0.05)
+	check(cut[0] == 1 and not dp.is_busy() and dp.queue == ["t_intro"], "dialogue : une scène coupe l'introduction, qui attend son tour")
+	check(not dp.play("t_done") and dp.queue == ["t_intro"], "dialogue : pendant une scène, une fin de mission n'est pas mise en file")
+	for i in 20:
+		dp._process(0.05)
+	check(said == ["t_intro_01"], "dialogue : rien n'est dit pendant la scène")
+	CinematicPlayer.active = false
+	dp._process(0.05)
+	check(dp.is_busy() and said == ["t_intro_01", "t_intro_01"], "dialogue : l'introduction est redite en entier après la scène")
+	dp.skip()
 	for i in 8:
 		dp.play("t_deux")
 	check(dp.queue.size() <= DialoguePlayer.MAX_QUEUE, "dialogue : la file est bornée")
@@ -526,6 +543,16 @@ func _run() -> void:
 	check(float(vq[vq.size() - 1].pitch) > float(vq[0].pitch) * 0.9 and vq.size() >= 4, "voix : la question monte en fin de phrase")
 	check(VoiceScript.base_pitch("Gégé") < VoiceScript.base_pitch("Ginette") and VoiceScript.plan("", 2.0, "Gégé").is_empty(), "voix : Gégé plus grave que Ginette, rien à dire = silence")
 	check(VoiceScript.plan("a ".repeat(400), 10.0, "Gégé").size() <= VoiceScript.MAX_BLIPS + 1, "voix : une très longue réplique reste bornée")
+	# Ambiance de rue : tirage pondéré, rumeur plus basse la nuit et presque muette au studio de la radio, enregistrements présents.
+	var picks := {}
+	for k in 200:
+		picks[Ambiance.pick_street(float(k) / 200.0)] = true
+	check(picks.size() == Ambiance.STREET.size() and Ambiance.pick_street(0.0) == "car_pass", "ambiance : tous les événements de rue peuvent sortir (%s)" % str(picks.keys()))
+	check(Ambiance.village_db(14.0, false) > Ambiance.village_db(2.0, false) and Ambiance.village_db(14.0, true) < Ambiance.village_db(2.0, false), "ambiance : rumeur du village plus basse la nuit, effacée au studio")
+	var amb_ok := true
+	for k in ["village", "church_peal", "car_pass", "van_pass", "horn_far", "dog_far"]:
+		amb_ok = amb_ok and ResourceLoader.exists("res://assets/audio/%s.ogg" % k)
+	check(amb_ok, "ambiance : les six enregistrements sont dans assets/audio")
 	# Répliques doublées (tools/voix_elevenlabs.py) : clés, durée des voix, plans de cinématique allongés.
 	check(VoiceLines.cinematic_key("m01_intro", "Évidemment.") == "m01_intro_" + "Évidemment.".md5_text().substr(0, 8), "doublage : clé de cinématique = scène + md5 du texte")
 	check(VoiceLines.length_of("m01_road_01") > 1.0 and VoiceLines.length_of("m01_pas_de_voix") == 0.0, "doublage : voix de m01 présentes, clé inconnue = pas de voix")

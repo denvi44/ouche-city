@@ -15,6 +15,7 @@ const CARNET := "carnet:"      ## entrée de la file : écran du carnet d'épreu
 
 
 func _ready() -> void:
+	CinematicPlayer.chain = false
 	world = get_parent() as Node3D
 	if DisplayServer.get_name() == "headless" or not Settings.cinematics or world == null:
 		return
@@ -57,6 +58,7 @@ func _on_changed() -> void:
 	if s == "launch":
 		play("%s_launch" % world.mission_key)         # mission 9 : le tir, les dégâts, la fuite des Bretons
 	if s == "done" or s == "failed":
+		CinematicPlayer.chain = true
 		await get_tree().create_timer(0.9).timeout
 		play("%s_%s" % [world.mission_key, s])
 		if s == "done":
@@ -68,6 +70,8 @@ func _on_changed() -> void:
 			play("%s_radio" % world.mission_key)          # Paulo, au studio de Radio Pommiers, raconte ce qui vient de se passer et annonce la suite
 			play("%s_bridge" % world.mission_key)
 			play("%s_epilogue" % world.mission_key)
+		if not _busy:
+			CinematicPlayer.chain = false          # rien à jouer (scènes déjà vues ou absentes) : les répliques reprennent
 
 
 func play(id: String) -> void:
@@ -78,6 +82,7 @@ func play(id: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	CinematicPlayer.chain = true
 	while not _queue.is_empty():
 		var cid: String = _queue.pop_front()
 		if cid.begins_with(CARNET):
@@ -99,3 +104,4 @@ func play(id: String) -> void:
 		if mission != null and mission.has_method("cinematic_finished"):
 			mission.cinematic_finished(cid)
 	_busy = false
+	CinematicPlayer.chain = false

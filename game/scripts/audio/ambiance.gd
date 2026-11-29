@@ -1,28 +1,91 @@
 class_name Ambiance
 extends Node
-## Ambiance sonore de la ville (agent 08) : vent permanent, chants d'oiseaux le jour,
-## cloches de l'église à chaque heure de jeu (spatialisées : on ne les entend que près de l'église).
+## Ambiance sonore de la ville (agent 08) : vent permanent, rumeur du village (circulation lointaine, voix au loin), chants
+## d'oiseaux le jour, cloches de l'église à chaque heure de jeu (coups spatialisés près de l'église, volée lointaine partout) et
+## petits événements de rue au hasard (voiture qui passe, camionnette, klaxon, chien au loin).
+## L'ambiance continue pendant les cinématiques (le jeu est en pause en solo) pour habiller les dialogues ; elle s'efface au studio
+## de Radio Pommiers et se tait sous le menu pause.
 
 const BIRD_HOURS := Vector2(6.0, 21.0)
+const VILLAGE_DB := -4.0                 ## rumeur du village le jour (la nuit : 10 dB de moins)
+## Événements de rue : nom du son -> poids du tirage.
+const STREET := {"car_pass": 4.0, "van_pass": 2.5, "horn_far": 1.5, "dog_far": 2.0, "church_peal": 0.4}
+const STREET_GAP := Vector2(7.0, 16.0)   ## secondes entre deux événements de rue
 
 var day_night: DayNight
 var church_pos := Vector3.ZERO
 var has_church := false
 var _wind: AudioStreamPlayer
+var _village: AudioStreamPlayer
+var _street: AudioStreamPlayer
+var _street_t := 4.0
+var street_played: Array[String] = []     ## événements de rue joués (tests)
 var _bird_t := 5.0
 var _last_hour := -1
 var _strikes_left := 0
 var _strike_t := 0.0
 
 
+var _sfx                   ## services du jeu (autoloads), lus à l'exécution pour que la classe se compile aussi dans les tests
+var _settings
+
+
 func _ready() -> void:
-	if Sfx.enabled:
+	_sfx = get_node("/root/Sfx")
+	_settings = get_node("/root/Settings")
+	process_mode = Node.PROCESS_MODE_ALWAYS           # l'ambiance habille aussi les cinématiques (jeu en pause en solo)
+	if _sfx.enabled:
 		_wind = AudioStreamPlayer.new()
-		_wind.stream = Sfx.stream_for("wind")
+		_wind.stream = _sfx.stream_for("wind")
 		_wind.bus = "Ambiance"
 		_wind.volume_db = -14.0
 		add_child(_wind)
 		_wind.play()
+		var v: AudioStream = _sfx.stream_for("village")
+		if v is AudioStreamOggVorbis:
+			(v as AudioStreamOggVorbis).loop = true
+		_village = AudioStreamPlayer.new()
+		_village.stream = v
+		_village.bus = "Ambiance"
+		_village.volume_db = VILLAGE_DB
+		add_child(_village)
+		_village.play()
+		_street = AudioStreamPlayer.new()
+		_street.bus = "Ambiance"
+		add_child(_street)
+
+
+## Événement de rue tiré au sort selon les poids (`roll` dans [0, 1[ ; fonction pure, testée).
+static func pick_street(roll: float) -> String:
+	var total := 0.0
+	for k in STREET:
+		total += float(STREET[k])
+	var acc := 0.0
+	for k in STREET:
+		acc += float(STREET[k]) / total
+		if roll < acc:
+			return k
+	return STREET.keys().back()
+
+
+## Niveau de la rumeur du village selon l'heure et la scène (dB).
+static func village_db(hour: float, in_studio: bool) -> float:
+	var db := VILLAGE_DB if hour >= 6.0 and hour <= 22.0 else VILLAGE_DB - 10.0
+	return db - 22.0 if in_studio else db
+
+
+func _play_street(name: String) -> void:
+	street_played.append(name)
+	if _street == null:
+		return
+	_street.stream = _sfx.stream_for(name)
+	_street.volume_db = randf_range(-9.0, -3.0) - (22.0 if CinematicPlayer.studio else 0.0)
+	_street.pitch_scale = randf_range(0.94, 1.06)
+	_street.play()
+	var catalog: Dictionary = (_sfx.get_script() as Script).get_script_constant_map().get("CATALOG", {})
+	var cap: String = catalog.get(name, {}).get("caption", "")
+	if cap != "" and _settings.subtitles and not CinematicPlayer.studio:
+		_sfx.caption.emit(cap, 2.6)
 
 
 ## Nombre de coups à l'heure donnée (cadran de 12 h, plafonné pour ne pas sonner trop longtemps).
@@ -32,8 +95,19 @@ static func strikes_for(hour: int) -> int:
 
 
 func _process(delta: float) -> void:
-	if day_night == null:
+	var menu := get_tree().paused and not CinematicPlayer.active          # menu pause : l'ambiance se tait
+	for pl in [_wind, _village, _street]:
+		if pl:
+			(pl as AudioStreamPlayer).stream_paused = menu
+	if menu or day_night == null:
 		return
+	if _village:
+		_village.volume_db = move_toward(_village.volume_db, village_db(day_night.hour, CinematicPlayer.studio), delta * 20.0)
+	_street_t -= delta
+	if _street_t <= 0.0:
+		_street_t = randf_range(STREET_GAP.x, STREET_GAP.y)
+		if _street == null or not _street.playing:
+			_play_street(pick_street(randf()))
 	var h := int(floor(day_night.hour))
 	if _last_hour < 0:
 		_last_hour = h
@@ -42,15 +116,16 @@ func _process(delta: float) -> void:
 		if h >= 8 and h <= 20 and has_church:
 			_strikes_left = strikes_for(h)
 			_strike_t = 0.0
+			_play_street("church_peal")                 # la volée s'entend de partout, au loin
 	if _strikes_left > 0:
 		_strike_t -= delta
 		if _strike_t <= 0.0:
 			_strikes_left -= 1
 			_strike_t = 1.8
-			Sfx.play_at("bell", church_pos + Vector3(0, 25.0, 0))
+			_sfx.play_at("bell", church_pos + Vector3(0, 25.0, 0))
 	# Oiseaux : le jour seulement, à intervalles irréguliers.
 	_bird_t -= delta
 	if _bird_t <= 0.0:
 		_bird_t = randf_range(6.0, 14.0)
 		if day_night.hour >= BIRD_HOURS.x and day_night.hour <= BIRD_HOURS.y:
-			Sfx.play("bird", randf_range(-3.0, 2.0), randf_range(0.85, 1.25))
+			_sfx.play("bird", randf_range(-3.0, 2.0), randf_range(0.85, 1.25))

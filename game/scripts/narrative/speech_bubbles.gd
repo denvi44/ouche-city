@@ -23,10 +23,12 @@ func _ready() -> void:
 	name = "Bulles"
 	_voice = VoicePlayer.new()
 	add_child(_voice)
+	_voice.process_mode = Node.PROCESS_MODE_PAUSABLE      # répliques du jeu : la voix s'arrête avec le jeu (menu pause)
 
 
 func bind(player: DialoguePlayer) -> void:
 	player.line_started.connect(_on_line)
+	player.line_interrupted.connect(_voice.stop)
 
 
 ## Nœud 3D du locuteur ; le joueur local à défaut.

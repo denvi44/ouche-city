@@ -66,6 +66,7 @@ func _ready() -> void:
 	var dlg := get_parent().get_node_or_null("Dialogues") as DialoguePlayer
 	if dlg:
 		dlg.line_started.connect(_on_dialogue_line)
+		dlg.line_interrupted.connect(func(): _dialogue_until = 0.0)
 
 
 func _outlined(l: Label, size: int) -> void:

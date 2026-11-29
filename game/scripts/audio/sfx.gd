@@ -45,6 +45,12 @@ const CATALOG := {
 	"train_horn": {"gen": "train_horn", "caption": "[Klaxon du train]", "db": -3.0, "bus": "Effets"},
 	"bird": {"gen": "bird", "caption": "", "db": -10.0, "bus": "Ambiance"},
 	"splash": {"gen": "splash", "caption": "[Éclaboussure de boue]", "db": -3.0, "bus": "Effets"},
+	# Ambiance de la ville (enregistrements dans res://assets/audio, générés par ElevenLabs ; la synthèse sert de repli).
+	"church_peal": {"gen": "bell", "caption": "[Cloches de l'église au loin]", "db": 0.0, "bus": "Ambiance"},
+	"car_pass": {"gen": "thud", "caption": "", "db": 0.0, "bus": "Ambiance"},
+	"van_pass": {"gen": "thud", "caption": "", "db": 0.0, "bus": "Ambiance"},
+	"horn_far": {"gen": "klaxon", "caption": "[Klaxon au loin]", "db": 0.0, "bus": "Ambiance"},
+	"dog_far": {"gen": "bark", "caption": "[Chien qui aboie au loin]", "db": 0.0, "bus": "Ambiance"},
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
@@ -53,6 +59,7 @@ const ONOMA := {
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
 	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
+	"church_peal": ["DING… DONG…", "soft"], "horn_far": ["TUUT TUUT !", "soft"], "dog_far": ["OUAF !", "soft"],
 }
 const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
 const ONOMA_GLOBAL_COOLDOWN := 3.0          # s minimum entre deux onomatopées quelles qu'elles soient : elles ne couvrent plus l'écran
@@ -62,6 +69,7 @@ const LOOPS := {
 	"engine": {"gen": "engine_loop", "bus": "Effets"},
 	"tractor": {"gen": "tractor_loop", "bus": "Effets"},
 	"wind": {"gen": "wind_loop", "bus": "Ambiance"},
+	"village": {"gen": "wind_loop", "bus": "Ambiance"},      # rumeur du village (enregistrement, boucle)
 }
 const BUSES := ["Effets", "Musique", "Ambiance"]
 const POOL_2D := 6

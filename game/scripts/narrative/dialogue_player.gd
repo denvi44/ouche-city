@@ -6,6 +6,7 @@ extends Node
 
 signal line_started(speaker: String, text: String, id: String, seconds: float, tags: Dictionary)
 signal node_finished(node_id: String)
+signal line_interrupted                 ## une cinématique coupe la réplique en cours (voix et sous-titre à retirer)
 
 const DIR := "res://assets/dialogues"
 const MAX_QUEUE := 4
@@ -24,6 +25,7 @@ var _jumps := 0
 
 func _ready() -> void:
 	name = "Dialogues"
+	process_mode = Node.PROCESS_MODE_ALWAYS          # pour voir arriver les cinématiques en solo (le jeu est en pause pendant la scène)
 	load_all()
 
 
@@ -53,7 +55,9 @@ func is_busy() -> bool:
 func play(id: String, urgent := false) -> bool:
 	if not nodes.has(id):
 		return false
-	if current_node == "":
+	if held() and not survives_cinematic(id):
+		return false                                 # pendant une scène : seule une introduction attend son tour
+	if current_node == "" and not held():
 		_start(id)
 		return true
 	if queue.size() >= MAX_QUEUE:
@@ -116,8 +120,38 @@ func _next_line() -> void:
 	line_started.emit(current_line.speaker, current_line.text, current_line.id, read, current_line.tags)
 
 
+## Vrai pendant une cinématique ou un enchaînement de scènes : les répliques attendent, pour ne jamais parler par-dessus une scène.
+static func held() -> bool:
+	return CinematicPlayer.active or CinematicPlayer.chain
+
+
+## Seuls les nœuds d'introduction attendent la fin des scènes pour être dits en entier ; les autres (fin de mission, barrage,
+## aboiements) racontent ce que la scène montre déjà : ils sont abandonnés.
+static func survives_cinematic(node_id: String) -> bool:
+	return "_intro" in node_id
+
+
+## Une scène commence : la réplique en cours s'arrête (voix et sous-titre), la file ne garde que ce qui doit être dit après.
+func _interrupt() -> void:
+	var n := current_node
+	current_node = ""
+	current_line = {}
+	line_interrupted.emit()
+	queue = queue.filter(survives_cinematic)
+	if survives_cinematic(n) and not queue.has(n):
+		queue.push_front(n)
+
+
 func _process(delta: float) -> void:
+	if held():
+		if current_node != "" or queue.any(func(q): return not survives_cinematic(q)):
+			_interrupt()
+		return
+	if get_tree().paused:
+		return                                       # menu pause : tout attend
 	if current_node == "":
+		if not queue.is_empty():
+			_start(queue.pop_front())
 		return
 	_timer -= delta
 	if _timer <= 0.0:
