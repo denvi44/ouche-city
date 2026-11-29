@@ -38,6 +38,8 @@ var _head: Node3D
 var _held: Node3D
 var _briefs: MeshInstance3D          # le slip qu'on remonte (caché hors animation)
 var _loupe: Node3D                   # la loupe de l'enquêtrice (visible en pose « inspect »)
+var _stamp: Node3D                   # le tampon de l'inspectrice du Label (main droite, visible en pose « stamp »)
+var _carnet: Node3D                  # son carnet d'épreuves (main gauche, visible en pose « stamp »)
 var _shades: Node3D                  # ses lunettes de soleil (relevées pendant l'examen)
 var _wedgie_t := -1.0
 var _pull_t := -1.0
@@ -115,7 +117,7 @@ var held_kind := "camembert":
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
-## glasses (bool), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
+## glasses (bool), stamp (bool : tampon et carnet, pose « stamp »), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
 ## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
 func _seg(n: int) -> int:
@@ -594,6 +596,19 @@ func _feminine(shirt: Color, skin: Color) -> void:
 		_d(_shades, "box", Vector3(0.05, 0.012, 0.012), Color(0.06, 0.06, 0.1), Vector3(0, 0.045, -0.2))
 		for sx in [-1.0, 1.0]:
 			_d(_shades, "box", Vector3(0.012, 0.012, 0.18), Color(0.06, 0.06, 0.1), Vector3(sx * 0.14, 0.045, -0.11))
+	if bool(_style.get("stamp", false)):
+		_stamp = Node3D.new()
+		_stamp.visible = false
+		_elbow_r.add_child(_stamp)
+		_stamp.position = Vector3(0, -FOREARM - 0.06, 0)
+		_d(_stamp, "cyl", Vector3(0.035, 0.16, 0.035), Color(0.42, 0.24, 0.12), Vector3(0, 0, 0.02), Vector3(PI / 2, 0, 0))   # manche en bois, dans le poing
+		_d(_stamp, "box", Vector3(0.16, 0.1, 0.05), Color(0.7, 0.15, 0.16), Vector3(0, 0, 0.12))            # semelle à encre rouge, vers le bas quand l'avant-bras est à l'horizontale
+		_carnet = Node3D.new()
+		_carnet.visible = false
+		_elbow_l.add_child(_carnet)
+		_carnet.position = Vector3(0, -FOREARM - 0.1, 0.07)
+		_d(_carnet, "box", Vector3(0.26, 0.34, 0.025), Color(0.96, 0.93, 0.82), Vector3(0, -0.1, 0))          # carnet ouvert, à plat sur la main
+		_d(_carnet, "box", Vector3(0.012, 0.345, 0.035), Color(0.36, 0.17, 0.13), Vector3(0, -0.1, 0))        # reliure au milieu
 	if bool(_style.get("loupe", false)):
 		_loupe = Node3D.new()
 		_loupe.visible = false
@@ -710,6 +725,24 @@ func _flower(parent: Node3D, pos: Vector3, petal: Color, r: float) -> void:
 		var off := basis * Vector3(cos(a) * r * 0.6, sin(a) * r * 0.6, 0.0)
 		_d(parent, "sphere", Vector3(r * 0.5, r * 0.5, r * 0.25), petal, pos + off, basis.get_euler())
 	_d(parent, "sphere", Vector3(r * 0.35, r * 0.35, r * 0.2), Color(1.0, 0.85, 0.2), pos + nrm * 0.006, basis.get_euler())
+
+
+## Pose « stamp » (inspectrice du Label) : le carnet ouvert à plat dans la main gauche, la droite lève le tampon et l'abat sur la page
+## toutes les 1,6 s (montée lente, frappe sèche, petit rebond). Appliquée après les gestes de parole, qu'elle remplace pour les bras.
+func _apply_stamp() -> void:
+	var on := mood == "stamp"
+	if _stamp != null:
+		_stamp.visible = on
+		_carnet.visible = on
+	if not on:
+		return
+	var ph := fmod(_t, 1.6) / 1.6
+	var lift := smoothstep(0.0, 0.7, ph) if ph < 0.7 else 1.0 - smoothstep(0.7, 0.78, ph)       # 0 = sur la page, 1 = levé
+	_arm_l.rotation = Vector3(0.3, 0.0, 0.42)
+	_elbow_l.rotation.x = 1.25
+	_arm_r.rotation = Vector3(0.45 + 0.6 * lift, 0.0, -0.6)
+	_elbow_r.rotation.x = 1.15 + 0.6 * lift
+	_torso.rotation.x += 0.08 * (1.0 - lift)
 
 
 func _process(delta: float) -> void:
@@ -1271,6 +1304,7 @@ func animate(delta: float, speed: float) -> void:
 	_head.rotation.z = -_torso.rotation.z * 0.6
 	_apply_gaze(delta)
 	_apply_talk(delta)
+	_apply_stamp()
 	_apply_wedgie(delta)
 	_apply_fart(delta)
 	_blink_t -= delta

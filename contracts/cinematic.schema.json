@@ -39,7 +39,8 @@
               "text": { "type": "string", "maxLength": 170 }
             }
           },
-          "onoma": { "type": "string", "maxLength": 30 }
+          "onoma": { "type": "string", "maxLength": 30 },
+          "pose": { "enum": ["stamp"], "description": "v7 : geste de l'orateur pendant le plan (stamp : l'inspectrice abat son tampon sur son carnet)." }
         }
       }
     }
