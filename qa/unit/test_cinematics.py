@@ -51,7 +51,9 @@ def test_inspectrice_du_label_a_chaque_mission():
     for i in range(1, 9):
         d = load(ROOT / f"narrative/cinematics/m0{i}_label.json")
         qui = [s["caption"]["who"] for s in d["shots"] if "caption" in s]
-        assert qui == ["Inspectrice Hautefeuille", "Inspectrice Hautefeuille"], f"m0{i}_label : {qui}"
+        # Mission 1 : l'inspectrice n'est pas encore en ville (décision du 29/11/2026) ; Ginette tient le carnet en attendant.
+        attendu = ["Ginette", "Ginette"] if i == 1 else ["Inspectrice Hautefeuille", "Inspectrice Hautefeuille"]
+        assert qui == attendu, f"m0{i}_label : {qui}"
         assert "tamponnée" in d["shots"][-1]["caption"]["text"]
     assert not any(p.stem.endswith("_label") and int(p.stem[1:3]) > 8 for p in FILES), "le carnet n'a que huit cases"
 

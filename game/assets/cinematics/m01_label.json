@@ -24,8 +24,8 @@
       },
       "fov": 50,
       "caption": {
-        "who": "Inspectrice Hautefeuille",
-        "text": "Repérage discret, avant la visite de vendredi. Douze bouteilles livrées sans une fêlure : la tradition tient debout."
+        "who": "Ginette",
+        "text": "Le carnet d'épreuves du Label, je le tiens en attendant l'inspectrice. Douze bouteilles sans une fêlure : la tradition tient debout !"
       },
       "cam_to": {
         "at": "stand_foire",
@@ -56,8 +56,8 @@
       },
       "fov": 50,
       "caption": {
-        "who": "Inspectrice Hautefeuille",
-        "text": "Épreuve « Tradition » : tamponnée. Première case de mon carnet."
+        "who": "Ginette",
+        "text": "Épreuve « Tradition » : tamponnée. Première case du carnet !"
       },
       "onoma": "CHTAK !",
       "cam_to": {

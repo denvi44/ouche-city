@@ -1,7 +1,7 @@
 // Le Calva de Tonton Gégé — dialogues de la mission 01. Une réplique = « Locuteur: texte #line:id [#onoma:…] ».
 title: m01_intro
 ---
-Gégé: Mon p'tit, vingt-quatre bouteilles de calva de dix-huit ans d'âge, et la foire ouvre à six heures ! #line:m01_intro_01
+Gégé: Allez, mon p'tit, en route ! Du calva de dix-huit ans d'âge, et la foire ouvre à six heures ! #line:m01_intro_01
 Ginette: Et pas une de cassée, hein ! Ma cousine Odette l'a dit : « le calva, ça se transporte comme un nouveau-né. » #line:m01_intro_02
 Kévin: Moi je fais diversion si les gendarmes s'en mêlent. J'ai un fanion. #line:m01_intro_03
 Gégé: Un fanion ? Mais qu'est-ce que tu veux faire avec un fanion ? #line:m01_intro_04

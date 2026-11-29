@@ -33,11 +33,11 @@
       },
       "caption": {
         "who": "Paulo",
-        "text": "Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme."
+        "text": "Ici Radio Pommiers : samedi, dix-sept heures, Frouch. Il fait beau, ça sent la pomme… et le calva !"
       }
     },
     {
-      "dur": 5.0,
+      "dur": 5.5,
       "cam": {
         "at": "stand_foire",
         "off": [
@@ -64,8 +64,8 @@
       },
       "fov": 50,
       "caption": {
-        "who": "Inspectrice Hautefeuille",
-        "text": "À Frouch : je viendrai vendredi, par le train de 17 h 42, juger si votre village mérite le Label « Village Enchanté ». Surprenez-moi."
+        "who": "Ginette",
+        "text": "Une lettre du Label « Village Enchanté » ! « Je viendrai vendredi, par le train de 17 h 42. Surprenez-moi. » Signé : l'inspectrice."
       }
     },
     {
