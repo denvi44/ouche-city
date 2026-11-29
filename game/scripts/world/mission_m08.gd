@@ -922,7 +922,7 @@ func _place_visitors() -> void:
 		if not n.visible:
 			continue
 		var w := track_to_world(Vector2(-66.0 + 8.0 * float(i) + 2.0 * sin(float(i)), float(station_side) * 3.7))      # le long des voitures (nez arrêté à u = -24, 52 m de long) : le train est bloqué avant la gare
-		n.position = Vector3(w.x, w.y + 0.8, w.z)
+		n.position = Vector3(w.x, w.y, w.z)
 		var toward := r * float(-station_side)                   # vers l'axe de la voie
 		n.rotation.y = atan2(toward.x, toward.y) + 0.35 * sin(float(i) * 1.7 + _clock * 0.3)
 

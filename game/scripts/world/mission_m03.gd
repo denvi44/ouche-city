@@ -924,7 +924,7 @@ func objective() -> String:
 				"result":
 					return "Manche %d terminée. Prochaine manche dans %d s." % [round_idx + 1, int(ceil(break_left))]
 		"done":
-			return "Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (Retour au menu, puis Continuer)." if result == "win" else "Battle terminée."
+			return "Battle gagnée ! Prochaine mission : le méchoui, place des fêtes (suivez le rendez-vous sur la carte)." if result == "win" else "Battle terminée."
 		"failed":
 			return "Battle perdue."
 	return ""
