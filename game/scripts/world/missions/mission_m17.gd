@@ -239,7 +239,7 @@ func _server_tick(delta: float) -> void:
 		dn.hour = HOUR
 	if not _intro_logged:
 		_intro_logged = true
-		_log("Mi-temps ! Vous êtes au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !")
+		_log("Mi-temps ! Au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !")
 	if step == "service":
 		data.service_left = maxf(float(data.service_left) - delta, 0.0)
 		_tick_service(delta)

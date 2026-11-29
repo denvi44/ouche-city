@@ -305,8 +305,7 @@ func _build_save_block(box: VBoxContainer) -> void:
 	var chap := Label.new()
 	chap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chap.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
-	var hero_name := Heroes.name_of(Heroes.raw_hero_of(key))
-	chap.text = "Chapitre %d · %s%s" % [int(key.substr(1)), mission_title(key), ("\nVous jouez : " + hero_name) if hero_name != "" else ""]
+	chap.text = "Chapitre %d · %s" % [int(key.substr(1)), mission_title(key)]
 	box.add_child(chap)
 	var cont := Button.new()
 	cont.text = "Continuer (mission %d)" % int(key.substr(1)) if done > 0 else "Nouvelle partie (mission %d)" % int(key.substr(1))

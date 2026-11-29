@@ -1,6 +1,6 @@
 class_name MissionM08
 extends MissionBase
-## Mission 08 « Les oies font grève » (agent 05) : vous êtes l'oie meneuse. Rassemblez le troupeau de la mare d'un « HONK ! »,
+## Mission 08 « Les oies font grève » (agent 05) : le joueur incarne l'oie meneuse. Rassemblez le troupeau de la mare d'un « HONK ! »,
 ## menez-le sur la voie ferrée et bloquez le Train des Vacances (17 h 42, Paris → Pays de Frouch) assez longtemps pour que les
 ## Parisiens descendent et s'attendrissent. Le garde-barrière tente de chasser les oies ; un « HONK ! » bien placé le fait reculer.
 ##
@@ -949,7 +949,7 @@ func _place_train() -> void:
 func objective() -> String:
 	match step:
 		"gather":
-			return "Vous êtes l'oie meneuse : criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée."
+			return "Criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée."
 		"block":
 			if train.st == "stopped":
 				return "Le train est arrêté : gardez au moins %d oies sur la voie pendant %d s. Criez pour les rassurer et pour faire reculer le garde-barrière !" % [min_blockers, int(hold_required)]

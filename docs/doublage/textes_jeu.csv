@@ -240,11 +240,11 @@ m08,carton de cinématique (subtitle),m08_epilogue,,Le Label est à Frouch · me
 m08,carton de cinématique (subtitle),m08_intro,,Vendredi · 17 h 00 · la mare de Mémé Odette
 m08,carton de cinématique (title),m08_epilogue,,Frouch City
 m08,carton de cinématique (title),m08_intro,,Les oies font grève
+m08,consigne (objectif),mission_m08.gd,,"Criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée."
 m08,consigne (objectif),mission_m08.gd,,"Le train arrive : installez les oies sur la voie, devant lui !"
 m08,consigne (objectif),mission_m08.gd,,Le train est arrêté : gardez au moins %d oies sur la voie pendant %d s. Criez pour les rassurer et pour faire reculer le garde-barrière !
 m08,consigne (objectif),mission_m08.gd,,Le train est arrêté : les Parisiens descendent.
 m08,consigne (objectif),mission_m08.gd,,Le train est passé.
-m08,consigne (objectif),mission_m08.gd,,"Vous êtes l'oie meneuse : criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée."
 m08,journal de mission,mission_m08.gd,,"Le Train des Vacances de 17 h 42 approche ! Les oies sur la voie, vite !"
 m08,journal de mission,mission_m08.gd,,"Le train est bloqué ! %s Les Parisiens descendent, sortent leurs téléphones et… se laissent attendrir."
 m08,journal de mission,mission_m08.gd,,Le train s'arrête devant les oies ! Tenez la voie pendant %d secondes.
@@ -252,7 +252,7 @@ m08,journal de mission,mission_m08.gd,,Trop peu d'oies pour impressionner le tra
 m08,journal de mission,mission_m08.gd,,Trop peu d'oies sur la voie : le train redémarre !
 m08,journal de mission,mission_m08.gd,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Rassemblez la basse-cour d'un « HONK ! » et barrez la voie !"
 m08,journal de mission,mission_m08.gd,,"« HONK ! » : le garde-barrière a sursauté, il bat en retraite."
-m08,mission (summary),m08_oies_en_greve.json,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos."
+m08,mission (summary),m08_oies_en_greve.json,,"Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Un « HONK ! » de l'oie meneuse rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos."
 m09,carton de cinématique (subtitle),m09_epilogue,,Fin de la saison 1 · le village tient bon
 m09,carton de cinématique (subtitle),m09_intro,,Pluie · beurre salé · camembert
 m09,carton de cinématique (title),m09_epilogue,,Frouch City
@@ -411,7 +411,7 @@ m17,journal de mission,mission_m17.gd,,Carton %s pour Gégé !
 m17,journal de mission,mission_m17.gd,,Gobelet rempli au fût de %s.
 m17,journal de mission,mission_m17.gd,,Il vous faut un gobelet : courez au fût de %s !
 m17,journal de mission,mission_m17.gd,,Le soigneur du Picogny distribue les gobelets : le breuvage monte de 15 %.
-m17,journal de mission,mission_m17.gd,,"Mi-temps ! Vous êtes au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !"
+m17,journal de mission,mission_m17.gd,,"Mi-temps ! Au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !"
 m17,journal de mission,mission_m17.gd,,Oups : %s est de chez nous !
 m17,journal de mission,mission_m17.gd,,Reprise ! Le breuvage fait son effet…
 m17,mission (summary),m17_picogny_fc.json,,"L'AS Frouch est menée 2-0 à la mi-temps. Tonton Gégé a une idée : servir son fameux breuvage aux joueurs du Picogny FC. Vous tenez le comptoir de la buvette et faites des allers-retours jusqu'aux trois fûts (prunes, calva, sucre) pour servir à chaque client le breuvage qu'il commande. Rouge et noir seulement ! Plus les trois breuvages sont servis, plus la seconde mi-temps change."
@@ -545,7 +545,7 @@ m23,carton de cinématique (title),m23_intro,,Les sangliers contre-attaquent
 m23,mission (catch_text),m23_sangliers_contre_attaquent.json,,Un Parigot hurle et lâche son sandwich !
 m23,mission (done_text),m23_sangliers_contre_attaquent.json,,Mission accomplie : Les sangliers contre-attaquent.
 m23,mission (failed_text),m23_sangliers_contre_attaquent.json,,Mission ratée : Les sangliers contre-attaquent.
-m23,mission (intro_log),m23_sangliers_contre_attaquent.json,,"Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent."
+m23,mission (intro_log),m23_sangliers_contre_attaquent.json,,"Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent."
 m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot au col roulé
 m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot au sandwich
 m23,mission (runners/label),m23_sangliers_contre_attaquent.json,,Parigot aux chaussures de ville

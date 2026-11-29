@@ -1174,7 +1174,7 @@ Héros (voix de « Vous ») : **Tonton Gégé**
 
 | id | Scène | Locuteur | Texte |
 | --- | --- | --- | --- |
-| `m23_intro_01` | m23_intro | **Gégé** | Les sangliers contre-attaquent. Vous êtes le meneur de harde. |
+| `m23_intro_01` | m23_intro | **Gégé** | Les sangliers contre-attaquent. Menez la harde ! |
 | `m23_intro_02` | m23_intro | **Un Parisien** | Oh, la jolie nature. Prenez une photo. |
 | `m23_pique_nique_01` | m23_pique_nique | **Paulo** | Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls. |
 | `m23_oups_01` | m23_oups | **Gégé** | Raté. |
@@ -1709,11 +1709,11 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _carton de cinématique (subtitle)_ : Vendredi · 17 h 00 · la mare de Mémé Odette
 - _carton de cinématique (title)_ : Frouch City
 - _carton de cinématique (title)_ : Les oies font grève
+- _consigne (objectif)_ : Criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée.
 - _consigne (objectif)_ : Le train arrive : installez les oies sur la voie, devant lui !
 - _consigne (objectif)_ : Le train est arrêté : gardez au moins %d oies sur la voie pendant %d s. Criez pour les rassurer et pour faire reculer le garde-barrière !
 - _consigne (objectif)_ : Le train est arrêté : les Parisiens descendent.
 - _consigne (objectif)_ : Le train est passé.
-- _consigne (objectif)_ : Vous êtes l'oie meneuse : criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée.
 - _journal de mission_ : Le Train des Vacances de 17 h 42 approche ! Les oies sur la voie, vite !
 - _journal de mission_ : Le train est bloqué ! %s Les Parisiens descendent, sortent leurs téléphones et… se laissent attendrir.
 - _journal de mission_ : Le train s'arrête devant les oies ! Tenez la voie pendant %d secondes.
@@ -1721,7 +1721,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : Trop peu d'oies sur la voie : le train redémarre !
 - _journal de mission_ : Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Rassemblez la basse-cour d'un « HONK ! » et barrez la voie !
 - _journal de mission_ : « HONK ! » : le garde-barrière a sursauté, il bat en retraite.
-- _mission (summary)_ : Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos.
+- _mission (summary)_ : Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Un « HONK ! » de l'oie meneuse rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos.
 
 ### M09 — Le siège des Bretons
 
@@ -1901,7 +1901,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _journal de mission_ : Gobelet rempli au fût de %s.
 - _journal de mission_ : Il vous faut un gobelet : courez au fût de %s !
 - _journal de mission_ : Le soigneur du Picogny distribue les gobelets : le breuvage monte de 15 %.
-- _journal de mission_ : Mi-temps ! Vous êtes au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !
+- _journal de mission_ : Mi-temps ! Au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !
 - _journal de mission_ : Oups : %s est de chez nous !
 - _journal de mission_ : Reprise ! Le breuvage fait son effet…
 - _mission (summary)_ : L'AS Frouch est menée 2-0 à la mi-temps. Tonton Gégé a une idée : servir son fameux breuvage aux joueurs du Picogny FC. Vous tenez le comptoir de la buvette et faites des allers-retours jusqu'aux trois fûts (prunes, calva, sucre) pour servir à chaque client le breuvage qu'il commande. Rouge et noir seulement ! Plus les trois breuvages sont servis, plus la seconde mi-temps change.
@@ -2042,7 +2042,7 @@ Journal de mission, consignes, résumés, actions des PNJ et cartons. `%d` / `%s
 - _mission (catch_text)_ : Un Parigot hurle et lâche son sandwich !
 - _mission (done_text)_ : Mission accomplie : Les sangliers contre-attaquent.
 - _mission (failed_text)_ : Mission ratée : Les sangliers contre-attaquent.
-- _mission (intro_log)_ : Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent.
+- _mission (intro_log)_ : Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent.
 - _mission (runners/label)_ : Parigot au col roulé
 - _mission (runners/label)_ : Parigot au sandwich
 - _mission (runners/label)_ : Parigot aux chaussures de ville

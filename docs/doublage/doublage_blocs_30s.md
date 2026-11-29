@@ -1995,12 +1995,12 @@ Paulo : La météo : il pleut. Ou il va pleuvoir. Ou il a plu. On est en Normand
 
 Identifiants : `m23_radio_plan1` (Paulo), `m23_radio_plan2` (Jingle), `m23_radio_plan3` (Paulo), `m23_radio_plan4` (Paulo)
 
-### Bloc M23-03 — ≈ 23 s, 53 mots
+### Bloc M23-03 — ≈ 22 s, 50 mots
 
 Scènes : m23_intro, m23_pique_nique, m23_oups, m23_repel, m23_item, m23_catch, m23_hit, m23_done, m23_failed
 
 ```text
-Gégé : Les sangliers contre-attaquent. Vous êtes le meneur de harde.
+Gégé : Les sangliers contre-attaquent. Menez la harde !
 Un Parisien : Oh, la jolie nature. Prenez une photo.
 Paulo : Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.
 Gégé : Raté.

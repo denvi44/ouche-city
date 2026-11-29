@@ -397,11 +397,11 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### consigne (objectif)
 
+- Criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée.  `mission_m08.gd`
 - Le train arrive : installez les oies sur la voie, devant lui !  `mission_m08.gd`
 - Le train est arrêté : gardez au moins %d oies sur la voie pendant %d s. Criez pour les rassurer et pour faire reculer le garde-barrière !  `mission_m08.gd`
 - Le train est arrêté : les Parisiens descendent.  `mission_m08.gd`
 - Le train est passé.  `mission_m08.gd`
-- Vous êtes l'oie meneuse : criez « HONK ! » (E) près des oies de la mare pour qu'elles vous suivent, puis menez-les sur la voie ferrée.  `mission_m08.gd`
 
 ### journal de mission
 
@@ -415,7 +415,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (summary)
 
-- Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Vous êtes l'oie meneuse : un « HONK ! » rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos.  `m08_oies_en_greve.json`
+- Vendredi, 17 h : le Train des Vacances ramène les Parisiens à 17 h 42. Les oies de Mémé Odette ont décidé de leur réserver un accueil… bloquant. Un « HONK ! » de l'oie meneuse rassemble la basse-cour, un autre la rassure, et un troisième fait reculer le garde-barrière. Le train s'arrête toujours : personne n'est blessé, tout le monde finit par prendre des photos.  `m08_oies_en_greve.json`
 
 ## M09 — Le siège des Bretons
 
@@ -859,7 +859,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 - Gobelet rempli au fût de %s.  `mission_m17.gd`
 - Il vous faut un gobelet : courez au fût de %s !  `mission_m17.gd`
 - Le soigneur du Picogny distribue les gobelets : le breuvage monte de 15 %.  `mission_m17.gd`
-- Mi-temps ! Vous êtes au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !  `mission_m17.gd`
+- Mi-temps ! Au comptoir : chaque client commande un breuvage, courez le chercher au bon fût. Seulement les rouge et noir !  `mission_m17.gd`
 - Oups : %s est de chez nous !  `mission_m17.gd`
 - Reprise ! Le breuvage fait son effet…  `mission_m17.gd`
 
@@ -1212,7 +1212,7 @@ Les `%d` / `%s` sont des valeurs insérées par le jeu (nombres, noms) : à remp
 
 ### mission (intro_log)
 
-- Vous êtes le sanglier meneur. Foncez sur les touristes : ils crient, ils courent, ils repartent.  `m23_sangliers_contre_attaquent.json`
+- Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent.  `m23_sangliers_contre_attaquent.json`
 
 ### mission (runners/label)
 
