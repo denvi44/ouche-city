@@ -2,7 +2,7 @@ class_name MusicLibrary
 extends RefCounted
 ## Musiques livrées avec le jeu : `res://assets/musique_perso/<catégorie>/` (mp3, ogg, wav). Plus de dossier du joueur ni de radio de véhicule (retirés à la demande du propriétaire).
 ## Catégories : titre (écran titre), m01 … m08 (musique d'ambiance de la mission),
-## m03_rythme (musique de TOUTES les manches de rythme de la battle de sono, calée sur 128 BPM) ;
+## m03_rythme (musique de TOUTES les manches de rythme de la battle de sono, calée sur 128 BPM ; la première par ordre de nom est jouée : 00_fiesta_de_la_sono, ElevenLabs, recalée à 128 BPM sur la phase de l'ancienne) ;
 ## m03_musette_remix / m03_techno_foraine / m03_tube_ete_2003 (une musique par playlist, si m03_rythme est vide).
 
 const EXTENSIONS := ["mp3", "ogg", "wav"]
