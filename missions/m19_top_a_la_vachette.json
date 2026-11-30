@@ -95,7 +95,7 @@
       {
         "id": "course",
         "kind": "goto",
-        "text": "Brandissez le drapeau ({wave}) pour attirer Titine, puis courez jusqu'à l'enclos d'Odette sans vous faire rattraper",
+        "text": "Brandissez le drapeau ({wave}) près de Titine pour qu'elle vous suive, et ramenez-la jusque dans l'enclos d'Odette",
         "points": [
           {
             "at": {
@@ -157,7 +157,7 @@
             "lure": true
           }
         ],
-        "intro_log": "Drapeau en main ! Brandissez-le ({wave}) : Titine fonce sur le rouge. Menez-la jusqu'à l'enclos d'Odette, en courant (sprint) pour garder de l'avance."
+        "intro_log": "Drapeau en main ! Titine broute près de l'église : approchez-vous et brandissez-le ({wave}). Elle fonce sur le rouge : menez-la jusque dans l'enclos d'Odette, en sprintant pour garder de l'avance."
       }
     ],
     "max_mistakes": 6,

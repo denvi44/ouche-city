@@ -785,7 +785,7 @@ func _run() -> void:
 	check(sfx.counts.get("klaxon", 0) == 1 and heard == ["[Klaxon]"], "Sfx : le klaxon est journalisé et sous-titré")
 	sfx.play("step")
 	check(heard == ["[Klaxon]"], "Sfx : un pas n'a pas de sous-titre")
-	check(sfx.stream_for("moo") is AudioStreamWAV and sfx.stream_for("inconnu") == null, "Sfx : flux synthétisés en cache")
+	check(sfx.stream_for("chime") is AudioStreamWAV and sfx.stream_for("moo") is AudioStreamOggVorbis and sfx.stream_for("inconnu") == null, "Sfx : flux synthétisés en cache, enregistrement prioritaire (moo.ogg)")
 
 	# --- Façades : portes et fenêtres peintes ---
 	var tile2 := {"schemaVersion": 1, "tile": {"x": 0, "y": 0}, "origin": [0, 0], "size": 250,

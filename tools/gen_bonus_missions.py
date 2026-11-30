@@ -736,9 +736,9 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
     roles=["porteur du drapeau", "guetteur"], spawn=at("mairie", -8, -4), max_mistakes=6,
     stages=[
         goto("drapeau", "Récupérez le drapeau rouge au Café des Sports, sur la place", [at("commerce_18113", 0.5, 4.0, "Café des Sports")], 90, log="Titine est lâchée ! Le drapeau rouge est au café."),
-        goto("course", "Brandissez le drapeau ({wave}) pour attirer Titine, puis courez jusqu'à l'enclos d'Odette sans vous faire rattraper", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Rue du pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
+        goto("course", "Brandissez le drapeau ({wave}) près de Titine pour qu'elle vous suive, et ramenez-la jusque dans l'enclos d'Odette", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Rue du pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
              pests=[pest("Titine", at("eglise", 6, 10), speed=6.0, every=2, mx=1, col="#6d4c41", total=1, repel=False, touch=1.8, shape="vache", lure=True, hit_text="Titine vous a rattrapé : bousculade ! Elle s'ébroue, puis repart : fuyez !")],
-             log="Drapeau en main ! Brandissez-le ({wave}) : Titine fonce sur le rouge. Menez-la jusqu'à l'enclos d'Odette, en courant (sprint) pour garder de l'avance."),
+             log="Drapeau en main ! Titine broute près de l'église : approchez-vous et brandissez-le ({wave}). Elle fonce sur le rouge : menez-la jusque dans l'enclos d'Odette, en sprintant pour garder de l'avance."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Le maire", "Mes chers administrés, Titine est sortie du pré. Elle est énervée. Elle sent l'orage."),
            ("eglise", (14, 6, 16), (0, 2, 0), "Gégé", "On doit aller chercher le drapeau rouge au café. C'est la tradition : top à la vachette !"),

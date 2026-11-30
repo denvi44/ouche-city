@@ -127,7 +127,20 @@ func act() -> void:
 				place(float(best.x), float(best.z))
 				mission.interact(1)
 		"goto":
-			if bool(st.get("drive", false)) and player.is_driving():
+			if mission.has_lure() and not ents("pest").is_empty():
+				# Titine (m19) : on s'approche, on brandit le drapeau, puis on la mène en restant 7 m devant elle vers le point en cours.
+				var c: Dictionary = ents("pest")[0]
+				var cp := Vector2(float(c.x), float(c.z))
+				var g := Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))
+				if int(c.get("lock", 0)) == 0:
+					place(cp.x + 20.0, cp.y)
+					mission._wave(1)
+				else:
+					var lead := cp + (g - cp).limit_length(1.0).normalized() * 7.0 if cp.distance_to(g) > 1.0 else g
+					var last := int(mission.data.points_done) >= (st.points as Array).size() - 1
+					var ahead := g if not last and cp.distance_to(g) < 7.0 else lead
+					place(ahead.x, ahead.y)
+			elif bool(st.get("drive", false)) and player.is_driving():
 				drive_to_goal()
 			elif (mission.data.goal as Array).size() == 2:
 				place(float(mission.data.goal[0]), float(mission.data.goal[1]))

@@ -478,7 +478,9 @@ func _enter_stage(i: int) -> void:
 func _goto_goal(st: Dictionary) -> void:
 	var pts: Array = st.get("points", [])
 	var i := int(data.points_done)
-	(data.ents as Array).clear()
+	# On ne retire que les balises : les poursuivants de l'étape (Titine en m19…) restent en jeu d'un point de passage à l'autre
+	# (avant, tout était effacé : la vache disparaissait au premier point et, n'ayant qu'une apparition, ne revenait jamais).
+	data.ents = (data.ents as Array).filter(func(e): return not (str(e.k) in ["goal", "next"]))
 	if i < pts.size():
 		var p := place_pos(pts[i].at, _mud == null)          # sur le circuit, la porte reste au milieu de la piste (le recalage cherche un sol de terrain nu)
 		data.goal = [p.x, p.z]
@@ -610,6 +612,18 @@ func _tick_goto(st: Dictionary) -> void:
 	if (data.goal as Array).size() < 2:
 		return
 	var rad := float(st.get("radius", GOAL_RADIUS))
+	var last := int(data.points_done) >= (st.points as Array).size() - 1
+	if last and has_lure():
+		# Dernier point d'une étape « drapeau » (m19) : c'est la bête qu'il faut y ramener, pas le joueur.
+		if _lure_near(_goal_xz(), LURE_HOME):
+			_log("Titine est rentrée dans l'enclos !")
+			for e in (data.ents as Array).duplicate():
+				if str(e.k) == "pest":
+					_remove_ent(int(e.id))
+			data.points_done = int(data.points_done) + 1
+			data.count = int(data.points_done)
+			_stage_done()
+		return
 	if _any_near(_goal_xz(), rad):
 		var pts: Array = st.points
 		var cur: Dictionary = pts[int(data.points_done)]
@@ -842,6 +856,7 @@ const LURE_LOSE := 60.0
 const LURE_SPEED := 7.0
 const LURE_WANDER := 1.6
 const LURE_STUN := 2.0
+const LURE_HOME := 8.0               # m : Titine est « rentrée » quand elle passe à moins de ça du dernier point (l'enclos)
 func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 	var rt: Dictionary = _rt.get(int(e.id), {})
 	_rt[int(e.id)] = rt
@@ -849,18 +864,34 @@ func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 		rt["stun"] = float(rt.stun) - delta
 		return
 	var p := _ent_xz(e)
+	_ensure_nav()
 	var target: Node3D = actor(int(e.get("lock", 0))) if int(e.get("lock", 0)) != 0 else null
 	if target != null and Vector2(target.global_position.x, target.global_position.z).distance_to(p) > LURE_LOSE:
 		target = null
 		_log("Titine a perdu le drapeau de vue : brandissez-le de nouveau, plus près d'elle.")
 	if target == null:
+		# Pas (ou plus) attirée : elle reste où elle est et broute sur place, à petits pas autour de ce point. Pas de retour au départ.
 		e["lock"] = 0
-		var near := _nearest_player(p)
-		if near.is_empty():
-			return
-		target = near.node
-	var charging := int(e.get("lock", 0)) != 0
+		e["ch"] = false
+		if not rt.has("home"):
+			rt["home"] = p
+		rt["graze_t"] = float(rt.get("graze_t", 0.0)) - delta
+		if float(rt.graze_t) <= 0.0:
+			rt["graze_t"] = randf_range(3.0, 6.0)
+			rt["graze"] = (rt.home as Vector2) + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 3.0)
+		_moo_tick(e, rt, delta)
+		var gz: Vector2 = rt.get("graze", p)
+		if p.distance_to(gz) > 0.3:
+			var np := p.move_toward(gz, LURE_WANDER * 0.6 * delta)
+			if not _walls.blocked(np):
+				e["f"] = atan2(gz.x - p.x, gz.y - p.y)
+				e.x = np.x
+				e.z = np.y
+		return
+	rt.erase("home")          # attirée : quand elle sera semée, elle broutera là où elle s'arrête
+	var charging := true
 	e["ch"] = charging
+	_moo_tick(e, rt, delta)
 	var goal := Vector2(target.global_position.x, target.global_position.z)
 	_ensure_nav()
 	if p.distance_to(goal) <= float(sp.get("touch", 1.8)) and not _walls.crosses(p, goal):
@@ -874,7 +905,26 @@ func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 		e.x = np.x
 		e.z = np.y
 		return
-	_walk(e, goal, LURE_SPEED if charging else LURE_WANDER, delta)
+	# Élastique : distancée, elle accélère (jusqu'à LURE_SPEED + 2,5 m/s au-delà de 30 m) pour suivre un porteur qui sprinte et ne pas
+	# le perdre au premier virage ; de près, elle reste juste sous le sprint (on la garde derrière soi en courant, elle rattrape qui traîne).
+	var spd := LURE_SPEED + clampf((p.distance_to(goal) - 20.0) / 10.0, 0.0, 1.0) * 2.5
+	_walk(e, goal, spd, delta)
+
+
+## Un « meuh » de temps en temps (4 à 8 s), joué chez tous les pairs (_refresh_visuals).
+func _moo_tick(e: Dictionary, rt: Dictionary, delta: float) -> void:
+	rt["moo_t"] = float(rt.get("moo_t", randf_range(2.0, 4.0))) - delta
+	if float(rt.moo_t) <= 0.0:
+		rt["moo_t"] = randf_range(4.0, 8.0)
+		e["moo"] = int(e.get("moo", 0)) + 1
+
+
+## La bête attirée (m19) est-elle à moins de `r` m de ce point ?
+func _lure_near(xz: Vector2, r: float) -> bool:
+	for e in data.ents:
+		if str(e.k) == "pest" and _ent_xz(e).distance_to(xz) <= r:
+			return true
+	return false
 
 
 ## Touche « brandir le drapeau » (m19) : le serveur retient qui l'a agité et quand ; la bête attirée fonce sur lui.
@@ -908,12 +958,30 @@ func _wave(peer: int) -> void:
 	var locked := false
 	for e in data.ents:
 		if str(e.k) == "pest" and _ent_xz(e).distance_to(Vector2(who.global_position.x, who.global_position.z)) <= LURE_REACH:
+			if int(e.get("lock", 0)) != peer:
+				e["mc"] = int(e.get("mc", 0)) + 1          # meuglement de charge (joué chez tous les pairs)
+				var rt: Dictionary = _rt.get(int(e.id), {})
+				rt["moo_t"] = randf_range(4.0, 8.0)          # pas de « meuh » ordinaire juste par-dessus
+				_rt[int(e.id)] = rt
 			e["lock"] = peer
 			locked = true
 	if float(data.used) - float(data.get("wave_log", -99.0)) > 6.0:
 		data["wave_log"] = float(data.used)
 		_log("%s brandit le drapeau rouge : Titine charge, fuyez !" % actor_name(peer) if locked else "Titine est trop loin pour voir le drapeau : approchez-vous (moins de %d m)." % int(LURE_REACH))
 	_mark()
+
+
+## Meuglements de Titine (m19) : compteurs répliqués `mc` (charge) et `moo` (de temps en temps) ; chaque pair joue le son quand ils changent.
+func _moo_sounds(e: Dictionary, n: Node3D) -> void:
+	var sfx := get_node_or_null("/root/Sfx")
+	for key in ["mc", "moo"]:
+		var v := int(e.get(key, 0))
+		var seen := int(n.get_meta(key, 0))
+		if v != seen:
+			n.set_meta(key, v)
+			if sfx and seen != 0 or (sfx and v > 0 and not n.has_meta("born_" + key)):
+				sfx.play_at("moo_charge" if key == "mc" else "moo", n.global_position + Vector3(0, 1.5, 0))
+		n.set_meta("born_" + key, true)
 
 
 ## Drapeau rouge dans la main des joueurs pendant une étape « drapeau » ; il s'agite quand on le brandit.
@@ -2461,6 +2529,8 @@ func _refresh_visuals(delta: float) -> void:
 			sb.collision_layer = SoloSolids.LAYER if n.visible else 0
 		var follow := 1.0 if (delta <= 0.0 or str(e.k) == "drop") else minf(delta * 8.0, 1.0)
 		n.position = n.position.lerp(target, follow) if n.position.distance_to(target) < 12.0 else target
+		if str(e.k) == "pest" and str(e.get("shp", "")) == "vache":
+			_moo_sounds(e, n)
 		if str(e.k) == "cow":
 			var tail := n.get_node_or_null("QueueLevee") as Node3D
 			if tail != null:
