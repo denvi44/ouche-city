@@ -158,14 +158,16 @@ func _run() -> void:
 	# Nid-de-poule pris vite : 12 m/s => 2 bouteilles de moins et une secousse.
 	var jolts0: int = mission.jolt_serial
 	var p0: Vector2 = mission.potholes[0]
-	place(van, Vector3(p0.x, ground_y.call(p0), p0.y))
+	var c0 := wheel_over(p0)
+	place(van, Vector3(c0.x, ground_y.call(c0), c0.y))
 	van.speed = 12.0
 	await frames(3)
 	check(mission.cargo == 18, "nid-de-poule à 43 km/h : 2 bouteilles perdues (%d → %d)" % [20, mission.cargo])
 	check(mission.jolt_serial == jolts0 + 1, "secousse de la caisse signalée")
 	# Pris doucement : rien de cassé.
 	var p1: Vector2 = mission.potholes[1]
-	place(van, Vector3(p1.x, ground_y.call(p1), p1.y))
+	var c1 := wheel_over(p1)
+	place(van, Vector3(c1.x, ground_y.call(c1), c1.y))
 	van.speed = 2.0
 	await frames(3)
 	check(mission.cargo == 18, "nid-de-poule à 7 km/h : rien de cassé")
@@ -174,7 +176,7 @@ func _run() -> void:
 		soft = soft or m.contains("doucement")
 	check(soft, "message : « vous passez doucement »")
 	# Le même nid-de-poule ne frappe pas deux fois de suite (délai de 2,5 s).
-	place(van, Vector3(p1.x, ground_y.call(p1), p1.y))
+	place(van, Vector3(c1.x, ground_y.call(c1), c1.y))
 	van.speed = 12.0
 	await frames(3)
 	check(mission.cargo == 18, "même nid-de-poule, 3 images plus tard : pas de double peine")
@@ -362,3 +364,11 @@ func _run() -> void:
 
 	print("[m01] %s" % ("ÉCHEC : %d vérification(s)" % fails if fails > 0 else "toutes les vérifications passent"))
 	quit(1 if fails > 0 else 0)
+
+
+## Centre de la camionnette (cap actuel) qui met sa roue avant gauche pile sur le nid-de-poule : seules les roues tombent dans les trous.
+func wheel_over(p: Vector2) -> Vector2:
+	var f: Vector3 = van.forward()
+	var r := Vector3(-f.z, 0.0, f.x)
+	var off: Vector3 = -r * (van.hull_size.x * 0.5 - 0.3) + f * (van.wheelbase * 0.5)
+	return p - Vector2(off.x, off.z)
