@@ -60,6 +60,8 @@ const SOLO_MISSIONS := [
 	["m09", "Solo : Le siège des Bretons (mission 9)", "Mission 9 : terminez d'abord les oies en grève"],
 ]
 var _backdrop: TitleBackdrop
+var _card: Control                    # la carte du menu (tout sauf le fond) : reconstruite seule quand on change de saison
+var _season_buttons := {}
 
 
 ## Écran titre « Material » : une carte translucide à gauche, le village filmé par un drone derrière.
@@ -76,7 +78,16 @@ func _build() -> void:
 	var blason := _make_blason()
 	if blason:
 		add_child(blason)          # entre les images aériennes et le menu
+	_build_card()
+
+
+## Carte du menu. Changer de saison (ou effacer une sauvegarde) ne recharge plus toute la scène : le fond de drone reconstruisait
+## la ville entière (plusieurs secondes figées). On ne refait que la carte, et le focus revient sur le bouton de saison choisi
+## (clavier et manette continuent sans clic).
+func _build_card(focus_season := 0) -> void:
+	_season_buttons = {}
 	var margin := MarginContainer.new()
+	_card = margin
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 40)
@@ -198,10 +209,21 @@ func _build() -> void:
 	credit_chip.add_child(credit)
 	right.add_child(credit_chip)
 	ThemeUtil.align_bars(box)
+	if _season_buttons.has(focus_season):
+		(_season_buttons[focus_season] as Button).grab_focus.call_deferred()
+		return
 	for c in box.get_children():
 		if c is Button and not (c as Button).disabled:
 			(c as Button).grab_focus()
 			break
+
+
+## Refait la carte du menu (après un changement de saison ou l'effacement d'une sauvegarde), sans toucher au fond animé.
+func rebuild_card(focus_season := 0) -> void:
+	if _card != null and is_instance_valid(_card):
+		remove_child(_card)
+		_card.queue_free()
+	_build_card(focus_season)
 
 
 const CHAIN := ["m01_calva_gege", "m02_tuning_samedi", "m03_battle_sono", "m04_mechoui_saint_jean", "m05_vaches_en_goguette", "m06_courses_de_8h", "m07_jus_de_pomme", "m08_oies_en_greve", "m09_siege_des_bretons"]
@@ -265,11 +287,14 @@ func _build_season_picker(box: VBoxContainer) -> void:
 			hint = season_lock_text(n)
 		var season_n: int = n
 		b.pressed.connect(func():
+			if not Progress.season_open(season_n):
+				return
 			if season_n != Progress.season:
 				Progress.set_season(season_n)
-				get_tree().reload_current_scene()
+				rebuild_card.call_deferred(season_n)          # différé : on ne libère pas le bouton pendant son propre signal
 			else:
 				b.button_pressed = true)
+		_season_buttons[n] = b
 		row.add_child(b)
 	box.add_child(row)
 	if hint != "":
@@ -321,8 +346,8 @@ func _build_save_block(box: VBoxContainer) -> void:
 		dlg.cancel_button_text = "Garder"
 		dlg.confirmed.connect(func():
 			Progress.reset()
-			get_tree().reload_current_scene())
-		add_child(dlg)
+			rebuild_card.call_deferred())
+		box.add_child(dlg)
 		var wipe := Button.new()
 		wipe.text = "Nouvelle partie (efface la sauvegarde)"
 		wipe.theme_type_variation = &"TextButton"
