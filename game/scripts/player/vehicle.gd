@@ -10,8 +10,6 @@ extends NetBody
 
 ## Perte de vitesse (m/s) lors d'un choc ; émis seulement par le serveur, hors rejeu client.
 signal impact(strength: float)
-## Hauteur (m, au-dessus du bas des roues) sous laquelle un contact est un rebord de chaussée, pas un obstacle.
-const WALL_MIN_HEIGHT := 0.3
 
 const MAX_SPEED := 17.0          # 61 km/h : on transporte du calva, pas un record
 const MAX_REVERSE := 5.0
@@ -197,12 +195,12 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	move_and_slide()
 	# La vitesse réelle après collision : un mur coupe l'élan.
 	var after := Vector3(velocity.x, 0.0, velocity.z).dot(f)
-	# Seul un vrai obstacle (mur, voiture, botte de paille) coupe l'élan et compte comme un choc. Le sol, les jointures entre tuiles
-	# et les rebords de quelques centimètres ne le font pas : sur route plate, ils cassaient les bouteilles de la mission 1 sans raison.
+	# Seul un obstacle de côté (mur, voiture, botte de paille) coupe l'élan et compte comme un choc. Le contact avec le sol ne le fait pas :
+	# sur route plate, il cassait les bouteilles de la mission 1 sans raison.
 	var wall := false
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
-		if c.get_normal().y < 0.6 and c.get_position().y - global_position.y > WALL_MIN_HEIGHT:
+		if c.get_normal().y < 0.6:
 			wall = true
 	if wall or (get_slide_collision_count() == 0 and grip >= 0.999 and absf(after - before) > 0.01):
 		speed = after
