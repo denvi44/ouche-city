@@ -33,6 +33,8 @@ const SPEEDS := [5.0, 8.0, 0.0, 0.0]      # vitesse de croisière de Dylan selon
 const END_PAUSE := 3.0              # s pour voir Dylan caler avant la fin de l'étape
 const KR_SPEED := 3.2               # Paulo recharge en marchant vite
 
+const AIM_CAM_DIST := 15.0           # m : recul de la caméra pendant la visée
+var _aim_rig = null
 var _sl_nodes := {}                 # visuels de la fronde : {"root", "pocket", "melon", "el_l", "el_r", "anchor_l", "anchor_r"}
 var _preview: Array = []            # points de la trajectoire prévue (tireur local)
 var _ring: MeshInstance3D
@@ -67,6 +69,18 @@ static func pull_state(station: Vector2, player: Vector2, face: float) -> Dictio
 	yaw = face + clampf(off, -AIM_SPAN, AIM_SPAN)
 	var t := clampf((d - PULL_DEAD) / PULL_MAX, 0.0, 1.0) if ok else 0.0
 	return {"t": t, "yaw": yaw, "ok": ok}
+
+
+## Point de la route de Dylan ([[x, z], ...]) le plus proche de la fronde (pure, testée).
+static func road_point(station: Vector2, path: Array) -> Vector2:
+	var best := Vector2(float(path[0][0]), float(path[0][1]))
+	for i in path.size() - 1:
+		var a := Vector2(float(path[i][0]), float(path[i][1]))
+		var b := Vector2(float(path[i + 1][0]), float(path[i + 1][1]))
+		var q := Geometry2D.get_closest_point_to_segment(station, a, b)
+		if q.distance_to(station) < best.distance_to(station):
+			best = q
+	return best
 
 
 ## Vitesse initiale de la pastèque (m/s, vecteur monde) pour une tension et un cap donnés.
@@ -194,10 +208,12 @@ func _sling_face() -> float:
 	for st in _stages:
 		if str(st.get("kind", "")) == "sling":
 			var sp := _xz(place_pos(st.station, false))
-			var a := _xz(place_pos(st.path[0], false))
-			var b := _xz(place_pos(st.path[-1], false))
-			var mid := (a + b) * 0.5
-			return atan2(mid.x - sp.x, mid.y - sp.y)
+			var pts := []
+			for pl in st.path:
+				var q := _xz(place_pos(pl, false))
+				pts.append([q.x, q.y])
+			var near := road_point(sp, pts)
+			return atan2(near.x - sp.x, near.y - sp.y)
 	return 0.0
 
 
@@ -226,8 +242,8 @@ func _enter_stage(i: int) -> void:
 	for pl in st.path:
 		var q := _xz(place_pos(pl, false))
 		path.append([q.x, q.y])
-	var mid := (Vector2(float(path[0][0]), float(path[0][1])) + Vector2(float(path[-1][0]), float(path[-1][1]))) * 0.5
-	var face := atan2(mid.x - sp.x, mid.y - sp.y)
+	var near := road_point(sp, path)          # la fronde vise le point de la route de Dylan le plus proche : tir face à la route
+	var face := atan2(near.x - sp.x, near.y - sp.y)
 	data["sl_st"] = [sp.x, sp.y]
 	data["sl_etal"] = [ep.x, ep.y]
 	data["sl_face"] = face
@@ -602,8 +618,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 	match str(e.k):
 		"sling22":
 			var root := Node3D.new()
-			var fm := _fronde_model()
-			fm.rotation.y = _sling_face()
+			var fm := _fronde_model()          # le nœud de l'entité est déjà tourné de `f` (le cap de tir) : ne pas tourner le modèle une seconde fois
 			root.add_child(fm)
 			return root
 		"etal":
@@ -647,14 +662,9 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 	return super._make_ent_node(e)
 
 
-## Une pastèque : grosse sphère vert foncé, rayures plus claires.
+## Une pastèque : voir PropKit.watermelon.
 static func melon_model() -> Node3D:
-	var k := PropKit.new()
-	k.add_sphere(MELON_R, Vector3.ZERO, Color(0.16, 0.46, 0.2), Vector3(1.0, 0.92, 1.15), 12)
-	for ang in [0.0, 0.8, 1.6, 2.4]:
-		k.add_box(Vector3(0.04, MELON_R * 1.86, MELON_R * 2.3), Vector3.ZERO, Color(0.42, 0.7, 0.3), Vector3(0, ang, 0))
-	k.add_cyl(0.03, 0.03, 0.08, Vector3(0, MELON_R * 0.95, 0), Color(0.45, 0.35, 0.2), Vector3.ZERO, 5)
-	return k.build()
+	return PropKit.watermelon(MELON_R)          # sphère lisse, légèrement ovale, rayures (même modèle sur l'étal, dans la poche, en vol et dans les bras)
 
 
 ## La fronde : deux tilleuls, colliers d'accroche ; les élastiques et la poche (le soutien-gorge) sont des nœuds à part, animés.
@@ -880,6 +890,10 @@ func _refresh_fronde() -> void:
 			_snap_camera(holder)
 	if h != local_peer():
 		_cam_snapped = false
+		if _aim_rig != null and is_instance_valid(_aim_rig):
+			_aim_rig.distance = 4.5          # poche lâchée : caméra de marche
+			_aim_rig.pitch = -0.25
+		_aim_rig = null
 	pocket.global_position = pocket.global_position.lerp(target, 0.5) if pocket.global_position.distance_to(target) < 6.0 else target
 	# Repère de la poche : X le long de la ligne des deux colliers (bretelle gauche à gauche, droite à droite : jamais croisées),
 	# Z de la ligne des colliers vers la poche (côté tireur), la pastèque dans le creux côté vallée.
@@ -916,7 +930,9 @@ func _snap_camera(holder: Node3D) -> void:
 		return
 	var face := float(data.get("sl_face", 0.0))
 	rig.yaw = atan2(-sin(face), -cos(face))
-	rig.pitch = -0.38
+	rig.pitch = -0.5                     # vue plongeante, haute et en retrait : la route et l'arrivée de Dylan sont dans le champ
+	rig.distance = AIM_CAM_DIST
+	_aim_rig = rig
 
 
 ## Trajectoire prévue (tireur local seulement) : pointillés jusqu'au sol et anneau à l'impact.

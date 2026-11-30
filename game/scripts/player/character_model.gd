@@ -1229,7 +1229,15 @@ func _apply_talk(delta: float) -> void:
 
 ## Modèle de l'objet porté, posé au-dessus des mains tendues.
 static func _make_held(kind: String) -> Node3D:
-	var n := PropKit.carried(kind).build()
+	var n: Node3D
+	if kind == "pasteque":
+		n = Node3D.new()
+		var w := PropKit.watermelon(0.42)
+		w.position.y = 0.3
+		w.rotation.y = PI / 2.0          # tenue en travers, le grand axe de gauche à droite
+		n.add_child(w)
+	else:
+		n = PropKit.carried(kind).build()
 	n.name = "Porte"
 	n.scale = Vector3.ONE * PropKit.carried_scale(kind)
 	n.position = Vector3(0, 1.42, -0.02)

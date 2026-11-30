@@ -1487,6 +1487,29 @@ static func camembert() -> PropKit:
 	return k
 
 
+## Pastèque (m22) : une vraie sphère lisse, légèrement ovale (grand axe Z), peau à rayures (shader), petit pédoncule. Centre à l'origine.
+static func watermelon(r := 0.42) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Pasteque"
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.radial_segments = 32
+	sm.rings = 16
+	mi.mesh = sm
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/pasteque.gdshader")
+	mat.next_pass = preload("res://assets/materials/contour_personnage.tres")
+	mi.material_override = mat
+	mi.scale = Vector3(1.0, 0.94, 1.2)
+	root.add_child(mi)
+	var k := PropKit.new()
+	k.add_cyl(0.025, 0.03, 0.08, Vector3(0, 0, r * 1.2 + 0.02), Color(0.45, 0.35, 0.2), Vector3(PI / 2.0, 0, 0), 6)
+	root.add_child(k.build())
+	return root
+
+
 ## Objet porté à bout de bras par un personnage (missions de portage), à la taille du modèle avant mise à l'échelle (`carried_scale`).
 ## Un genre inconnu donne une caisse neutre, jamais un camembert.
 static func carried(kind: String) -> PropKit:
@@ -1495,9 +1518,7 @@ static func carried(kind: String) -> PropKit:
 		"camembert":
 			return camembert()
 		"pasteque":
-			k.add_sphere(0.42, Vector3(0, 0.3, 0), Color(0.16, 0.46, 0.2), Vector3(1.15, 0.92, 1.0), 12)
-			for ang in [0.0, 0.8, 1.6, 2.4]:
-				k.add_box(Vector3(0.04, 0.78, 0.97), Vector3(0, 0.3, 0), Color(0.42, 0.7, 0.3), Vector3(0, ang, 0))
+			pass          # modèle à part (watermelon, sphère lisse à rayures) : voir CharacterModel._make_held
 		"calva":
 			k.add_cyl(0.09, 0.09, 0.34, Vector3(0, 0.17, 0), Color(0.62, 0.36, 0.12), Vector3.ZERO, 10)        # bouteille ambrée
 			k.add_cyl(0.035, 0.08, 0.1, Vector3(0, 0.39, 0), Color(0.62, 0.36, 0.12), Vector3.ZERO, 8)
