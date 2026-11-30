@@ -34,7 +34,7 @@ const TRACTOR_FROM := 0.33
 const TRACTOR_TO := 0.80
 const COW_FRACTION_MIN := 0.48
 const COW_FRACTION_MAX := 0.74
-const POTHOLE_RADIUS := 1.3
+const POTHOLE_RADIUS := 1.05     # une roue à moins de cette distance du centre du trou tombe dedans (trou dessiné : rayon 1 m)
 const TRIGGER_DISTANCE := 50.0      # la camionnette « réveille » le tracteur / les vaches à cette distance
 const HORN_RANGE := 60.0
 const ID_GINETTE := -2
@@ -717,6 +717,21 @@ func _make_pothole(p: Vector2) -> Node3D:
 	return n
 
 
+## Une des quatre roues est-elle dans le trou ? (Avant, seul le centre de la camionnette comptait : on pouvait rouler dans un trou
+## avec une roue sans rien casser, ou casser sans avoir l'impression d'y être passé.)
+func wheel_in(p: Vector2) -> bool:
+	var f := van.forward()
+	var r := Vector3(-f.z, 0.0, f.x)
+	var half_track: float = van.hull_size.x * 0.5 - 0.3
+	var half_base: float = van.wheelbase * 0.5
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var w: Vector3 = van.global_position + r * sx * half_track + f * sz * half_base
+			if Vector2(w.x, w.z).distance_to(p) < POTHOLE_RADIUS:
+				return true
+	return false
+
+
 func _hit_pothole(i: int) -> void:
 	var spd := absf(van.speed)
 	var lost := clampi(int(ceil((spd - 3.0) / 5.0)), 0, mini(3, cargo))
@@ -743,7 +758,7 @@ func _tick_hazards(delta: float) -> void:
 	# Nids-de-poule : seule la vitesse compte (en dessous de 3 m/s on passe sans casse).
 	for i in potholes.size():
 		_pothole_cd[i] = maxf(_pothole_cd.get(i, 0.0) - delta, 0.0)
-		if on_road and _pothole_cd[i] <= 0.0 and vp.distance_to(potholes[i]) < POTHOLE_RADIUS and absf(van.speed) > 0.5:
+		if on_road and _pothole_cd[i] <= 0.0 and absf(van.speed) > 0.5 and wheel_in(potholes[i]):
 			_hit_pothole(i)
 	# Tracteur : se réveille quand la camionnette approche, rentre à la ferme au bout du chemin.
 	if on_road and not tractor_active and not tractor_done and vp.distance_to(tractor_start) < TRIGGER_DISTANCE:
