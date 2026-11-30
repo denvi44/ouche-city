@@ -11,8 +11,18 @@ const VILLAGE_DB := -4.0                 ## rumeur du village le jour (la nuit :
 ## Événements de rue : nom du son -> poids du tirage.
 const STREET := {"car_pass": 4.0, "van_pass": 2.5, "horn_far": 1.5, "dog_far": 2.0, "church_peal": 0.4}
 const STREET_GAP := Vector2(7.0, 16.0)   ## secondes entre deux événements de rue
+## Ambiance du lieu de la mission, en boucle par-dessus la rumeur du village (res://assets/audio/amb_<lieu>.ogg, ElevenLabs).
+const PLACES := {
+	"m04": "kermesse", "m05": "ferme", "m07": "kermesse", "m08": "ferme", "m10": "kermesse", "m11": "kermesse",
+	"m13": "foret_nuit", "m14": "kermesse", "m16": "foret_nuit", "m21": "kermesse", "m23": "foret_nuit",
+	"m25": "kermesse", "m26": "plage", "m28": "kermesse", "m30": "ferme",
+}
+const PLACE_DB := -6.0
+const VILLAGE_UNDER_PLACE_DB := -8.0     ## la rumeur du village se fait discrète sous l'ambiance d'un lieu
 
 var day_night: DayNight
+var mission_key := ""                    ## m01… : choisit l'ambiance du lieu (PLACES)
+var _place: AudioStreamPlayer
 var church_pos := Vector3.ZERO
 var has_church := false
 var _wind: AudioStreamPlayer
@@ -53,6 +63,23 @@ func _ready() -> void:
 		_street = AudioStreamPlayer.new()
 		_street.bus = "Ambiance"
 		add_child(_street)
+		var place := place_of(mission_key)
+		var path := "res://assets/audio/amb_%s.ogg" % place
+		if place != "" and ResourceLoader.exists(path):
+			var ps: AudioStream = load(path)
+			if ps is AudioStreamOggVorbis:
+				(ps as AudioStreamOggVorbis).loop = true
+			_place = AudioStreamPlayer.new()
+			_place.stream = ps
+			_place.bus = "Ambiance"
+			_place.volume_db = PLACE_DB
+			add_child(_place)
+			_place.play()
+
+
+## Lieu sonore d'une mission ("" = le village seul ; fonction pure, testée).
+static func place_of(key: String) -> String:
+	return str(PLACES.get(key, ""))
 
 
 ## Événement de rue tiré au sort selon les poids (`roll` dans [0, 1[ ; fonction pure, testée).
@@ -96,13 +123,16 @@ static func strikes_for(hour: int) -> int:
 
 func _process(delta: float) -> void:
 	var menu := get_tree().paused and not CinematicPlayer.active          # menu pause : l'ambiance se tait
-	for pl in [_wind, _village, _street]:
+	for pl in [_wind, _village, _street, _place]:
 		if pl:
 			(pl as AudioStreamPlayer).stream_paused = menu
 	if menu or day_night == null:
 		return
 	if _village:
-		_village.volume_db = move_toward(_village.volume_db, village_db(day_night.hour, CinematicPlayer.studio), delta * 20.0)
+		var target := village_db(day_night.hour, CinematicPlayer.studio) + (VILLAGE_UNDER_PLACE_DB if _place else 0.0)
+		_village.volume_db = move_toward(_village.volume_db, target, delta * 20.0)
+	if _place:
+		_place.volume_db = move_toward(_place.volume_db, PLACE_DB - (22.0 if CinematicPlayer.studio else 0.0), delta * 20.0)
 	_street_t -= delta
 	if _street_t <= 0.0:
 		_street_t = randf_range(STREET_GAP.x, STREET_GAP.y)

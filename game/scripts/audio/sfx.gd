@@ -15,6 +15,8 @@ signal onomatopee(text: String, pos: Variant, tone: String)
 ## nom -> {gen: fonction de Synth, caption: sous-titre (vide = aucun), db: niveau, bus}
 const CATALOG := {
 	"klaxon": {"gen": "klaxon", "caption": "[Klaxon]", "db": -2.0, "bus": "Effets"},
+	"klaxon_tuning": {"gen": "klaxon", "caption": "[Klaxon : la Cucaracha]", "db": -2.0, "bus": "Effets"},
+	"car_horn": {"gen": "klaxon", "caption": "[Une voiture klaxonne]", "db": -3.0, "bus": "Effets"},
 	"thud": {"gen": "thud", "caption": "[Choc dans un nid-de-poule]", "db": 0.0, "bus": "Effets"},
 	"stamp": {"gen": "thud", "caption": "[Coup de tampon]", "db": 0.0, "bus": "Effets"},
 	"glass": {"gen": "glass", "caption": "[Verre brisé]", "db": -1.0, "bus": "Effets"},
@@ -54,7 +56,7 @@ const CATALOG := {
 }
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
-	"klaxon": ["POUUUT !", "loud"], "thud": ["BOUM !", "loud"], "stamp": ["CHTAK !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
+	"klaxon": ["POUUUT !", "loud"], "klaxon_tuning": ["TA-TA-TA TAAA TAAA !", "loud"], "car_horn": ["TUT TUUUT !", "loud"], "thud": ["BOUM !", "loud"], "stamp": ["CHTAK !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
 	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],

@@ -768,6 +768,13 @@ func _run() -> void:
 	check(wav.data.size() == eng.size() * 2 and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.mix_rate == 22050, "flux WAV 16 bits mono, bouclé")
 	var Amb = load("res://scripts/audio/ambiance.gd")
 	check(Amb.strikes_for(3) == 3 and Amb.strikes_for(15) == 3 and Amb.strikes_for(12) == 4 and Amb.strikes_for(0) == 4, "cloches : un coup par heure, plafonné à 4")
+	check(Amb.place_of("m26") == "plage" and Amb.place_of("m05") == "ferme" and Amb.place_of("m01") == "", "ambiance de lieu par mission")
+	for place in Amb.PLACES.values():
+		check(ResourceLoader.exists("res://assets/audio/amb_%s.ogg" % place), "ambiance de lieu livrée : %s" % place)
+	for snd in ["klaxon", "klaxon_tuning", "car_horn"]:
+		check(ResourceLoader.exists("res://assets/audio/%s.ogg" % snd), "klaxon enregistré : %s" % snd)
+	for mood in ["bonus_comique", "bonus_calme", "bonus_western"]:
+		check(not MusicLibrary._tracks_in(mood).is_empty(), "musique livrée pour l'humeur %s" % mood)
 	var caps := [["[Klaxon]", 5.0], ["[Meuglement]", 2.0]]
 	check(Hud.caption_text(caps, 3.0) == "[Klaxon]" and Hud.caption_text(caps, 1.0) == "[Klaxon]\n[Meuglement]" and Hud.caption_text(caps, 9.0) == "", "sous-titres : expiration")
 	var sfx = root.get_node("Sfx")

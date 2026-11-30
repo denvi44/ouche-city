@@ -74,6 +74,7 @@ func _ready() -> void:
 	var amb := Ambiance.new()
 	amb.name = "Ambiance"
 	amb.day_night = day_night
+	amb.mission_key = mission_key
 	for poi in (CityBuilder.read_json(CITY_DIR.path_join("poi.json")) as Dictionary).get("pois", []):
 		if poi.id == "eglise":
 			amb.church_pos = Vector3(float(poi.position[0]), builder.height_at(float(poi.position[0]), float(poi.position[1])), float(poi.position[1]))

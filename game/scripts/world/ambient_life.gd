@@ -534,7 +534,7 @@ func _update_cars(delta: float) -> void:
 			c.honk = 14.0
 			var sfx = get_node_or_null("/root/Sfx")
 			if sfx:
-				sfx.play_at("honk", (c.node as Node3D).global_position, -2.0)
+				sfx.play_at("car_horn", (c.node as Node3D).global_position, -2.0)
 		_place_car(c)
 		for ch in (c.node as Node3D).get_children():
 			if ch is ExhaustFx:

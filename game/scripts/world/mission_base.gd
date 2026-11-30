@@ -171,8 +171,51 @@ func request_choice(_option: String) -> void:
 	pass
 
 
+## Klaxon (touche H) des missions qui ne lui donnent pas de rôle : le serveur le fait entendre à tous les pairs.
+## Les voitures de tuning (m02, m15) jouent la Cucaracha. La mission 1 garde son klaxon à elle (il fait fuir les vaches).
+const TUNING_MISSIONS := ["m02", "m15"]
+var _horn_t := -100.0
+
+
 func request_horn() -> void:
-	pass
+	if is_server():
+		_horn_from(multiplayer.get_unique_id())
+	else:
+		_request_horn_base.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_horn_base() -> void:
+	if is_server():
+		_horn_from(multiplayer.get_remote_sender_id())
+
+
+func _horn_from(peer: int) -> void:
+	if van == null or van.driver != peer:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var sound := horn_sound()
+	if now - _horn_t < (2.6 if sound == "klaxon_tuning" else 0.6):      # pas de klaxon par-dessus le précédent
+		return
+	_horn_t = now
+	_play_horn(van.global_position)
+	for id in Net.ready_peers():
+		if id != multiplayer.get_unique_id():
+			_play_horn.rpc_id(id, van.global_position)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _play_horn(at: Vector3) -> void:
+	var sfx := get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.play_at(horn_sound(), at)
+
+
+## Son du klaxon selon la mission (clé m01… lue sur le monde).
+func horn_sound() -> String:
+	var w := get_parent()
+	var key := str(w.get("mission_key")) if w else ""
+	return "klaxon_tuning" if key in TUNING_MISSIONS else "klaxon"
 
 
 func request_boost() -> void:
