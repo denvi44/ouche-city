@@ -429,6 +429,9 @@ static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = [],
 	var bins := road_spots(data, discs, height_at, 41.0, 31.0, func(r): return float(r.width) / 2.0 + maxf(sw_of.call(r) - 0.45, 0.9), 0, 12.0, 0.4, avoid)
 	var poles := road_spots(data, discs, height_at, 34.0, 11.0, func(r): return float(r.width) / 2.0 + maxf(sw_of.call(r), 0.0) + 0.7, 1, 30.0, 0.5, avoid)
 	var holes := road_spots(data, discs, height_at, 27.0, 9.0, func(r): return 0.0, 0, 14.0)
+	# Places de stationnement (véhicules garés qu'on peut emprunter) : au-delà du trottoir, jamais sur la chaussée (ils ne barrent aucun itinéraire de mission).
+	var parks := road_spots(data, discs, height_at, 120.0, 55.0, func(r): return float(r.width) / 2.0 + maxf(sw_of.call(r), 0.0) + 1.6, 0, 14.0, 1.4, avoid)
+	root.set_meta("parking", _xfs(parks))
 	_multimesh_cells(root, "GardeCorps", kit("railing"), _xfs(rails), 60.0, DRESS_RANGE)
 	_multimesh_cells(root, "Velos", kit("bike_pair"), _xfs(bikes), 60.0, DRESS_RANGE)
 	_multimesh_cells(root, "Corbeilles", kit("street_bin"), _xfs(bins), 60.0, DRESS_RANGE)

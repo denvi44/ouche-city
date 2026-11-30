@@ -673,7 +673,7 @@ add(key="m15", slug="splinter_tuning", title="Splinter Tuning", sub="discrétion
            "done": [("Kévin", "Ma Fusée est prête. La Cindy, tu vas voir.")], "failed": [("Dylan", "Le chien vous a vus. Il a des opinions.")]})
 
 add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub="la vache de Kévin", hero="kevin",
-    summary="Dylan a compris qui a vidé sa cour. Avec deux copains, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme.",
+    summary="Dylan a compris qui a vidé sa cour. Avec toute sa bande, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme.",
     roles=["tireur", "guetteur"], spawn=at("garage_kevin", 6, 10), max_mistakes=5,
     stages=[
         defend("voleurs", "Repoussez les voleurs de Dylan avant qu'ils n'atteignent le garage", (at("garage_kevin", 0, 6), "Garage de Kévin"),
@@ -681,15 +681,17 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
                      leak_text="Un voleur repart avec une pièce !", repel_text="Marguerite a parlé : le voleur fuit en se bouchant le nez !")],
                need=7, time=150, max_leaks=2, verb="Lever la queue de Marguerite", reach=14.0, cow=True,
                log="Marguerite est en position sur le tracteur-remorque. Une seule touche pour lever la queue : E."),
-        rhythm("salve", "Salve finale de Marguerite : levez la queue au tempo (E)", 12, 0.7, at("garage_kevin", 0, 6), need_frac=0.55, verb="Queue !"),
+        dict(rhythm("salve", "Salve finale : rejoignez Marguerite (balise jaune), puis E à chaque « TOP ! » de la jauge Tempo", 12, 0.7, at("garage_kevin", 0, 6), need_frac=0.55, verb="Queue ! (au TOP)",
+                    log="Les voleurs ont fui chez Dylan. Dernière étape, la salve finale : rejoignez Marguerite (balise jaune)."),
+             start_log="Marguerite est prête : E à chaque « TOP ! » de la jauge Tempo. Il faut 7 coups au bon moment sur 12."),
     ],
-    intro=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Je viens récupérer mes pièces. Avec deux copains et un sac."),
+    intro=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Je viens récupérer mes pièces. Avec toute ma bande et un sac."),
            ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."),
            ("garage_kevin", (-10, 5, 12), (0, 2, 0), "Marguerite", "Meuh.")],
     done=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "J'abandonne. Ça sent trop fort pour continuer."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, tu es la meilleure artificière du canton.")],
     failed=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Mes pièces ! Et merci pour le parfum de la vache."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, la prochaine fois, vise.")],
     lines={"intro": [("Kévin", "Marguerite, en position. Une seule touche pour lever la queue."), ("Marguerite", "Meuh.")],
-           "voleurs": [("Paulo", "Trois voleurs en approche depuis la cour de Dylan. Tirez, Marguerite !")], "salve": [("Paulo", "Dernière salve ! Tenez le tempo !")],
+           "voleurs": [("Paulo", "Toute la bande de Dylan arrive depuis sa cour. Tirez, Marguerite !")], "salve": [("Paulo", "Les voleurs ont filé ! Dernière salve : rejoignez Marguerite, et E à chaque TOP !")],
            "oups": [("Kévin", "Oups.")], "repel": [("Marguerite", "Meuh !"), ("Dylan", "Ouille, mes narines !")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Dylan", "J'abandonne. Même les pièces sentent la vache.")], "failed": [("Dylan", "Mes pièces ! Et merci pour le parfum.")]})
 
@@ -733,9 +735,10 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
     summary="Titine, énervée par l'orage, traverse le village en détruisant tout. Le maire a une idée : la ramener au pré avec le drapeau rouge de la tradition locale. Il faut aller le chercher au café de la place, puis courir pour sauver sa peau jusqu'à l'enclos d'Odette.",
     roles=["porteur du drapeau", "guetteur"], spawn=at("mairie", -8, -4), max_mistakes=6,
     stages=[
-        goto("drapeau", "Récupérez le drapeau rouge au café de la place", [at("eglise", 6, 10, "Café de la place")], 90, log="Titine est lâchée ! Le drapeau rouge est au café."),
-        goto("course", "Courez jusqu'à l'enclos d'Odette ! Agitez le drapeau (E) quand Titine approche", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Rue du pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
-             pests=[pest("Titine", at("mairie", 10, 25), speed=3.4, every=9, mx=1, col="#6d4c41", touch=1.8, hit_text="Titine vous a bousculé : tables et chaises volent !", repel_text="Le drapeau rouge a détourné Titine, qui renâcle.")]),
+        goto("drapeau", "Récupérez le drapeau rouge au Café des Sports, sur la place", [at("commerce_18113", 0.5, 4.0, "Café des Sports")], 90, log="Titine est lâchée ! Le drapeau rouge est au café."),
+        goto("course", "Brandissez le drapeau ({wave}) pour attirer Titine, puis courez jusqu'à l'enclos d'Odette sans vous faire rattraper", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Rue du pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
+             pests=[pest("Titine", at("eglise", 6, 10), speed=6.0, every=2, mx=1, col="#6d4c41", total=1, repel=False, touch=1.8, shape="vache", lure=True, hit_text="Titine vous a rattrapé : bousculade, le drapeau tombe ! Rebrandissez-le.")],
+             log="Drapeau en main ! Brandissez-le ({wave}) : Titine fonce sur le rouge. Menez-la jusqu'à l'enclos d'Odette, en courant (sprint) pour garder de l'avance."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "Le maire", "Mes chers administrés, Titine est sortie du pré. Elle est énervée. Elle sent l'orage."),
            ("eglise", (14, 6, 16), (0, 2, 0), "Gégé", "On doit aller chercher le drapeau rouge au café. C'est la tradition : top à la vachette !"),

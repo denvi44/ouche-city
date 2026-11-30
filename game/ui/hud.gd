@@ -519,6 +519,9 @@ func _process(_delta: float) -> void:
 			var r := mission.resolve(me.peer_id, me.global_position)
 			if not r.has("label") and af and af.active:
 				r = af.resolve(me.peer_id, me.global_position)
+			var wd = mission.get_parent()
+			if wd and wd.get("parked") != null and wd.parked_first(me.peer_id, me.global_position):
+				r = wd.parked.resolve(me.peer_id, me.global_position)          # véhicule garé à emprunter (ou à rendre)
 			if r.has("label"):
 				_prompt.visible = true
 				_key.get_parent().visible = r.kind != "none"

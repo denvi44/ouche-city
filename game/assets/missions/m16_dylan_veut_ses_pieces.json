@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Dylan a compris qui a vidé sa cour. Avec deux copains, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme.",
+  "summary": "Dylan a compris qui a vidé sa cour. Avec toute sa bande, il vient de nuit reprendre ses pièces. Kévin n'a qu'une défense : Marguerite, la vache de la ferme voisine, sur son tracteur-remorque. Vise les voleurs, lève la queue et laisse parler la nature, en rythme.",
   "roles": [
     "tireur",
     "guetteur"
@@ -122,7 +122,7 @@
       {
         "id": "salve",
         "kind": "rhythm",
-        "text": "Salve finale de Marguerite : levez la queue au tempo (E)",
+        "text": "Salve finale : rejoignez Marguerite (balise jaune), puis E à chaque « TOP ! » de la jauge Tempo",
         "beats": 12,
         "period": 0.7,
         "window": 0.32,
@@ -134,7 +134,9 @@
             3.0
           ]
         },
-        "verb": "Queue !"
+        "verb": "Queue ! (au TOP)",
+        "intro_log": "Les voleurs ont fui chez Dylan. Dernière étape, la salve finale : rejoignez Marguerite (balise jaune).",
+        "start_log": "Marguerite est prête : E à chaque « TOP ! » de la jauge Tempo. Il faut 7 coups au bon moment sur 12."
       }
     ],
     "max_mistakes": 5,

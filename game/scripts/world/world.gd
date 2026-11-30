@@ -18,6 +18,7 @@ var mission: MissionBase
 var mission_key := "m01"
 ## Après la mission (solo) : balade libre jusqu'au point de rendez-vous de la suivante (remplace la touche Entrée).
 var after: AfterMission
+var parked: ParkedVehicles          # voitures, vélos et mobylettes garés qu'on peut emprunter (sans conducteur)
 ## Héros incarné par le joueur de cette mission (0 : aucun) ; voir Heroes.
 var hero_id := 0
 
@@ -70,6 +71,10 @@ func _ready() -> void:
 	after.name = "ApresMission"
 	after.world = self
 	add_child(after)
+	parked = ParkedVehicles.new()
+	parked.name = "Garees"
+	add_child(parked)
+	parked.setup(self, builder.parking_spots, (CityBuilder.read_json(CITY_DIR.path_join("poi.json")) as Dictionary).get("pois", []))
 	CityBuilder.prof("camionnette + mission")
 	var amb := Ambiance.new()
 	amb.name = "Ambiance"
@@ -262,13 +267,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			mission.request_boost()
 	if event.is_action_pressed("dialogue_skip") and mission and Net.has_local_player():
 		mission.request_skip()
+	if event.is_action_pressed("wave_flag") and mission and mission.has_method("request_wave") and Net.has_local_player():
+		mission.request_wave()
 	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
 		mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":
-		if after and after.active and Net.is_server():
-			after.interact(multiplayer.get_unique_id())
+		var me := multiplayer.get_unique_id()
+		var pl := players_root.get_node_or_null(str(me)) as Node3D
+		if parked and pl and parked_first(me, pl.global_position):
+			parked.request_interact()
+		elif after and after.active and Net.is_server():
+			after.interact(me)
 		else:
 			mission.request_interact()
+
+
+## La touche E va-t-elle au véhicule garé plutôt qu'à la mission ? Oui si l'on conduit un véhicule emprunté, ou si la mission (et la balade
+## d'après-mission) n'a rien à proposer ici alors qu'un véhicule garé est à portée.
+func parked_first(peer: int, pos: Vector3) -> bool:
+	var r := parked.resolve(peer, pos)
+	if r.is_empty():
+		return false
+	if str(r.kind) == "ride_exit":
+		return true
+	var m := mission.resolve(peer, pos) if mission else {}
+	if m.has("label") and str(m.get("kind", "")) != "none":
+		return false
+	if after and after.active and after.resolve(peer, pos).has("label"):
+		return false
+	return true
 
 
 func _build_environment() -> void:

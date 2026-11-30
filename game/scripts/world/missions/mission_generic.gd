@@ -12,6 +12,7 @@ const HIT_RADIUS := 1.3
 const FLEE_RANGE := 9.0
 const LOW_ALERT := 12.0
 const BOARD_REACH := 4.5            # distance max pour monter dans le véhicule de la mission
+const Bindings := preload("res://scripts/core/input_bindings.gd")
 const COW_POST := 5.0               # distance max à Marguerite (mission 16) pour lui lever la queue
 
 var key := ""
@@ -408,6 +409,14 @@ func _enter_stage(i: int) -> void:
 				var rp := place_pos(st.at)
 				data.goal = [rp.x, rp.z]
 				data.beat["w"] = true               # le tempo ne démarre (ni le chrono) qu'une fois un joueur arrivé sur place
+			if data.has("cow"):
+				# Salve de Marguerite (m16) : on la tire depuis sa remorque ; la balise jaune se pose à côté d'elle, pas au garage.
+				var c: Array = data.cow
+				var side := Vector2(cos(float(c[2])), -sin(float(c[2])))
+				var spot := Vector2(float(c[0]), float(c[1])) + side * 3.0
+				data.goal = [spot.x, spot.y]
+				data.beat["w"] = true
+				_add_ent("goal", spot, "Marguerite : salve finale", "#f7c734")
 		"defend":
 			data.need = int(st.get("need", 8))
 			var tp := place_pos(st.target)
@@ -461,7 +470,7 @@ func _enter_stage(i: int) -> void:
 		for j in (st.pests as Array).size():
 			_spawn_t[j] = float((st.pests[j] as Dictionary).get("first", (st.pests[j] as Dictionary).get("every", 10.0) * 0.5))
 	if st.has("intro_log"):
-		_log(str(st.intro_log))
+		_log(key_text(str(st.intro_log)))
 	bark("%s_%s" % [dialogue_prefix(), str(st.id)])
 	_mark()
 
@@ -787,6 +796,9 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 		if str(e.k) != "pest":
 			continue
 		var sp2: Dictionary = specs[int(e.spec)]
+		if bool(sp2.get("lure", false)):
+			_tick_lure(e, sp2, delta)
+			continue
 		var p := _ent_xz(e)
 		var goal: Vector2
 		var to_player := str(sp2.get("to", "player")) == "player"
@@ -812,6 +824,99 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 	for id in gone:
 		_remove_ent(id)
 	_tick_fleeing(delta)
+
+
+## Touches citées dans un texte de mission : « {wave} » devient la touche (remappable) qui brandit le drapeau.
+static func key_text(t: String) -> String:
+	if not t.contains("{wave}"):
+		return t
+	return t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
+
+
+## Bête attirée par le drapeau rouge (m19, Titine) : au trot vers le joueur le plus proche ; quand quelqu'un brandit le drapeau,
+## elle charge sur lui pendant LURE_CHARGE s. Si elle le rattrape : faute, puis elle s'arrête un instant (elle ne disparaît pas, la poursuite continue).
+const LURE_CHARGE := 6.0
+const LURE_STUN := 2.5
+func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
+	var rt: Dictionary = _rt.get(int(e.id), {})
+	_rt[int(e.id)] = rt
+	if float(rt.get("stun", 0.0)) > 0.0:
+		rt["stun"] = float(rt.stun) - delta
+		return
+	var p := _ent_xz(e)
+	var wave: Dictionary = data.get("wave", {})
+	var charging := not wave.is_empty() and float(data.used) - float(wave.t) < LURE_CHARGE
+	var target: Node3D = actor(int(wave.peer)) if charging else null
+	if target == null:
+		charging = false
+		var near := _nearest_player(p)
+		if near.is_empty():
+			return
+		target = near.node
+	e["ch"] = charging
+	var goal := Vector2(target.global_position.x, target.global_position.z)
+	_ensure_nav()
+	if p.distance_to(goal) <= float(sp.get("touch", 1.8)) and not _walls.crosses(p, goal):
+		_pest_effect(sp, e)
+		rt["stun"] = LURE_STUN
+		data.erase("wave")          # le drapeau est tombé : il faut le rebrandir
+		return
+	_walk(e, goal, float(sp.get("speed", 6.0)) * (1.0 if charging else 0.35), delta)
+
+
+## Touche « brandir le drapeau » (m19) : le serveur retient qui l'a agité et quand ; la bête attirée fonce sur lui.
+func request_wave() -> void:
+	if is_server():
+		_wave(multiplayer.get_unique_id())
+	else:
+		_request_wave.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_wave() -> void:
+	if is_server():
+		_wave(multiplayer.get_remote_sender_id())
+
+
+func has_lure() -> bool:
+	if data.is_empty() or _stages.is_empty():
+		return false
+	for sp in _stage().get("pests", []):
+		if bool(sp.get("lure", false)):
+			return true
+	return false
+
+
+func _wave(peer: int) -> void:
+	if not has_lure() or actor(peer) == null:
+		return
+	data["wave"] = {"peer": peer, "t": float(data.used)}
+	if float(data.used) - float(data.get("wave_log", -99.0)) > 8.0:
+		data["wave_log"] = float(data.used)
+		_log("%s brandit le drapeau rouge : Titine fonce dessus !" % actor_name(peer))
+	_mark()
+
+
+## Drapeau rouge dans la main des joueurs pendant une étape « drapeau » ; il s'agite quand on le brandit.
+func _refresh_flags() -> void:
+	var on := has_lure()
+	var wave: Dictionary = data.get("wave", {}) if not data.is_empty() else {}
+	for pl in _players():
+		var f := (pl as Node3D).get_node_or_null("DrapeauRouge") as Node3D
+		if f == null:
+			if not on:
+				continue
+			var k := PropKit.new()
+			k.add_cyl(0.025, 0.025, 1.6, Vector3(0, 0.8, 0), Color(0.45, 0.3, 0.18), Vector3.ZERO, 6)
+			k.add_box(Vector3(0.03, 0.5, 0.75), Vector3(0, 1.35, 0.38), Color(0.85, 0.1, 0.08))
+			f = k.build()
+			f.name = "DrapeauRouge"
+			f.position = Vector3(0.35, 0.6, 0)
+			(pl as Node3D).add_child(f)
+		f.visible = on
+		var waving := on and not wave.is_empty() and int(wave.peer) == int(pl.get("peer_id")) and float(data.used) - float(wave.t) < 1.5
+		f.rotation.x = sin(Time.get_ticks_msec() * 0.02) * 0.9 if waving else 0.0
+		f.rotation.z = -0.5 if waving else 0.0
 
 
 ## Voleurs gazés par Marguerite (m16) : ils courent jusqu'à la cour de Dylan, puis disparaissent (ou au bout de 40 s s'ils sont coincés).
@@ -1210,8 +1315,8 @@ func _refresh_lamps(_delta: float) -> void:
 			var halo := MeshInstance3D.new()             # halo chaud autour du verre, visible de loin
 			halo.name = "Halo"
 			var hs := SphereMesh.new()
-			hs.radius = 0.75
-			hs.height = 1.5
+			hs.radius = 1.4          # assez gros pour se voir du sommet de la colline, à 60 m
+			hs.height = 2.8
 			var hm := StandardMaterial3D.new()
 			hm.albedo_color = Color(1.0, 0.8, 0.42, 0.3)
 			hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -2170,7 +2275,7 @@ func _objective_text() -> String:
 	if data.is_empty() or _stages.is_empty():
 		return ""
 	var st := _stage()
-	var base := str(st.get("text", ""))
+	var base := key_text(str(st.get("text", "")))
 	if _needs_boarding():
 		base = "Montez dans le tracteur (E) — " + base
 	match str(st.kind):
@@ -2183,7 +2288,7 @@ func _objective_text() -> String:
 				base += " · %s place sur %d" % ["1re" if _race_place() == 1 else "%de" % _race_place(), (data.rivals as Array).size() + 1]
 		"rhythm":
 			if bool((data.beat as Dictionary).get("w", false)):
-				base = "Rendez-vous sur place (balise jaune) : " + base
+				base = base if base.contains("balise") else "Rendez-vous sur place (balise jaune) : " + base
 			else:
 				base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
 		"defend", "shoot", "bombing":
@@ -2371,6 +2476,7 @@ func _refresh_visuals(delta: float) -> void:
 	_refresh_shot()
 	_refresh_rivals(delta)
 	_refresh_lamps(delta)
+	_refresh_flags()
 	_refresh_melt(delta)
 
 
@@ -2557,6 +2663,12 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				return root
 			if str(e.get("shp", "")) == "poule":
 				root.add_child(PropKit.hen(col).build())
+				return root
+			if str(e.get("shp", "")) == "vache":          # Titine (m19) : une vraie vache, pas un figurant
+				var kv := PropKit.cow(1).build()
+				kv.scale = Vector3.ONE * 1.3
+				root.add_child(kv)
+				_add_label(root, str(e.lab), 2.6, Color(0.96, 0.94, 0.9))
 				return root
 			var style := {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)}
 			var known := {"gege": -1, "kevin": -4}

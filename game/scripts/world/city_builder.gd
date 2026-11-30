@@ -864,6 +864,8 @@ func add_vegetation(v: Dictionary) -> void:
 var sign_spots: Array = []
 ## Bâtiments remplacés par un édifice détaillé (POI portant `facility`) : id de bâtiment -> POI.
 var landmark_buildings := {}
+## Places de stationnement de toute la ville (Transform3D, +Z vers la chaussée), dans l'ordre de construction des tuiles : identiques sur tous les pairs.
+var parking_spots: Array = []
 ## Métier des commerces (POI v19 `trade`), par bâtiment : couleur de la toile du store au-dessus de la porte.
 var shop_trades := {}
 var _cur_awning := "toile_rouge"
@@ -930,7 +932,9 @@ func build_tile(data: Dictionary) -> Node3D:
 		root.add_child(_build_trees(data.trees, data.get("roads", [])))
 		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
-	root.add_child(StreetFurniture.dress_tile(data, height_at, sign_spots, landmark_buildings))
+	var dressing := StreetFurniture.dress_tile(data, height_at, sign_spots, landmark_buildings)
+	parking_spots.append_array(dressing.get_meta("parking", []))
+	root.add_child(dressing)
 	if PackVegetation.available():          # herbes, pierres, haies, clôtures et décor de marais des packs privés (absents du build public : on garde alors la végétation d'origine)
 		var veg := Node3D.new()
 		veg.name = "VegetationPacks"
@@ -1301,6 +1305,16 @@ func _in_clear_circle(p: Vector2) -> bool:
 	return false
 
 
+## Position (x, z) d'un POI d'après poi.json, ou null.
+func _poi_xz(id: String) -> Variant:
+	var poi = read_json("res://assets/city/poi.json")
+	if poi is Dictionary:
+		for p in poi.get("pois", []):
+			if str(p.id) == id:
+				return Vector2(float(p.position[0]), float(p.position[1]))
+	return null
+
+
 ## Circuits de course (`race.circuit` d'une étape) de la mission en cours : leur emprise est dégagée de la végétation décorative.
 func _mission_circuits(mission_id: String) -> Array:
 	var out := []
@@ -1311,6 +1325,16 @@ func _mission_circuits(mission_id: String) -> Array:
 	if not (m is Dictionary):
 		return out
 	for st in (m as Dictionary).get("gameplay", {}).get("stages", []):
+		# Lanternes des champs (m13) : depuis le sommet de la colline, on doit les voir. Couloir de 9 m sans arbre de la colline à chacune.
+		for it in st.get("items", []):
+			if str(it.get("shape", "")) != "lanterne" or not (it.get("at", {}) is Dictionary):
+				continue
+			var hill = _poi_xz(str(it.at.get("poi", "")))
+			if hill == null:
+				continue
+			var off: Array = it.at.get("off", [0, 0])
+			var lane := PackedVector2Array([hill, (hill as Vector2) + Vector2(float(off[0]), float(off[1]))])
+			out.append([Rect2(lane[0], Vector2.ZERO).expand(lane[1]).grow(9.0), lane, 9.0])
 		var race: Dictionary = st.get("race", {})
 		if not race.has("circuit"):
 			continue
@@ -2259,6 +2283,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 	var poi0 = read_json(dir.path_join("poi.json"))
 	sign_spots = []
 	landmark_buildings = {}
+	parking_spots = []
 	clear_lanes = []
 	clear_circles = []
 	clear_paths = _mission_circuits(mission_id)
@@ -2266,6 +2291,8 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		for p in poi0.get("pois", []):
 			if str(p.get("prop", "")) == "stade":
 				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), 100.0))
+			if str(p.get("prop", "")) == "colline":          # sommet de colline (belvédère de m13) : pas d'arbre qui bouche la vue
+				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), float(p.get("radius", 40.0)) * 0.6))
 		var lane := {}
 		for p in poi0.get("pois", []):
 			if p.id in ["drag_depart", "drag_arrivee"]:

@@ -74,18 +74,18 @@
       {
         "id": "drapeau",
         "kind": "goto",
-        "text": "Récupérez le drapeau rouge au café de la place",
+        "text": "Récupérez le drapeau rouge au Café des Sports, sur la place",
         "points": [
           {
             "at": {
-              "poi": "eglise",
+              "poi": "commerce_18113",
               "off": [
-                6.0,
-                10.0
+                0.5,
+                4.0
               ],
-              "label": "Café de la place"
+              "label": "Café des Sports"
             },
-            "label": "Café de la place"
+            "label": "Café des Sports"
           }
         ],
         "time": 90,
@@ -95,7 +95,7 @@
       {
         "id": "course",
         "kind": "goto",
-        "text": "Courez jusqu'à l'enclos d'Odette ! Agitez le drapeau (E) quand Titine approche",
+        "text": "Brandissez le drapeau ({wave}) pour attirer Titine, puis courez jusqu'à l'enclos d'Odette sans vous faire rattraper",
         "points": [
           {
             "at": {
@@ -137,25 +137,27 @@
           {
             "label": "Titine",
             "from": {
-              "poi": "mairie",
+              "poi": "eglise",
               "off": [
-                18.0,
-                25.0
+                6.0,
+                10.0
               ]
             },
             "to": "player",
-            "speed": 3.4,
-            "every": 9,
+            "speed": 6.0,
+            "every": 2,
             "max": 1,
             "effect": "mistake",
             "col": "#6d4c41",
-            "total": 999,
-            "repel": true,
+            "total": 1,
+            "repel": false,
             "touch": 1.8,
-            "hit_text": "Titine vous a bousculé : tables et chaises volent !",
-            "repel_text": "Le drapeau rouge a détourné Titine, qui renâcle."
+            "hit_text": "Titine vous a rattrapé : bousculade, le drapeau tombe ! Rebrandissez-le.",
+            "shape": "vache",
+            "lure": true
           }
-        ]
+        ],
+        "intro_log": "Drapeau en main ! Brandissez-le ({wave}) : Titine fonce sur le rouge. Menez-la jusqu'à l'enclos d'Odette, en courant (sprint) pour garder de l'avance."
       }
     ],
     "max_mistakes": 6,
