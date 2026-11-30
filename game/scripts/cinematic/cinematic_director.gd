@@ -29,7 +29,7 @@ func _ready() -> void:
 
 func _anchors() -> Dictionary:
 	var poi: Variant = CityBuilder.read_json("res://assets/city/poi.json")
-	return CinematicPlayer.anchors_from_pois((poi as Dictionary).get("pois", []) if poi is Dictionary else [], world.builder.height_at)
+	return CinematicPlayer.anchors_from_pois((poi as Dictionary).get("pois", []) if poi is Dictionary else [], CinematicPlayer.world_ground(world))
 
 
 func _intro() -> void:

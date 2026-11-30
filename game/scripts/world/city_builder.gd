@@ -1356,10 +1356,10 @@ func build_stadium(pois: Array) -> Node3D:
 		wc.name = "Toilettes"
 		wc.position = STADE_TOILETTES
 		n.add_child(wc)
-		# Collisions : tribune, comptoir de la buvette, cabines (le reste se traverse).
+		# Collisions : tribune, comptoir de la buvette (passage côté +X pour en sortir), cabines (le reste se traverse).
 		var body := StaticBody3D.new()
 		body.name = "Collisions"
-		for spec in [[Vector3(34.0, 3.0, 6.0), Vector3(0, 1.5, 38.0 + 3.0 + 2.5)], [Vector3(13.6, 1.4, 1.1), STADE_BUVETTE + Vector3(0, 0.9, 1.4)],
+		for spec in [[Vector3(34.0, 3.0, 6.0), Vector3(0, 1.5, 38.0 + 3.0 + 2.5)], [Vector3(12.0, 1.4, 1.1), STADE_BUVETTE + Vector3(-0.8, 0.9, 1.4)],
 				[Vector3(13.4, 3.0, 0.4), STADE_BUVETTE + Vector3(0, 1.5, -4.7)], [Vector3(0.3, 3.0, 6.6), STADE_BUVETTE + Vector3(-6.9, 1.5, -1.4)], [Vector3(0.3, 3.0, 6.6), STADE_BUVETTE + Vector3(6.9, 1.5, -1.4)], [Vector3(4.8, 2.3, 1.4), STADE_TOILETTES + Vector3(0, 1.15, 0)]]:
 			var cs := CollisionShape3D.new()
 			var bs := BoxShape3D.new()

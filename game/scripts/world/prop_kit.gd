@@ -1678,8 +1678,9 @@ static func buvette() -> PropKit:
 	var wood := Color(0.6, 0.42, 0.25)
 	var dark := Color(0.36, 0.25, 0.16)
 	k.add_box(Vector3(14.0, 0.2, 6.7), Vector3(0, 0.1, -1.4), Color(0.55, 0.5, 0.42))                         # plancher
-	k.add_box(Vector3(13.4, 1.1, 0.9), Vector3(0, 0.75, 1.4), wood)                                          # comptoir
-	k.add_box(Vector3(13.6, 0.08, 1.1), Vector3(0, 1.32, 1.4), dark)                                         # plateau
+	# Comptoir raccourci côté +X : un passage de 1,6 m entre son bout et la cloison pour sortir de la buvette (sinon on y restait enfermé après m17).
+	k.add_box(Vector3(11.8, 1.1, 0.9), Vector3(-0.8, 0.75, 1.4), wood)                                       # comptoir
+	k.add_box(Vector3(12.0, 0.08, 1.1), Vector3(-0.8, 1.32, 1.4), dark)                                      # plateau
 	k.add_box(Vector3(13.4, 2.4, 0.15), Vector3(0, 1.4, -4.7), dark)                                         # mur du fond
 	for sx in [-6.9, 6.9]:
 		k.add_box(Vector3(0.15, 2.4, 6.6), Vector3(sx, 1.4, -1.4), dark)                                     # côtés

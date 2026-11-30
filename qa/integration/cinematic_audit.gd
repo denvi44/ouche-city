@@ -42,7 +42,7 @@ func _run() -> void:
 		for i in 40:
 			await physics_frame
 		var poi: Dictionary = CityBuilder.read_json("res://assets/city/poi.json")
-		anchors = CinematicPlayer.anchors_from_pois(poi.pois, world.builder.height_at)
+		anchors = CinematicPlayer.anchors_from_pois(poi.pois, CinematicPlayer.world_ground(world))
 		if world.mission.has_method("cinematic_anchors"):
 			world.mission.step = "launch"          # ancres vivantes de la mission 9 (groupe de Bretons) : on les vérifie à la fin du tir
 			world.mission.launch_t = 4.0

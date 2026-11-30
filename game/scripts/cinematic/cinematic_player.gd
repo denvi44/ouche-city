@@ -77,6 +77,15 @@ static func anchors_from_pois(pois: Array, height_at: Callable) -> Dictionary:
 	return out
 
 
+## Hauteur du sol pour les ancres : le terrain, ou le dessus du socle d'un lieu de mission qui le surplombe (place du méchoui en pente…) ;
+## sans ça la caméra d'un plan ancré là se retrouvait dans le socle.
+static func world_ground(world: Node) -> Callable:
+	var city = world.get("city")
+	var places: Node = (city as Node).get_node_or_null("LieuxDeMission") if city is Node else null
+	var h: Callable = world.builder.height_at
+	return func(x: float, z: float) -> float: return maxf(float(h.call(x, z)), CityBuilder.plinth_surface(places, x, z))
+
+
 static func resolve(ref: Dictionary, anchors: Dictionary) -> Variant:
 	var a = anchors.get(str(ref.get("at", "")), null)
 	if a == null:
@@ -427,10 +436,22 @@ func _free_spot(want: Vector3) -> Vector3:
 			var ang := TAU * float(k) / float(count)
 			var c := Vector3(want.x + cos(ang) * float(ring) * 0.6, 0.0, want.z + sin(ang) * float(ring) * 0.6)
 			c.y = maxf(float(host.builder.height_at(c.x, c.z)), want.y - 0.6)
+			c.y = maxf(c.y, _socle_y(space, c))          # terrain de foot, place du méchoui… : le sol surélevé, pas le terrain dessous (orateur enterré jusqu'au buste)
 			q.transform = Transform3D(Basis(), c + Vector3(0, 1.15, 0))
 			if space.intersect_shape(q, 1).is_empty():
 				return c
 	return want
+
+
+## Sol praticable sous `c` jusqu'à 3,2 m au-dessus du terrain (socle surélevé d'un lieu de mission, pelouse du stade, estrade…), ou -INF.
+## Plus haut, c'est un toit : on ne l'y pose pas.
+func _socle_y(space: PhysicsDirectSpaceState3D, c: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(c.x, c.y + 3.2, c.z), Vector3(c.x, c.y - 0.5, c.z))
+	q.exclude = _player_rids()
+	var r := space.intersect_ray(q)
+	if not r.is_empty() and (r.normal as Vector3).y > 0.7:
+		return float(r.position.y)
+	return -INF
 
 
 ## Corps physiques des joueurs et compagnons (masqués pendant la scène) : jamais des obstacles pour l'orateur ni pour la caméra.

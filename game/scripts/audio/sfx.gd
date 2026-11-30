@@ -43,6 +43,8 @@ const CATALOG := {
 	"gurgle": {"gen": "gurgle", "caption": "[Gargouillis inquiétant]", "db": -3.0, "bus": "Effets"},
 	"toot": {"gen": "toot", "caption": "[Un petit bruit… discret]", "db": -3.0, "bus": "Effets"},
 	"toot_big": {"gen": "toot_big", "caption": "[Un bruit sans équivoque]", "db": -1.0, "bus": "Effets"},
+	"cow_fart_1": {"gen": "toot_big", "caption": "[Pet de vache]", "db": 0.0, "bus": "Effets"},          # enregistrements (assets/audio), synthèse en repli
+	"cow_fart_2": {"gen": "toot_big", "caption": "[Pet de vache]", "db": 0.0, "bus": "Effets"},
 	"honk": {"gen": "honk", "caption": "[HONK d'oie]", "db": -2.0, "bus": "Effets"},
 	"train_horn": {"gen": "train_horn", "caption": "[Klaxon du train]", "db": -3.0, "bus": "Effets"},
 	"bird": {"gen": "bird", "caption": "", "db": -10.0, "bus": "Ambiance"},
@@ -60,7 +62,7 @@ const ONOMA := {
 	"moo": ["MEUUUH !", "soft"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
-	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
+	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "cow_fart_1": ["PRRRRRRT !", "loud"], "cow_fart_2": ["PRRRRRRT !", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
 	"church_peal": ["DING… DONG…", "soft"], "horn_far": ["TUUT TUUT !", "soft"], "dog_far": ["OUAF !", "soft"],
 }
 const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son

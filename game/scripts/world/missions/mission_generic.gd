@@ -417,7 +417,7 @@ func _enter_stage(i: int) -> void:
 				# Marguerite, sur sa remorque, à 10 m du garage côté cour des voleurs (là où le joueur monte la garde) : elle fait face aux arrivants.
 				var from := _xz(place_pos((st.pests as Array)[0].from))
 				var mid := _cow_spot(Vector2(tp.x, tp.z), from)
-				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y)]
+				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y) + PI]          # la croupe face aux voleurs : c'est par là qu'elle tire
 				data["tail_t"] = -99.0
 				_add_cow()
 		"chase":
@@ -810,6 +810,28 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 			continue
 		_walk(e, goal, float(sp2.get("speed", 2.0)), delta)
 	for id in gone:
+		_remove_ent(id)
+	_tick_fleeing(delta)
+
+
+## Voleurs gazés par Marguerite (m16) : ils courent jusqu'à la cour de Dylan, puis disparaissent (ou au bout de 40 s s'ils sont coincés).
+const FLEE_SPEED := 4.5
+const FLEE_TO := {"poi": "cour_dylan"}
+func _tick_fleeing(delta: float) -> void:
+	var done := []
+	for e in data.ents:
+		if str(e.k) != "flee":
+			continue
+		var rt: Dictionary = _rt.get(int(e.id), {"t": 0.0})
+		rt["t"] = float(rt.get("t", 0.0)) + delta
+		_rt[int(e.id)] = rt
+		var goal := _place_xz(FLEE_TO)
+		if _ent_xz(e).distance_to(goal) < 3.0 or float(rt.t) > 40.0:
+			done.append(int(e.id))
+			continue
+		_walk(e, goal, FLEE_SPEED, delta)
+		_rt[int(e.id)]["t"] = rt.t
+	for id in done:
 		_remove_ent(id)
 
 
@@ -1855,6 +1877,11 @@ func _on_interact(peer: int) -> void:
 		_log(str(sp.get("repel_text", "%s repoussé !" % str(pe.lab))))
 		data["tail_t"] = float(data.used)           # Marguerite lève la queue
 		bark("%s_repel" % dialogue_prefix(), 8.0)
+		if bool(st.get("cow", false)):
+			# Le voleur gazé vire au vert et file se réfugier chez Dylan en se bouchant le nez.
+			var fl := _add_ent("flee", _ent_xz(pe), str(pe.lab), str(pe.col))
+			fl["f"] = pe.f
+			_rt[int(fl.id)] = {"t": 0.0}
 		_remove_ent(pid)
 		_mark()
 		return
@@ -2025,6 +2052,8 @@ func _interact_rhythm(st: Dictionary) -> void:
 		b.hits = int(b.hits) + 1
 		b.n = int(b.n) + 1
 		data.count = int(b.hits)
+		if data.has("cow"):
+			data["tail_t"] = float(data.used)           # salve de Marguerite : une bouffée par coup réussi
 		_mark()
 
 
@@ -2312,6 +2341,14 @@ func _refresh_visuals(delta: float) -> void:
 			var tail := n.get_node_or_null("QueueLevee") as Node3D
 			if tail != null:
 				tail.visible = float(data.used) - float(data.get("tail_t", -99.0)) < 0.9
+			var tt := float(data.get("tail_t", -99.0))
+			if tt > -50.0 and float(n.get_meta("tail_seen", -99.0)) != tt:
+				n.set_meta("tail_seen", tt)
+				var rear := n.global_transform * Vector3(0, 2.2, -2.4)
+				FartFx.puff(n, rear, 0.9, false)          # nuage vert côté croupe
+				var sfx := get_node_or_null("/root/Sfx")
+				if sfx:
+					sfx.play_at("cow_fart_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
 		if e.has("cone") and str(e.k) == "npc":
 			var radar := n.get_node_or_null("Radar") as Node3D
 			if radar == null:
@@ -2323,7 +2360,7 @@ func _refresh_visuals(delta: float) -> void:
 			_hurt_victim(e, n, target.y)
 		elif str(e.st) == "posed":
 			_posed_model(e, n, target.y)
-		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow", "sling"]:
+		if str(e.k) in ["guard", "pest", "runner", "npc", "ally", "cow", "sling", "flee"]:
 			n.rotation.y = lerp_angle(n.rotation.y, float(e.f), 1.0 if delta <= 0.0 else minf(delta * 8.0, 1.0))
 	for id in _ent_nodes.keys():
 		if not seen.has(id):
@@ -2534,6 +2571,8 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				return _make_miss(e, col, root)
 			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
 				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
+			if str(e.k) == "flee":
+				style["skin"] = Color(0.55, 0.8, 0.3)          # gazé par Marguerite : vert de la tête aux pieds
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
 			root.set_meta("model", m)
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
