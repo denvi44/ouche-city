@@ -205,6 +205,22 @@ func _add_ent(k: String, pos: Vector2, label: String, col: String, extra := {}) 
 	return e
 
 
+## Place de la remorque de Marguerite : vers 10 m du garage côté voleurs, mais jamais dans une maison (sinon elle est invisible et
+## inatteignable, la riposte impossible) : on essaie d'autres distances et d'autres angles jusqu'à trouver une emprise libre.
+func _cow_spot(goal: Vector2, from: Vector2) -> Vector2:
+	_ensure_nav()
+	var base := (from - goal).normalized()
+	for dist in [10.0, 8.0, 12.0, 6.0, 14.0]:
+		for ang in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.57, -1.57]:
+			var c: Vector2 = goal + base.rotated(ang) * dist
+			var ok := not _walls.blocked(c)
+			for k in 8:
+				ok = ok and not _walls.blocked(c + Vector2.from_angle(k * PI / 4.0) * 2.3)
+			if ok:
+				return c
+	return goal + base * 10.0
+
+
 func _add_cow() -> void:
 	var c: Array = data.cow
 	_add_ent("cow", Vector2(float(c[0]), float(c[1])), "Marguerite", "#f4f0e6")["f"] = float(c[2])
@@ -400,7 +416,7 @@ func _enter_stage(i: int) -> void:
 			if bool(st.get("cow", false)):
 				# Marguerite, sur sa remorque, à 10 m du garage côté cour des voleurs (là où le joueur monte la garde) : elle fait face aux arrivants.
 				var from := _xz(place_pos((st.pests as Array)[0].from))
-				var mid := Vector2(tp.x, tp.z) + (from - Vector2(tp.x, tp.z)).normalized() * 10.0
+				var mid := _cow_spot(Vector2(tp.x, tp.z), from)
 				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y)]
 				data["tail_t"] = -99.0
 				_add_cow()

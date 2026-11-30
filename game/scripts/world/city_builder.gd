@@ -930,7 +930,7 @@ func build_tile(data: Dictionary) -> Node3D:
 		root.add_child(_build_trees(data.trees, data.get("roads", [])))
 		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
-	root.add_child(StreetFurniture.dress_tile(data, height_at, sign_spots))
+	root.add_child(StreetFurniture.dress_tile(data, height_at, sign_spots, landmark_buildings))
 	if PackVegetation.available():          # herbes, pierres, haies, clôtures et décor de marais des packs privés (absents du build public : on garde alors la végétation d'origine)
 		var veg := Node3D.new()
 		veg.name = "VegetationPacks"
@@ -2071,7 +2071,7 @@ func _add_strip(root: Node3D) -> void:
 
 
 ## Décors posés au sol d'un seul point : rayon de leur emprise (m). Sur une pente l'amont serait enterré : on les soulève (voir `_seat_on_slope`).
-const LIFT_PROPS := {"fete": 5.5, "stage": 4.5, "catapult": 4.0, "pyre": 3.0, "pressoir": 2.5, "wc": 1.8, "stand": 3.0}
+const LIFT_PROPS := {"fete": 13.0, "stage": 4.5, "catapult": 4.0, "pyre": 3.0, "pressoir": 2.5, "wc": 1.8, "stand": 3.0}
 
 
 ## Soulève `n` à la plus haute altitude du terrain sous son emprise (rayon `radius`) et lui donne un socle de terre pour combler le vide en aval.
@@ -2088,10 +2088,24 @@ func _seat_on_slope(n: Node3D, radius: float, color := Color(0.55, 0.47, 0.34)) 
 	var lift := hmax - hc
 	if lift < 0.03:
 		return
+	# Les flancs (20°) débordent bien au-delà du rayon échantillonné : leur pied doit descendre sous le terrain partout sur l'emprise,
+	# sinon le bord aval du socle flotte au-dessus de la pente. On reprend le point le plus bas sur toute l'emprise, jusqu'à stabilité.
+	var depth := (hmax - hmin) + 0.5
+	var bas := Basis(Vector3.UP, n.rotation.y)
+	for it in 4:
+		var hb := radius * 0.9 + depth / tan(deg_to_rad(20.0))
+		for gx in range(-4, 5):
+			for gz in range(-4, 5):
+				var w: Vector3 = bas * Vector3(hb * gx / 4.0, 0.0, hb * gz / 4.0)
+				hmin = minf(hmin, height_at(n.position.x + w.x, n.position.z + w.z))
+		var nd := (hmax - hmin) + 0.5
+		if nd <= depth + 0.05:
+			break
+		depth = nd
 	n.position.y += lift
 	n.set_meta("lift", lift)
-	n.set_meta("plinth", Vector2(radius * 0.9, (hmax - hmin) + 0.5))       # demi-côté du sommet, profondeur : pour poser les PNJ dessus
-	n.add_child(make_plinth(radius * 0.9, (hmax - hmin) + 0.5, _toon(color)))
+	n.set_meta("plinth", Vector2(radius * 0.9, depth))       # demi-côté du sommet, profondeur : pour poser les PNJ dessus
+	n.add_child(make_plinth(radius * 0.9, depth, _toon(color)))
 
 
 ## Hauteur du dessus d'un socle de lieu de mission en (x, z), ou -INF hors des socles (sommet plat, flancs à 20°).

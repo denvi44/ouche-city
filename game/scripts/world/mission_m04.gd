@@ -201,7 +201,9 @@ func table_pos(i: int) -> Vector3:
 	base.y = _surface(base.x, base.z)
 	var w := get_parent()
 	if w and w.has_method("find_free_spawn"):
-		base = w.find_free_spawn(base)
+		# +1 m : find_free_spawn sonde à « base.y − 1 » au plus bas ; sur le socle surélevé, la capsule mordait le dessus et la table
+		# était repoussée hors de la terrasse, dans la pente, sur un socle à elle qui flottait.
+		base = w.find_free_spawn(base + Vector3(0, 1.0, 0))
 	_spots[key] = base
 	return base
 
@@ -287,7 +289,7 @@ func _surface(x: float, z: float) -> float:
 	var w := get_parent()
 	if w == null or not w.is_inside_tree():
 		return gy
-	var q := PhysicsRayQueryParameters3D.create(Vector3(x, gy + 6.0, z), Vector3(x, gy - 1.0, z))
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, gy + 20.0, z), Vector3(x, gy - 1.0, z))      # le socle peut surplomber l'aval de plusieurs mètres
 	var r: Dictionary = w.get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty() and r.collider.get_parent().name == "Socle":
 		return maxf(gy, float(r.position.y))

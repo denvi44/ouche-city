@@ -297,7 +297,7 @@ static func _building_discs(data: Dictionary) -> Array:
 		var r := 0.0
 		for p in ring:
 			r = maxf(r, p.distance_to(c))
-		out.append({"ring": ring, "c": c, "r": r, "h": float(b.get("height", 6.0))})
+		out.append({"ring": ring, "c": c, "r": r, "h": float(b.get("height", 6.0)), "id": str(b.get("id", ""))})
 	return out
 
 
@@ -400,9 +400,12 @@ static func _cable_xfs(poles: Array) -> Array:
 
 
 ## Descentes d'eau : une à chaque angle saillant des maisons de bourg, de la gouttière au sol, à 7 cm du mur.
-static func _downspout_xfs(discs: Array, height_at: Callable) -> Array:
+## `skip` : bâtiments remplacés par un édifice détaillé (mairie, église…) : leur emprise d'origine n'a plus de mur où s'accrocher.
+static func _downspout_xfs(discs: Array, height_at: Callable, skip: Dictionary = {}) -> Array:
 	var out := []
 	for d in discs:
+		if skip.has(d.id):
+			continue
 		var ring: PackedVector2Array = d.ring
 		var h: float = d.h
 		if h < 3.5 or ring.size() < 4:
@@ -416,7 +419,7 @@ static func _downspout_xfs(discs: Array, height_at: Callable) -> Array:
 
 
 ## Habillage d'une tuile. `avoid` : enseignes à ne pas masquer.
-static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = []) -> Node3D:
+static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = [], skip: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Habillage"
 	var discs := _building_discs(data)
@@ -432,7 +435,7 @@ static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = [])
 	_multimesh_cells(root, "Poteaux", kit("power_pole"), _xfs(poles), 80.0, 260.0)
 	_multimesh_cells(root, "Cables", kit("cable"), _cable_xfs(poles), 80.0, 220.0, false)
 	_multimesh_cells(root, "Regards", kit("manhole"), _xfs(holes), 60.0, DRESS_RANGE, false)
-	_multimesh_cells(root, "Descentes", kit("downspout"), _downspout_xfs(discs, height_at), 60.0, DRESS_RANGE, false)
+	_multimesh_cells(root, "Descentes", kit("downspout"), _downspout_xfs(discs, height_at, skip), 60.0, DRESS_RANGE, false)
 	# Collisions (couche mobilier : les piétons les heurtent, pas les véhicules) : garde-corps, arceaux, corbeilles, poteaux.
 	_collisions(root, _xfs(rails), Vector3(0, 0.5, 0), Vector3(2.5, 1.0, 0.12), Vector2.ZERO)
 	_collisions(root, _xfs(bins), Vector3(0, 0.55, 0), null, Vector2(0.24, 1.1))

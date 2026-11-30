@@ -516,8 +516,9 @@ static func table(plates := 0) -> PropKit:
 static func table_set(plates := 0) -> PropKit:
 	var k := table(plates)
 	for sx in [-0.55, 0.55]:
-		k.append(chair(), Transform3D(Basis.from_euler(Vector3(0, PI, 0)), Vector3(sx, 0, -0.78)))
-		k.append(chair(), Transform3D(Basis.IDENTITY, Vector3(sx, 0, 0.78)))
+		# Le dossier de la chaise est à son -Z : il doit être du côté opposé à la table, l'assise tournée vers elle.
+		k.append(chair(), Transform3D(Basis.IDENTITY, Vector3(sx, 0, -0.78)))
+		k.append(chair(), Transform3D(Basis.from_euler(Vector3(0, PI, 0)), Vector3(sx, 0, 0.78)))
 	return k
 
 

@@ -1802,7 +1802,7 @@
             {
               "label": "Dylan (turbo à purin)",
               "col": "#f1c40f",
-              "speed": 5.3,
+              "speed": 6.2,
               "s0": 0,
               "lat": -1.4,
               "stall_at": 0.5,
@@ -1811,14 +1811,14 @@
             {
               "label": "Josette",
               "col": "#e84393",
-              "speed": 4.7,
+              "speed": 5.7,
               "s0": 0,
               "lat": -4.2
             },
             {
               "label": "M. Lepommier",
               "col": "#27ae60",
-              "speed": 4.1,
+              "speed": 5.1,
               "s0": 0,
               "lat": 4.2
             }

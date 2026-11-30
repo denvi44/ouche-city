@@ -541,9 +541,9 @@ for _lap in range(TOURS):
         _prev = s1
 (ROOT / "qa/playtest/m11_route.json").write_text(json.dumps({"legs": [[[round(v, 1) for v in p] for p in l] for l in LEGS], "longueur_m": round(TOUR * TOURS)}) + "\n", encoding="utf-8")
 RACE = {"route": [[round(x, 1), round(z, 1)] for x, z in BOUCLE], "laps": TOURS, "circuit": CIRCUIT,
-        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 5.3, "s0": 0, "lat": LANES[1], "stall_at": 0.5, "stall": 12},
-                   {"label": "Josette", "col": "#e84393", "speed": 4.7, "s0": 0, "lat": LANES[0]},
-                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 4.1, "s0": 0, "lat": LANES[3]}]}
+        "rivals": [{"label": "Dylan (turbo à purin)", "col": "#f1c40f", "speed": 6.2, "s0": 0, "lat": LANES[1], "stall_at": 0.5, "stall": 12},
+                   {"label": "Josette", "col": "#e84393", "speed": 5.7, "s0": 0, "lat": LANES[0]},
+                   {"label": "M. Lepommier", "col": "#27ae60", "speed": 5.1, "s0": 0, "lat": LANES[3]}]}
 
 add(key="m11", slug="course_de_tracteurs", title="Course de tracteurs", sub="à 8 à l'heure", hero="gege",
     summary="Le concours de tracteurs de la foire récompense la précision, pas la vitesse. Dylan a truqué le sien (turbo à purin) : il faut gagner, sur un circuit de motocross plein de boue, la course contre trois rivaux, sans écraser de poule.",

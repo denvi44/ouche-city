@@ -124,6 +124,7 @@ func _desk() -> void:
 func _turntable(at: Vector3, side: float) -> void:
 	var n := Node3D.new()
 	n.position = at
+	n.rotation.y = PI          # face avant (start/stop, pitch) tournée vers Paulo, derrière le bureau
 	add_child(n)
 	_box(Vector3(0.46, 0.07, 0.36), Vector3(0, 0.035, 0), _tmat("alu", 3.0), n)
 	_box(Vector3(0.44, 0.012, 0.34), Vector3(0, 0.076, 0), _tmat("metal_noir", 3.0), n)
@@ -158,6 +159,7 @@ func _turntable(at: Vector3, side: float) -> void:
 func _mixer(at: Vector3) -> void:
 	var n := Node3D.new()
 	n.position = at
+	n.rotation.y = PI          # faders et crossfader côté Paulo
 	add_child(n)
 	_box(Vector3(0.3, 0.08, 0.36), Vector3(0, 0.04, 0), _tmat("metal_noir", 3.0), n)
 	_box(Vector3(0.29, 0.006, 0.35), Vector3(0, 0.082, 0), _tmat("alu_sombre", 3.0), n)
