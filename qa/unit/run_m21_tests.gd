@@ -21,6 +21,11 @@ func _initialize() -> void:
 	var slots := [{"id": 1}, {}, {"id": 3}]
 	check(M.breton_target(slots) == 2, "le Breton vise le client le plus à droite (son côté)")
 	check(M.breton_target([{"id": 1}, {}, {}]) == 0 and M.breton_target([{}, {}, {}]) == -1, "il prend ce qui reste, et rien s'il n'y a personne")
+	var free5 := [{}, {}, {}, {}, {}]
+	check(M.arrival_slot(free5, 0) in [0, 1] and M.arrival_slot(free5, 1) in [3, 4], "arrivées à comptoir vide : un supporter sur deux de chaque côté")
+	check(M.arrival_slot([{"id": 1}, {"id": 2}, {}, {}, {}], 2) in [3, 4], "côté Gégé chargé : le suivant va chez le Breton")
+	check(M.arrival_slot([{}, {}, {}, {"id": 1}, {"id": 2}], 3) in [0, 1], "côté Breton chargé : le suivant va chez Gégé")
+	check(M.arrival_slot([{"id": 1}, {"id": 2}, {}, {"id": 3}, {"id": 4}], 5) == 2 and M.arrival_slot([{"id": 1}, {"id": 2}, {"id": 5}, {"id": 3}, {"id": 4}], 6) == -1, "le milieu quand les côtés sont pleins, rien quand tout est plein")
 	check(M.drink_color("calva") != M.drink_color("chouchen"), "deux breuvages, deux couleurs")
 	check(M.fan_shirt(0) == M.fan_shirt(6) and M.fan_shirt(0) != M.fan_shirt(1), "chemises des supporters : déterministes")
 	print("--- m21 : ", "OK" if fails == 0 else "%d échec(s)" % fails)

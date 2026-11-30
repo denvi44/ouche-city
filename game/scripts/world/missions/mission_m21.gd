@@ -8,24 +8,24 @@ extends MissionScripted
 const STADE_NODE := "Stade_stade_communal"
 const HOUR := 17.0
 const SERVICE_TIME := 110.0
-const ARRIVE_EVERY := 4.2
+const ARRIVE_EVERY := 2.6                                       # un supporter toutes les 2,6 s : les deux barmans ont du travail en continu
 const PATIENCE := 12.0
-const SLOTS := 3
-const ARRIVALS := 24
+const SLOTS := 5                                                # places au comptoir : deux côté Gégé, une au milieu, deux côté Breton
+const ARRIVALS := 38
 const SPAWN_L := Vector3(40.0, 0.0, 46.3)                      # le joueur commence DANS la buvette, derrière le comptoir
 const CALVA_L := Vector3(35.4, 0.0, 43.7)                      # fût de Gégé (côté gauche du bar)
 const CHOUCHEN_L := Vector3(44.6, 0.0, 43.7)                   # fût du Breton (côté droit)
 const ROW_Z := 45.4                                            # ligne de travail des barmans, entre les fûts et le comptoir
 const REACH := 1.9
 const SERVE_REACH := 2.9
-const BRETON_SPEED := 3.0                                      # m/s : le Breton marche, il ne court pas (le joueur peut le battre)
-const BRETON_FILL := 1.1                                       # s pour remplir un gobelet
+const BRETON_SPEED := 4.6                                      # m/s : le Breton trottine (moins vite que le sprint du joueur, plus que sa marche)
+const BRETON_FILL := 0.8                                       # s pour remplir un gobelet
 const BRETON_SERVE_PAUSE := 0.6                                # s pour tendre le gobelet
 
 var _stade: Node3D
 var _fut_nodes := {}
-var _slot_models: Array = [null, null, null]
-var _slot_ids: Array = [-99, -99, -99]
+var _slot_models: Array = [null, null, null, null, null]
+var _slot_ids: Array = [-99, -99, -99, -99, -99]
 var _breton: CharacterModel
 var _breton_cup: Node3D
 var _intro_logged := false
@@ -63,6 +63,32 @@ static func breton_target(slots: Array) -> int:
 	return -1
 
 
+## Place où s'installe le supporter n° `id` (pure, testée) : du côté le moins chargé (Gégé à gauche, le Breton à droite, le milieu
+## pour départager), jamais systématiquement chez le joueur ; à égalité, un supporter sur deux va de chaque côté. -1 si le comptoir est plein.
+static func arrival_slot(slots: Array, id: int) -> int:
+	var n := slots.size()
+	var half := n / 2
+	var left := 0
+	var right := 0
+	for i in n:
+		if not (slots[i] as Dictionary).is_empty():
+			if i < half:
+				left += 1
+			elif i > half or n % 2 == 0:
+				right += 1
+	var order: Array = []
+	var left_first := left < right or (left == right and id % 2 == 0)
+	var lefts := range(half - 1, -1, -1)
+	var rights := range(n - half, n)
+	order = (lefts + rights) if left_first else (rights + lefts)
+	if n % 2 == 1:
+		order.insert(2 if order.size() >= 2 else 0, half)          # le milieu, après la première place du côté choisi
+	for i in order:
+		if (slots[i] as Dictionary).is_empty():
+			return i
+	return -1
+
+
 ## Couleur d'un breuvage (couvercle du fût, marqueurs).
 static func drink_color(kind: String) -> Color:
 	return Color(0.82, 0.42, 0.14) if kind == "calva" else Color(0.96, 0.84, 0.3)
@@ -85,7 +111,7 @@ func spawn_hint() -> Vector3:
 
 
 func slot_local(i: int) -> Vector3:
-	return CityBuilder.STADE_BUVETTE + Vector3(-4.5 + 4.5 * float(i), 0.0, 3.1)
+	return CityBuilder.STADE_BUVETTE + Vector3(-4.4 + 2.2 * float(i), 0.0, 3.1)
 
 
 func counter_local() -> Vector3:
@@ -95,7 +121,7 @@ func counter_local() -> Vector3:
 func _build_world(_p: Array) -> void:
 	var w := get_parent()
 	_stade = w.find_child(STADE_NODE, true, false) as Node3D
-	data = {"left": SERVICE_TIME, "slots": [{}, {}, {}], "arrived": 0, "g": 0, "b": 0, "lost": 0, "carry": {},
+	data = {"left": SERVICE_TIME, "slots": [{}, {}, {}, {}, {}], "arrived": 0, "g": 0, "b": 0, "lost": 0, "carry": {},
 		"br": {"x": CHOUCHEN_L.x, "z": ROW_Z, "f": PI, "st": "idle", "tgt": -1, "t": 0.0, "cup": false}, "final": [0, 0]}
 	if _stade == null:
 		return
@@ -228,11 +254,10 @@ func _tick_slots(delta: float) -> void:
 			slots[i] = {}
 	var due := int((SERVICE_TIME - float(data.left)) / ARRIVE_EVERY)
 	if int(data.arrived) < ARRIVALS and int(data.arrived) <= due:
-		for i in SLOTS:
-			if (slots[i] as Dictionary).is_empty():
-				slots[i] = {"id": int(data.arrived), "ttl": PATIENCE}
-				data.arrived = int(data.arrived) + 1
-				break
+		var i := arrival_slot(slots, int(data.arrived))
+		if i >= 0:
+			slots[i] = {"id": int(data.arrived), "ttl": PATIENCE}
+			data.arrived = int(data.arrived) + 1
 
 
 ## Le barman breton : choisit un client (son côté d'abord), va remplir un gobelet à son fût, le porte au client et le sert, sauf si Gégé l'a déjà fait.

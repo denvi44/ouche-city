@@ -86,7 +86,7 @@ func _run() -> void:
 	var guard := 0
 	while mission.step == "buvette" and guard < 900:
 		guard += 1
-		for i in 3:
+		for i in (mission.data.slots as Array).size():
 			if not (mission.data.slots[i] as Dictionary).is_empty():
 				await fetch_and_serve(i)
 		mission._server_tick(0.5)
