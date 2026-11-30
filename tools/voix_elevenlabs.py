@@ -78,8 +78,12 @@ def texte_dit(r: dict, joue: dict | None = None) -> str:
     return t
 
 
-def tts(voix: str, texte: str) -> bytes:
-    corps = json.dumps({"text": texte, "model_id": MODELE, "language_code": "fr", "voice_settings": REGLAGES}).encode()
+def tts(voix: str, texte: str, langue: str | None = "fr") -> bytes:
+    """langue=None pour le charabia : sans langue imposée, la synthèse ne cherche pas à le prononcer comme du français."""
+    corps = {"text": texte, "model_id": MODELE, "voice_settings": REGLAGES}
+    if langue:
+        corps["language_code"] = langue
+    corps = json.dumps(corps).encode()
     for essai in range(5):
         req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voix}?output_format=mp3_44100_128", data=corps,
                                      headers={"xi-api-key": CLE, "Content-Type": "application/json"})
@@ -122,7 +126,7 @@ def main() -> None:
         if liste:
             print(f"  {r['cle']:32} {r['qui']:24} {texte_dit(r, joue)}")
             continue
-        en_ogg(tts(VOIX[r["qui"]], texte_dit(r, joue)), SORTIE / f"{r['cle']}.ogg", radio=r["qui"] == "Paulo")
+        en_ogg(tts(VOIX[r["qui"]], texte_dit(r, joue), None if r["cle"] in joue else "fr"), SORTIE / f"{r['cle']}.ogg", radio=r["qui"] == "Paulo")
         print("ok", r["cle"])
 
 
