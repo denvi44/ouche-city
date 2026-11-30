@@ -222,6 +222,64 @@ func _process(delta: float) -> void:
 	if _focus_t <= 0.0:
 		_focus_t = 0.25
 		_update_place_focus()
+	_watch_stuck(delta)
+
+
+# --- Sortie de secours -----------------------------------------------------------------------------------------------------------------------
+## Un joueur coincé (décor fermé, comptoir, enclos…) peut toujours repartir : « Me débloquer » dans le menu pause, ou tout seul s'il pousse
+## le stick sans bouger pendant STUCK_AUTO s. Le serveur le replace à pied sur la route la plus proche, au premier point libre.
+const STUCK_HINT := 4.0
+const STUCK_AUTO := 10.0
+var _stuck_t := 0.0
+
+
+func _watch_stuck(delta: float) -> void:
+	if not Net.has_local_player() or DisplayServer.get_name() == "headless" or CinematicPlayer.active or get_tree().paused:
+		_stuck_t = 0.0
+		return
+	var me := players_root.get_node_or_null(str(multiplayer.get_unique_id())) as Player
+	if me == null or me.is_driving() or me.flying:
+		_stuck_t = 0.0
+		return
+	var pushing := Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5
+	var moving := Vector2(me.velocity.x, me.velocity.z).length() > 0.4
+	_stuck_t = _stuck_t + delta if pushing and not moving else 0.0
+	var sfx := get_node_or_null("/root/Sfx")
+	if _stuck_t > STUCK_HINT and _stuck_t - delta <= STUCK_HINT and sfx:
+		sfx.caption.emit("Coincé ? Menu pause → « Me débloquer » (ou continuez à pousser)", 5.0)
+	if _stuck_t > STUCK_AUTO:
+		_stuck_t = 0.0
+		request_unstuck()
+
+
+func request_unstuck() -> void:
+	if multiplayer.is_server():
+		unstuck(multiplayer.get_unique_id())
+	else:
+		_request_unstuck.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_unstuck() -> void:
+	if multiplayer.is_server():
+		unstuck(multiplayer.get_remote_sender_id())
+
+
+## Serveur : replace ce joueur sur la route la plus proche (point libre). Renvoie la nouvelle position.
+func unstuck(peer: int) -> Vector3:
+	var p := players_root.get_node_or_null(str(peer)) as Player
+	if p == null or p.is_driving():
+		return Vector3.INF
+	var base := p.global_position
+	var nav := RoadNav.load_default()
+	if nav and nav.point_count() > 0:
+		var v := nav.closest_vertex(Vector2(base.x, base.z))
+		base = Vector3(v.x, builder.height_at(v.x, v.y), v.y)
+	var spot := find_free_spawn(base)
+	p.global_position = spot
+	p.velocity = Vector3.ZERO
+	print("[secours] joueur %d débloqué : %s → %s" % [peer, base, spot])
+	return spot
 
 
 ## Faisceaux et libellés des lieux de mission : seul le lieu de l'objectif en cours (balises de `focus_markers`) est visible,

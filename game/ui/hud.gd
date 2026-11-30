@@ -413,6 +413,14 @@ func _build_pause(root: Control) -> void:
 		_open_btn.disabled = true)
 	_open_btn.visible = Net.ONLINE_ENABLED                # jeu en ligne masqué pour le moment
 	box.add_child(_open_btn)
+	var unstuck := Button.new()          # sortie de secours : coincé dans un décor, on repart de la route la plus proche
+	unstuck.text = "Me débloquer (repartir de la route la plus proche)"
+	unstuck.pressed.connect(func():
+		_toggle_pause()
+		var w = get_tree().current_scene if get_tree().current_scene and get_tree().current_scene.has_method("request_unstuck") else get_node_or_null("/root/World")
+		if w and w.has_method("request_unstuck"):
+			w.request_unstuck())
+	box.add_child(unstuck)
 	var quit := Button.new()
 	quit.text = "Retour au menu"
 	quit.pressed.connect(func():
