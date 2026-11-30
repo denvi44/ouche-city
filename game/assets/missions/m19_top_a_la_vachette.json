@@ -152,7 +152,7 @@
             "total": 1,
             "repel": false,
             "touch": 1.8,
-            "hit_text": "Titine vous a rattrapé : bousculade, le drapeau tombe ! Rebrandissez-le.",
+            "hit_text": "Titine vous a rattrapé : bousculade ! Elle s'ébroue, puis repart : fuyez !",
             "shape": "vache",
             "lure": true
           }

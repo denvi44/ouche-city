@@ -833,10 +833,15 @@ static func key_text(t: String) -> String:
 	return t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
 
 
-## Bête attirée par le drapeau rouge (m19, Titine) : au trot vers le joueur le plus proche ; quand quelqu'un brandit le drapeau,
-## elle charge sur lui pendant LURE_CHARGE s. Si elle le rattrape : faute, puis elle s'arrête un instant (elle ne disparaît pas, la poursuite continue).
-const LURE_CHARGE := 6.0
-const LURE_STUN := 2.5
+## Bête attirée par le drapeau rouge (m19, Titine). Sans drapeau, elle flâne vers le joueur le plus proche. Brandir le drapeau à moins de
+## LURE_REACH m d'elle (pas besoin de la voir) la verrouille sur le porteur : elle le poursuit à LURE_SPEED (un peu plus que le trot du
+## joueur, un peu moins que son sprint : il faut fuir en courant, elle rattrape celui qui traîne) tant qu'il reste à moins de LURE_LOSE m.
+## Si elle le touche : faute, courte pause, puis elle reprend la poursuite. Rebrandir relance une poursuite perdue.
+const LURE_REACH := 45.0
+const LURE_LOSE := 60.0
+const LURE_SPEED := 7.0
+const LURE_WANDER := 1.6
+const LURE_STUN := 2.0
 func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 	var rt: Dictionary = _rt.get(int(e.id), {})
 	_rt[int(e.id)] = rt
@@ -844,24 +849,32 @@ func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 		rt["stun"] = float(rt.stun) - delta
 		return
 	var p := _ent_xz(e)
-	var wave: Dictionary = data.get("wave", {})
-	var charging := not wave.is_empty() and float(data.used) - float(wave.t) < LURE_CHARGE
-	var target: Node3D = actor(int(wave.peer)) if charging else null
+	var target: Node3D = actor(int(e.get("lock", 0))) if int(e.get("lock", 0)) != 0 else null
+	if target != null and Vector2(target.global_position.x, target.global_position.z).distance_to(p) > LURE_LOSE:
+		target = null
+		_log("Titine a perdu le drapeau de vue : brandissez-le de nouveau, plus près d'elle.")
 	if target == null:
-		charging = false
+		e["lock"] = 0
 		var near := _nearest_player(p)
 		if near.is_empty():
 			return
 		target = near.node
+	var charging := int(e.get("lock", 0)) != 0
 	e["ch"] = charging
 	var goal := Vector2(target.global_position.x, target.global_position.z)
 	_ensure_nav()
 	if p.distance_to(goal) <= float(sp.get("touch", 1.8)) and not _walls.crosses(p, goal):
 		_pest_effect(sp, e)
-		rt["stun"] = LURE_STUN
-		data.erase("wave")          # le drapeau est tombé : il faut le rebrandir
+		rt["stun"] = LURE_STUN          # elle s'ébroue un instant, puis repart sur le même porteur
 		return
-	_walk(e, goal, float(sp.get("speed", 6.0)) * (1.0 if charging else 0.35), delta)
+	if charging and p.distance_to(goal) < 8.0 and not _walls.crosses(p, goal):
+		# Dernière ligne droite : plus de détour par les rues, elle fonce droit sur le porteur (sinon elle le suivait à 3 m sans jamais le toucher).
+		var np := p.move_toward(goal, LURE_SPEED * delta)
+		e["f"] = atan2(goal.x - p.x, goal.y - p.y)
+		e.x = np.x
+		e.z = np.y
+		return
+	_walk(e, goal, LURE_SPEED if charging else LURE_WANDER, delta)
 
 
 ## Touche « brandir le drapeau » (m19) : le serveur retient qui l'a agité et quand ; la bête attirée fonce sur lui.
@@ -888,12 +901,18 @@ func has_lure() -> bool:
 
 
 func _wave(peer: int) -> void:
-	if not has_lure() or actor(peer) == null:
+	var who := actor(peer)
+	if not has_lure() or who == null:
 		return
 	data["wave"] = {"peer": peer, "t": float(data.used)}
-	if float(data.used) - float(data.get("wave_log", -99.0)) > 8.0:
+	var locked := false
+	for e in data.ents:
+		if str(e.k) == "pest" and _ent_xz(e).distance_to(Vector2(who.global_position.x, who.global_position.z)) <= LURE_REACH:
+			e["lock"] = peer
+			locked = true
+	if float(data.used) - float(data.get("wave_log", -99.0)) > 6.0:
 		data["wave_log"] = float(data.used)
-		_log("%s brandit le drapeau rouge : Titine fonce dessus !" % actor_name(peer))
+		_log("%s brandit le drapeau rouge : Titine charge, fuyez !" % actor_name(peer) if locked else "Titine est trop loin pour voir le drapeau : approchez-vous (moins de %d m)." % int(LURE_REACH))
 	_mark()
 
 
