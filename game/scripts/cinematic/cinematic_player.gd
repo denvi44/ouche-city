@@ -33,6 +33,12 @@ var _cards := {}                 # plan -> carton plein écran (logo de mission,
 var _card_logos := {}            # plan -> TextureRect du carton (logo principal, puis titre de la mission suivante pour « À suivre »)
 var _card_paths := {}            # plan -> chemins des logos (venant de plan_cards)
 var _studio: Node3D              # décor du studio de Radio Pommiers (scènes « studio »)
+var _studio_bed: AudioStreamPlayer      # fond musical du studio : Paulo scratche ses platines pendant qu'il parle
+## Fond musical du studio de Radio Pommiers (boucle de scratch DJ, ElevenLabs) et ses niveaux : sous la voix de Paulo, un peu plus fort entre deux répliques.
+const STUDIO_BED := "res://assets/audio/studio_scratch.ogg"
+const STUDIO_BED_DB := -11.0
+const STUDIO_BED_UNDER_VOICE_DB := -17.0
+const STUDIO_BED_FADE := 12.0            ## dB/s
 var _dial: Control               # cadran FM des scènes radio
 var _sub: Label
 var _hint: Label
@@ -222,6 +228,7 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 		_studio = RadioStudio.new()
 		host.add_child(_studio)
 		anchors.merge(RadioStudio.anchors(), true)
+		_start_studio_bed()
 	_prev_cam = get_viewport().get_camera_3d()
 	_cam = Camera3D.new()
 	_cam.name = "CameraCinematique"
@@ -251,6 +258,28 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	add_child(_voice)
 	_build_ui()
 	_next_shot()
+
+
+## Lance la boucle de scratch du studio (bus Musique), en fondu, pour habiller les répliques de Paulo.
+func _start_studio_bed() -> void:
+	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(STUDIO_BED):
+		return
+	var st: AudioStream = load(STUDIO_BED)
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	_studio_bed = AudioStreamPlayer.new()
+	_studio_bed.name = "FondStudio"
+	_studio_bed.stream = st
+	if AudioServer.get_bus_index("Musique") >= 0:
+		_studio_bed.bus = "Musique"
+	_studio_bed.volume_db = -40.0
+	add_child(_studio_bed)
+	_studio_bed.play()
+
+
+## Niveau visé (dB) du fond de studio : plus bas quand Paulo parle (fonction pure, testée).
+static func studio_bed_db(speaking: bool) -> float:
+	return STUDIO_BED_UNDER_VOICE_DB if speaking else STUDIO_BED_DB
 
 
 func _build_ui() -> void:
@@ -507,6 +536,11 @@ func _read_pace() -> float:
 func _process(delta: float) -> void:
 	if _done:
 		return
+	if _studio_bed:
+		var target := studio_bed_db(_voice != null and _voice.is_speaking())
+		if _total - _t < FADE * 3.0:
+			target = -40.0                     # fin de la scène : le fond s'efface avec l'image
+		_studio_bed.volume_db = move_toward(_studio_bed.volume_db, target, STUDIO_BED_FADE * delta)
 	_t += delta
 	_shot_t += delta
 	var shots: Array = def.get("shots", [])
@@ -724,6 +758,8 @@ func _end() -> void:
 	_clear_actors()
 	if is_instance_valid(_studio):
 		_studio.queue_free()
+	if _studio_bed:
+		_studio_bed.stop()
 	if _voice:
 		_voice.stop()
 	for b in _hidden_bodies:

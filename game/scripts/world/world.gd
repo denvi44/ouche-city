@@ -40,7 +40,7 @@ func _ready() -> void:
 	_build_environment()
 	builder = CityBuilder.new()
 	mission_key = str(Net.arg("mission", Net.mission_id))
-	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
+	Sfx.play_mission_music(mission_key, true)    # vos mp3 du dossier de la mission, s'il y en a ; ils attendent la fin de l'introduction (CinematicDirector)
 	hero_id = Heroes.hero_of(mission_key)
 	city = builder.build_city(CITY_DIR, mission_full_id())
 	CityBuilder.prof("build_city terminé")

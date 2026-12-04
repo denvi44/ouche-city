@@ -372,7 +372,11 @@ func _run() -> void:
 	check(MusicLibrary.load_stream(mus_mroot + "/m01/ambiance.wav") is AudioStreamWAV, "musiques livrées : un wav 16 bits se charge")
 	var sfx3 = root.get_node("Sfx")
 	sfx3.play_mission_music("m01")
-	check(sfx3.mission_category == "m01" and sfx3.counts.get("musique_m01", 0) == 1, "musiques livrées : la musique de la mission se lance")
+	check(sfx3.mission_category == "m01" and sfx3.counts.get("musique_m01", 0) == 1 and not sfx3.music_held, "musiques livrées : la musique de la mission se lance")
+	sfx3.play_mission_music("m01", true)
+	check(sfx3.music_held and sfx3.mission_category == "m01", "musique de mission : elle attend la fin de l'introduction avant de démarrer")
+	sfx3.release_mission_music()
+	check(not sfx3.music_held and sfx3.mission_category == "m01", "musique de mission : libérée après l'introduction")
 	sfx3.play_mission_music("m02")
 	check(sfx3.mission_category == "" and sfx3.counts.get("musique_m02", 0) == 0, "musiques livrées : pas de fichier, pas de musique (la mission garde ses sons)")
 	sfx3.stop_mission_music()
@@ -571,12 +575,18 @@ func _run() -> void:
 	var picks := {}
 	for k in 200:
 		picks[Ambiance.pick_street(float(k) / 200.0)] = true
-	check(picks.size() == Ambiance.STREET.size() and Ambiance.pick_street(0.0) == "car_pass", "ambiance : tous les événements de rue peuvent sortir (%s)" % str(picks.keys()))
+	check(picks.size() == Ambiance.STREET.size() and Ambiance.pick_street(0.0) == "dog_far", "ambiance : tous les bruits de fond peuvent sortir (%s)" % str(picks.keys()))
+	var no_ghost := true
+	for k in ["car_pass", "van_pass", "horn_far", "church_peal"]:
+		no_ghost = no_ghost and not Ambiance.STREET.has(k)
+	check(no_ghost, "ambiance : ni voiture, ni klaxon, ni cloche au hasard (on ne les entend que s'ils existent : voitures réelles, heure pile)")
+	check(AmbientLife.engine_pitch(0.0) < AmbientLife.engine_pitch(8.0) and AmbientLife.engine_db(0.0) < AmbientLife.engine_db(8.0), "vie ambiante : le moteur d'une voiture monte avec sa vitesse")
 	check(Ambiance.village_db(14.0, false) > Ambiance.village_db(2.0, false) and Ambiance.village_db(14.0, true) < Ambiance.village_db(2.0, false), "ambiance : rumeur du village plus basse la nuit, effacée au studio")
 	var amb_ok := true
 	for k in ["village", "church_peal", "car_pass", "van_pass", "horn_far", "dog_far"]:
 		amb_ok = amb_ok and ResourceLoader.exists("res://assets/audio/%s.ogg" % k)
 	check(amb_ok, "ambiance : les six enregistrements sont dans assets/audio")
+	check(ResourceLoader.exists(CinematicPlayer.STUDIO_BED) and CinematicPlayer.studio_bed_db(true) < CinematicPlayer.studio_bed_db(false), "studio de Paulo : fond de scratch présent, plus bas quand il parle")
 	# Répliques doublées (tools/voix_elevenlabs.py) : clés, durée des voix, plans de cinématique allongés.
 	check(VoiceLines.cinematic_key("m01_intro", "Évidemment.") == "m01_intro_" + "Évidemment.".md5_text().substr(0, 8), "doublage : clé de cinématique = scène + md5 du texte")
 	check(VoiceLines.length_of("m01_road_01") > 1.0 and VoiceLines.length_of("m01_pas_de_voix") == 0.0, "doublage : voix de m01 présentes, clé inconnue = pas de voix")
@@ -955,8 +965,8 @@ func _run() -> void:
 	check(pk.train().part_count() > 300, "m08 : autorail détaillé (%d pièces)" % pk.train().part_count())
 	# Musique de mission : basse pendant une cinématique et au lancement, normale en jeu, descente plus rapide que la montée.
 	var sfx_script = load("res://scripts/audio/sfx.gd")
-	check(sfx_script.music_target_db(true, 0.0) == sfx_script.MUSIC_DB_LOW and sfx_script.music_target_db(false, 1.0) == sfx_script.MUSIC_DB_LOW, "musique : basse pendant la cinématique et juste après le lancement")
-	check(sfx_script.music_target_db(false, 0.0) == sfx_script.MUSIC_DB_GAME and sfx_script.MUSIC_DB_GAME > sfx_script.MUSIC_DB_LOW and sfx_script.MUSIC_DOWN > sfx_script.MUSIC_UP, "musique : niveau de jeu, montée progressive, descente plus vive")
+	check(sfx_script.music_target_db(true) == sfx_script.MUSIC_DB_LOW, "musique : basse pendant une cinématique")
+	check(sfx_script.music_target_db(false) == sfx_script.MUSIC_DB_GAME and sfx_script.MUSIC_DB_GAME > sfx_script.MUSIC_DB_LOW and sfx_script.MUSIC_DB_START < sfx_script.MUSIC_DB_LOW and sfx_script.MUSIC_DOWN > sfx_script.MUSIC_UP, "musique : niveau de jeu, entrée en fondu depuis le silence, descente plus vive")
 	# Pancartes des oies : chaque slogan tient dans la planche (0,56 × 0,36 m) une fois mis à l'échelle.
 	var m8sign = load("res://scripts/world/mission_m08.gd")
 	for slogan in m8sign.SLOGANS:

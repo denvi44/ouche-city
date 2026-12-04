@@ -42,6 +42,11 @@ func speak(speaker: String, text: String, seconds: float, key := "") -> void:
 	_i = 0
 
 
+## Une réplique est-elle en train d'être dite (enregistrement ou marmonnement) ?
+func is_speaking() -> bool:
+	return (_audio != null and _audio.playing) or _i < _plan.size()
+
+
 func stop() -> void:
 	_plan = []
 	if _audio and _audio.playing:
