@@ -23,6 +23,7 @@ const SHELTER_KINDS := ["secondary", "primary"]
 const SHELTER_SPACING := 380.0
 const LAYER_CARS := 2 | SoloSolids.LAYER
 const LONG_KITS := ["hedge", "hedge_low", "garden_wall"]
+const ROAD_REACH := 22.0            # m : une maison plus en retrait que ça n'a pas de jardin « sur rue »
 
 var _rings: Array = []              # PackedVector2Array
 var _ring_cells := {}               # Vector2i -> [indice de contour]
@@ -103,7 +104,7 @@ func _index(tiles: Array, pois: Array, signs: Array) -> void:
 			var ri := _roads.size()
 			_roads.append({"pts": pts, "half": float(r.get("width", 5.0)) * 0.5, "sw": float(r.get("sidewalk", 0.0)), "kind": str(r.kind), "name": str(r.get("name", "")) if r.get("name") != null else ""})
 			for si in pts.size() - 1:
-				var box := Rect2(pts[si], Vector2.ZERO).expand(pts[si + 1]).grow(10.0)
+				var box := Rect2(pts[si], Vector2.ZERO).expand(pts[si + 1]).grow(ROAD_REACH)
 				for cx in range(int(floor(box.position.x / CELL)), int(floor(box.end.x / CELL)) + 1):
 					for cz in range(int(floor(box.position.y / CELL)), int(floor(box.end.y / CELL)) + 1):
 						var k := Vector2i(cx, cz)
@@ -134,7 +135,7 @@ func in_building(p: Vector2, margin := 0.0) -> bool:
 	return false
 
 
-## Route la plus proche (dans 10 m) : {d, q (point sur l'axe), ri, half, sw, dir} ou {}.
+## Route la plus proche (dans ROAD_REACH m) : {d, q (point sur l'axe), ri, half, sw, dir} ou {}.
 func nearest_road(p: Vector2) -> Dictionary:
 	var best := {}
 	var bd := INF
@@ -255,6 +256,8 @@ func _dress_house(b: Dictionary) -> void:
 	var h1 := _h(id)
 	var h2 := _h(id + "#2")
 	var h3 := _h(id + "#3")
+	if gap > ROAD_REACH - 4.0:
+		return
 	if gap < 1.8:
 		# Façade sur le trottoir : boîte murale à côté de la porte (milieu de l'arête).
 		var side := 1.0 if h1 < 0.5 else -1.0
@@ -319,7 +322,7 @@ func _dress_house(b: Dictionary) -> void:
 	# Jardin : thuyas en coin, buissons, fleurs, parfois un nain de jardin.
 	if gap >= 3.6:
 		var depth := gap - 1.3
-		for j in 3:
+		for j in clampi(int(gap / 2.5), 3, 6):
 			var hj := _h("%s|j%d" % [id, j])
 			var side := -1.0 if j % 2 == 0 else 1.0
 			var along := side * (1.6 + hj * maxf(half_len - 2.4, 0.5))
@@ -327,7 +330,7 @@ func _dress_house(b: Dictionary) -> void:
 			if has_car and signf(along) == car_side and absf(along) < drive_hi + 1.0:
 				continue
 			var kind: String = "thuja" if hj < 0.3 else ("bush" if hj < 0.7 else ["flowers_red", "flowers_yellow", "flowers_white"][j % 3])
-			_put(kind, p, hj * TAU, 0.6 if kind == "thuja" else 0.5, 0.7, 0.3, 0.8 + hj * 0.4)
+			_put(kind, p, hj * TAU, 0.6 if kind == "thuja" else 0.5, 1.1, 0.3, 0.8 + hj * 0.4)
 		if h1 > 0.82:
 			_put("garden_gnome", mid + n * 1.0 + t * (door_gap + 0.8) * -mb_side, yaw, 0.2, 0.4, 0.3)
 	# Linge qui sèche derrière la maison (une sur six), si le jardin de derrière est libre.
