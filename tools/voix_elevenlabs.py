@@ -29,6 +29,8 @@ VOIX = {
     "Kévin": "Pu9MMuPx0BqjFaVxHf8W",
     "Dylan": "Y5gRXpOutKnKQg3SmkiA",
     "Inspectrice Hautefeuille": "62qGOOI927DEYwOVyfbC",
+    # Rôles secondaires : voix toutes faites d'ElevenLabs (le charabia n'a pas besoin d'accent français).
+    "Père Bernard": "pqHfZKP75CvOlQylNhV4",   # Bill, vieil homme
 }
 # Ton de base de chaque personnage (balises eleven_v3, jamais lues à voix haute).
 TON = {"Paulo": "[excited]", "Gendarme": "[stern]", "Le gendarme": "[stern]", "Ginette": "[sassy]", "Dylan": "[mocking]",
