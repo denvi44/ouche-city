@@ -397,9 +397,10 @@ func _build_pause(root: Control) -> void:
 		Settings.ambient_life = on
 		Settings.save_settings()
 		var w := get_tree().current_scene
-		var al := w.get_node_or_null("VieAmbiante") if w else null
-		if al:
-			al.set_enabled(on))
+		for n in ["VieAmbiante", "Commercants"]:
+			var al := w.get_node_or_null(n) if w else null
+			if al:
+				al.set_enabled(on))
 	box.add_child(amb)
 	var keys := Button.new()
 	keys.text = "Touches et souris"

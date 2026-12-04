@@ -1851,3 +1851,195 @@ static func bike_pair() -> PropKit:
 		_bike(sub, 0.0, cols[i], i == 0)
 		k.append(sub, Transform3D(Basis(Vector3.UP, PI / 2.0 + (0.0 if i == 0 else PI)) * Basis(Vector3.FORWARD, 0.06), Vector3(-0.95 + 1.9 * float(i), 0, 0)))
 	return k
+
+
+# --- Décor de bourg : jardins, maisons, stationnement (HomeDressing) ------------------------------------------------------------------------
+# Repère habituel : +Z vers la rue, origine au sol. Toutes les variantes sont des fonctions sans argument (cache de StreetFurniture.kit).
+
+const HEDGE_GREEN := Color(0.22, 0.42, 0.2)
+const HEDGE_LIGHT := Color(0.3, 0.5, 0.24)
+
+
+## Boîte aux lettres sur poteau, porte vers la rue (+Z) : caisson à toit bombé, fente, porte-étiquette, poteau de bois ou de métal.
+static func _mailbox_post(body: Color, wood_post: bool) -> PropKit:
+	var k := PropKit.new()
+	if wood_post:
+		k.add_box(Vector3(0.09, 1.0, 0.09), Vector3(0, 0.5, 0), WOOD_DARK)
+	else:
+		k.add_cyl(0.035, 0.035, 1.0, Vector3(0, 0.5, 0), ZINC, Vector3.ZERO, 6)
+		k.add_cyl(0.12, 0.12, 0.03, Vector3(0, 0.015, 0), ZINC.darkened(0.2), Vector3.ZERO, 8)
+	k.add_box(Vector3(0.32, 0.3, 0.38), Vector3(0, 1.15, 0), body)
+	k.add_cyl(0.16, 0.16, 0.38, Vector3(0, 1.3, 0), body.lightened(0.08), Vector3(PI / 2.0, 0, 0), 10)       # toit bombé
+	k.add_box(Vector3(0.2, 0.025, 0.02), Vector3(0, 1.22, 0.2), IRON)                                          # fente
+	k.add_box(Vector3(0.12, 0.05, 0.015), Vector3(0, 1.09, 0.195), CREAM)                                      # étiquette du nom
+	k.add_box(Vector3(0.02, 0.06, 0.03), Vector3(0.13, 1.05, 0.2), IRON)                                       # serrure
+	return k
+
+
+static func mailbox_green() -> PropKit:
+	return _mailbox_post(Color(0.24, 0.42, 0.3), false)
+
+
+static func mailbox_cream() -> PropKit:
+	return _mailbox_post(Color(0.86, 0.82, 0.7), true)
+
+
+static func mailbox_red() -> PropKit:
+	return _mailbox_post(Color(0.66, 0.2, 0.17), true)
+
+
+static func mailbox_grey() -> PropKit:
+	return _mailbox_post(Color(0.46, 0.48, 0.5), false)
+
+
+## Boîte aux lettres murale (maisons de bourg sans jardin) : plate, fixée au mur à 1,1 m ; l'origine est au pied du mur, le dos en Z = 0.
+static func mailbox_wall() -> PropKit:
+	var k := PropKit.new()
+	var c := Color(0.3, 0.36, 0.42)
+	k.add_box(Vector3(0.34, 0.36, 0.14), Vector3(0, 1.15, 0.07), c)
+	k.add_box(Vector3(0.36, 0.03, 0.16), Vector3(0, 1.345, 0.08), c.darkened(0.2))
+	k.add_box(Vector3(0.22, 0.025, 0.02), Vector3(0, 1.26, 0.145), IRON)
+	k.add_box(Vector3(0.12, 0.05, 0.012), Vector3(0, 1.12, 0.145), CREAM)
+	return k
+
+
+## Haie taillée de 2 m (axe X), au carré, bas un peu plus large que le haut ; quelques bosses de feuillage cassent la ligne.
+static func _hedge(h: float) -> PropKit:
+	var k := PropKit.new()
+	k.add_rbox(Vector3(2.04, h, 0.78), Vector3(0, h * 0.5, 0), HEDGE_GREEN, 0.14)
+	for i in 3:
+		var x := -0.68 + 0.68 * float(i)
+		k.add_sphere(0.3, Vector3(x, h - 0.02, 0.05 * float(i % 2)), HEDGE_LIGHT, Vector3(1.3, 0.55, 1.2), 6)
+	return k
+
+
+static func hedge() -> PropKit:
+	return _hedge(1.25)
+
+
+static func hedge_low() -> PropKit:
+	return _hedge(0.8)
+
+
+## Pilier de portail en brique coiffé de pierre (aux deux bords du passage dans la haie).
+static func gate_pillar() -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(0.4, 1.35, 0.4), Vector3(0, 0.675, 0), Color(0.66, 0.36, 0.26))
+	k.add_box(Vector3(0.48, 0.08, 0.48), Vector3(0, 1.39, 0), STONE)
+	k.add_cyl(0.0, 0.2, 0.16, Vector3(0, 1.51, 0), STONE, Vector3.ZERO, 4)
+	return k
+
+
+## Muret de jardin de 2 m (axe X) : brique sur soubassement de pierre, chaperon de pierre.
+static func garden_wall() -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(2.02, 0.25, 0.3), Vector3(0, 0.125, 0), STONE.darkened(0.1))
+	k.add_box(Vector3(2.0, 0.5, 0.26), Vector3(0, 0.5, 0), Color(0.66, 0.36, 0.26))
+	k.add_box(Vector3(2.04, 0.07, 0.34), Vector3(0, 0.785, 0), STONE)
+	return k
+
+
+## Thuya taillé en cône (jardins).
+static func thuja() -> PropKit:
+	var k := PropKit.new()
+	k.sway = true
+	k.add_cyl(0.06, 0.08, 0.4, Vector3(0, 0.2, 0), Color(0.36, 0.25, 0.16), Vector3.ZERO, 5)
+	k.add_cyl(0.0, 0.62, 2.4, Vector3(0, 1.5, 0), Color(0.18, 0.36, 0.2), Vector3.ZERO, 8)
+	k.add_sphere(0.5, Vector3(0, 0.75, 0), Color(0.2, 0.39, 0.21), Vector3(1.15, 0.8, 1.15), 7)
+	return k
+
+
+## Poubelle à roulettes (bac roulant) : cuve, couvercle d'une autre couleur, poignée et deux roues à l'arrière.
+static func _wheelie_bin(body: Color, lid: Color) -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(0.58, 0.9, 0.7), Vector3(0, 0.5, 0), body)
+	k.add_box(Vector3(0.62, 0.06, 0.76), Vector3(0, 0.98, 0.0), lid)
+	k.add_box(Vector3(0.5, 0.05, 0.05), Vector3(0, 0.98, -0.4), IRON)                                         # poignée
+	for sx in [-0.26, 0.26]:
+		k.add_cyl(0.1, 0.1, 0.06, Vector3(sx, 0.1, -0.3), Color(0.12, 0.12, 0.13), Vector3(0, 0, PI / 2.0), 8)
+	return k
+
+
+static func wheelie_bin_green() -> PropKit:
+	return _wheelie_bin(Color(0.2, 0.36, 0.26), Color(0.2, 0.36, 0.26))
+
+
+static func wheelie_bin_yellow() -> PropKit:
+	return _wheelie_bin(Color(0.3, 0.32, 0.34), Color(0.92, 0.76, 0.2))
+
+
+## Arbre d'alignement (tilleul taillé en boule) dans sa grille de fonte, tuteur de bois.
+static func tree_lime() -> PropKit:
+	var k := PropKit.new()
+	k.sway = true
+	k.add_box(Vector3(1.3, 0.04, 1.3), Vector3(0, 0.02, 0), IRON)
+	k.add_cyl(0.13, 0.19, 2.8, Vector3(0, 1.4, 0), Color(0.42, 0.33, 0.24), Vector3.ZERO, 6)
+	k.add_box(Vector3(0.05, 1.6, 0.05), Vector3(0.28, 0.8, 0), WOOD, Vector3(0, 0, -0.08))
+	k.add_sphere(1.55, Vector3(0, 3.9, 0), Color(0.36, 0.56, 0.24), Vector3(1.0, 0.9, 1.0), 8)
+	k.add_sphere(1.05, Vector3(0.7, 4.5, 0.3), Color(0.42, 0.62, 0.28), Vector3(1.0, 0.85, 1.0), 7)
+	k.add_sphere(0.95, Vector3(-0.6, 3.5, -0.4), Color(0.3, 0.5, 0.22), Vector3(1.0, 0.85, 1.0), 7)
+	return k
+
+
+## Marquage d'une place de stationnement en bataille (2,5 × 5 m, le long de +Z) : deux traits latéraux, sans contour.
+static func parking_bay() -> PropKit:
+	var k := PropKit.new()
+	var white := Color(0.92, 0.92, 0.88)
+	for sx in [-1.25, 1.25]:
+		k.add_box(Vector3(0.12, 0.02, 5.0), Vector3(sx, 0.01, 0), white)
+	return k
+
+
+## Abribus de campagne : toit de tôle, paroi du fond et une joue en verre fumé, banc ; panneau d'horaires sans marque.
+static func bus_shelter() -> PropKit:
+	var k := PropKit.new()
+	var frame := Color(0.24, 0.3, 0.34)
+	var glass := Color(0.62, 0.72, 0.74)
+	for sx in [-1.5, 1.5]:
+		for sz in [-0.6, 0.6]:
+			k.add_box(Vector3(0.07, 2.3, 0.07), Vector3(sx, 1.15, sz), frame)
+	k.add_box(Vector3(3.3, 0.1, 1.6), Vector3(0, 2.35, 0), frame.lightened(0.1))
+	k.add_box(Vector3(3.0, 1.7, 0.04), Vector3(0, 1.25, -0.6), glass)
+	k.add_box(Vector3(0.04, 1.7, 1.1), Vector3(-1.5, 1.25, 0), glass)
+	k.add_box(Vector3(2.2, 0.06, 0.36), Vector3(0, 0.48, -0.38), WOOD)
+	for sx in [-0.9, 0.9]:
+		k.add_box(Vector3(0.06, 0.46, 0.3), Vector3(sx, 0.23, -0.38), IRON)
+	k.add_box(Vector3(0.5, 0.7, 0.03), Vector3(1.1, 1.45, -0.57), CREAM)                                     # horaires
+	k.add_cyl(0.04, 0.04, 2.7, Vector3(1.85, 1.35, 0.5), frame, Vector3.ZERO, 6)                               # poteau d'arrêt
+	k.add_box(Vector3(0.5, 0.36, 0.04), Vector3(1.85, 2.5, 0.5), Color(0.2, 0.42, 0.66))
+	k.add_box(Vector3(0.3, 0.12, 0.045), Vector3(1.85, 2.5, 0.5), CREAM)
+	return k
+
+
+## Colonne à verre (tri sélectif) : cuve verte arrondie, trous de dépôt.
+static func glass_bank() -> PropKit:
+	var k := PropKit.new()
+	k.add_rbox(Vector3(1.2, 1.5, 1.2), Vector3(0, 0.78, 0), Color(0.28, 0.48, 0.3), 0.2)
+	k.add_sphere(0.6, Vector3(0, 1.5, 0), Color(0.24, 0.42, 0.27), Vector3(1.0, 0.35, 1.0), 10)
+	for a in [0.0, PI]:
+		k.add_cyl(0.1, 0.1, 0.03, Vector3(sin(a) * 0.61, 1.2, cos(a) * 0.61), Color(0.1, 0.12, 0.1), Vector3(PI / 2.0, a, 0), 10)
+	return k
+
+
+## Étendoir à linge de jardin : deux potences, trois fils, quelques pièces de linge.
+static func clothesline() -> PropKit:
+	var k := PropKit.new()
+	for sx in [-1.6, 1.6]:
+		k.add_cyl(0.03, 0.03, 1.8, Vector3(sx, 0.9, 0), ZINC, Vector3.ZERO, 6)
+		k.add_box(Vector3(0.05, 0.05, 0.8), Vector3(sx, 1.78, 0), ZINC)
+	var cols := [Color(0.9, 0.9, 0.86), Color(0.36, 0.55, 0.8), Color(0.9, 0.5, 0.5), Color(0.95, 0.85, 0.4), Color(0.9, 0.9, 0.86)]
+	for i in 5:
+		var x := -1.1 + 0.55 * float(i)
+		var z: float = [-0.3, 0.0, 0.3][i % 3]
+		k.add_box(Vector3(0.36, 0.42 + 0.1 * float(i % 2), 0.02), Vector3(x, 1.5, z), cols[i])
+	return k
+
+
+## Nain de jardin (fictif, sans marque) : bonnet rouge, barbe blanche, veste bleue.
+static func garden_gnome() -> PropKit:
+	var k := PropKit.new()
+	k.add_cyl(0.1, 0.12, 0.2, Vector3(0, 0.1, 0), Color(0.26, 0.4, 0.66), Vector3.ZERO, 8)
+	k.add_sphere(0.08, Vector3(0, 0.27, 0), Color(0.96, 0.8, 0.66), Vector3.ONE, 7)
+	k.add_sphere(0.07, Vector3(0, 0.22, 0.04), Color(0.96, 0.96, 0.94), Vector3(1.0, 1.0, 0.7), 6)
+	k.add_cyl(0.0, 0.085, 0.2, Vector3(0, 0.4, 0), Color(0.82, 0.18, 0.16), Vector3.ZERO, 7)
+	return k

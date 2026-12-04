@@ -260,7 +260,12 @@ func _spawn_ped(f: Vector2) -> void:
 			return
 	var style := {"hair": Color(_rng.randf_range(0.1, 0.8), _rng.randf_range(0.1, 0.6), _rng.randf_range(0.1, 0.5)), "hair_style": ["short", "bun", "long"][_rng.randi() % 3],
 		"headgear": ["none", "none", "beret", "cap"][_rng.randi() % 4], "glasses": _rng.randf() < 0.2}
-	var m := CharacterModel.make(SHIRTS[_rng.randi() % SHIRTS.size()], TROUSERS[_rng.randi() % TROUSERS.size()], SHIRTS[_rng.randi() % SHIRTS.size()].darkened(0.3), style)
+	var m: CharacterModel
+	var job := TradeFolk.street_outfit(ped.id, _rng.randf())          # un passant sur trois porte une tenue de métier (facteur, gendarme, agriculteur…)
+	if job.is_empty():
+		m = CharacterModel.make(SHIRTS[_rng.randi() % SHIRTS.size()], TROUSERS[_rng.randi() % TROUSERS.size()], SHIRTS[_rng.randi() % SHIRTS.size()].darkened(0.3), style)
+	else:
+		m = CharacterModel.make(job[0], job[1], job[2], job[3])
 	m.pose_override = {"speed": float(ped.speed)}
 	m.name = "Passant%d" % ped.id
 	add_child(m)

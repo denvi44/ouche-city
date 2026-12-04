@@ -119,7 +119,7 @@ var held_kind := "camembert":
 
 
 ## `style` (tous les champs sont facultatifs) : hair (Color), hair_style ("short", "bun", "long", "bald"), moustache / beard (Color),
-## glasses (bool), stamp (bool : tampon et carnet, pose « stamp »), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "none"), apron / vest / scarf (Color),
+## glasses (bool), stamp (bool : tampon et carnet, pose « stamp »), eyes (Color, iris), headgear ("beret", "cap", "cap_back", "headphones", "scarf", "straw", "kepi", "souwester", "toque", "none"), apron / vest / scarf (Color),
 ## belt (Color), skin (Color).
 ## Finesse des maillages : style `detail` = 1 en jeu, 2 pour les marionnettes de cinématique (gros plans) ; multiplie les segments des sphères, cylindres et capsules.
 func _seg(n: int) -> int:
@@ -569,6 +569,10 @@ func _headgear(kind: String, color: Color) -> void:
 			_d(_head, "box", Vector3(0.34, 0.025, 0.12), color.darkened(0.06), Vector3(0, 0.07, -0.2), Vector3(0.18, 0, 0), true)
 			_d(_head, "box", Vector3(0.38, 0.12, 0.03), color.darkened(0.08), Vector3(0, 0.0, 0.2), Vector3(-0.25, 0, 0), true)
 			_d(_head, "box", Vector3(0.02, 0.2, 0.02), color.darkened(0.3), Vector3(0.17, -0.1, -0.04))
+		"toque":
+			# Toque blanche de boulanger : bandeau droit et dessus bouffant.
+			_d(_head, "cyl", Vector3(0.21, 0.1, 0.21), color, Vector3(0, 0.17, 0.0), Vector3.ZERO, true)
+			_d(_head, "sphere", Vector3(0.25, 0.13, 0.25), color.lightened(0.05), Vector3(0, 0.27, 0.0), Vector3.ZERO, true)
 		"kepi":
 			_d(_head, "cyl", Vector3(0.2, 0.12, 0.21), color, Vector3(0, 0.2, 0.0), Vector3.ZERO, true)
 			_d(_head, "cyl", Vector3(0.25, 0.03, 0.25), color.darkened(0.1), Vector3(0, 0.27, 0.0), Vector3.ZERO, true)
@@ -1332,6 +1336,20 @@ func animate(delta: float, speed: float) -> void:
 		_arm_r.rotation.z = 0.35
 		_elbow_l.rotation.x = 0.6
 		_elbow_r.rotation.x = 0.6
+	if pose == "":                             # coudes remis droits après « akimbo » / « wave » (la marche ne règle pas l'axe Z)
+		_elbow_l.rotation.z = 0.0
+		_elbow_r.rotation.z = 0.0
+	if mood == "akimbo" and moving < 0.3:      # commerçant sur le pas de sa porte : les deux poings sur les hanches
+		_arm_l.rotation.z = -0.85
+		_elbow_l.rotation.z = 1.95
+		_elbow_l.rotation.x = 0.35
+		_arm_r.rotation.z = 0.85
+		_elbow_r.rotation.z = -1.95
+		_elbow_r.rotation.x = 0.35
+	if mood == "wave" and moving < 0.3:        # salue de la main (bras droit levé, l'avant-bras qui balance)
+		_arm_r.rotation.z = 2.5
+		_arm_r.rotation.x = -0.3
+		_elbow_r.rotation.z = 0.35 * sin(_t * 7.0)
 	if clench:
 		_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))
 		_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -0.25, 0.8 * (1.0 - _carry_blend))

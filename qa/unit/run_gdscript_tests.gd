@@ -379,7 +379,10 @@ func _run() -> void:
 	var specs := {"lamp": [4.0, 5.2, 14], "bench": [0.8, 1.3, 11], "planter": [0.8, 1.1, 18], "bollard": [0.7, 1.0, 3], "well": [2.8, 3.4, 9],
 		"hay_bale": [1.2, 1.6, 4], "barrel": [0.8, 1.1, 6], "chair": [0.9, 1.2, 9], "table": [0.7, 1.2, 27], "table_set": [0.9, 1.3, 45],
 		"spit": [1.2, 1.9, 20], "brazier": [0.5, 0.8, 14], "pyre": [2.0, 3.6, 37], "flames": [2.0, 3.6, 3], "dog": [0.8, 1.2, 12],
-		"lamb": [0.6, 1.0, 12], "caddie": [0.9, 1.1, 12], "apple_crate": [0.35, 0.5, 17], "cider_press": [2.4, 3.1, 60], "wc_cabin": [2.4, 2.7, 8], "flowerpot": [0.5, 0.8, 12], "checkout": [2.4, 2.8, 9], "bakery": [1.8, 2.2, 12], "fridge": [2.3, 2.5, 30], "shelf": [1.8, 2.1, 100], "cow": [1.4, 1.8, 24], "pen": [1.5, 1.8, 40], "gate_leaf": [1.0, 1.3, 6], "charcoal": [0.5, 0.9, 8]}
+		"lamb": [0.6, 1.0, 12], "caddie": [0.9, 1.1, 12], "apple_crate": [0.35, 0.5, 17], "cider_press": [2.4, 3.1, 60], "wc_cabin": [2.4, 2.7, 8], "flowerpot": [0.5, 0.8, 12], "checkout": [2.4, 2.8, 9], "bakery": [1.8, 2.2, 12], "fridge": [2.3, 2.5, 30], "shelf": [1.8, 2.1, 100], "cow": [1.4, 1.8, 24], "pen": [1.5, 1.8, 40], "gate_leaf": [1.0, 1.3, 6], "charcoal": [0.5, 0.9, 8],
+		"mailbox_green": [1.4, 1.6, 6], "mailbox_cream": [1.4, 1.6, 6], "mailbox_wall": [1.3, 1.45, 4], "hedge": [1.2, 1.5, 4], "hedge_low": [0.8, 1.1, 4], "garden_wall": [0.8, 0.9, 3],
+		"gate_pillar": [1.5, 1.7, 3], "thuja": [2.6, 2.8, 3], "wheelie_bin_green": [0.95, 1.1, 5], "tree_lime": [5.0, 6.0, 6], "parking_bay": [0.01, 0.05, 2],
+		"bus_shelter": [2.4, 2.9, 14], "glass_bank": [1.6, 1.9, 4], "clothesline": [1.8, 1.95, 9], "garden_gnome": [0.45, 0.55, 4]}
 	var tri_total := 0
 	for n in specs:
 		var kit = Callable(PK, n).call()
@@ -986,6 +989,18 @@ func _run() -> void:
 	for mk in LC.MISSIONS:
 		all8[mk] = {"state": "done"}
 	check(LC.count(LC.stamps_from(all8)) == 8, "carnet : huit tampons, Label obtenu")
+	# PNJ de métier : une tenue par métier de commerce et de rue ; un passant sur trois environ en tenue de métier.
+	var TFolk = load("res://scripts/world/trade_folk.gd")
+	var tenues_ok := true
+	for tr in ["boulangerie", "boucherie", "poissonnerie", "fromagerie", "fleuriste", "pharmacie", "garage", "cafe", "restaurant", "creperie", "epicerie", "quincaillerie",
+			"cordonnerie", "cave", "coiffure", "banque", "immobilier", "presse", "librairie", "brocante", "vetements", "opticien"] + TFolk.STREET_TRADES:
+		var o: Array = TFolk.outfit(tr, 3)
+		tenues_ok = tenues_ok and o.size() == 4 and o[0] is Color and o[1] is Color and o[3] is Dictionary
+		for v in (o[3] as Dictionary).values():
+			tenues_ok = tenues_ok and v != null
+	check(tenues_ok, "tenues de métier : chemise, pantalon, style, aucune valeur nulle")
+	check(TFolk.outfit("boulangerie", 2)[3].headgear == "toque" and TFolk.outfit("gendarme", 2)[3].headgear == "kepi", "boulanger en toque, gendarme en képi")
+	check(TFolk.street_outfit(4, 0.9).is_empty() and not TFolk.street_outfit(4, 0.1).is_empty(), "passants : tenue civile au-delà du seuil, tenue de métier en deçà")
 	print("%d tests, %d échec(s)" % [_count, _fails])
 	quit(1 if _fails > 0 else 0)
 
