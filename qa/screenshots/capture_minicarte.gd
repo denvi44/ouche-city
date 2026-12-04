@@ -52,6 +52,27 @@ func _run() -> void:
 				hud = ch
 		var mm = hud.get("_minimap") if hud else null
 		print("[minicarte] cap ", deg, " carte=", mm.player_yaw if mm else "?")
+	# Grande carte (touche C) : elle tourne aussi, flèche en haut, rose des vents.
+	var hud2 = null
+	for ch in world.get_children():
+		if ch.get("_bigmap") != null:
+			hud2 = ch
+	if hud2:
+		hud2._bigmap.visible = true
+		for deg in [0, 120]:
+			for zm in [1.0, 4.0]:
+				hud2._bigmap.zoom = zm
+				hud2._bigmap.follow = true
+				for i in 30:
+					me.velocity = Vector3.ZERO
+					me.facing = deg_to_rad(float(deg))
+					await process_frame
+				hud2._bigmap.queue_redraw()
+				await frames(3)
+				root.get_texture().get_image().save_png(out_dir.path_join("grande_carte_cap_%03d_zoom%d.png" % [deg, int(zm)]))
+				print("[minicarte] grande carte ", deg, " zoom ", zm)
+		hud2._bigmap.visible = false
+		hud2._bigmap.zoom = 1.0
 	# Au volant : la carte suit le cap du véhicule.
 	var car = me.vehicle if me.vehicle != null else world.get("van")
 	if car != null and car.has_method("forward"):

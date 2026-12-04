@@ -762,6 +762,8 @@ func _run() -> void:
 	check(HudWidgets.to_map(Vector2(110, 50), Vector2(100, 50), 1.0, Vector2.ZERO, PI / 2.0).is_equal_approx(Vector2(0, 10)), "minicarte : face à l'ouest, l'est est en bas")
 	check(HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, 0.0).is_equal_approx(Vector2(0, -10)) and HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, PI / 2.0).is_equal_approx(Vector2(10, 0)), "minicarte : la pastille N suit la rotation de la carte")
 	check(is_equal_approx(HudWidgets.heading_of(0.3, null), 0.3) and is_equal_approx(HudWidgets.heading_of(0.3, 1.2), 1.2), "minicarte : à bord, la carte suit le cap du véhicule")
+	var ip := HudWidgets.BigMap.island_poly(Rect2(0, 0, 20, 10), Vector2(10, 5), 1.0, Vector2.ZERO, PI / 2.0, 0.0)
+	check(ip.size() == 4 and ip[0].is_equal_approx(Vector2(5, -10)) and ip[2].is_equal_approx(Vector2(-5, 10)), "grande carte : l'île tourne autour du centre avec le cap du joueur")
 	var view := Vector2(1920, 1080)
 	check(HudWidgets.on_screen(Vector2(900, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(-50, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(900, 500), view, 24.0, true), "balise : sur l'écran, hors champ, derrière la caméra")
 	var ep: Vector2 = HudWidgets.edge_point(Vector2(3000, 540), view, 30.0)
