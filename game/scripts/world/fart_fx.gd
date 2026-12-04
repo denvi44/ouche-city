@@ -68,7 +68,26 @@ const JET_COLOR := Color(0.42, 0.3, 0.1)
 
 
 ## Jet de diarrhée (m16) : un jet brun tiré vers l'arrière de la vache selon `dir`, qui retombe en arc, puis une flaque qui sèche. Sans rendu en headless.
-static func jet(parent: Node3D, at: Vector3, dir: Vector3) -> void:
+## Jet qui part de `at` et retombe sur `target` (point du monde) : on cherche l'angle de tir (vitesse 8 m/s) dont la portée colle à la distance.
+static func jet_to(parent: Node3D, at: Vector3, target: Vector3) -> void:
+	var flat := Vector3(target.x - at.x, 0.0, target.z - at.z)
+	var dist := maxf(flat.length(), 1.0)
+	var h := at.y - target.y
+	var best := 0.0
+	var best_err := INF
+	for i in 60:
+		var th := deg_to_rad(-20.0 + float(i) * 1.2)
+		var vy := 8.0 * sin(th)
+		var t := (vy + sqrt(vy * vy + 2.0 * 9.8 * h)) / 9.8
+		var err := absf(8.0 * cos(th) * t - dist)
+		if err < best_err:
+			best_err = err
+			best = th
+	var d := flat.normalized() * cos(best) + Vector3.UP * sin(best)
+	jet(parent, at, d, dist, 8.0)
+
+
+static func jet(parent: Node3D, at: Vector3, dir: Vector3, dist: float = 5.2, speed: float = 0.0) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var d := dir.normalized()
@@ -79,9 +98,9 @@ static func jet(parent: Node3D, at: Vector3, dir: Vector3) -> void:
 	p.lifetime = 1.1
 	p.explosiveness = 0.35          # un jet qui dure, pas une bouffée
 	p.direction = d
-	p.spread = 9.0
-	p.initial_velocity_min = 6.0
-	p.initial_velocity_max = 10.0
+	p.spread = 9.0 if speed <= 0.0 else 3.0
+	p.initial_velocity_min = 6.0 if speed <= 0.0 else speed * 0.95
+	p.initial_velocity_max = 10.0 if speed <= 0.0 else speed * 1.05
 	p.gravity = Vector3(0, -9.8, 0)
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.3
@@ -120,7 +139,7 @@ static func jet(parent: Node3D, at: Vector3, dir: Vector3) -> void:
 	puddle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(puddle)
 	var flat := Vector3(d.x, 0.0, d.z).normalized()
-	puddle.global_position = Vector3(at.x, parent.global_position.y + 0.14, at.z) + flat * 5.2
+	puddle.global_position = Vector3(at.x, parent.global_position.y + 0.14, at.z) + flat * dist
 	puddle.rotation.y = atan2(flat.x, flat.z)
 	var tw := parent.create_tween()
 	tw.tween_interval(6.0)
