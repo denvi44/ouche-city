@@ -520,9 +520,9 @@ func _process(_delta: float) -> void:
 		_bigmap.mission_mode = mission.step != "done"          # mission terminée : la carte rend tous les lieux de la ville, ceux de la mission disparaissent
 		if me:
 			_minimap.player_pos = Vector2(me.global_position.x, me.global_position.z)
-			_minimap.player_yaw = me.facing
+			_minimap.player_yaw = HudWidgets.heading_of(me.facing, me.vehicle.rotation.y if is_instance_valid(me.vehicle) and me.is_driving() else null)
 			_bigmap.player_pos = _minimap.player_pos
-			_bigmap.player_yaw = me.facing
+			_bigmap.player_yaw = _minimap.player_yaw          # même cap : la grande carte tourne aussi avec le joueur
 		_minimap.queue_redraw()
 		if _bigmap.visible and Engine.get_process_frames() % 6 == 0:          # la carte est riche : 10 redessins par seconde suffisent (le pointeur et le zoom redessinent aussitôt)
 			_bigmap.queue_redraw()
