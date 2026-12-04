@@ -94,6 +94,10 @@ func _ready() -> void:
 		var life := AmbientLife.new()
 		add_child(life)
 		life.setup(self, builder)
+		if not HomeDressing.disabled():
+			var folk := TradeFolk.new()          # commerçants sur le pas de leur porte (décor local, comme les passants)
+			add_child(folk)
+			folk.setup(self, builder, (CityBuilder.read_json(CITY_DIR.path_join("poi.json")) as Dictionary).get("pois", []))
 	CityBuilder.prof("HUD, vie ambiante")
 	var director := CinematicDirector.new()
 	director.name = "Cinematiques"

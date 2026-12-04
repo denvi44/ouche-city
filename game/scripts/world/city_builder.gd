@@ -2380,6 +2380,10 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		prof("monuments")
 		root.add_child(StreetFurniture.build_shops(poi.get("pois", []), height_at, all_rings, all_roads))
 		prof("mobilier des commerces")
+		if not HomeDressing.disabled():
+			var decor := HomeDressing.build(tiles, poi.get("pois", []), self)
+			root.add_child(decor)
+			prof("décor de bourg (jardins, boîtes aux lettres, places) %s" % str(decor.get_meta("stats", {})))
 		root.add_child(build_mission_markers(poi.get("pois", []), mission_id))
 		prof("marqueurs de mission")
 	return root

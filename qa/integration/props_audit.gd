@@ -66,6 +66,75 @@ func _boxes(n: Node, xf: Transform3D, acc: Array) -> void:
 		_boxes(c, t, acc)
 
 
+## Décor de bourg (HomeDressing) : chaque objet (emprise au sol de son maillage, réduite de 15 %) hors des murs et de la chaussée,
+## loin des lieux de mission ; et assez d'objets posés (boîtes aux lettres, haies, voitures garées).
+const TRUNK_ONLY := ["tree_lime", "thuja"]            # houppier au-dessus des trottoirs : seul le pied compte
+const AGAINST_WALL := ["mailbox_wall"]                # fixée au mur : seul son avant compte
+
+
+func _audit_home_dressing(city: Node, pois: Array, builder: CityBuilder) -> void:
+	check(city.get_node_or_null("DecorBourg") != null, "décor de bourg présent")
+	var tiles: Array = []
+	var manifest = CityBuilder.read_json(CITY + "/manifest.json")
+	for key in manifest.tiles:
+		tiles.append(CityBuilder.read_json(CITY + "/tiles/%s.json" % key))
+	var hd := HomeDressing.plan(tiles, pois, builder)
+	var keep: Array = []
+	for p in pois:
+		if p.has("prop") or str(p.get("kind", "")) in ["mission_target", "mission_start"]:
+			keep.append([Vector2(float(p.position[0]), float(p.position[1])), maxf(HomeDressing.KEEP_MISSION, float(p.get("radius", 0.0)) + 4.0) - 0.5])
+	var counts := {}
+	var bad := {}
+	var items: Array = []           # [genre, Transform3D, AABB du maillage]
+	for kind in hd.out:
+		var bb := StreetFurniture.kit(kind).mesh().get_aabb()
+		for xf in hd.out[kind]:
+			items.append([kind, xf, bb])
+	for c in hd.car_xfs:
+		items.append(["voiture", c[0], HomeDressing.car_kit(c[1], int(c[2])).mesh().get_aabb()])
+	for it in items:
+		var kind: String = it[0]
+		var xf: Transform3D = it[1]
+		var bb: AABB = it[2]
+		var pts: Array = []
+		if kind in TRUNK_ONLY:
+			pts = [Vector3.ZERO]
+		elif kind in AGAINST_WALL:
+			pts = [Vector3(0, 0, 0.12)]
+		else:
+			var c := bb.get_center()
+			var e := bb.size * 0.5 * 0.85
+			pts = [Vector3(c.x, 0, c.z), Vector3(c.x - e.x, 0, c.z - e.z), Vector3(c.x + e.x, 0, c.z - e.z), Vector3(c.x - e.x, 0, c.z + e.z), Vector3(c.x + e.x, 0, c.z + e.z)]
+		var hit := false
+		for q in pts:
+			var w: Vector3 = xf * q
+			var w2 := Vector2(w.x, w.z)
+			var why := ""
+			if _in_building(w2, 0.0):
+				why = "mur"
+			elif kind != "parking_bay" and _on_road(w2, 0.3):
+				why = "chaussée"
+			for k in keep:
+				if w2.distance_to(k[0]) < float(k[1]):
+					why = "mission"
+			if why != "":
+				hit = true
+				bad[why] = int(bad.get(why, 0)) + 1
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		if hit:
+			bad[kind] = int(bad.get(kind, 0)) + 1
+	print("  décor de bourg, causes : mur %d, chaussée %d, mission %d" % [int(bad.get("mur", 0)), int(bad.get("chaussée", 0)), int(bad.get("mission", 0))])
+	for kind in counts:
+		check(int(bad.get(kind, 0)) <= maxi(1, int(counts[kind]) / 100), "décor de bourg « %s » : %d sur %d dans un mur, sur la chaussée ou sur un lieu de mission" % [kind, int(bad.get(kind, 0)), counts[kind]])
+	var mail := 0
+	for k in counts:
+		if str(k).begins_with("mailbox"):
+			mail += int(counts[k])
+	check(mail >= 300, "%d boîtes aux lettres" % mail)
+	check(int(counts.get("hedge", 0)) + int(counts.get("garden_wall", 0)) >= 200, "haies et murets : %d" % (int(counts.get("hedge", 0)) + int(counts.get("garden_wall", 0))))
+	check(int(counts.get("voiture", 0)) >= 60, "%d voitures garées (décor)" % int(counts.get("voiture", 0)))
+
+
 func _run() -> void:
 	var manifest = CityBuilder.read_json(CITY + "/manifest.json")
 	for key in manifest.tiles:
@@ -89,7 +158,7 @@ func _run() -> void:
 				pts.append(Vector2(float(q[0]), float(q[1])))
 			roads.append([pts, float(r.get("width", 5.0)) / 2.0])
 	var builder := CityBuilder.new()
-	builder.build_city(CITY, "")
+	var city := builder.build_city(CITY, "")
 	var pois: Array = CityBuilder.read_json(CITY + "/poi.json").pois
 	var n_props := 0
 	for p in pois:
@@ -135,6 +204,7 @@ func _run() -> void:
 					bad += 1
 					break
 		check(bad == 0, "mobilier « %s » : %d sur %d dans un mur ou sur la chaussée" % [kind, bad, spots[kind].size()])
+	_audit_home_dressing(city, pois, builder)
 	check(n_props >= 12, "%d décors audités" % n_props)
 	print("--- props_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails > 0 else 0)
