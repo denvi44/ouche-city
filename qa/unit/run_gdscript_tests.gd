@@ -753,6 +753,15 @@ func _run() -> void:
 	check(is_equal_approx(zsp.x, 90.0) and is_equal_approx(zsp.y, 54.0) and HudWidgets.zone_span(Vector2(-1, 2), 100.0) == Vector2(0, 100), "plage de jauge : position et largeur, bornées")
 	check(HudWidgets.to_map(Vector2(110, 40), Vector2(100, 50), 0.5, Vector2(105, 105)) == Vector2(110, 100), "minicarte : projection centrée sur le joueur, nord en haut")
 	check(HudWidgets.clamp_to_disc(Vector2(300, 105), Vector2(105, 105), 100.0).is_equal_approx(Vector2(205, 105)) and HudWidgets.clamp_to_disc(Vector2(120, 105), Vector2(105, 105), 100.0) == Vector2(120, 105), "minicarte : une balise lointaine se colle au bord du disque")
+	# Minicarte orientée cap en haut : ce qui est devant le joueur est toujours au-dessus de sa flèche.
+	for yaw in [0.0, PI / 2.0, -PI / 2.0, PI, 0.7, -2.3]:
+		var ahead := Vector2(100, 50) + Vector2(-sin(yaw), -cos(yaw)) * 20.0
+		var mp := HudWidgets.to_map(ahead, Vector2(100, 50), 0.5, Vector2(105, 105), yaw)
+		check(mp.is_equal_approx(Vector2(105, 95)), "minicarte : point devant le joueur en haut (cap %.2f)" % yaw)
+	check(HudWidgets.to_map(Vector2(90, 50), Vector2(100, 50), 1.0, Vector2.ZERO, PI / 2.0).is_equal_approx(Vector2(0, -10)), "minicarte : face à l'ouest, l'ouest est en haut")
+	check(HudWidgets.to_map(Vector2(110, 50), Vector2(100, 50), 1.0, Vector2.ZERO, PI / 2.0).is_equal_approx(Vector2(0, 10)), "minicarte : face à l'ouest, l'est est en bas")
+	check(HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, 0.0).is_equal_approx(Vector2(0, -10)) and HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, PI / 2.0).is_equal_approx(Vector2(10, 0)), "minicarte : la pastille N suit la rotation de la carte")
+	check(is_equal_approx(HudWidgets.heading_of(0.3, null), 0.3) and is_equal_approx(HudWidgets.heading_of(0.3, 1.2), 1.2), "minicarte : à bord, la carte suit le cap du véhicule")
 	var view := Vector2(1920, 1080)
 	check(HudWidgets.on_screen(Vector2(900, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(-50, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(900, 500), view, 24.0, true), "balise : sur l'écran, hors champ, derrière la caméra")
 	var ep: Vector2 = HudWidgets.edge_point(Vector2(3000, 540), view, 30.0)

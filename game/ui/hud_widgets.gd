@@ -30,10 +30,19 @@ static func zone_span(zone: Vector2, w: float) -> Vector2:
 	return Vector2(a * w, maxf(b - a, 0.0) * w)
 
 
-## Position d'un point du monde (x, z) sur la minicarte : centre = joueur, échelle en pixels par mètre, repère nord en haut.
-static func to_map(world: Vector2, center_world: Vector2, px_per_m: float, map_center: Vector2) -> Vector2:
+## Position d'un point du monde (x, z) sur une carte : centre = `center_world`, échelle en pixels par mètre. Sans `rot`, nord en
+## haut ; avec `rot` = cap du joueur, la carte tourne avec lui et ce qui est devant lui est en haut (minicarte).
+static func to_map(world: Vector2, center_world: Vector2, px_per_m: float, map_center: Vector2, rot := 0.0) -> Vector2:
 	var d := world - center_world
-	return map_center + Vector2(d.x, d.y) * px_per_m
+	if rot != 0.0:
+		d = d.rotated(rot)
+	return map_center + d * px_per_m
+
+
+## Cap (rad, convention du jeu : avant = (-sin, -cos) en x/z) vers lequel la minicarte s'oriente : celui du véhicule quand on est
+## au volant, sinon celui du personnage (`Player.vehicle` reste renseigné quand on descend : seul `is_driving()` compte).
+static func heading_of(facing: float, vehicle_yaw: Variant) -> float:
+	return float(vehicle_yaw) if vehicle_yaw != null else facing
 
 
 ## Ramène un point de la minicarte sur le bord du disque de rayon `radius` s'il est dehors.
@@ -169,9 +178,9 @@ class Minimap:
 					continue
 				var tri: PackedInt32Array = v.tri
 				for i in range(0, tri.size(), 3):
-					var a := HudWidgets.to_map(ring[tri[i]], player_pos, k, c)
-					var b := HudWidgets.to_map(ring[tri[i + 1]], player_pos, k, c)
-					var d := HudWidgets.to_map(ring[tri[i + 2]], player_pos, k, c)
+					var a := HudWidgets.to_map(ring[tri[i]], player_pos, k, c, player_yaw)
+					var b := HudWidgets.to_map(ring[tri[i + 1]], player_pos, k, c, player_yaw)
+					var d := HudWidgets.to_map(ring[tri[i + 2]], player_pos, k, c, player_yaw)
 					if a.distance_squared_to(c) > r2 and b.distance_squared_to(c) > r2 and d.distance_squared_to(c) > r2:
 						continue
 					var clipped := Geometry2D.intersect_polygons(PackedVector2Array([a, b, d]), _disc(c, r - 1.0))
@@ -224,7 +233,7 @@ class Minimap:
 					continue          # boîte de la route : une longue route de campagne aux sommets lointains traverse quand même le disque
 				var poly := PackedVector2Array()
 				for p in pts:
-					poly.append(HudWidgets.to_map(p, player_pos, k, c))
+					poly.append(HudWidgets.to_map(p, player_pos, k, c, player_yaw))
 				var kind: String = road.kind
 				var spec: Array = layers[1] if kind in ["secondary", "primary", "tertiary"] else (layers[0] if kind == "residential" else layers[2])
 				var wd: float = spec[1]
@@ -234,19 +243,28 @@ class Minimap:
 		# Balises : points colorés (au bord du disque quand elles sont loin).
 		for m in markers:
 			var wp := Vector2(m.pos.x, m.pos.z)
-			var mp := HudWidgets.to_map(wp, player_pos, k, c)
+			var mp := HudWidgets.to_map(wp, player_pos, k, c, player_yaw)
 			var inside := mp.distance_to(c) <= r
 			var q := HudWidgets.clamp_to_disc(mp, c, r - 6.0)
 			draw_circle(q, 7.0 if inside else 5.0, HudWidgets.INK)
 			draw_circle(q, 5.0 if inside else 3.5, m.color)
-		# Joueur : flèche orientée.
-		var f := Vector2(-sin(player_yaw), -cos(player_yaw))
-		var s := Vector2(-f.y, f.x)
+		# Joueur : la carte tourne avec lui, sa flèche pointe toujours vers le haut.
+		var f := Vector2(0.0, -1.0)
+		var s := Vector2(1.0, 0.0)
 		draw_colored_polygon(PackedVector2Array([c + f * 11.0, c - f * 7.0 + s * 7.0, c - f * 3.0, c - f * 7.0 - s * 7.0]), HudWidgets.INK)
 		draw_colored_polygon(PackedVector2Array([c + f * 8.0, c - f * 5.0 + s * 5.0, c - f * 2.0, c - f * 5.0 - s * 5.0]), Color(0.3, 0.55, 0.95))
 		draw_arc(c, r, 0.0, TAU, 48, HudWidgets.INK, 3.0)
-		# Nord.
-		draw_string(ThemeDB.fallback_font, c + Vector2(-5, -r + 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.INK)
+		# Nord : pastille sur le pourtour, qui tourne avec la carte ; la lettre reste droite.
+		var np := north_point(c, r, player_yaw)
+		draw_circle(np, 10.0, HudWidgets.INK)
+		draw_circle(np, 8.0, HudWidgets.CREAM)
+		var font := ThemeDB.fallback_font
+		var nw := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string(font, np + Vector2(-nw * 0.5, 4.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, HudWidgets.INK)
+
+	## Position de la pastille « N » sur le pourtour de la minicarte quand elle est tournée de `rot` (cap du joueur).
+	static func north_point(c: Vector2, r: float, rot: float) -> Vector2:
+		return c + Vector2(0.0, -1.0).rotated(rot) * r
 
 
 # --- Grande carte (touche C) -------------------------------------------------------------------------------------------------------------------
