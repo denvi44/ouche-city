@@ -173,6 +173,9 @@ func setup(p_world: Node, p_builder: CityBuilder, pois: Array) -> void:
 	for p in pois:
 		if p.has("prop") or p.has("missions") or str(p.get("kind", "")) in ["mission_target", "mission_start", "spawn", "hideout"]:
 			keep.append(Vector2(float(p.position[0]), float(p.position[1])))
+	var ax = p_world.get("annexes")          # personnages des missions annexes (la fromagère du calva) : pas de commerçant par-dessus
+	if ax and ax.has_method("reserved_spots"):
+		keep.append_array(ax.reserved_spots())
 	for p in pois:
 		if str(p.get("kind", "")) != "shop" or not p.has("trade") or not p.has("facing") or p.has("prop"):
 			continue

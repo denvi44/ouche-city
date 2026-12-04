@@ -131,6 +131,10 @@ def devant(pl, poi_id, recul):
     return {"x": round(ox, 2), "z": round(oz, 2), "yaw": round(math.atan2(-dx, -dz), 3)}
 
 
+## Identifiant -> décalage (m) : 60 était sous une boîte aux lettres.
+RETOUCHES = {60: (0.0, -1.5)}
+
+
 def planifier():
     rng = random.Random(SEED)
     pl = Placeur()
@@ -195,6 +199,9 @@ def planifier():
     places.sort(key=lambda p: (p["x"], p["z"]))
     for i, p in enumerate(places):
         p["id"] = i
+        # Retouches à la main : cachettes recouvertes par le décor de bourg du jeu (HomeDressing, calculé dans Godot ; vérifié par annexes_audit).
+        dx, dz = RETOUCHES.get(i, (0.0, 0.0))
+        p["x"], p["z"] = round(p["x"] + dx, 2), round(p["z"] + dz, 2)
     fromagere = devant(pl, FROMAGERIE, 1.6)
     fromagere["shop"] = pl.pois[FROMAGERIE]["label"]
     maison = devant(pl, MAISON, 2.2)

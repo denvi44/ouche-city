@@ -84,6 +84,39 @@ func _walk_to(me, target: Vector3, sprint: bool, max_frames := 12000, c = null) 
 	return false
 
 
+## Décor de bourg (HomeDressing) : aucun objet (haie, muret, poubelle, voiture garée, tronc…) posé sur une bouteille, sur la fromagère ni devant la maison.
+func _decor_clash(w, c) -> Array:
+	var tiles: Array = []
+	var manifest = CityBuilder.read_json("res://assets/city/manifest.json")
+	for key in manifest.tiles:
+		tiles.append(CityBuilder.read_json("res://assets/city/tiles/%s.json" % key))
+	var pois: Array = (CityBuilder.read_json("res://assets/city/poi.json") as Dictionary).get("pois", [])
+	var hd = load("res://scripts/world/home_dressing.gd").plan(tiles, pois, w.builder)
+	var items: Array = []           # [genre, centre XZ, rayon]
+	for kind in hd.out:
+		var bb: AABB = StreetFurniture.kit(kind).mesh().get_aabb()
+		var trunk: bool = kind in ["tree_lime", "thuja", "tree_apple"]
+		for xf in hd.out[kind]:
+			var cc: Vector3 = xf * (Vector3.ZERO if trunk else bb.get_center())
+			var r := 0.3 if trunk else maxf(bb.size.x * xf.basis.get_scale().x, bb.size.z * xf.basis.get_scale().z) * 0.5 * 0.85
+			items.append([kind, Vector2(cc.x, cc.z), r])
+	for cx in hd.car_xfs:
+		var o: Vector3 = cx[0].origin
+		items.append(["voiture", Vector2(o.x, o.z), 2.2])
+	var spots: Array = []
+	for b in c.bottles:
+		spots.append(["bouteille %d" % int(b.id), Vector2(float(b.x), float(b.z)), 0.3])
+	spots.append(["fromagère", Vector2(float(c.data.fromagere.x), float(c.data.fromagere.z)), 0.6])
+	spots.append(["maison", Vector2(float(c.data.maison.x), float(c.data.maison.z)), 0.6])
+	var bad: Array = []
+	for s in spots:
+		for it in items:
+			if (s[1] as Vector2).distance_to(it[1]) < float(s[2]) + float(it[2]):
+				bad.append("%s sous %s (%.1f m, objet en %s)" % [s[0], it[0], (s[1] as Vector2).distance_to(it[1]), str(it[1])])
+				break
+	return bad
+
+
 func _run() -> void:
 	create_timer(900.0).timeout.connect(func(): printerr("ÉCHEC délai"); quit(2))
 	C = load("res://scripts/world/annexes/annexe_calva.gd")
@@ -95,6 +128,15 @@ func _run() -> void:
 	var ax = w.annexes
 	var c = ax.calva
 	check(c.total() == 100, "100 bouteilles chargées (%d)" % c.total())
+	var clash: Array = _decor_clash(w, c)
+	check(clash.is_empty(), "décor de bourg : rien posé sur les bouteilles, la fromagère ni la maison %s" % str(clash.slice(0, 12)))
+	var folk = load("res://scripts/world/trade_folk.gd").new()
+	w.add_child(folk)
+	folk.setup(w, w.builder, (CityBuilder.read_json("res://assets/city/poi.json") as Dictionary).get("pois", []))
+	var fp := Vector3(float(c.data.fromagere.x), 0.0, float(c.data.fromagere.z))
+	var near_folk: Array = folk.spots.filter(func(sp): return Vector2(sp.pos.x - fp.x, sp.pos.z - fp.z).length() < 6.0)
+	check(not folk.spots.is_empty() and near_folk.is_empty(), "pas de commerçant du décor sur le pas de porte de la fromagère (%d commerçants, %d trop près)" % [folk.spots.size(), near_folk.size()])
+	folk.queue_free()
 	await physics_frame
 	check(not c.active, "pendant la mission : annexe fermée")
 	await _roam(w)

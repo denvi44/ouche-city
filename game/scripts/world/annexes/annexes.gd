@@ -100,3 +100,12 @@ func pause_lines() -> Array:
 	if calva and open_in(AnnexeCalva.ID, season()):
 		out.append(str(calva.hud_state().line) + ("" if calva.active else "  (entre deux missions)"))
 	return out
+
+
+## Endroits tenus par un personnage d'annexe (la fromagère) : le décor n'y plante pas de commerçant (`TradeFolk`), pour ne pas avoir deux
+## fromagères sur le même pas de porte.
+func reserved_spots() -> Array:
+	var out := []
+	if calva and calva.data.has("fromagere"):
+		out.append(Vector2(float(calva.data.fromagere.x), float(calva.data.fromagere.z)))
+	return out
