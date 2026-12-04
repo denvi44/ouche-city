@@ -12,6 +12,8 @@ const GRAVITY := 18.0
 ## Sous cette altitude on est tombé sous la carte (le terrain descend jusqu'à −48 m : le seuil est fixé par le monde au chargement).
 static var void_y := -150.0
 static var void_respawn_y := 20.0
+const MANTLE_RATIO := 2.0                          # on escalade un mur moins de 2 fois plus haut que soi (taille de la capsule)
+const MANTLE_MIN := 0.45                           # en dessous (bordures, marches) le saut ou la montée de marche suffisent
 const STEP_HEIGHT := 0.35                          # bordures, seuils, marches basses : franchis sans sauter
 const ACCEL := 35.0
 const PALETTE := [Color(0.85, 0.3, 0.25), Color(0.25, 0.5, 0.8), Color(0.95, 0.75, 0.2), Color(0.35, 0.65, 0.35),
@@ -80,6 +82,12 @@ var _bot_t := 0.0
 var _bot_yaw := 0.0
 var _bot_stuck := 0.0
 var _was_driving := false
+## Escalade en cours : départ, arrivée (sur le dessus du mur), progression 0..1 et durée.
+var mantling := false
+var _mantle_from := Vector3.ZERO
+var _mantle_to := Vector3.ZERO
+var _mantle_t := 0.0
+var _mantle_dur := 0.6
 
 
 func _ready() -> void:
@@ -248,6 +256,9 @@ func simulate(inp: Dictionary, delta: float) -> void:
 		return
 	var mv: Vector2 = (inp.move as Vector2).limit_length(1.0)
 	var dir := Vector3(mv.x, 0.0, mv.y).rotated(Vector3.UP, float(inp.yaw))
+	if mantling:
+		_simulate_mantle(delta)
+		return
 	var speed := (SPRINT_SPEED if inp.sprint else WALK_SPEED) * speed_scale
 	if carrying:
 		speed *= CARRY_FACTOR
@@ -260,6 +271,8 @@ func simulate(inp: Dictionary, delta: float) -> void:
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * delta, -50.0)
 	_step_up(delta)
+	if dir.length_squared() > 0.25 and _try_mantle(dir.normalized()):
+		return
 	move_and_slide()
 	if dir.length_squared() > 0.01:
 		facing = atan2(-dir.x, -dir.z)
@@ -304,6 +317,73 @@ func _step_up(delta: float) -> void:
 	global_position += Vector3.UP * STEP_HEIGHT
 
 
+## Escalade : si l'on marche contre un mur franchissable (dessus plat, hauteur entre MANTLE_MIN et 2 fois la taille, place pour se tenir dessus),
+## on se hisse par-dessus. Déterministe (rayons et tests de mouvement seulement), donc identique client / serveur. Seuls le décor et le mobilier
+## (couches 1 et 2) s'escaladent : ni voitures ni passants.
+func _try_mantle(dir: Vector3) -> bool:
+	if not is_on_floor() or velocity.y > 0.1 or flying or is_driving():
+		return false
+	var t := global_transform
+	var col := KinematicCollision3D.new()
+	if not test_move(t, dir * 0.3, col):
+		return false
+	var n := col.get_normal()
+	var wall_node := col.get_collider() as Node
+	if wall_node != null and wall_node.has_meta("no_mantle"):      # barrière de mission ou de circuit : ne s'enjambe pas
+		return false
+	if n.y > 0.5 or n.dot(-dir) < 0.5:          # pente, sol ou mur pris de travers
+		return false
+	var cap := _shape.shape as CapsuleShape3D
+	var max_h := cap.height * MANTLE_RATIO
+	var space := get_world_3d().direct_space_state
+	var feet := global_position
+	var best := Vector3.INF
+	for d: float in [0.3, 0.55, 0.85]:                  # le dessus du mur, juste derrière l'arête
+		var from := feet + dir * (cap.radius + d) + Vector3.UP * (max_h + 0.2)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * (max_h + 0.7), 3)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var hp: Vector3 = hit.position
+		if (hit.normal as Vector3).y < 0.8:
+			continue
+		var rise := hp.y - feet.y
+		if rise < MANTLE_MIN or rise > max_h:
+			continue
+		best = hp
+		break
+	if best == Vector3.INF:
+		return false
+	var to := best + dir * 0.05
+	to.y = best.y + 0.02
+	var up := Vector3.UP * (to.y - feet.y)
+	if test_move(t, up):                          # surplomb : pas la place de se hisser
+		return false
+	if test_move(Transform3D(t.basis, to + Vector3.UP * 0.05), Vector3.ZERO):      # pas la place de se tenir dessus
+		return false
+	_mantle_from = feet
+	_mantle_to = to
+	_mantle_t = 0.0
+	_mantle_dur = 0.45 + 0.15 * (to.y - feet.y)
+	mantling = true
+	velocity = Vector3.ZERO
+	facing = atan2(-dir.x, -dir.z)
+	return true
+
+
+func _simulate_mantle(delta: float) -> void:
+	_mantle_t = minf(_mantle_t + delta / _mantle_dur, 1.0)
+	var k := _mantle_t
+	# D'abord on monte (60 % du temps), ensuite on se rétablit vers l'avant.
+	var ky := smoothstep(0.0, 0.65, k)
+	var kh := smoothstep(0.4, 1.0, k)
+	global_position = Vector3(lerpf(_mantle_from.x, _mantle_to.x, kh), lerpf(_mantle_from.y, _mantle_to.y, ky), lerpf(_mantle_from.z, _mantle_to.z, kh))
+	velocity = Vector3.ZERO
+	if _mantle_t >= 1.0:
+		mantling = false
+
+
 func _physics_process(delta: float) -> void:
 	if flying != _was_flying:
 		_was_flying = flying
@@ -336,7 +416,7 @@ func _process(delta: float) -> void:
 		model.carrying = carrying
 		if model is CharacterModel:
 			(model as CharacterModel).held_kind = carry_kind
-		model.airborne = flying or (not is_on_floor() and absf(velocity.y) > 1.0)
+		model.airborne = flying or mantling or (not is_on_floor() and absf(velocity.y) > 1.0)
 		if model is GooseModel:
 			(model as GooseModel).flying = flying
 			(model as GooseModel).climb = fly_climb if free_flight else 0.0
