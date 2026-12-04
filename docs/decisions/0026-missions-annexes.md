@@ -6,10 +6,11 @@ la réussite, c'est la fromagère qui te donne le fromage le plus pourri de la r
 ## Décision
 - Les annexes se jouent **pendant la balade d'après-mission** (`AfterMission.active`, solo), jamais pendant une mission : les 30 missions, leurs temps et
   leurs trajets ne changent pas. Comme la balade, elles n'existent qu'en solo (serveur local, même code).
-- Chaque annexe appartient à une ou plusieurs saisons (`Annexes.SEASONS`) et range sa progression dans la sauvegarde de la saison
-  (`Progress.data.annexes.<id>`) : contrat `save.schema.json` **v2**, champ facultatif (une sauvegarde v1 reste valide).
+- Chaque annexe appartient à une ou plusieurs saisons (`Annexes.SEASONS`) ; sa progression est commune à tout le jeu (`Progress.annexe_state(<id>)`, voir plus bas).
 - Première annexe, ouverte dans **les trois saisons** (demande de Leepoko) : **Les 100 bouteilles de calva** (`AnnexeCalva`).
-  Chaque saison a sa propre chasse (sauvegarde de la saison) : les mêmes 100 cachettes, à retrouver de nouveau dans chaque saison.
+  **Un seul compteur pour tout le jeu** (demande de Leepoko) : la progression des annexes vit dans `user://saves/annexes.json`
+  (`contracts/annexes.schema.json`), à part des sauvegardes de saison ; une bouteille trouvée en saison 1 reste trouvée en saison 3.
+  L'ancienne progression rangée dans chaque saison (save v2) est fusionnée une fois (`Progress.merge_annexes`). La récompense en argent va dans la saison en cours.
   - Cachettes calculées hors ligne par `tools/plan_calva.py` (`make calva`, puis `make city`) : 100 points, 25 m d'écart, au pied des murs, dans les cours,
     sous les arbres, au bord des champs, près des lieux connus ; ni bâtiment, ni chaussée, ni eau, ni lieu de mission.
   - Rendu : un `MultiMesh` (corps + contour) pour les 100 bouteilles ; une bouteille ramassée devient une instance d'échelle nulle.

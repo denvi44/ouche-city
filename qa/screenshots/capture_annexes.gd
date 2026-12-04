@@ -103,6 +103,7 @@ func _run() -> void:
 	progress.persist = false
 	progress.set_season(1, false)
 	progress.data = progress.fresh()
+	progress.annexes = {}
 	var w = await _open("m06")
 	var c = w.annexes.calva
 	var me = c.local_player()
@@ -230,6 +231,7 @@ func _run() -> void:
 	await frames(5)
 	# 8. Grande carte : aucune bouteille, même à 10 de la fin ; 9. menu pause.
 	progress.data = progress.fresh()
+	progress.annexes = {}
 	w = await _open("m03")
 	c = w.annexes.calva
 	for i in 90:

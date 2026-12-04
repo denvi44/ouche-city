@@ -10,7 +10,7 @@ extends Node3D
 ##    et au volant à chaque coup d'accélérateur, freinage, virage serré, bosse ou choc. À 100 % : on vomit, la fromagère en garde un autre.
 ##
 ## Toute la logique tourne sur le serveur local (le solo est un serveur local, même code) ; l'annexe n'existe que dans la balade solo
-## (comme `AfterMission`). Progression : `Progress.data.annexes.calva_100` (sauvegarde de la saison, contrat save v2).
+## (comme `AfterMission`). Progression : `Progress.annexe_state("calva_100")`, UN SEUL compteur pour tout le jeu (user://saves/annexes.json), pas un par saison.
 
 signal toast(text: String, tone: String)
 
@@ -160,24 +160,18 @@ func _progress() -> Node:
 	return get_node_or_null("/root/Progress")
 
 
-## L'état de l'annexe dans la sauvegarde de la saison (créé au besoin).
+## L'état de l'annexe, commun aux trois saisons (créé au besoin).
 func _state() -> Dictionary:
 	var pr := _progress()
 	if pr == null:
 		return {}
-	var d: Dictionary = pr.data
-	if not (d.get("annexes") is Dictionary):
-		d["annexes"] = {}
-	var a: Dictionary = d.annexes
-	if not (a.get(ID) is Dictionary):
-		a[ID] = {"found": [], "cheese": "none", "tries": 0, "best_nausea": null}
-	return a[ID]
+	return pr.annexe_state(ID)
 
 
 func _save() -> void:
 	var pr := _progress()
 	if pr:
-		pr.save()
+		pr.save_annexes()
 
 
 ## Hauteur du sol réel sous un point (chaussée, trottoir, socle : rayon physique), le relief sinon.
@@ -581,7 +575,8 @@ func _arrive(me: Player) -> void:
 	_clear_carry(me)
 	var pr := _progress()
 	if pr:
-		pr.add_money(REWARD_MONEY)
+		pr.add_money(REWARD_MONEY)          # l'argent, lui, va dans la saison en cours
+		pr.save()
 	_save()
 	var sfx := get_node_or_null("/root/Sfx")
 	if sfx:

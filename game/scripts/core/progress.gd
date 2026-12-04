@@ -6,6 +6,8 @@ extends Node
 ## écrit sur disque sauf si `--save=CHEMIN` est donné.
 ## Une sauvegarde par saison (voir `Seasons`) : user://saves/saison1.json, saison2.json, saison3.json. L'ancienne sauvegarde unique
 ## (solo.json) est répartie entre les saisons la première fois qu'on ouvre chacune, sans être effacée.
+## Les missions annexes (calva…) ont UN SEUL compteur pour tout le jeu, à part des saisons : user://saves/annexes.json
+## (contracts/annexes.schema.json). Leur progression d'avant (rangée dans chaque saison, save v2) y est fusionnée une fois.
 
 signal changed
 
@@ -16,6 +18,7 @@ var season := 1
 var path := Seasons.save_path(1)
 var persist := true
 var data := {}
+var annexes := {}          # id d'annexe -> état (commun aux trois saisons), voir annexes_path()
 var _custom := ""          # `--save=CHEMIN` : chemin imposé (tests) ; les saisons 2 et 3 y ajoutent « _saisonN »
 
 
@@ -32,6 +35,7 @@ func _ready() -> void:
 		while wanted > 1 and not season_open(wanted):          # dernier choix devenu fermé (sauvegarde effacée) : on recule
 			wanted -= 1
 	set_season(wanted, false)
+	load_annexes()
 
 
 ## Missions enregistrées d'une saison (celle chargée, sinon son fichier, sinon la part de l'ancienne sauvegarde unique).
@@ -135,6 +139,94 @@ func save() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data, "  ") + "\n")
+
+
+# --- Missions annexes : un seul compteur pour tout le jeu --------------------------------------------------------------------------------
+
+const ANNEXES_PATH := "user://saves/annexes.json"
+const ANNEXES_VERSION := 1
+const _CHEESE_RANK := {"none": 0, "offered": 1, "carrying": 1, "home": 2}
+
+
+func annexes_path() -> String:
+	if _custom == "":
+		return ANNEXES_PATH
+	return "%s_annexes.json" % _custom.get_basename()
+
+
+func load_annexes() -> void:
+	annexes = {}
+	if not persist:
+		return
+	var p := annexes_path()
+	if FileAccess.file_exists(p):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
+		if parsed is Dictionary and parsed.get("annexes") is Dictionary:
+			annexes = merge_annexes([parsed.annexes])          # remet les nombres lus en entiers (JSON les rend en flottants)
+			return
+		push_warning("[progress] annexes illisibles, compteur remis à zéro : %s" % p)
+		return
+	# Première fois : on reprend ce que chaque saison avait rangé (save v2, champ `annexes`).
+	var parts: Array = []
+	for s in Seasons.numbers():
+		var sp := path_for(int(s))
+		if int(s) == season:
+			parts.append(data.get("annexes", {}))
+		elif FileAccess.file_exists(sp):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(sp))
+			if d is Dictionary:
+				parts.append(d.get("annexes", {}))
+	annexes = merge_annexes(parts)
+	if not annexes.is_empty():
+		save_annexes()
+
+
+## Fusion de plusieurs états d'annexes (une par saison, d'avant le compteur commun) : bouteilles réunies, fromage le plus avancé,
+## essais additionnés, meilleure nausée.
+static func merge_annexes(parts: Array) -> Dictionary:
+	var out := {}
+	for part in parts:
+		if not (part is Dictionary):
+			continue
+		for id in part:
+			var st = part[id]
+			if not (st is Dictionary):
+				continue
+			if not out.has(id):
+				out[id] = {"found": [], "cheese": "none", "tries": 0, "best_nausea": null}
+			var o: Dictionary = out[id]
+			for i in st.get("found", []):
+				if not (o.found as Array).has(int(i)):
+					o.found.append(int(i))
+			var ch := str(st.get("cheese", "none"))
+			if int(_CHEESE_RANK.get(ch, 0)) > int(_CHEESE_RANK.get(str(o.cheese), 0)):
+				o.cheese = "offered" if ch == "carrying" else ch
+			o.tries = int(o.tries) + int(st.get("tries", 0))
+			var bn = st.get("best_nausea")
+			if bn != null:
+				o.best_nausea = int(bn) if o.best_nausea == null else mini(int(o.best_nausea), int(bn))
+	for id in out:
+		(out[id].found as Array).sort()
+	return out
+
+
+## État d'une annexe (créé au besoin) : le même dans les trois saisons.
+func annexe_state(id: String) -> Dictionary:
+	if not (annexes.get(id) is Dictionary):
+		annexes[id] = {"found": [], "cheese": "none", "tries": 0, "best_nausea": null}
+	return annexes[id]
+
+
+func save_annexes() -> void:
+	if not persist:
+		return
+	var p := annexes_path()
+	var dir := p.get_base_dir()
+	if dir != "":
+		DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"schemaVersion": ANNEXES_VERSION, "updatedAt": Time.get_datetime_string_from_system(true) + "Z", "annexes": annexes}, "  ") + "\n")
 
 
 func reset() -> void:

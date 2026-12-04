@@ -5,49 +5,163 @@
   "description": "Sauvegarde d'un joueur, écrite uniquement par le serveur (local en solo : user://saves/, lobby en ligne). Jamais décidée par le client.",
   "version": 2,
   "type": "object",
-  "required": ["schemaVersion", "playerId", "updatedAt", "money", "missions", "reputation", "position"],
+  "required": [
+    "schemaVersion",
+    "playerId",
+    "updatedAt",
+    "money",
+    "missions",
+    "reputation",
+    "position"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "playerId": { "type": "string", "minLength": 1 },
-    "displayName": { "type": "string", "maxLength": 24 },
-    "updatedAt": { "type": "string", "format": "date-time" },
-    "protocolVersion": { "type": "integer", "minimum": 1 },
-    "money": { "type": "integer", "minimum": 0 },
+    "schemaVersion": {
+      "const": 1
+    },
+    "playerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "displayName": {
+      "type": "string",
+      "maxLength": 24
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "protocolVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "money": {
+      "type": "integer",
+      "minimum": 0
+    },
     "missions": {
       "type": "object",
-      "propertyNames": { "pattern": "^m[0-9]{2}_[a-z0-9_]+$" },
+      "propertyNames": {
+        "pattern": "^m[0-9]{2}_[a-z0-9_]+$"
+      },
       "additionalProperties": {
         "type": "object",
-        "required": ["state"],
+        "required": [
+          "state"
+        ],
         "additionalProperties": false,
         "properties": {
-          "state": { "type": "string", "enum": ["locked", "available", "in_progress", "done"] },
-          "medal": { "type": ["string", "null"], "enum": ["gold", "silver", "bronze", null] },
-          "checkpoint": { "type": ["string", "null"] }
+          "state": {
+            "type": "string",
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "done"
+            ]
+          },
+          "medal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "gold",
+              "silver",
+              "bronze",
+              null
+            ]
+          },
+          "checkpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
     },
-    "reputation": { "type": "object", "additionalProperties": { "type": "integer" } },
-    "unlocks": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-    "vehicles": { "type": "array", "items": { "type": "string" } },
-    "position": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3 },
+    "reputation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "unlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "position": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
     "annexes": {
-      "description": "v2 (optionnel, une sauvegarde v1 sans ce champ reste valide) : missions annexes jouées pendant la balade entre deux missions, une clé par annexe.",
+      "description": "v2 (optionnel) : ANCIEN emplacement des missions annexes, une copie par saison. Depuis annexes.schema.json (un seul compteur pour tout le jeu), il n'est plus écrit ; il est seulement relu une fois pour être fusionné dans user://saves/annexes.json.",
       "type": "object",
       "properties": {
         "calva_100": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "found": { "description": "Bouteilles trouvées (index dans assets/annexes/calva_bouteilles.json).", "type": "array", "items": { "type": "integer", "minimum": 0 }, "uniqueItems": true },
-            "cheese": { "description": "Récompense : le fromage le plus pourri de la région, à rapporter chez soi sans vomir.", "type": "string", "enum": ["none", "offered", "carrying", "home"] },
-            "tries": { "type": "integer", "minimum": 0 },
-            "best_nausea": { "description": "Nausée la plus basse à l'arrivée (0 à 100).", "type": ["integer", "null"], "minimum": 0, "maximum": 100 }
+            "found": {
+              "description": "Bouteilles trouvées (index dans assets/annexes/calva_bouteilles.json).",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "uniqueItems": true
+            },
+            "cheese": {
+              "description": "Récompense : le fromage le plus pourri de la région, à rapporter chez soi sans vomir.",
+              "type": "string",
+              "enum": [
+                "none",
+                "offered",
+                "carrying",
+                "home"
+              ]
+            },
+            "tries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "best_nausea": {
+              "description": "Nausée la plus basse à l'arrivée (0 à 100).",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            }
           }
         }
       },
-      "additionalProperties": { "type": "object" }
+      "additionalProperties": {
+        "type": "object"
+      }
     }
   }
 }

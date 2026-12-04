@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frouch-city/contracts/annexes.schema.json",
+  "title": "Missions annexes Frouch City (un seul compteur pour tout le jeu)",
+  "description": "user://saves/annexes.json : progression des missions annexes, commune aux trois saisons (les sauvegardes de saison gardent argent, missions et médailles).",
+  "version": 1,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "annexes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "annexes": {
+      "type": "object",
+      "properties": {
+        "calva_100": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "found": {
+              "description": "Bouteilles trouvées (index dans assets/annexes/calva_bouteilles.json).",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "uniqueItems": true
+            },
+            "cheese": {
+              "description": "Récompense : le fromage le plus pourri de la région, à rapporter chez soi sans vomir.",
+              "type": "string",
+              "enum": [
+                "none",
+                "offered",
+                "carrying",
+                "home"
+              ]
+            },
+            "tries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "best_nausea": {
+              "description": "Nausée la plus basse à l'arrivée (0 à 100).",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}

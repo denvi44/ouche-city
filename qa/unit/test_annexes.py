@@ -93,3 +93,17 @@ def test_sauvegarde_v2():
     jsonschema.validate(v1, s)
     v2 = dict(v1, annexes={"calva_100": {"found": [0, 5, 99], "cheese": "home", "tries": 2, "best_nausea": 41}})
     jsonschema.validate(v2, s)
+
+
+def test_compteur_commun_annexes():
+    """Les annexes ont UN SEUL compteur pour tout le jeu (annexes.json), pas un par saison."""
+    s = json.loads((ROOT / "contracts/annexes.schema.json").read_text(encoding="utf-8"))
+    assert s["version"] == 1 and set(s["required"]) == {"schemaVersion", "annexes"}
+    assert s["properties"]["annexes"]["properties"]["calva_100"]["properties"]["cheese"]["enum"] == ["none", "offered", "carrying", "home"]
+    src = (ROOT / "game/scripts/world/annexes/annexe_calva.gd").read_text(encoding="utf-8")
+    assert "annexe_state(ID)" in src and "pr.data.annexes" not in src
+    try:
+        import jsonschema
+    except ImportError:
+        return
+    jsonschema.validate({"schemaVersion": 1, "updatedAt": "2026-12-04T19:00:00Z", "annexes": {"calva_100": {"found": [0, 7], "cheese": "none", "tries": 0, "best_nausea": None}}}, s)
