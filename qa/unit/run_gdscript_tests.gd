@@ -185,7 +185,7 @@ func _run() -> void:
 			pans += 1
 			var arr: Array = (pan.get_child(1) as MeshInstance3D).mesh.surface_get_arrays(0)
 			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				var surf: float = minf(cm2.body_z(v.x, v.y), CM.belly_z(v.x, v.y) if st2.get("tshirt") is Color else 0.0)
+				var surf: float = minf(minf(cm2.body_z(v.x, v.y), cm2.seat_z(v.x, v.y)), CM.belly_z(v.x, v.y) if st2.get("tshirt") is Color else 0.0)      # corps, fond de pantalon, ventre
 				var gap: float = surf - v.z          # > 0 : au-dessus de la surface
 				if gap < 0.005 or gap > 0.03:
 					bad_cloth.append("%s (%.2f, %.2f) écart %.3f" % [o2.nom, v.x, v.y, gap])

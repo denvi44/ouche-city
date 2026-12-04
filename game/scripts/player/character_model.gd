@@ -257,6 +257,67 @@ func _mesh(parent: Node3D, mesh: PrimitiveMesh, color: Color, pos: Vector3, scal
 	return mi
 
 
+## Fond de pantalon : le bas arrondi du tronc (capsule) passe sous la ceinture dans la couleur du pantalon.
+## Sans lui, vu d'en bas, la chemise descendait entre les jambes comme un body. Coque de révolution qui épouse
+## la demi-sphère basse du tronc à 8 mm près, de la ceinture (y = SEAT_TOP) jusqu'à l'entrejambe.
+const SEAT_TOP := 0.04
+const SEAT_R := 0.258
+const SEAT_CY := 0.14            # centre de la demi-sphère basse du tronc (capsule centrée à 0,31, demi-hauteur 0,42, rayon 0,25)
+
+
+## z du devant du fond de pantalon en (x, y) ; 0 au-dessus de la ceinture ou hors de la coque.
+func seat_z(x: float, y: float) -> float:
+	if y > SEAT_TOP:
+		return 0.0
+	var r2 := SEAT_R * SEAT_R - (SEAT_CY - y) * (SEAT_CY - y) - (x / _body_sx) * (x / _body_sx)
+	return -_body_sz * sqrt(maxf(r2, 0.0))
+
+
+func _seat(trousers: Color) -> void:
+	var na := _seg(12)
+	var ny := _seg(5)
+	var y_bot := SEAT_CY - SEAT_R
+	var rings := []
+	var nrings := []
+	for j in ny + 1:
+		var t := float(j) / float(ny)
+		var y := lerpf(SEAT_TOP, y_bot, t)
+		var r := sqrt(maxf(SEAT_R * SEAT_R - (SEAT_CY - y) * (SEAT_CY - y), 0.0))
+		var row := []
+		var nrow := []
+		for i in na:
+			var a := TAU * float(i) / float(na)
+			var v := Vector3(cos(a) * r * _body_sx, y, sin(a) * r * _body_sz)
+			row.append(v)
+			nrow.append(Vector3(v.x / (_body_sx * _body_sx), y - SEAT_CY, v.z / (_body_sz * _body_sz)).normalized())
+		rings.append(row)
+		nrings.append(nrow)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in ny:
+		for i in na:
+			var i2 := (i + 1) % na
+			var q := [rings[j][i], rings[j][i2], rings[j + 1][i], rings[j + 1][i2]]
+			var n := [nrings[j][i], nrings[j][i2], nrings[j + 1][i], nrings[j + 1][i2]]
+			for tri in [[0, 1, 2], [1, 3, 2]]:
+				var a3: Vector3 = q[tri[0]]
+				var b3: Vector3 = q[tri[1]]
+				var c3: Vector3 = q[tri[2]]
+				var outward: Vector3 = (n[tri[0]] + n[tri[1]] + n[tri[2]])
+				var order: Array = tri
+				if (c3 - a3).cross(b3 - a3).dot(outward) < 0.0:
+					order = [tri[0], tri[2], tri[1]]
+				for k in order:
+					st.set_normal(n[k])
+					st.add_vertex(q[k])
+	var mesh := st.commit()
+	mesh.surface_set_material(0, _mat(trousers, true))
+	var mi := MeshInstance3D.new()
+	mi.name = "FondDePantalon"
+	mi.mesh = mesh
+	_torso.add_child(mi)
+
+
 ## Petite pièce de détail : boîte, sphère ou cylindre sans contour (sauf `outline`), comptée dans `detail_parts`.
 func _d(parent: Node3D, kind: String, size: Vector3, color: Color, pos: Vector3, rot := Vector3.ZERO, outline := false) -> MeshInstance3D:
 	var mesh: PrimitiveMesh
@@ -430,6 +491,8 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	_body_sx = 0.96 if bool(_style.get("feminine", false)) else 1.14
 	_body_sz = 0.74 if bool(_style.get("feminine", false)) else 0.78
 	_mesh(_torso, body, skin if swimming else shirt, Vector3(0, 0.31, 0), Vector3(_body_sx, 1.0, _body_sz))
+	if not swimming:
+		_seat(trousers)
 	var sleeve := skin if swimming else shirt
 	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
 	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
@@ -534,7 +597,7 @@ func _face(skin: Color) -> void:
 			_fd("sphere", Vector3(0.05, 0.022, 0.02), mo, sx * 0.04, -0.06, -0.006, sx * -0.35)
 	var beard = _style.get("beard")
 	if beard is Color:
-		_d(_head, "sphere", Vector3(0.12, 0.1, 0.11), beard, Vector3(0, -0.12, -0.08))
+		_d(_head, "sphere", Vector3(0.125, 0.085, 0.11), beard, Vector3(0, -0.16, -0.08))      # barbe sous la lèvre inférieure, du menton aux mâchoires : la bouche reste visible (l'ancienne boule couvrait la bouche et se lisait comme une bouche grande ouverte)
 	if bool(_style.get("glasses", false)):
 		for sx in [-1.0, 1.0]:
 			_d(_head, "torus", Vector3(0.034, 0.05, 0.0), Color(0.15, 0.13, 0.12), Vector3(sx * 0.075, 0.035, -0.2), Vector3(PI / 2, 0, 0))
@@ -723,21 +786,27 @@ func _dress(shirt: Color, trousers: Color) -> void:
 			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.06, belly_z(sx * 0.035, -0.06) - 0.003), Vector3(0, 0, sx * 0.4))
 	var vest = _style.get("vest")
 	if vest is Color:
-		# Gilet : une coque autour du torse (sans les épaules), ouverte devant sur une bande de chemise.
+		# Gilet sans manches : une coque autour du tronc, ouverte devant en V sur la chemise.
 		var shell := CapsuleMesh.new()
 		shell.radius = 0.262
-		shell.height = 0.56
+		shell.height = 0.864
 		shell.radial_segments = _seg(10)
 		shell.rings = _seg(3)
-		_mesh(_torso, shell, vest, Vector3(0, 0.22, 0), Vector3(_body_sx * 0.25 / 0.262 * 1.04, 1.0, _body_sz * 0.25 / 0.262 * 1.05))      # un cran au-dessus du tronc, dans ses proportions
+		_mesh(_torso, shell, vest, Vector3(0, 0.31, 0), Vector3(_body_sx * 0.25 / 0.262 * 1.04, 1.0, _body_sz * 0.25 / 0.262 * 1.05))      # le tronc entier, 1 cm au-dessus (l'ancienne coque, presque une boule, ne dépassait du tronc qu'à la taille)
 		detail_parts += 1
-		_d(_torso, "box", Vector3(0.07, 0.5, 0.02), shirt.lightened(0.15), Vector3(0, 0.24, -0.208))
+		# Ouverture en V sur la chemise, posée sur la coque (l'ancienne bande plate et claire se lisait comme une cravate).
+		var kx := _body_sx * 0.25 / 0.262 * 1.04
+		var kz := _body_sz * 0.25 / 0.262 * 1.05
+		var zv := func(x: float, y: float) -> float:
+			var dv := maxf(absf(y - 0.31) - 0.17, 0.0)
+			return -kz * sqrt(maxf(0.262 * 0.262 - dv * dv - (x / kx) * (x / kx), 0.0))
+		_front_patch(zv, 0.06, 0.62, func(y: float) -> float: return lerpf(0.022, 0.1, clampf((y - 0.06) / 0.56, 0.0, 1.0)), 0.004, shirt)
 		for sx in [-1.0, 1.0]:
 			_d(_torso, "box", Vector3(0.09, 0.14, 0.03), vest.darkened(0.2), Vector3(sx * 0.13, 0.1, -0.2))
 	var apron = _style.get("apron")
 	if apron is Color:
 		# Tablier : une peau tendue sur le devant du tronc (bavette étroite, jupon qui s'évase à la taille), bretelles et poche posées sur la même surface.
-		var zb := func(x: float, y: float) -> float: return body_z(x, y)
+		var zb := func(x: float, y: float) -> float: return minf(body_z(x, y), seat_z(x, y))      # le jupon passe par-dessus le fond de pantalon
 		var hwa := func(y: float) -> float:
 			var target := lerpf(0.23, 0.115, clampf((y - 0.34) / 0.14, 0.0, 1.0))
 			return minf(target, 0.9 * body_half_width(y))

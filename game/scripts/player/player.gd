@@ -25,7 +25,7 @@ const OUTFITS := {
 		"style": {"hair": Color(0.88, 0.88, 0.92), "hair_style": "bun", "glasses": true, "headgear": "none", "apron": Color(0.95, 0.9, 0.7), "scarf": Color(0.85, 0.5, 0.6)}},
 	-3: {"nom": "Paulo (IA)", "shirt": Color(0.3, 0.62, 0.62), "trousers": Color(0.22, 0.24, 0.32), "hat": Color(0.18, 0.2, 0.28), "role": "guetteur",
 		"style": {"hair": Color(0.12, 0.1, 0.1), "headgear": "headphones", "glasses": true, "scarf": Color(0.95, 0.8, 0.3)}},
-	-5: {"nom": "Mémé Odette", "shirt": Color(0.45, 0.55, 0.38), "trousers": Color(0.38, 0.3, 0.3), "hat": Color(0.8, 0.72, 0.5), "role": "",
+	-5: {"nom": "Mémé Odette", "shirt": Color(0.45, 0.55, 0.38), "trousers": Color(0.38, 0.3, 0.3), "hat": Color(0.3, 0.4, 0.68), "role": "",
 		"style": {"hair": Color(0.9, 0.9, 0.92), "hair_style": "bun", "glasses": true, "headgear": "scarf", "apron": Color(0.95, 0.92, 0.8), "scarf": Color(0.8, 0.45, 0.35)}},
 	-6: {"nom": "La Cindy", "shirt": Color(0.96, 0.36, 0.62), "trousers": Color(0.96, 0.8, 0.66), "hat": Color(0.2, 0.2, 0.25), "role": "",
 		"style": {"hair": Color(0.96, 0.8, 0.42), "hair_style": "long", "headgear": "none", "feminine": true, "skirt": Color(0.88, 0.64, 0.3), "skirt_pattern": "leopard", "lips": Color(0.86, 0.12, 0.25),
