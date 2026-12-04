@@ -11,19 +11,20 @@ extends RefCounted
 ## des solides du solo (les véhicules les heurtent en solo ; ni les compagnons IA ni les rayons de mur ne les voient).
 
 const CELL := 16.0
+const DRAW_CELL := 110.0            # m : côté des cellules de MultiMesh (grandes : moins d'appels de rendu ; la portée de visibilité se mesure au centre)
 const KEEP_MISSION := 14.0          # m : rien autour d'un lieu de mission (accessoire, cible, départ)
 const KEEP_MISSION_CAR := 26.0      # m : pas de voiture garée près d'un lieu de mission
 const KEEP_SIGN := 3.2              # m : rien devant une enseigne
-const RANGE_SMALL := 110.0
-const RANGE_MID := 170.0
+const RANGE_SMALL := 60.0
+const RANGE_MID := 110.0
 const MAILBOXES := ["mailbox_green", "mailbox_cream", "mailbox_red", "mailbox_grey"]
-const CAR_COLORS := [Color(0.62, 0.2, 0.18), Color(0.25, 0.4, 0.62), Color(0.82, 0.78, 0.66), Color(0.3, 0.45, 0.35), Color(0.75, 0.75, 0.78), Color(0.9, 0.7, 0.2), Color(0.35, 0.33, 0.38), Color(0.92, 0.92, 0.9)]
+const CAR_COLORS := [Color(0.62, 0.2, 0.18), Color(0.25, 0.4, 0.62), Color(0.82, 0.78, 0.66), Color(0.75, 0.75, 0.78), Color(0.35, 0.33, 0.38)]     # peu de teintes : un MultiMesh par teinte et par gabarit
 const STREET_TREE_KINDS := ["secondary", "tertiary", "primary"]
 const SHELTER_KINDS := ["secondary", "primary"]
 const SHELTER_SPACING := 380.0
 const LAYER_CARS := 2 | SoloSolids.LAYER
 const LONG_KITS := ["hedge", "hedge_low", "garden_wall"]
-const ROAD_REACH := 22.0            # m : une maison plus en retrait que ça n'a pas de jardin « sur rue »
+const ROAD_REACH := 32.0            # m : une maison plus en retrait que ça n'a pas de jardin « sur rue »
 
 var _rings: Array = []              # PackedVector2Array
 var _ring_cells := {}               # Vector2i -> [indice de contour]
@@ -40,6 +41,7 @@ var _used_cells := {}
 var out := {}
 var car_xfs: Array = []             # [Transform3D, couleur, genre]
 var stats := {}
+var why := {}                       # identifiant de bâtiment -> raison pour laquelle il n'est pas habillé (diagnostic)
 
 
 ## Variable d'environnement FROUCH_SANS_DECOR : ville sans ce décor ni PNJ de métier (captures « avant », comparaison de performances).
@@ -210,6 +212,7 @@ func _put(kit: String, p: Vector2, yaw: float, r: float, wall := 0.3, road_margi
 func _dress_house(b: Dictionary) -> void:
 	var typo := CityBuilder.annex_as_house(b)
 	if typo in ["annexe", "eglise", "commerce"] or float(b.get("height", 0.0)) < 3.0:
+		why[str(b.id)] = "typo " + typo
 		return
 	var ring := CityBuilder.to_ring(b.footprint)
 	if ring.size() < 3:
@@ -242,6 +245,7 @@ func _dress_house(b: Dictionary) -> void:
 			best = i
 			best_road = nr
 	if best < 0:
+		why[str(b.id)] = "pas de façade sur rue"
 		return
 	var a := ring[best]
 	var e := ring[(best + 1) % ring.size()]
@@ -257,6 +261,7 @@ func _dress_house(b: Dictionary) -> void:
 	var h2 := _h(id + "#2")
 	var h3 := _h(id + "#3")
 	if gap > ROAD_REACH - 4.0:
+		why[str(b.id)] = "trop en retrait %.1f" % gap
 		return
 	if gap < 1.8:
 		# Façade sur le trottoir : boîte murale à côté de la porte (milieu de l'arête).
@@ -482,8 +487,8 @@ func _squares() -> void:
 # --- Instanciation -------------------------------------------------------------------------------------------------------------------------
 
 const RANGES := {"hedge": RANGE_MID, "hedge_low": RANGE_MID, "garden_wall": RANGE_MID, "gate_pillar": RANGE_SMALL, "thuja": RANGE_MID, "bush": RANGE_SMALL,
-	"flowers_red": 70.0, "flowers_yellow": 70.0, "flowers_white": 70.0, "garden_gnome": 50.0, "wheelie_bin_green": 90.0, "wheelie_bin_yellow": 90.0,
-	"mailbox_wall": 80.0, "tree_lime": 260.0, "bus_shelter": 200.0, "parking_bay": 120.0, "glass_bank": 140.0, "clothesline": 110.0}
+	"flowers_red": 35.0, "flowers_yellow": 35.0, "flowers_white": 35.0, "garden_gnome": 25.0, "wheelie_bin_green": 50.0, "wheelie_bin_yellow": 50.0,
+	"mailbox_wall": 45.0, "tree_lime": 220.0, "bus_shelter": 150.0, "parking_bay": 90.0, "glass_bank": 90.0, "clothesline": 70.0}
 const NO_OUTLINE := ["parking_bay", "flowers_red", "flowers_yellow", "flowers_white", "garden_gnome", "mailbox_wall"]
 ## Formes de collision par accessoire (couche mobilier) : [décalage, boîte (Vector3) ou null, cylindre (rayon, hauteur)].
 const SOLIDS := {
@@ -505,7 +510,7 @@ func _instantiate() -> Node3D:
 	root.name = "DecorBourg"
 	for kit in out:
 		var xfs: Array = out[kit]
-		StreetFurniture._multimesh_cells(root, "Decor_" + kit, StreetFurniture.kit(kit), xfs, 60.0, float(RANGES.get(kit, RANGE_SMALL)), not (kit in NO_OUTLINE))
+		StreetFurniture._multimesh_cells(root, "Decor_" + kit, StreetFurniture.kit(kit), xfs, DRAW_CELL, float(RANGES.get(kit, RANGE_SMALL)) + DRAW_CELL * 0.4, not (kit in NO_OUTLINE))
 		if SOLIDS.has(kit):
 			var sd: Array = SOLIDS[kit]
 			var holder := Node3D.new()
@@ -530,7 +535,7 @@ func _instantiate_cars(root: Node3D) -> void:
 	for key in groups:
 		var parts: PackedStringArray = key.split("|")
 		var k := HomeDressing.car_kit(Color.html(parts[0]), int(parts[1]))
-		StreetFurniture._multimesh_cells(root, "AutoStationnee_" + key.replace("|", "_"), k, groups[key], 60.0, 220.0)
+		StreetFurniture._multimesh_cells(root, "AutoStationnee_" + key.replace("|", "_"), k, groups[key], DRAW_CELL, 200.0)
 	var body := StaticBody3D.new()
 	body.name = "AutosStationnees"
 	body.collision_layer = LAYER_CARS

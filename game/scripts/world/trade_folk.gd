@@ -6,9 +6,9 @@ extends Node3D
 ## Les commerçants naissent à moins de SPAWN m du joueur et disparaissent au-delà de OUT m (au plus MAX à la fois) ; ils se tiennent les poings
 ## sur les hanches ou les bras ballants, regardent le joueur qui passe et lui font signe de la main quand il s'approche.
 
-const MAX := 14
-const SPAWN := 70.0
-const OUT := 90.0
+const MAX := 6                     # chaque personnage coûte une cinquantaine d'appels de rendu : on n'en garde que les plus proches
+const SPAWN := 45.0
+const OUT := 58.0
 const TICK := 0.5
 const KEEP_MISSION := 10.0         # m : pas de commerçant planté sur un lieu de mission
 const WAVE_DIST := 7.0
@@ -246,7 +246,9 @@ func _maintain(f: Vector3) -> void:
 	if live.size() >= MAX:
 		return
 	var born := 0
-	for s in spots:
+	var order := spots.filter(func(s): return s.node == null and Vector2(f.x - s.pos.x, f.z - s.pos.z).length() <= SPAWN)
+	order.sort_custom(func(a, b): return Vector2(f.x - a.pos.x, f.z - a.pos.z).length() < Vector2(f.x - b.pos.x, f.z - b.pos.z).length())
+	for s in order:
 		if s.node != null or born >= 2 or live.size() >= MAX:
 			continue
 		if Vector2(f.x - s.pos.x, f.z - s.pos.z).length() > SPAWN:
