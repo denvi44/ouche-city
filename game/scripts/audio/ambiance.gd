@@ -1,16 +1,18 @@
 class_name Ambiance
 extends Node
-## Ambiance sonore de la ville (agent 08) : vent permanent, rumeur du village (circulation lointaine, voix au loin), chants
-## d'oiseaux le jour, cloches de l'église à chaque heure de jeu (coups spatialisés près de l'église, volée lointaine partout) et
-## petits événements de rue au hasard (voiture qui passe, camionnette, klaxon, chien au loin).
+## Ambiance sonore de la ville (agent 08) : vent permanent, rumeur du village (feuillages, voix au loin : AUCUNE circulation), chants
+## d'oiseaux le jour, cloches de l'église à l'heure pile seulement (coups spatialisés près de l'église, volée lointaine partout) et
+## petits bruits de fond au hasard (chien au loin).
+## Les voitures ne sont jamais tirées au sort ici : chaque voiture de la vie ambiante porte son propre bruit de moteur (AmbientLife),
+## donc on n'entend une voiture que s'il y en a une, là où elle roule.
 ## L'ambiance continue pendant les cinématiques (le jeu est en pause en solo) pour habiller les dialogues ; elle s'efface au studio
 ## de Radio Pommiers et se tait sous le menu pause.
 
 const BIRD_HOURS := Vector2(6.0, 21.0)
 const VILLAGE_DB := -4.0                 ## rumeur du village le jour (la nuit : 10 dB de moins)
-## Événements de rue : nom du son -> poids du tirage.
-const STREET := {"car_pass": 4.0, "van_pass": 2.5, "horn_far": 1.5, "dog_far": 2.0, "church_peal": 0.4}
-const STREET_GAP := Vector2(7.0, 16.0)   ## secondes entre deux événements de rue
+## Bruits de fond tirés au sort : nom du son -> poids du tirage. Ni voiture, ni klaxon, ni cloche (ils ne sonnent que s'ils existent dans la scène).
+const STREET := {"dog_far": 1.0}
+const STREET_GAP := Vector2(14.0, 30.0)  ## secondes entre deux bruits de fond
 ## Ambiance du lieu de la mission, en boucle par-dessus la rumeur du village (res://assets/audio/amb_<lieu>.ogg, ElevenLabs).
 const PLACES := {
 	"m04": "kermesse", "m05": "ferme", "m07": "kermesse", "m08": "ferme", "m10": "kermesse", "m11": "kermesse",
