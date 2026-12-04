@@ -171,6 +171,27 @@ func _run() -> void:
 			bad_face.append("%s : contour du nez trop épais" % o.nom)
 		fm.free()
 	check(bad_face.is_empty(), "visages : pièces posées sur le crâne, nez au contour fin %s" % [bad_face])
+	# Vêtements du buste : le tablier et le T-shirt de Gégé sont des peaux tendues sur le corps (jamais à plus de 3 cm de sa surface, jamais dedans).
+	var bad_cloth := []
+	var pans := 0
+	for oid in PL.OUTFITS:
+		var o2: Dictionary = PL.OUTFITS[oid]
+		var st2: Dictionary = o2.get("style", {})
+		if not (st2.get("apron") is Color or st2.get("tshirt") is Color):
+			continue
+		var cm2 = CM.make(o2.shirt, o2.trousers, o2.hat, st2)
+		var tr: Node3D = cm2.get_node("Bassin/Tronc")
+		for pan in tr.get_children().filter(func(n): return n.name.begins_with("Pan")):
+			pans += 1
+			var arr: Array = (pan.get_child(1) as MeshInstance3D).mesh.surface_get_arrays(0)
+			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var surf: float = minf(cm2.body_z(v.x, v.y), CM.belly_z(v.x, v.y) if st2.get("tshirt") is Color else 0.0)
+				var gap: float = surf - v.z          # > 0 : au-dessus de la surface
+				if gap < 0.005 or gap > 0.03:
+					bad_cloth.append("%s (%.2f, %.2f) écart %.3f" % [o2.nom, v.x, v.y, gap])
+					break
+		cm2.free()
+	check(pans >= 3 and bad_cloth.is_empty(), "vêtements : tabliers et T-shirt collés au corps (%d pièces) %s" % [pans, bad_cloth.slice(0, 4)])
 	# Tir de slip : la courbe monte, se maintient puis retombe ; le slip n'est visible que pendant l'animation
 	check(CM.wedgie_curve(0.0) == 0.0 and CM.wedgie_curve(0.8) == 1.0 and CM.wedgie_curve(CM.WEDGIE_DUR) < 0.000001 and CM.wedgie_curve(0.3) > 0.2 and CM.wedgie_curve(0.3) < 1.0, "tir de slip : courbe 0 → 1 → 0")
 	var slip: MeshInstance3D = cm.get_node("Bassin/Slip")
@@ -753,6 +774,17 @@ func _run() -> void:
 	check(is_equal_approx(zsp.x, 90.0) and is_equal_approx(zsp.y, 54.0) and HudWidgets.zone_span(Vector2(-1, 2), 100.0) == Vector2(0, 100), "plage de jauge : position et largeur, bornées")
 	check(HudWidgets.to_map(Vector2(110, 40), Vector2(100, 50), 0.5, Vector2(105, 105)) == Vector2(110, 100), "minicarte : projection centrée sur le joueur, nord en haut")
 	check(HudWidgets.clamp_to_disc(Vector2(300, 105), Vector2(105, 105), 100.0).is_equal_approx(Vector2(205, 105)) and HudWidgets.clamp_to_disc(Vector2(120, 105), Vector2(105, 105), 100.0) == Vector2(120, 105), "minicarte : une balise lointaine se colle au bord du disque")
+	# Minicarte orientée cap en haut : ce qui est devant le joueur est toujours au-dessus de sa flèche.
+	for yaw in [0.0, PI / 2.0, -PI / 2.0, PI, 0.7, -2.3]:
+		var ahead := Vector2(100, 50) + Vector2(-sin(yaw), -cos(yaw)) * 20.0
+		var mp := HudWidgets.to_map(ahead, Vector2(100, 50), 0.5, Vector2(105, 105), yaw)
+		check(mp.is_equal_approx(Vector2(105, 95)), "minicarte : point devant le joueur en haut (cap %.2f)" % yaw)
+	check(HudWidgets.to_map(Vector2(90, 50), Vector2(100, 50), 1.0, Vector2.ZERO, PI / 2.0).is_equal_approx(Vector2(0, -10)), "minicarte : face à l'ouest, l'ouest est en haut")
+	check(HudWidgets.to_map(Vector2(110, 50), Vector2(100, 50), 1.0, Vector2.ZERO, PI / 2.0).is_equal_approx(Vector2(0, 10)), "minicarte : face à l'ouest, l'est est en bas")
+	check(HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, 0.0).is_equal_approx(Vector2(0, -10)) and HudWidgets.Minimap.north_point(Vector2.ZERO, 10.0, PI / 2.0).is_equal_approx(Vector2(10, 0)), "minicarte : la pastille N suit la rotation de la carte")
+	check(is_equal_approx(HudWidgets.heading_of(0.3, null), 0.3) and is_equal_approx(HudWidgets.heading_of(0.3, 1.2), 1.2), "minicarte : à bord, la carte suit le cap du véhicule")
+	var ip := HudWidgets.BigMap.island_poly(Rect2(0, 0, 20, 10), Vector2(10, 5), 1.0, Vector2.ZERO, PI / 2.0, 0.0)
+	check(ip.size() == 4 and ip[0].is_equal_approx(Vector2(5, -10)) and ip[2].is_equal_approx(Vector2(-5, 10)), "grande carte : l'île tourne autour du centre avec le cap du joueur")
 	var view := Vector2(1920, 1080)
 	check(HudWidgets.on_screen(Vector2(900, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(-50, 500), view, 24.0, false) and not HudWidgets.on_screen(Vector2(900, 500), view, 24.0, true), "balise : sur l'écran, hors champ, derrière la caméra")
 	var ep: Vector2 = HudWidgets.edge_point(Vector2(3000, 540), view, 30.0)

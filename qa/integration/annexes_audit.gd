@@ -1,6 +1,6 @@
 extends SceneTree
 ## Missions annexes (balade d'après-mission, saison 1) : « Les 100 bouteilles de calva » puis le fromage à rapporter sans vomir.
-## - fermées pendant la mission, ouvertes dans la balade, dans les trois saisons (une chasse par sauvegarde de saison) ;
+## - fermées pendant la mission, ouvertes dans la balade, dans les trois saisons, avec UN SEUL compteur pour tout le jeu (annexes.json) ;
 ## - aucune bouteille sur la carte, même quand il en reste peu ;
 ## - on ramasse une bouteille en marchant dessus (à pied) et en roulant dessus (au volant) ; la sauvegarde la retient ;
 ## - à 100, la fromagère offre le fromage ; à pied, en marchant, on arrive chez soi sous la barre ; en courant, on vomit ; au volant,
@@ -124,6 +124,7 @@ func _run() -> void:
 	progress.persist = false
 	progress.set_season(1, false)
 	progress.data = progress.fresh()
+	progress.annexes = {}
 	var w = await _open("m01")
 	var ax = w.annexes
 	var c = ax.calva
@@ -152,7 +153,7 @@ func _run() -> void:
 	for f in 12:
 		await physics_frame
 	check(c.found_count() == 1, "bouteille ramassée à pied (%d)" % c.found_count())
-	check((progress.data.annexes.calva_100.found as Array).has(int(b.id)), "sauvegarde : bouteille %d retenue" % int(b.id))
+	check((progress.annexe_state("calva_100").found as Array).has(int(b.id)), "sauvegarde : bouteille %d retenue" % int(b.id))
 	# Ramassage au volant (camionnette de la mission 1).
 	var v = w.van
 	if v:
@@ -199,7 +200,7 @@ func _run() -> void:
 	ax.interact(1)
 	check(c.carrying(), "second fromage")
 	var ok: bool = await _walk_to(me, home, false, 12000, c)
-	var st: Dictionary = progress.data.annexes.calva_100
+	var st: Dictionary = progress.annexe_state("calva_100")
 	check(ok and c.cheese() == "home", "en marchant : arrivé chez soi (nausée à l'arrivée %s %%)" % str(st.get("best_nausea")))
 	check(int(st.tries) == 2 and progress.money() >= C.REWARD_MONEY, "deux essais, récompense versée (%d €)" % progress.money())
 	# Au volant pour de vrai (camionnette de la mission 1) : la même minute de route, en douceur puis à la brute.
@@ -248,15 +249,35 @@ func _run() -> void:
 	check(soft < 40.0, "conduite douce 60 s : nausée %.0f" % soft)
 	check(hard >= 100.0, "conduite brutale 60 s : vomi (%.0f)" % hard)
 	check(C.nausea_step(50.0, 1.0, {"driving": true, "impact": 8.0, "t": 0.0}) > 70.0, "un choc à 8 m/s fait bondir la nausée")
-	# Saisons 2 et 3 : la chasse est ouverte aussi, avec sa propre progression (sauvegarde de la saison).
+	# Saisons 2 et 3 : la même chasse continue (un seul compteur pour tout le jeu).
+	progress.annexes = {"calva_100": {"found": range(37), "cheese": "none", "tries": 0, "best_nausea": null}}
+	var expect := 37
 	for s in [[2, "m10"], [3, "m20"]]:
 		progress.set_season(s[0], false)
 		progress.data = progress.fresh()
 		w = await _open(s[1])
 		await _roam(w)
 		var cs = w.annexes.calva
-		check(cs.active and int(w.annexes.hud_state().get("total", 0)) == 100 and cs.found_count() == 0, "saison %d : chasse au calva ouverte, repartie de zéro (%d trouvées)" % [s[0], cs.found_count()])
+		check(cs.active and int(w.annexes.hud_state().get("total", 0)) == 100 and cs.found_count() == expect, "saison %d : chasse ouverte, le compteur continue (%d / 100, attendu %d)" % [s[0], cs.found_count(), expect])
+		cs.collect(60 + s[0])
+		expect += 1
 		await _close(w)
+	# Fichier commun : écrit puis relu ; fusion des anciennes progressions rangées dans chaque saison.
+	progress.persist = true
+	progress._custom = "/tmp/frouch_annexes_audit.json"
+	DirAccess.remove_absolute("/tmp/frouch_annexes_audit_annexes.json")
+	var before: Array = (progress.annexe_state("calva_100").found as Array).duplicate()
+	progress.save_annexes()
+	progress.annexes = {}
+	progress.load_annexes()
+	check(progress.annexe_state("calva_100").found == before and FileAccess.file_exists("/tmp/frouch_annexes_audit_annexes.json"), "annexes.json : écrit et relu (%d bouteilles)" % before.size())
+	DirAccess.remove_absolute("/tmp/frouch_annexes_audit_annexes.json")
+	progress.persist = false
+	progress._custom = ""
+	var merged: Dictionary = progress.merge_annexes([{"calva_100": {"found": [1, 2], "cheese": "none", "tries": 1, "best_nausea": 80}},
+		{"calva_100": {"found": [2, 3], "cheese": "carrying", "tries": 2, "best_nausea": 60}}, {}])
+	var mc: Dictionary = merged.get("calva_100", {})
+	check(mc.get("found") == [1, 2, 3] and mc.get("cheese") == "offered" and int(mc.get("tries")) == 3 and int(mc.get("best_nausea")) == 60, "anciennes sauvegardes par saison fusionnées : %s" % str(mc))
 	progress.set_season(1, false)
 	root.get_node("Net").leave()
 	print("annexes_audit : %s (%d échec(s))" % ["OK" if fails == 0 else "ÉCHEC", fails])

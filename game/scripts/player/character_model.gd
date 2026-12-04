@@ -166,6 +166,8 @@ var detail_parts := 0               ## nombre de parties de détail (visage, vê
 
 ## Couleurs peintes « peau » et « tissu » de ce personnage (renseignées au début de `_build`).
 var _skin_col := Color(-1, -1, -1)
+var _body_sx := 1.14                # échelles du tronc (capsule de rayon 0,25, centrée à 0,31) : les vêtements du buste en suivent la surface
+var _body_sz := 0.78
 var _cloth_cols: Array[Color] = []
 
 
@@ -425,7 +427,9 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	body.height = 0.84
 	body.radial_segments = _seg(10)
 	body.rings = _seg(3)
-	_mesh(_torso, body, skin if swimming else shirt, Vector3(0, 0.31, 0), Vector3(0.96, 1.0, 0.74) if bool(_style.get("feminine", false)) else Vector3(1.14, 1.0, 0.78))
+	_body_sx = 0.96 if bool(_style.get("feminine", false)) else 1.14
+	_body_sz = 0.74 if bool(_style.get("feminine", false)) else 0.78
+	_mesh(_torso, body, skin if swimming else shirt, Vector3(0, 0.31, 0), Vector3(_body_sx, 1.0, _body_sz))
 	var sleeve := skin if swimming else shirt
 	var al := _arm(_torso, Vector3(-0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
 	var ar := _arm(_torso, Vector3(0.36, SHOULDER_Y - HIP_Y, 0), sleeve, skin, skin if swimming else shirt.lightened(0.25))
@@ -585,34 +589,138 @@ func _headgear(kind: String, color: Color) -> void:
 			_d(_head, "sphere", Vector3(0.02, 0.02, 0.02), color.darkened(0.25), Vector3(0.03, 0.262, 0.0))   # la queue du béret
 
 
+## Surface du tronc : z du devant (négatif) au point (x, y) du repère du tronc, 0 hors du corps. Capsule de rayon 0,25 et de hauteur 0,84 centrée à 0,31.
+func body_z(x: float, y: float) -> float:
+	var d := maxf(absf(y - 0.31) - 0.17, 0.0)
+	var r2 := 0.0625 - d * d - (x / _body_sx) * (x / _body_sx)
+	return -_body_sz * sqrt(maxf(r2, 0.0))
+
+
+## Demi-largeur du tronc à la hauteur y.
+func body_half_width(y: float) -> float:
+	var d := maxf(absf(y - 0.31) - 0.17, 0.0)
+	return _body_sx * sqrt(maxf(0.0625 - d * d, 0.0))
+
+
+## Ventre de Gégé (style `tshirt`) : ellipsoïde de rayons (0,29 ; 0,27 ; 0,27) centré en (0 ; 0,09 ; -0,11), couleur peau.
+const BELLY_C := Vector3(0.0, 0.09, -0.11)
+const BELLY_R := Vector3(0.29, 0.27, 0.27)
+
+
+## z du devant du ventre en (x, y) ; +INF hors de l'ellipsoïde.
+static func belly_z(x: float, y: float) -> float:
+	var t := 1.0 - pow((x - BELLY_C.x) / BELLY_R.x, 2.0) - pow((y - BELLY_C.y) / BELLY_R.y, 2.0)
+	if t <= 0.0:
+		return INF
+	return BELLY_C.z - BELLY_R.z * sqrt(t)
+
+
+## Pièce de tissu qui épouse le devant du corps : une peau mince tendue sur la surface `z_fn(x, y)` (le tronc, ou le tronc et le ventre),
+## à `out` mètres au-dessus, bordée d'un liseré sombre (le contour inversé ne marche pas sur une surface ouverte).
+## `hw_fn(y)` donne la demi-largeur à la hauteur y ; la pièce va de y0 (bas) à y1 (haut). Renvoie le nœud de la pièce.
+func _front_patch(z_fn: Callable, y0: float, y1: float, hw_fn: Callable, out: float, color: Color) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Pan"
+	_torso.add_child(holder)
+	for pass_i in 2:
+		var border := pass_i == 0
+		var grow := 0.007 if border else 0.0
+		var o := out - 0.005 if border else out
+		var col := Color(0.12, 0.09, 0.08) if border else color
+		var nx := _seg(8)
+		var ny := _seg(14)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var pts := []
+		var nrm := []
+		for j in ny + 1:
+			var y := lerpf(y1 + grow, y0 - grow, float(j) / float(ny))
+			var hw: float = float(hw_fn.call(clampf(y, y0, y1))) + grow
+			var row := []
+			var nrow := []
+			for i in nx + 1:
+				var x := lerpf(-hw, hw, float(i) / float(nx))
+				var f: float = float(z_fn.call(x, y))
+				var fx: float = (float(z_fn.call(x + 0.004, y)) - float(z_fn.call(x - 0.004, y))) / 0.008
+				var fy: float = (float(z_fn.call(x, y + 0.004)) - float(z_fn.call(x, y - 0.004))) / 0.008
+				row.append(Vector3(x, y, f - o))
+				nrow.append(Vector3(fx, fy, -1.0).normalized())
+			pts.append(row)
+			nrm.append(nrow)
+		for j in ny:
+			for i in nx:
+				var q := [pts[j][i], pts[j][i + 1], pts[j + 1][i], pts[j + 1][i + 1]]
+				var n := [nrm[j][i], nrm[j][i + 1], nrm[j + 1][i], nrm[j + 1][i + 1]]
+				for tri in [[1, 0, 2], [1, 2, 3]]:
+					var a: Vector3 = q[tri[0]]
+					var b: Vector3 = q[tri[1]]
+					var c: Vector3 = q[tri[2]]
+					var order: Array = tri
+					if (c - a).cross(b - a).dot(Vector3(0, 0, -1)) < 0.0:       # face avant = sens horaire vu du devant (-Z)
+						order = [tri[0], tri[2], tri[1]]
+					for k in order:
+						st.set_normal(n[k])
+						st.add_vertex(q[k])
+		var mesh := st.commit()
+		mesh.surface_set_material(0, _mat(col, false))
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		holder.add_child(mi)
+	detail_parts += 1
+	return holder
+
+
+## Pièce posée sur le devant du corps en (x, y), à `out` au-dessus de la surface `z_fn`, orientée selon la normale (poche, bout de foulard, bouton).
+func _on_front(kind: String, size: Vector3, color: Color, x: float, y: float, out: float, z_fn: Callable, tilt := 0.0) -> MeshInstance3D:
+	var f: float = float(z_fn.call(x, y))
+	var fx: float = (float(z_fn.call(x + 0.004, y)) - float(z_fn.call(x - 0.004, y))) / 0.008
+	var fy: float = (float(z_fn.call(x, y + 0.004)) - float(z_fn.call(x, y - 0.004))) / 0.008
+	var n := Vector3(fx, fy, -1.0).normalized()
+	var mi := _d(_torso, kind, size, color, Vector3(x, y, f) + n * out)
+	mi.quaternion = Basis.looking_at(n, Vector3.UP).get_rotation_quaternion() * Quaternion(Vector3.BACK, tilt)
+	return mi
+
+
 ## Vêtements : col, boutons, poches, ceinture à boucle, gilet, tablier, foulard.
 func _dress(shirt: Color, trousers: Color) -> void:
 	var belt: Color = _style.get("belt", Color(0.22, 0.15, 0.1))
 	# Haut court (silhouette féminine) : le ventre est nu jusqu'à 0,2 m ; ni ceinture de veste, ni poches, ni bouton du bas
 	# (ils flottaient sur la peau). La jupe porte sa propre ceinture.
 	var crop := bool(_style.get("feminine", false)) and bool(_style.get("crop", true))
+	var covered := _style.get("tshirt") is Color or _style.get("apron") is Color      # tablier ou T-shirt par-dessus : boutons et poches de la chemise resteraient dessous et percent le tissu
 	if not crop:
 		_d(_torso, "cyl", Vector3(0.26, 0.07, 0.205), belt, Vector3(0, 0.03, 0.0), Vector3.ZERO, true).scale = Vector3(1.0, 1.0, 0.8)
-		_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
+		if not covered:
+			_d(_torso, "box", Vector3(0.07, 0.06, 0.02), Color(0.88, 0.78, 0.35), Vector3(0, 0.03, -0.2))
 	_d(_torso, "box", Vector3(0.24, 0.04, 0.1), shirt.lightened(0.3), Vector3(0, 0.69, -0.1), Vector3(0.35, 0, 0))   # col : posé sur le haut du torse, sous le menton (il traversait le menton)
 	for k in 3:
-		if not (crop and k == 0):
+		if not (crop and k == 0) and not covered:
 			_d(_torso, "sphere", Vector3(0.018, 0.018, 0.012), shirt.darkened(0.45), Vector3(0, 0.15 + k * 0.17, -0.195))
 	for sx in [-1.0, 1.0]:
-		if not crop:
+		if not crop and not covered:
 			_d(_torso, "box", Vector3(0.11, 0.1, 0.02), shirt.darkened(0.12), Vector3(sx * 0.12, 0.2, -0.19))
 	var tsh = _style.get("tshirt")
 	if tsh is Color:
-		# T-shirt sous la veste : une bande claire entre les pans, et un gros ventre qui déborde devant (liseré de peau sous l'ourlet qui remonte).
-		# Bedaine : un ventre rond, couleur peau, qui dépasse sous un T-shirt trop court ; le T-shirt couvre le haut du ventre et s'arrête net.
+		# Veste ouverte sur un T-shirt trop court, et un gros ventre : le ventre est une bosse unique (ellipsoïde peau) qui se fond dans le torse ;
+		# le T-shirt est une peau tendue sur le torse ET sur le ventre (z = le plus avancé des deux), qui s'arrête net à mi-ventre.
 		var skin_c: Color = _style.get("skin", SKIN)
-		_d(_torso, "sphere", Vector3(0.2, 0.3, 0.1), tsh, Vector3(0, 0.42, -0.16), Vector3.ZERO, true)             # T-shirt entre les pans de la veste ouverte
-		_d(_torso, "sphere", Vector3(0.27, 0.23, 0.25), skin_c, Vector3(0, 0.05, -0.13), Vector3.ZERO, true)        # le ventre
-		_d(_torso, "sphere", Vector3(0.285, 0.17, 0.262), tsh, Vector3(0, 0.2, -0.125), Vector3.ZERO, true)        # bas du T-shirt tendu sur le haut du ventre
-		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, -0.377))          # nombril
+		var belly := SphereMesh.new()
+		belly.radius = 1.0
+		belly.height = 2.0
+		belly.radial_segments = _seg(14)
+		belly.rings = _seg(8)
+		var bmi := _mesh(_torso, belly, skin_c, BELLY_C, BELLY_R, true)
+		bmi.name = "Ventre"
+		detail_parts += 1
+		var zf := func(x: float, y: float) -> float: return minf(body_z(x, y), belly_z(x, y))
+		var hw := func(y: float) -> float:
+			var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
+			return minf(maxf(0.15, 0.93 * xb), 0.93 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 0.93 * xb)
+		_front_patch(zf, 0.15, 0.68, hw, 0.018, tsh)
+		var nav_z: float = belly_z(0.0, 0.0)
+		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, nav_z - 0.003))          # nombril
 		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres
-			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.05, -0.37), Vector3(0, 0, sx * 0.4))
-		_d(_torso, "sphere", Vector3(0.085, 0.028, 0.04), tsh, Vector3(0, 0.685, -0.11), Vector3(0.3, 0, 0))         # col du T-shirt, posé sur le torse (la planche flottait sous le menton)
+			_d(_torso, "box", Vector3(0.012, 0.03, 0.006), _style.get("hair", Color(0.4, 0.3, 0.2)).darkened(0.2), Vector3(sx * 0.035, -0.06, belly_z(sx * 0.035, -0.06) - 0.003), Vector3(0, 0, sx * 0.4))
 	var vest = _style.get("vest")
 	if vest is Color:
 		# Gilet : une coque autour du torse (sans les épaules), ouverte devant sur une bande de chemise.
@@ -621,23 +729,26 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		shell.height = 0.56
 		shell.radial_segments = _seg(10)
 		shell.rings = _seg(3)
-		_mesh(_torso, shell, vest, Vector3(0, 0.22, 0), Vector3(1.0, 1.0, 0.79))
+		_mesh(_torso, shell, vest, Vector3(0, 0.22, 0), Vector3(_body_sx * 0.25 / 0.262 * 1.04, 1.0, _body_sz * 0.25 / 0.262 * 1.05))      # un cran au-dessus du tronc, dans ses proportions
 		detail_parts += 1
 		_d(_torso, "box", Vector3(0.07, 0.5, 0.02), shirt.lightened(0.15), Vector3(0, 0.24, -0.208))
 		for sx in [-1.0, 1.0]:
 			_d(_torso, "box", Vector3(0.09, 0.14, 0.03), vest.darkened(0.2), Vector3(sx * 0.13, 0.1, -0.2))
 	var apron = _style.get("apron")
 	if apron is Color:
-		# Tablier : un pan bombé qui épouse le ventre (sphère aplatie) au lieu d'une planche plate qui dépassait de profil.
-		_d(_torso, "sphere", Vector3(0.19, 0.31, 0.06), apron, Vector3(0, 0.2, -0.165), Vector3.ZERO, true)
-		_d(_torso, "sphere", Vector3(0.13, 0.09, 0.04), apron, Vector3(0, 0.55, -0.168))      # bavette : s'arrête sous le menton
-		_d(_torso, "sphere", Vector3(0.12, 0.06, 0.03), apron.darkened(0.1), Vector3(0, 0.08, -0.21))      # poche
-		for sx in [-1.0, 1.0]:      # bretelles : courtes, sous le menton (elles montaient dans le visage)
-			_d(_torso, "box", Vector3(0.04, 0.16, 0.02), apron.darkened(0.15), Vector3(sx * 0.11, 0.66, -0.175), Vector3(0, 0, sx * -0.25))
+		# Tablier : une peau tendue sur le devant du tronc (bavette étroite, jupon qui s'évase à la taille), bretelles et poche posées sur la même surface.
+		var zb := func(x: float, y: float) -> float: return body_z(x, y)
+		var hwa := func(y: float) -> float:
+			var target := lerpf(0.23, 0.115, clampf((y - 0.34) / 0.14, 0.0, 1.0))
+			return minf(target, 0.9 * body_half_width(y))
+		_front_patch(zb, -0.04, 0.6, hwa, 0.018, apron)
+		_on_front("box", Vector3(0.12, 0.07, 0.012), apron.darkened(0.1), 0.0, 0.08, 0.024, zb)      # poche
+		for sx in [-1.0, 1.0]:      # bretelles : de la bavette aux épaules, le long du corps
+			_on_front("box", Vector3(0.035, 0.14, 0.01), apron.darkened(0.15), sx * 0.095, 0.66, 0.016, zb, sx * -0.2)
 	var sc = _style.get("scarf")
 	if sc is Color:
 		_d(_torso, "torus", Vector3(0.1, 0.17, 0.0), sc, Vector3(0, 0.69, 0.0), Vector3.ZERO, true)      # autour du cou, sous le menton (le tore coupait la tête)
-		_d(_torso, "box", Vector3(0.08, 0.22, 0.025), sc, Vector3(0.09, 0.54, -0.222), Vector3(0.12, 0, 0))     # bout qui pend, devant le tablier, plaqué contre la poitrine
+		_on_front("box", Vector3(0.07, 0.2, 0.018), sc, 0.09, 0.52, 0.03, func(x: float, y: float) -> float: return body_z(x, y))     # bout qui pend, plaqué contre la poitrine (par-dessus le tablier)
 
 
 ## Silhouette féminine, dessin de dessin animé : taille fine, buste et hanches marqués, haut court (ventre nu), mini-jupe, cheveux longs, lèvres rouges, cils,

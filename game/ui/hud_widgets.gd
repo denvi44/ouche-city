@@ -30,10 +30,19 @@ static func zone_span(zone: Vector2, w: float) -> Vector2:
 	return Vector2(a * w, maxf(b - a, 0.0) * w)
 
 
-## Position d'un point du monde (x, z) sur la minicarte : centre = joueur, échelle en pixels par mètre, repère nord en haut.
-static func to_map(world: Vector2, center_world: Vector2, px_per_m: float, map_center: Vector2) -> Vector2:
+## Position d'un point du monde (x, z) sur une carte : centre = `center_world`, échelle en pixels par mètre. Sans `rot`, nord en
+## haut ; avec `rot` = cap du joueur, la carte tourne avec lui et ce qui est devant lui est en haut (minicarte).
+static func to_map(world: Vector2, center_world: Vector2, px_per_m: float, map_center: Vector2, rot := 0.0) -> Vector2:
 	var d := world - center_world
-	return map_center + Vector2(d.x, d.y) * px_per_m
+	if rot != 0.0:
+		d = d.rotated(rot)
+	return map_center + d * px_per_m
+
+
+## Cap (rad, convention du jeu : avant = (-sin, -cos) en x/z) vers lequel la minicarte s'oriente : celui du véhicule quand on est
+## au volant, sinon celui du personnage (`Player.vehicle` reste renseigné quand on descend : seul `is_driving()` compte).
+static func heading_of(facing: float, vehicle_yaw: Variant) -> float:
+	return float(vehicle_yaw) if vehicle_yaw != null else facing
 
 
 ## Ramène un point de la minicarte sur le bord du disque de rayon `radius` s'il est dehors.
@@ -169,9 +178,9 @@ class Minimap:
 					continue
 				var tri: PackedInt32Array = v.tri
 				for i in range(0, tri.size(), 3):
-					var a := HudWidgets.to_map(ring[tri[i]], player_pos, k, c)
-					var b := HudWidgets.to_map(ring[tri[i + 1]], player_pos, k, c)
-					var d := HudWidgets.to_map(ring[tri[i + 2]], player_pos, k, c)
+					var a := HudWidgets.to_map(ring[tri[i]], player_pos, k, c, player_yaw)
+					var b := HudWidgets.to_map(ring[tri[i + 1]], player_pos, k, c, player_yaw)
+					var d := HudWidgets.to_map(ring[tri[i + 2]], player_pos, k, c, player_yaw)
 					if a.distance_squared_to(c) > r2 and b.distance_squared_to(c) > r2 and d.distance_squared_to(c) > r2:
 						continue
 					var clipped := Geometry2D.intersect_polygons(PackedVector2Array([a, b, d]), _disc(c, r - 1.0))
@@ -224,7 +233,7 @@ class Minimap:
 					continue          # boîte de la route : une longue route de campagne aux sommets lointains traverse quand même le disque
 				var poly := PackedVector2Array()
 				for p in pts:
-					poly.append(HudWidgets.to_map(p, player_pos, k, c))
+					poly.append(HudWidgets.to_map(p, player_pos, k, c, player_yaw))
 				var kind: String = road.kind
 				var spec: Array = layers[1] if kind in ["secondary", "primary", "tertiary"] else (layers[0] if kind == "residential" else layers[2])
 				var wd: float = spec[1]
@@ -234,19 +243,28 @@ class Minimap:
 		# Balises : points colorés (au bord du disque quand elles sont loin).
 		for m in markers:
 			var wp := Vector2(m.pos.x, m.pos.z)
-			var mp := HudWidgets.to_map(wp, player_pos, k, c)
+			var mp := HudWidgets.to_map(wp, player_pos, k, c, player_yaw)
 			var inside := mp.distance_to(c) <= r
 			var q := HudWidgets.clamp_to_disc(mp, c, r - 6.0)
 			draw_circle(q, 7.0 if inside else 5.0, HudWidgets.INK)
 			draw_circle(q, 5.0 if inside else 3.5, m.color)
-		# Joueur : flèche orientée.
-		var f := Vector2(-sin(player_yaw), -cos(player_yaw))
-		var s := Vector2(-f.y, f.x)
+		# Joueur : la carte tourne avec lui, sa flèche pointe toujours vers le haut.
+		var f := Vector2(0.0, -1.0)
+		var s := Vector2(1.0, 0.0)
 		draw_colored_polygon(PackedVector2Array([c + f * 11.0, c - f * 7.0 + s * 7.0, c - f * 3.0, c - f * 7.0 - s * 7.0]), HudWidgets.INK)
 		draw_colored_polygon(PackedVector2Array([c + f * 8.0, c - f * 5.0 + s * 5.0, c - f * 2.0, c - f * 5.0 - s * 5.0]), Color(0.3, 0.55, 0.95))
 		draw_arc(c, r, 0.0, TAU, 48, HudWidgets.INK, 3.0)
-		# Nord.
-		draw_string(ThemeDB.fallback_font, c + Vector2(-5, -r + 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudWidgets.INK)
+		# Nord : pastille sur le pourtour, qui tourne avec la carte ; la lettre reste droite.
+		var np := north_point(c, r, player_yaw)
+		draw_circle(np, 10.0, HudWidgets.INK)
+		draw_circle(np, 8.0, HudWidgets.CREAM)
+		var font := ThemeDB.fallback_font
+		var nw := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string(font, np + Vector2(-nw * 0.5, 4.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, HudWidgets.INK)
+
+	## Position de la pastille « N » sur le pourtour de la minicarte quand elle est tournée de `rot` (cap du joueur).
+	static func north_point(c: Vector2, r: float, rot: float) -> Vector2:
+		return c + Vector2(0.0, -1.0).rotated(rot) * r
 
 
 # --- Grande carte (touche C) -------------------------------------------------------------------------------------------------------------------
@@ -254,6 +272,7 @@ class Minimap:
 class BigMap:
 	extends Control
 	## Carte plein cadre (touche C par défaut) : toute l'île, avec bâtiments, eau, forêts et lieux d'intérêt en icônes (mairie, supermarché, gare, stade, garage…).
+	## Comme la minicarte, elle tourne avec le joueur : sa flèche pointe toujours vers le haut ; une rose « N » indique le nord, les textes restent droits.
 	## Molette ou + / − : zoom ; glisser : déplacer la carte ; au zoom, elle suit le joueur tant qu'on ne la déplace pas.
 	const ZOOM_MAX := 12.0
 	var player_pos := Vector2.ZERO
@@ -287,7 +306,7 @@ class BigMap:
 	func pan_by(delta_px: Vector2) -> void:
 		if zoom <= 1.01:
 			return
-		view_center = _centre_world() - delta_px / maxf(_k, 0.0001)
+		view_center = _centre_world() - delta_px.rotated(-player_yaw) / maxf(_k, 0.0001)
 		follow = false
 		queue_redraw()
 
@@ -311,47 +330,46 @@ class BigMap:
 		var pad := 48.0
 		var frame := Rect2(Vector2(pad, pad), view - Vector2(pad, pad) * 2.0)
 		var ext := island.size if island.size != Vector2.ZERO else Vector2(4000, 4000)
-		var k := fit_scale(frame.size, ext) * zoom
+		var rot := player_yaw
+		var k := fit_scale(frame.size, Vector2.ONE * ext.length()) * zoom          # diagonale : l'île tient dans le cadre sous tous les caps
 		_k = k
 		var centre_world := _centre_world()
 		var c := frame.get_center()
 		draw_rect(frame, Color(0.11, 0.2, 0.34))                 # mer : tout ce qui n'est pas l'île
-		var a := HudWidgets.to_map(island.position, centre_world, k, c)
-		var b := HudWidgets.to_map(island.end, centre_world, k, c)
-		var land := Rect2(a, b - a)
-		draw_rect(land.grow(6.0), Color(0.93, 0.88, 0.7))        # plage
-		draw_rect(land, Color(0.2, 0.24, 0.33))                  # terre : ardoise, comme la minicarte
+		var land := island_poly(island, centre_world, k, c, rot, 0.0)
+		draw_colored_polygon(island_poly(island, centre_world, k, c, rot, 6.0 / k), Color(0.93, 0.88, 0.7))        # plage
+		draw_colored_polygon(land, Color(0.2, 0.24, 0.33))                  # terre : ardoise, comme la minicarte
 		# Zone du monde visible (pour ne dessiner que ce qui est à l'écran).
-		var wmin := centre_world - (c - frame.position) / k
-		var wview := Rect2(wmin, frame.size / k).grow(20.0)
+		var half := frame.size.length() * 0.5 / k          # carte tournée : le carré qui couvre le cadre sous tous les caps
+		var wview := Rect2(centre_world - Vector2(half, half), Vector2(half, half) * 2.0).grow(20.0)
 		for layer in [[MapData.forest, Color(0.22, 0.34, 0.27)], [MapData.water, Color(0.24, 0.45, 0.68)]]:
 			for v in layer[0]:
 				var ring: PackedVector2Array = v.ring
 				var tri: PackedInt32Array = v.tri
 				for i in range(0, tri.size(), 3):
-					draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([layer[1], layer[1], layer[1]]), PackedVector2Array())
+					draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c, rot), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c, rot), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c, rot)]), PackedColorArray([layer[1], layer[1], layer[1]]), PackedVector2Array())
 		var bcol := Color(0.36, 0.39, 0.5)
 		for bd in MapData.buildings:
 			var box: Rect2 = bd.box
 			if not wview.intersects(box):
 				continue
 			if box.size.x * k < 3.0 and box.size.y * k < 3.0:
-				var q := HudWidgets.to_map(box.get_center(), centre_world, k, c)
+				var q := HudWidgets.to_map(box.get_center(), centre_world, k, c, rot)
 				draw_rect(Rect2(q - Vector2(1.2, 1.2), Vector2(2.4, 2.4)), bcol)
 				continue
 			var ring: PackedVector2Array = bd.ring
 			var tri: PackedInt32Array = bd.tri
 			for i in range(0, tri.size(), 3):
-				draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c)]), PackedColorArray([bcol, bcol, bcol]), PackedVector2Array())
+				draw_primitive(PackedVector2Array([HudWidgets.to_map(ring[tri[i]], centre_world, k, c, rot), HudWidgets.to_map(ring[tri[i + 1]], centre_world, k, c, rot), HudWidgets.to_map(ring[tri[i + 2]], centre_world, k, c, rot)]), PackedColorArray([bcol, bcol, bcol]), PackedVector2Array())
 		Minimap.load_roads()
-		var shore := PackedVector2Array([land.position, Vector2(land.end.x, land.position.y), land.end, Vector2(land.position.x, land.end.y)])
+		var shore := land
 		var layers := [["residential", 5.0, Color(0.93, 0.88, 0.76)], ["major", 8.0, Color(1.0, 0.97, 0.88)], ["small", 2.5, Color(0.7, 0.68, 0.62)]]
 		for layer in [0, 1]:
 			for road in Minimap._roads:
 				var pts: PackedVector2Array = road.pts
 				var poly := PackedVector2Array()
 				for p in pts:
-					poly.append(HudWidgets.to_map(p, centre_world, k, c))
+					poly.append(HudWidgets.to_map(p, centre_world, k, c, rot))
 				var kind: String = road.kind
 				var big := kind in ["secondary", "primary", "tertiary"]
 				var spec: Array = layers[1] if big else (layers[0] if kind == "residential" else layers[2])
@@ -381,8 +399,8 @@ class BigMap:
 		for p in ordered:
 			var hl: bool = p.get("hl", false)
 			var major: bool = hl or p.icon in MapData.MAJOR
-			var mp := HudWidgets.to_map(p.pos, centre_world, k, c)
-			if not frame.grow(-8.0).has_point(mp) or not land.has_point(mp):
+			var mp := HudWidgets.to_map(p.pos, centre_world, k, c, rot)
+			if not frame.grow(-8.0).has_point(mp) or not Geometry2D.is_point_in_polygon(mp, land):
 				continue
 			var rad := 14.0 if hl else (12.0 if major else 9.0)
 			if hl:
@@ -407,7 +425,7 @@ class BigMap:
 				hover = str(p.label)
 				hover_at = mp
 		for m in markers:
-			var mp := HudWidgets.to_map(Vector2(m.pos.x, m.pos.z), centre_world, k, c)
+			var mp := HudWidgets.to_map(Vector2(m.pos.x, m.pos.z), centre_world, k, c, rot)
 			if frame.has_point(mp):
 				if bool(m.get("big", false)):          # point de rendez-vous de la mission suivante : gros repère et son nom
 					draw_circle(mp, 15.0, HudWidgets.INK)
@@ -418,9 +436,9 @@ class BigMap:
 				else:
 					draw_circle(mp, 9.0, HudWidgets.INK)
 					draw_circle(mp, 6.5, m.color)
-		var pp := HudWidgets.to_map(player_pos, centre_world, k, c)
-		var f := Vector2(-sin(player_yaw), -cos(player_yaw))
-		var sd := Vector2(-f.y, f.x)
+		var pp := HudWidgets.to_map(player_pos, centre_world, k, c, rot)
+		var f := Vector2(0.0, -1.0)          # la carte tourne avec le joueur : sa flèche pointe toujours vers le haut
+		var sd := Vector2(1.0, 0.0)
 		draw_colored_polygon(PackedVector2Array([pp + f * 15.0, pp - f * 10.0 + sd * 10.0, pp - f * 4.0, pp - f * 10.0 - sd * 10.0]), HudWidgets.INK)
 		draw_colored_polygon(PackedVector2Array([pp + f * 11.0, pp - f * 7.0 + sd * 7.0, pp - f * 3.0, pp - f * 7.0 - sd * 7.0]), Color(0.3, 0.55, 0.95))
 		if hover != "":
@@ -436,9 +454,33 @@ class BigMap:
 		draw_rect(Rect2(frame.end.x, frame.position.y, view.x - frame.end.x, frame.size.y), out_col)
 		if not mission_mode:
 			_draw_legend(frame, font)
+		_draw_compass(frame, font, rot)
 		draw_rect(frame, HudWidgets.INK, false, 4.0)
 		draw_string(font, frame.position + Vector2(14, 28), "Frouch — lieux de la mission" if mission_mode else "Frouch — la ville", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
-		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "%s : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   N en haut" % key_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "%s : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   la carte tourne avec vous" % key_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
+
+	## Coins de l'île (rectangle du monde, élargi de `pad_m` mètres) projetés sur la carte tournée.
+	static func island_poly(isl: Rect2, centre_world: Vector2, k: float, c: Vector2, rot: float, pad_m: float) -> PackedVector2Array:
+		var r := isl.grow(pad_m)
+		var out := PackedVector2Array()
+		for q in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			out.append(HudWidgets.to_map(q, centre_world, k, c, rot))
+		return out
+
+	## Rose des vents en haut à droite du cadre : une aiguille vers le nord (qui tourne avec la carte) et la lettre N, droite.
+	func _draw_compass(frame: Rect2, font: Font, rot: float) -> void:
+		var cc := Vector2(frame.end.x - 70.0, frame.position.y + 70.0)
+		var nd := Vector2(0.0, -1.0).rotated(rot)
+		var sd := Vector2(-nd.y, nd.x)
+		draw_circle(cc, 28.0, HudWidgets.INK)
+		draw_circle(cc, 25.0, Color(0.05, 0.06, 0.09, 0.9))
+		draw_colored_polygon(PackedVector2Array([cc + nd * 20.0, cc + sd * 6.0, cc - sd * 6.0]), Color(0.86, 0.22, 0.2))
+		draw_colored_polygon(PackedVector2Array([cc - nd * 20.0, cc + sd * 6.0, cc - sd * 6.0]), HudWidgets.CREAM)
+		var lp := cc + nd * 40.0
+		draw_circle(lp, 11.0, HudWidgets.INK)
+		draw_circle(lp, 9.0, HudWidgets.CREAM)
+		var nw := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string(font, lp + Vector2(-nw * 0.5, 5.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, HudWidgets.INK)
 
 	## Légende : une ligne par type d'icône présent sur la carte, en bas à droite du cadre.
 	func _draw_legend(frame: Rect2, font: Font) -> void:

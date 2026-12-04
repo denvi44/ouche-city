@@ -1,8 +1,8 @@
 class_name Annexes
 extends Node3D
 ## Missions annexes : de petits défis jouables pendant la balade libre entre deux missions (voir `AfterMission`), jamais pendant une mission
-## (les 30 missions, leurs temps et leurs trajets ne changent pas). Chaque annexe est ouverte dans une ou plusieurs saisons et garde sa progression dans la
-## sauvegarde de la saison en cours (`Progress.data.annexes`, contrat save v2).
+## (les 30 missions, leurs temps et leurs trajets ne changent pas). Chaque annexe est ouverte dans une ou plusieurs saisons ; sa progression est UNE pour tout le jeu
+## (`Progress.annexe_state`, user://saves/annexes.json, contracts/annexes.schema.json), pas une par saison.
 ##   - Saisons 1, 2 et 3 : « Les 100 bouteilles de calva » (`AnnexeCalva`), récompense : le fromage le plus pourri de la région, à rapporter sans vomir.
 ## Comme la balade, les annexes n'existent qu'en solo (serveur local, même code) ; en ligne, rien ne change.
 ## Interface d'une annexe : setup(world), set_active(bool), resolve(peer, pos), interact(peer), markers(), hud_state(), signal toast.
