@@ -222,6 +222,34 @@ func _cow_spot(goal: Vector2, from: Vector2) -> Vector2:
 	return goal + base * 10.0
 
 
+## Marguerite dans l'axe de la route (m16) : sur la ligne centrale de la chaussée la plus proche du garage, remorque alignée sur la route,
+## croupe tournée vers l'arrivée des voleurs. `[position, cap]`, ou `[]` si aucune route carrossable n'est à moins de 40 m.
+func _cow_on_road(goal: Vector2, from: Vector2) -> Array:
+	var w := get_parent()
+	var b = w.get("builder") if w else null
+	if b == null:
+		return []
+	var best := 40.0
+	var res := []
+	for r in b.road_lines:
+		if not (str(r.kind) in ["primary", "secondary", "tertiary", "residential", "unclassified", "living_street"]) or float(r.width) < 4.0:
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in range(pts.size() - 1):
+			if pts[i].distance_to(pts[i + 1]) < 0.01:
+				continue
+			var c := Geometry2D.get_closest_point_to_segment(goal, pts[i], pts[i + 1])
+			var d := c.distance_to(goal)
+			if d < best:
+				best = d
+				var t := (pts[mini(i + 3, pts.size() - 1)] - pts[maxi(i - 2, 0)]).normalized()          # cap lissé sur quelques segments : la chaussée est dessinée par petits tronçons
+				var yaw := atan2(t.x, t.y)
+				if t.dot(from - c) > 0.0:
+					yaw += PI          # la croupe (-Z du nœud) regarde du côté des voleurs
+				res = [c, yaw]
+	return res
+
+
 func _add_cow() -> void:
 	var c: Array = data.cow
 	_add_ent("cow", Vector2(float(c[0]), float(c[1])), "Marguerite", "#f4f0e6")["f"] = float(c[2])
@@ -427,6 +455,10 @@ func _enter_stage(i: int) -> void:
 				var from := _xz(place_pos((st.pests as Array)[0].from))
 				var mid := _cow_spot(Vector2(tp.x, tp.z), from)
 				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y) + PI]          # la croupe face aux voleurs : c'est par là qu'elle tire
+				var on_road := _cow_on_road(Vector2(tp.x, tp.z), from)
+				if not on_road.is_empty():          # dans l'axe de la route, remorque dans le sens de la chaussée
+					var rp: Vector2 = on_road[0]
+					data["cow"] = [rp.x, rp.y, float(on_road[1])]
 				data["tail_t"] = -99.0
 				_add_cow()
 		"chase":
@@ -2539,10 +2571,10 @@ func _refresh_visuals(delta: float) -> void:
 			if tt > -50.0 and float(n.get_meta("tail_seen", -99.0)) != tt:
 				n.set_meta("tail_seen", tt)
 				var rear := n.global_transform * Vector3(0, 2.2, -2.4)
-				FartFx.puff(n, rear, 0.9, false)          # nuage vert côté croupe
+				FartFx.jet(n, rear, n.global_transform.basis * Vector3(0, 0.22, -1.0))          # jet de diarrhée côté croupe, qui retombe en arc sur la route
 				var sfx := get_node_or_null("/root/Sfx")
 				if sfx:
-					sfx.play_at("cow_fart_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
+					sfx.play_at("cow_jet_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
 		if e.has("cone") and str(e.k) == "npc":
 			var radar := n.get_node_or_null("Radar") as Node3D
 			if radar == null:
@@ -2689,6 +2721,9 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
 				scale_item = 1.0
+			elif str(e.get("shp", "")) in PropKit.CAR_PARTS:
+				k = PropKit.car_part(str(e.get("shp", "")), col)          # pièce de la Sapristi GT de Dylan (m15) : aileron, pot, néons, jantes… chacune reconnaissable
+				scale_item = 1.7
 			elif str(e.get("shp", "")) == "botte":
 				k.append(PropKit.hay_bale(), Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
 			elif str(e.get("shp", "")) == "ticket":
@@ -2709,7 +2744,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col)
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -2772,15 +2807,28 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				return _make_miss(e, col, root)
 			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
 				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
-			if str(e.k) == "flee":
-				style["skin"] = Color(0.55, 0.8, 0.3)          # gazé par Marguerite : vert de la tête aux pieds
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
 			root.set_meta("model", m)
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)
+			if str(e.k) == "flee":
+				_splash_stains(root)          # éclaboussé par le jet de Marguerite : taches brunes sur le devant, le visage reste normal
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
 	return root
+
+
+## Taches brunes sur le devant d'un voleur touché par le jet de Marguerite (m16) : torse, jambes, une coulure ; ni visage ni peau teintés.
+func _splash_stains(root: Node3D) -> void:
+	var k := PropKit.new()
+	var brown := Color(0.36, 0.25, 0.1)
+	var wet := Color(0.45, 0.33, 0.13)
+	k.add_sphere(0.2, Vector3(0.0, 1.15, 0.21), brown, Vector3(1.6, 1.5, 0.35), 7)
+	k.add_sphere(0.13, Vector3(0.22, 1.0, 0.2), wet, Vector3(1.2, 1.0, 0.35), 6)
+	k.add_sphere(0.12, Vector3(-0.2, 1.3, 0.17), wet, Vector3(1.2, 1.0, 0.35), 6)
+	k.add_sphere(0.16, Vector3(0.08, 0.6, 0.15), brown, Vector3(1.3, 1.6, 0.35), 6)
+	k.add_sphere(0.11, Vector3(-0.1, 0.35, 0.13), wet, Vector3(1.0, 1.6, 0.35), 6)
+	root.add_child(k.build())
 
 
 ## Une Miss du calendrier (m18) : mamie en maillot une pièce rétro, figée dans sa pose de mannequin sur une serviette de plage rayée.

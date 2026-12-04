@@ -62,3 +62,67 @@ static func puff(parent: Node, at: Vector3, strength := 0.5, with_sound := true)
 	parent.add_child(p)
 	p.global_position = at
 	parent.get_tree().create_timer(life_for(s) + 0.5).timeout.connect(p.queue_free)
+
+
+const JET_COLOR := Color(0.42, 0.3, 0.1)
+
+
+## Jet de diarrhée (m16) : un jet brun tiré vers l'arrière de la vache selon `dir`, qui retombe en arc, puis une flaque qui sèche. Sans rendu en headless.
+static func jet(parent: Node3D, at: Vector3, dir: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var d := dir.normalized()
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = 70
+	p.lifetime = 1.1
+	p.explosiveness = 0.35          # un jet qui dure, pas une bouffée
+	p.direction = d
+	p.spread = 9.0
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 10.0
+	p.gravity = Vector3(0, -9.8, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.3
+	var fade := Gradient.new()
+	fade.set_color(0, Color(JET_COLOR.r, JET_COLOR.g, JET_COLOR.b, 1.0))
+	fade.set_color(1, Color(JET_COLOR.r * 0.8, JET_COLOR.g * 0.8, JET_COLOR.b * 0.8, 0.9))
+	p.color_ramp = fade
+	var drop := SphereMesh.new()
+	drop.radius = 0.12
+	drop.height = 0.24
+	drop.radial_segments = 6
+	drop.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color.WHITE
+	mat.roughness = 0.3
+	drop.material = mat
+	p.mesh = drop
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+	p.global_position = at
+	parent.get_tree().create_timer(p.lifetime + 0.5).timeout.connect(p.queue_free)
+	# La flaque, là où le jet retombe (portée d'un tir quasi horizontal à 8 m/s, de 2,2 m de haut : ~5,5 m).
+	var puddle := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.03
+	disc.radial_segments = 10
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = JET_COLOR
+	pm.roughness = 0.25
+	disc.material = pm
+	puddle.mesh = disc
+	puddle.scale = Vector3(0.9, 1.0, 1.5)
+	puddle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(puddle)
+	var flat := Vector3(d.x, 0.0, d.z).normalized()
+	puddle.global_position = Vector3(at.x, parent.global_position.y + 0.14, at.z) + flat * 5.2
+	puddle.rotation.y = atan2(flat.x, flat.z)
+	var tw := parent.create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_property(puddle, "scale", Vector3(0.01, 1.0, 0.01), 3.0)
+	tw.tween_callback(puddle.queue_free)

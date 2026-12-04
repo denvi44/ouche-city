@@ -9,73 +9,73 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          12.5,
-          9.0,
-          2.0
+          -18.0,
+          8.0,
+          22.0
         ]
       },
       "look": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          -3.5,
+          0.0,
           2.0,
-          2.0
+          0.0
         ]
       },
       "fov": 55.0,
       "caption": {
         "who": "Dylan",
-        "text": "Je viens récupérer mes pièces. Avec toute ma bande et un sac."
+        "text": "Mes jantes... mon aileron... mes néons... mon pot. Tout a disparu cette nuit. Même le chien n'a rien dit."
       }
     },
     {
       "dur": 6.0,
       "cam": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          12.5,
-          9.0,
-          2.0
+          14.0,
+          6.0,
+          16.0
         ]
       },
       "look": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          -3.5,
-          2.0,
-          2.0
+          0.0,
+          1.5,
+          0.0
         ]
       },
       "fov": 55.0,
       "caption": {
-        "who": "Kévin",
-        "text": "J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."
+        "who": "Dylan",
+        "text": "Qui peut bien en vouloir à ma Sapristi GT ? Personne n'ose, dans ce village. Personne. À part..."
       }
     },
     {
       "dur": 6.0,
       "cam": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          -9.0,
-          9.0,
-          -13.0
+          -6.0,
+          5.0,
+          18.0
         ]
       },
       "look": {
-        "at": "garage_kevin",
+        "at": "cour_dylan",
         "off": [
-          -3.5,
-          2.0,
-          2.0
+          0.0,
+          1.8,
+          0.0
         ]
       },
       "fov": 55.0,
       "caption": {
-        "who": "Marguerite",
-        "text": "Meuh."
+        "who": "Dylan",
+        "text": "Une odeur de calva dans ma cour. Et un seau oublié par un Gégé en pyjama. Kévin. Évidemment, Kévin."
       }
     }
   ]
