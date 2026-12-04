@@ -6,12 +6,13 @@ extends Node3D
 ## Les commerçants naissent à moins de SPAWN m du joueur et disparaissent au-delà de OUT m (au plus MAX à la fois) ; ils se tiennent les poings
 ## sur les hanches ou les bras ballants, regardent le joueur qui passe et lui font signe de la main quand il s'approche.
 
-const MAX := 6                     # chaque personnage coûte une cinquantaine d'appels de rendu : on n'en garde que les plus proches
-const SPAWN := 45.0
-const OUT := 58.0
+const MAX := 5                     # chaque personnage coûte une cinquantaine d'appels de rendu : on n'en garde que les plus proches
+const SPAWN := 40.0
+const OUT := 52.0
 const TICK := 0.5
 const KEEP_MISSION := 10.0         # m : pas de commerçant planté sur un lieu de mission
 const WAVE_DIST := 7.0
+const SHADOW_DIST := 20.0          # m : ombre portée seulement de près (un personnage, c'est ~75 pièces, redessinées par chaque cascade d'ombre)
 
 ## Tenues : [chemise, pantalon, couvre-chef (couleur), style]. Couleurs et coupes génériques : aucun uniforme ni logo réel.
 const WHITE := Color(0.94, 0.94, 0.92)
@@ -236,6 +237,15 @@ func _process(delta: float) -> void:
 
 
 func _maintain(f: Vector3) -> void:
+	for s in live:
+		var near := Vector2(f.x - s.pos.x, f.z - s.pos.z).length() < SHADOW_DIST
+		if bool(s.get("shadow", true)) != near:
+			s.shadow = near
+			for gi in (s.node as Node).find_children("*", "GeometryInstance3D", true, false):
+				var g := gi as GeometryInstance3D
+				if not g.has_meta("ombre0"):
+					g.set_meta("ombre0", g.cast_shadow)          # réglage d'origine (les pièces du visage n'en portent pas)
+				g.cast_shadow = g.get_meta("ombre0") if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in range(live.size() - 1, -1, -1):
 		var s: Dictionary = live[i]
 		if Vector2(f.x - s.pos.x, f.z - s.pos.z).length() > OUT:

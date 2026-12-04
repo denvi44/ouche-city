@@ -113,6 +113,9 @@ func _index(tiles: Array, pois: Array, signs: Array) -> void:
 						if not _road_cells.has(k):
 							_road_cells[k] = []
 						_road_cells[k].append([ri, si])
+	for data in tiles:
+		for t in data.get("trees", []):          # arbres des données (forêts, vergers, alignements) : rien dans leur tronc
+			_take(Vector2(float(t[0]), float(t[1])), 0.9)
 	for p in pois:
 		var kind := str(p.get("kind", ""))
 		if p.has("prop") or p.has("missions") or kind in ["mission_target", "mission_start", "spawn", "hideout"]:
@@ -338,6 +341,25 @@ func _dress_house(b: Dictionary) -> void:
 			_put(kind, p, hj * TAU, 0.6 if kind == "thuja" else 0.5, 1.1, 0.3, 0.8 + hj * 0.4)
 		if h1 > 0.82:
 			_put("garden_gnome", mid + n * 1.0 + t * (door_gap + 0.8) * -mb_side, yaw, 0.2, 0.4, 0.3)
+	# Pelouse autour de la maison : quelques buissons, thuyas et un pommier sur les côtés libres (les grands terrains de pavillon restaient nus).
+	var rad := 0.0
+	for v in ring:
+		rad = maxf(rad, v.distance_to(c))
+	var placed := 0
+	for j in 8:
+		if placed >= 3:
+			break
+		var hj := _h("%s|s%d" % [id, j])
+		var ang := TAU * (float(j) + hj * 0.6) / 8.0
+		var p := c + Vector2.from_angle(ang) * (rad + 2.5 + hj * 6.0)
+		if on_road(p, 2.0):
+			continue
+		var kind: String = "bush" if hj < 0.4 else ("thuja" if hj < 0.62 else ("tree_apple" if hj < 0.82 else ""))
+		if kind == "":
+			continue
+		var sc := 0.62 + hj * 0.2 if kind == "tree_apple" else 0.85 + hj * 0.35
+		if _put(kind, p, hj * TAU, 2.2 if kind == "tree_apple" else 0.7, 2.4 if kind == "tree_apple" else 1.1, 1.5, sc):
+			placed += 1
 	# Linge qui sèche derrière la maison (une sur six), si le jardin de derrière est libre.
 	if h3 > 0.83:
 		var back := c - n * (_back_depth(ring, c, n) + 3.0)
@@ -488,7 +510,8 @@ func _squares() -> void:
 
 const RANGES := {"hedge": RANGE_MID, "hedge_low": RANGE_MID, "garden_wall": RANGE_MID, "gate_pillar": RANGE_SMALL, "thuja": RANGE_MID, "bush": RANGE_SMALL,
 	"flowers_red": 35.0, "flowers_yellow": 35.0, "flowers_white": 35.0, "garden_gnome": 25.0, "wheelie_bin_green": 50.0, "wheelie_bin_yellow": 50.0,
-	"mailbox_wall": 45.0, "tree_lime": 220.0, "bus_shelter": 150.0, "parking_bay": 90.0, "glass_bank": 90.0, "clothesline": 70.0}
+	"mailbox_wall": 45.0, "tree_lime": 220.0, "tree_apple": 180.0, "bus_shelter": 150.0, "parking_bay": 90.0, "glass_bank": 90.0, "clothesline": 70.0}
+const CAST_SHADOW := ["hedge", "garden_wall", "thuja", "tree_lime", "tree_apple", "bus_shelter"]
 const NO_OUTLINE := ["parking_bay", "flowers_red", "flowers_yellow", "flowers_white", "garden_gnome", "mailbox_wall"]
 ## Formes de collision par accessoire (couche mobilier) : [décalage, boîte (Vector3) ou null, cylindre (rayon, hauteur)].
 const SOLIDS := {
@@ -499,6 +522,7 @@ const SOLIDS := {
 	"wheelie_bin_green": [Vector3(0, 0.5, 0), Vector3(0.6, 1.0, 0.7), Vector2.ZERO],
 	"wheelie_bin_yellow": [Vector3(0, 0.5, 0), Vector3(0.6, 1.0, 0.7), Vector2.ZERO],
 	"thuja": [Vector3(0, 1.0, 0), null, Vector2(0.45, 2.0)],
+	"tree_apple": [Vector3(0, 1.0, 0), null, Vector2(0.22, 2.0)],
 	"tree_lime": [Vector3(0, 1.5, 0), null, Vector2(0.25, 3.0)],
 	"bus_shelter": [Vector3(0, 1.2, -0.6), Vector3(3.1, 2.4, 0.15), Vector2.ZERO],
 	"glass_bank": [Vector3(0, 0.8, 0), Vector3(1.2, 1.6, 1.2), Vector2.ZERO],
@@ -510,7 +534,13 @@ func _instantiate() -> Node3D:
 	root.name = "DecorBourg"
 	for kit in out:
 		var xfs: Array = out[kit]
+		var before := root.get_child_count()
 		StreetFurniture._multimesh_cells(root, "Decor_" + kit, StreetFurniture.kit(kit), xfs, DRAW_CELL, float(RANGES.get(kit, RANGE_SMALL)) + DRAW_CELL * 0.4, not (kit in NO_OUTLINE))
+		if not (kit in CAST_SHADOW):         # petits objets : pas d'ombre portée (chaque cascade d'ombre redessine tout ce qui en porte)
+			for i in range(before, root.get_child_count()):
+				for mi in root.get_child(i).get_children():
+					if mi is GeometryInstance3D:
+						(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if SOLIDS.has(kit):
 			var sd: Array = SOLIDS[kit]
 			var holder := Node3D.new()
@@ -535,7 +565,12 @@ func _instantiate_cars(root: Node3D) -> void:
 	for key in groups:
 		var parts: PackedStringArray = key.split("|")
 		var k := HomeDressing.car_kit(Color.html(parts[0]), int(parts[1]))
-		StreetFurniture._multimesh_cells(root, "AutoStationnee_" + key.replace("|", "_"), k, groups[key], DRAW_CELL, 200.0)
+		var before := root.get_child_count()
+		StreetFurniture._multimesh_cells(root, "AutoStationnee_" + key.replace("|", "_"), k, groups[key], DRAW_CELL, 160.0)
+		for i in range(before, root.get_child_count()):          # voitures : ombre seulement par la carrosserie proche… on la coupe (une douzaine de surfaces par voiture)
+			for mi in root.get_child(i).get_children():
+				if mi is GeometryInstance3D:
+					(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var body := StaticBody3D.new()
 	body.name = "AutosStationnees"
 	body.collision_layer = LAYER_CARS

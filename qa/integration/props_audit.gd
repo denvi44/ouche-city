@@ -68,7 +68,7 @@ func _boxes(n: Node, xf: Transform3D, acc: Array) -> void:
 
 ## Décor de bourg (HomeDressing) : chaque objet (emprise au sol de son maillage, réduite de 15 %) hors des murs et de la chaussée,
 ## loin des lieux de mission ; et assez d'objets posés (boîtes aux lettres, haies, voitures garées).
-const TRUNK_ONLY := ["tree_lime", "thuja"]            # houppier au-dessus des trottoirs : seul le pied compte
+const TRUNK_ONLY := ["tree_lime", "thuja", "tree_apple"]            # houppier au-dessus des trottoirs : seul le pied compte
 const AGAINST_WALL := ["mailbox_wall"]                # fixée au mur : seul son avant compte
 
 
