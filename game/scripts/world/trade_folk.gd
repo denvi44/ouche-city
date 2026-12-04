@@ -157,6 +157,22 @@ static func street_outfit(serial: int, roll: float) -> Array:
 	return outfit(STREET_TRADES[serial % STREET_TRADES.size()], serial)
 
 
+const ROAD_MARGIN := 0.4           # m : distance mini entre ses pieds et le bord de la chaussée
+const WALKWAYS := ["path", "footway", "track", "pedestrian", "steps", "cycleway"]
+
+
+## Distance (m) du point au bord de la chaussée carrossable la plus proche ; négative = sur la route (pure, testée).
+static func road_gap(road_lines: Array, p: Vector2) -> float:
+	var best := 1e9
+	for r in road_lines:
+		if str(r.kind) in WALKWAYS:
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in pts.size() - 1:
+			best = minf(best, Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1]).distance_to(p) - float(r.width) * 0.5)
+	return best
+
+
 var world: Node
 var builder: CityBuilder
 var spots: Array = []              # {pos: Vector3, yaw, trade, seed, node, mood}
@@ -185,7 +201,14 @@ func setup(p_world: Node, p_builder: CityBuilder, pois: Array) -> void:
 		var side := Vector2(fwd.y, -fwd.x)
 		var seed := absi(str(p.id).hash())
 		# Sur le trottoir, un pas devant la vitrine, à côté de la porte (jamais pile devant : on entre et on sort).
-		var q := c + fwd * 1.15 + side * (0.9 if seed % 2 == 0 else -0.9)
+		var q := Vector2.INF
+		for step in [1.15, 0.8, 0.5, 0.2]:          # si la vitrine donne droit sur la chaussée, il se serre contre la façade
+			var cand: Vector2 = c + fwd * step + side * (0.9 if seed % 2 == 0 else -0.9)
+			if road_gap(p_builder.road_lines, cand) >= ROAD_MARGIN:
+				q = cand
+				break
+		if q == Vector2.INF:
+			continue          # pas de trottoir devant cette boutique : pas de commerçant planté sur la route
 		var near := false
 		for k in keep:
 			if q.distance_to(k) < KEEP_MISSION:

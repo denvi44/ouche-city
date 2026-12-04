@@ -337,8 +337,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		mission.request_skip()
 	if event.is_action_pressed("wave_flag") and mission and mission.has_method("request_wave") and Net.has_local_player():
 		mission.request_wave()
-	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
-		mission.request_horn()
+	if event.is_action_pressed("horn") and Net.has_local_player():
+		if parked and parked._ride_of(multiplayer.get_unique_id()) != null:
+			parked.request_horn()
+		elif mission and van and van.driver == multiplayer.get_unique_id():
+			mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":
 		var me := multiplayer.get_unique_id()
 		var pl := players_root.get_node_or_null(str(me)) as Node3D
