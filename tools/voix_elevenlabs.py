@@ -11,7 +11,7 @@ Clés (mêmes règles que VoiceLines côté jeu) :
 Une voix déjà présente n'est jamais régénérée (supprimer le fichier pour la refaire).
 Clé : variable ELEVENLABS_API_KEY ou ELEVENLAB_API_KEY. Outils requis : ffmpeg, sox.
 """
-import hashlib, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import hashlib, json, os, shutil, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "game/assets/voix"
@@ -29,7 +29,33 @@ VOIX = {
     "Kévin": "Pu9MMuPx0BqjFaVxHf8W",
     "Dylan": "Y5gRXpOutKnKQg3SmkiA",
     "Inspectrice Hautefeuille": "62qGOOI927DEYwOVyfbC",
+    # Rôles secondaires : voix toutes faites d'ElevenLabs (le charabia n'a pas besoin d'accent français).
+    "Père Bernard": "pqHfZKP75CvOlQylNhV4",   # Bill, vieil homme
+    "L'Inspectrice": "62qGOOI927DEYwOVyfbC",
+    "Josette": "pFZP5JQG7iQjIQuC4Bku", "Mémé Josette": "pFZP5JQG7iQjIQuC4Bku",   # Lily
+    "La Cindy": "FGY2WhTYpPnrIDTdsKH5",           # Laura
+    "Judith": "hpp4J3VqNfWAUOO0d1Us",             # Bella
+    "Le maire": "JBFqnCBsd6RMkjVDRZzb",           # George
+    "Le speaker du stade": "IKne3meq5aSn9XLyUdCD",  # Charlie
+    "Parisien": "cjVigY5qzO86Huf0OWal", "Un Parisien": "cjVigY5qzO86Huf0OWal",     # Eric
+    "Parisienne": "EXAVITQu4vr4xnSDxMaL", "Une Parisienne": "EXAVITQu4vr4xnSDxMaL",  # Sarah
+    "Breton": "N2lVS1w4EtoT3dr4eOWO", "Un Breton": "N2lVS1w4EtoT3dr4eOWO",         # Callum
+    "Mme Hubert": "XrExE9yKIg1WjnnlVkGX",         # Matilda
+    "Client": "bIHbv24MWmeRgasZH58o",             # Will
+    "Client pressé": "SOYHLrjzK2X1ezoPC6cr",      # Harry
+    "Garde-barrière": "CwhRBWXzGAHq8TQ4Fs17",     # Roger
+    "Lemoine": "pNInz6obpgDQGcFmaJgB",            # Adam
+    "Lebrun": "nPczCjzI2devNBz1zQrb",             # Brian
+    "L'arbitre": "pNInz6obpgDQGcFmaJgB",          # Adam
+    "Le soigneur": "iP95p4xoKVk53GoZ742B",        # Chris
+    "Joueur du Picogny": "TX3LPaxmHKxFdv7VOQHJ",  # Liam
+    "Le maître-nageur": "bIHbv24MWmeRgasZH58o",   # Will
+    "Un vendeur de quinoa": "SAz9YHcvj6GT2YYXdXww",  # River
+    "Marguerite": "nPczCjzI2devNBz1zQrb",         # Brian (la vache)
 }
+# « Vous » = le joueur local : sa voix dépend de qui il joue dans la mission.
+VOIX_MISSION = {"m06": {"Vous": "Xb7hH8MSUJpSbSDYk0k2"},   # Alice, une dame qui fait ses courses
+                "m07": {"Vous": "iP95p4xoKVk53GoZ742B"}}   # Chris
 # Ton de base de chaque personnage (balises eleven_v3, jamais lues à voix haute).
 TON = {"Paulo": "[excited]", "Gendarme": "[stern]", "Le gendarme": "[stern]", "Ginette": "[sassy]", "Dylan": "[mocking]",
        "Inspectrice Hautefeuille": "[haughty]"}
@@ -116,6 +142,7 @@ def main() -> None:
     mission = sys.argv[1] if len(sys.argv) > 1 else "m01"
     liste = "--liste" in sys.argv
     SORTIE.mkdir(parents=True, exist_ok=True)
+    VOIX.update(VOIX_MISSION.get(mission, {}))
     todo = [r for r in repliques(mission) if not (SORTIE / f"{r['cle']}.ogg").exists()]
     sans_voix = sorted({r["qui"] for r in todo if r["qui"] not in VOIX})
     todo = [r for r in todo if r["qui"] in VOIX]
@@ -126,6 +153,15 @@ def main() -> None:
         if liste:
             print(f"  {r['cle']:32} {r['qui']:24} {texte_dit(r, joue)}")
             continue
+        # Même texte de cinématique déjà doublé ailleurs (même empreinte, même voix) : on recopie au lieu de payer.
+        suffixe = re.search(r"_([0-9a-f]{8})$", r["cle"])
+        if suffixe and r["cle"] in joue:
+            pareil = [f for f in SORTIE.glob(f"*_{suffixe.group(1)}.ogg") if (RACINE / "narrative/voix" / f"{f.name[:3]}_jeu.json").exists()
+                      and jeu(f.name[:3]).get(f.stem) == joue[r["cle"]]]
+            if pareil:
+                shutil.copyfile(pareil[0], SORTIE / f"{r['cle']}.ogg")
+                print("copie", r["cle"], "<-", pareil[0].stem)
+                continue
         en_ogg(tts(VOIX[r["qui"]], texte_dit(r, joue), None if r["cle"] in joue else "fr"), SORTIE / f"{r['cle']}.ogg", radio=r["qui"] == "Paulo")
         print("ok", r["cle"])
 

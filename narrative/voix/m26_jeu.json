@@ -1,0 +1,23 @@
+{
+  "_doc": "Mission 26 : charabia inventé (même méthode et même lexique que m01/m02_jeu.json), sans racine française. Généré sans language_code. Balises eleven_v3 entre crochets, jamais lues.",
+  "m26_intro_01": "[grumpy, philosophical] Beachka... kellar nanoo roofa. [territorial] Meeka defenda!",
+  "m26_intro_02": "[posh, carefree] Meeka diva. [confident] Stuffa... safa.",
+  "m26_serviettes_01": "[informative] Fivva towellas, tree watchas! [warning] Eyeza redda, groundda.",
+  "m26_oups_01": "[shouting] Hey, mistah!",
+  "m26_repel_01": "[innocent] Meeka tidda.",
+  "m26_item_01": "[satisfied] Wunka lessa.",
+  "m26_catch_01": "[satisfied] Voilooka.",
+  "m26_hit_01": "[satisfied] Voilooka.",
+  "m26_done_01": "[posh, confused] Wherra meeka towella? [resigned] Pooh-pooh, homma.",
+  "m26_failed_01": "[stern] Mistah, nanoo stealka towellas.",
+  "m26_done_3e3e9819": "[posh, confused] Wherra meeka towella? [sighs] Welp, pooh-pooh... homma.",
+  "m26_done_37bbb6ff": "[satisfied] Beachka emptta. [smug] Tutti polita.",
+  "m26_failed_d32d73a9": "[stern] Mistah, nanoo stealka towellas. [dry] Evva polita.",
+  "m26_failed_ac27000b": "[determined] Meeka backa... betta methodda.",
+  "m26_intro_e74eb4e9": "[grumpy] Beachka... like kellar: [firmly] nanoo sharra.",
+  "m26_intro_c5687599": "[posh, doting] Darlinga, krema, krema! [squinting] Sunny... strongga.",
+  "m26_intro_d9d4387d": "[scheming whisper] Dey goo splasha... oos emptta beachka.",
+  "m26_radio_80837c7b": "[excited] Beachka lakka... calma againa! Towellas... poof! [mischievously] Nobbo knowka wherra... [whistling] Zhuzhu fweet-fweet.",
+  "m26_radio_95ad5803": "[hyped] Fiesta regionna! Tree hundda peepa, plazza... ee DJ offishalla... [proudly] MEEKA! [laughing] Mamies... requesta already!",
+  "m26_radio_03daa351": "[excited] Rizzo pompa-loo, nineka-tree! [mischievously] Onna radda, granja-granja! [warmly] Chowka, chowka!"
+}

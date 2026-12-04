@@ -1,0 +1,23 @@
+{
+  "_doc": "Mission 23 : charabia inventé (même méthode et même lexique que m01/m02_jeu.json), sans racine française. Généré sans language_code. Balises eleven_v3 entre crochets, jamais lues.",
+  "m23_intro_01": "[rallying] Oink-oinks... attakka backa! [shouting] Leadda bandda!",
+  "m23_intro_02": "[posh, oblivious] Ooh, pretta naturra. [delighted] Takka photto.",
+  "m23_pique_nique_01": "[excited] Sixa touristas, resta-plazza! [instructing] Chargga wunka by wunka... goo, solo!",
+  "m23_oups_01": "[disappointed] Misska.",
+  "m23_repel_01": "[cheerful] Hop.",
+  "m23_item_01": "[cheerful] Hop.",
+  "m23_catch_01": "[posh, panicked] Helppa! Meeka sandwicho!",
+  "m23_hit_01": "[cheerful] Hop.",
+  "m23_done_01": "[posh, flustered] Bussas goo. [realizing] Forgetta chairzies.",
+  "m23_failed_01": "[posh, charmed] Stayka lunchy. [delighted] Veddy friendla vibba.",
+  "m23_done_6986fff8": "[posh, shaken] Komma backa... [uncertain] maybba nanoo. Bussas goo.",
+  "m23_done_6bcae4cf": "[solemn] Oink-oinks deklaraa: plazza... freeka!",
+  "m23_failed_8262aa8d": "[posh, charmed] Whatta friendla vibba! [cheerful] Stayka lunchy!",
+  "m23_failed_1016a492": "[impressed, defeated] Touristas wiinka. [grudging respect] Toughha.",
+  "m23_intro_cc611301": "[posh, delighted] Whatta pretta resta-plazza! [cheerful] Lunchy onna grassa... wydda turtla-neckz!",
+  "m23_intro_74897545": "[ominous] Here... oink-oinks homma. [grins] Ee dey... tella.",
+  "m23_intro_242e929a": "[posh, cooing then worried] Oooh, piggy, kyoota... [uncertain] uh... bigga, nanoo?",
+  "m23_radio_c83802d2": "[excited] Resta-plazza freeka! Oink-oinks... keepa picnicko! [laughing] Bussas goo... fasta than komma!",
+  "m23_radio_914fa9ce": "[hyped] Satta rusha, superrmarket: Joodi... kassa ee securitta! [laughing] Twoo cappies, wunka vesta!",
+  "m23_radio_cb302398": "[weatherman voice] Wettaa: drippa. [hesitating] Or... drippa-drippa. Or... drippa-dooza. [laughs] Normandoo! Hup, diskka!"
+}
