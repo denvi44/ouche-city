@@ -171,6 +171,27 @@ func _run() -> void:
 			bad_face.append("%s : contour du nez trop épais" % o.nom)
 		fm.free()
 	check(bad_face.is_empty(), "visages : pièces posées sur le crâne, nez au contour fin %s" % [bad_face])
+	# Vêtements du buste : le tablier et le T-shirt de Gégé sont des peaux tendues sur le corps (jamais à plus de 3 cm de sa surface, jamais dedans).
+	var bad_cloth := []
+	var pans := 0
+	for oid in PL.OUTFITS:
+		var o2: Dictionary = PL.OUTFITS[oid]
+		var st2: Dictionary = o2.get("style", {})
+		if not (st2.get("apron") is Color or st2.get("tshirt") is Color):
+			continue
+		var cm2 = CM.make(o2.shirt, o2.trousers, o2.hat, st2)
+		var tr: Node3D = cm2.get_node("Bassin/Tronc")
+		for pan in tr.get_children().filter(func(n): return n.name.begins_with("Pan")):
+			pans += 1
+			var arr: Array = (pan.get_child(1) as MeshInstance3D).mesh.surface_get_arrays(0)
+			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var surf: float = minf(cm2.body_z(v.x, v.y), CM.belly_z(v.x, v.y) if st2.get("tshirt") is Color else 0.0)
+				var gap: float = surf - v.z          # > 0 : au-dessus de la surface
+				if gap < 0.005 or gap > 0.03:
+					bad_cloth.append("%s (%.2f, %.2f) écart %.3f" % [o2.nom, v.x, v.y, gap])
+					break
+		cm2.free()
+	check(pans >= 3 and bad_cloth.is_empty(), "vêtements : tabliers et T-shirt collés au corps (%d pièces) %s" % [pans, bad_cloth.slice(0, 4)])
 	# Tir de slip : la courbe monte, se maintient puis retombe ; le slip n'est visible que pendant l'animation
 	check(CM.wedgie_curve(0.0) == 0.0 and CM.wedgie_curve(0.8) == 1.0 and CM.wedgie_curve(CM.WEDGIE_DUR) < 0.000001 and CM.wedgie_curve(0.3) > 0.2 and CM.wedgie_curve(0.3) < 1.0, "tir de slip : courbe 0 → 1 → 0")
 	var slip: MeshInstance3D = cm.get_node("Bassin/Slip")
