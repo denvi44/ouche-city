@@ -634,11 +634,39 @@ static func densify(points: PackedVector2Array, step: float) -> PackedVector2Arr
 ## Altitude de base d'une section de route : le point le plus haut du terrain sur toute la largeur (`half` de part et d'autre de l'axe).
 ## Le ruban reste ainsi toujours au-dessus du sol (jamais de bande d'herbe qui coupe l'asphalte) et sans dévers ; chaussée et trottoir partagent ce profil.
 func rung_height(center: Vector2, perp: Vector2, half: float) -> float:
-	var h := height_at(center.x, center.y)
-	for k in [-1.0, -0.5, 0.5, 1.0]:
+	var h := maxf(height_at(center.x, center.y), mesh_height_at(center.x, center.y))
+	for k in [-1.0, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1.0]:
 		var q: Vector2 = center + perp * half * float(k)
-		h = maxf(h, height_at(q.x, q.y))
+		h = maxf(h, maxf(height_at(q.x, q.y), mesh_height_at(q.x, q.y)))
 	return h
+
+
+## Altitude du maillage de sol (deux triangles par case, diagonale p00-p11 comme `add_ground_grid`) et non du relief bilinéaire : sur un dévers, le triangle
+## dépasse le bilinéaire de quelques dizaines de cm et crevait la chaussée posée dessus (tache d'herbe sur la route devant la mairie).
+func mesh_height_at(x: float, z: float) -> float:
+	if _grid_cells.is_empty():
+		return 0.0
+	var px := clampf(x, bounds.position.x, bounds.end.x - 0.001)
+	var pz := clampf(z, bounds.position.y, bounds.end.y - 0.001)
+	var g: Variant = _grid_cells.get(Vector2i(int(floor(px / _grid_size)), int(floor(pz / _grid_size))))
+	if g == null:
+		return 0.0
+	var res: int = g.res
+	var step: float = _grid_size / (res - 1)
+	var gx := clampf((px - g.origin.x) / step, 0.0, res - 1.001)
+	var gz := clampf((pz - g.origin.y) / step, 0.0, res - 1.001)
+	var i := int(gx)
+	var j := int(gz)
+	var fx := gx - i
+	var fz := gz - j
+	var hs: Array = g.heights
+	var h00 := float(hs[j * res + i])
+	var h10 := float(hs[j * res + i + 1])
+	var h01 := float(hs[(j + 1) * res + i])
+	var h11 := float(hs[(j + 1) * res + i + 1])
+	if fx >= fz:
+		return h00 + fx * (h10 - h00) + fz * (h11 - h10)
+	return h00 + fx * (h11 - h01) + fz * (h01 - h00)
 
 
 ## Décalage vertical (m) d'une chaussée selon son importance : à un carrefour, la plus grande route passe au-dessus (sinon les deux surfaces, quasi confondues,
@@ -731,6 +759,9 @@ func _add_banks(points: PackedVector2Array, left: PackedVector2Array, right: Pac
 			var out := (e - points[i]).normalized()
 			var d := clampf(gap * 1.3, 0.0, 5.0) if gap > 0.05 else 0.0
 			var q := e + out * d
+			if d > 0.0 and (_on_other_road(q) or _on_other_road(e + out * d * 0.5)):
+				d = 0.0          # le talus d'un ruban ne recouvre pas la chaussée d'un autre (carrefour en dévers : tache d'herbe sur la route)
+				q = e
 			var hq := minf(height_at(q.x, q.y) - 0.02, ey) if d > 0.0 else minf(height_at(e.x, e.y) - 0.02, ey)
 			arr.append([Vector3(e.x, ey, e.y), Vector3(q.x, hq, q.y)])
 			if gap > 0.15:
@@ -748,6 +779,49 @@ func _add_banks(points: PackedVector2Array, left: PackedVector2Array, right: Pac
 				continue
 			_quad(st, a[0], a[1], b[1], b[0], Vector3.UP, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
 			_quad(st, a[0], b[0], b[1], a[1], Vector3.UP, Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0))
+
+
+## Index des chaussées (hors sentiers et pistes) pour `_add_banks` : cases de 16 m -> [a, b, demi-largeur, clé de la route].
+var _bank_index := {}
+var _bank_self := ""
+
+
+static func _road_key(r: Dictionary) -> String:
+	return "%s|%d" % [str(r.points[0]), r.points.size()]
+
+
+func _index_bank_roads(tiles: Array) -> void:
+	_bank_index = {}
+	for data in tiles:
+		for r in data.roads:
+			if str(r.kind) in ["footway", "track", "pedestrian", "steps", "path", "cycleway"]:
+				continue
+			var key := _road_key(r)
+			var half := float(r.get("width", 4.0)) * 0.5
+			var lim := half + 0.5
+			var pts: Array = r.points
+			for i in range(pts.size() - 1):
+				var a := Vector2(pts[i][0], pts[i][1])
+				var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+				var lo := Vector2(minf(a.x, b.x) - lim, minf(a.y, b.y) - lim)
+				var hi := Vector2(maxf(a.x, b.x) + lim, maxf(a.y, b.y) + lim)
+				for cx in range(int(floor(lo.x / ROADWAY_CELL)), int(floor(hi.x / ROADWAY_CELL)) + 1):
+					for cz in range(int(floor(lo.y / ROADWAY_CELL)), int(floor(hi.y / ROADWAY_CELL)) + 1):
+						var ck := Vector2i(cx, cz)
+						if not _bank_index.has(ck):
+							_bank_index[ck] = []
+						_bank_index[ck].append([a, b, half, key])
+
+
+## Le point est-il sur la chaussée d'une AUTRE route que celle en cours de tracé ?
+func _on_other_road(p: Vector2) -> bool:
+	var ck := Vector2i(int(floor(p.x / ROADWAY_CELL)), int(floor(p.y / ROADWAY_CELL)))
+	if not _bank_index.has(ck):
+		return false
+	for seg in _bank_index[ck]:
+		if seg[3] != _bank_self and Geometry2D.get_closest_point_to_segment(p, seg[0], seg[1]).distance_to(p) < float(seg[2]) - 0.2:
+			return true
+	return false
 
 
 func _add_disc(st: SurfaceTool, c: Vector2, r: float, y: float, segments: int = 10) -> void:
@@ -837,6 +911,7 @@ func _add_verge(pts_in: PackedVector2Array, half_total: float) -> void:
 
 
 func add_road(r: Dictionary) -> void:
+	_bank_self = _road_key(r)
 	var pts := to_ring(r.points)
 	var w := float(r.width)
 	var sw := float(r.get("sidewalk", 0.0))
@@ -960,6 +1035,8 @@ func _add_footprint_prisms(tile_root: Node3D, buildings: Array) -> void:
 	body.name = "Prismes"          # corps à part : les audits de caméra l'ignorent (une caméra de cinématique peut survoler un bâtiment)
 	tile_root.add_child(body)
 	for b in buildings:
+		if landmark_buildings.has(str(b.id)):
+			continue          # édifice détaillé : sa boîte de collision (build_landmarks) suit le volume visible ; l'emprise OSM, plus large, laissait un mur invisible (mairie → chez Kévin)
 		var ring := to_ring(b.footprint)
 		if ring.size() < 3:
 			continue
@@ -2338,6 +2415,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		raise_hills(hills)
 	prof("aplanissement des plans d'eau")
 	_index_rings(tiles)
+	_index_bank_roads(tiles)
 	prof("index des contours")
 	for data in tiles:
 		root.add_child(build_tile(data))

@@ -139,6 +139,51 @@ func _run() -> void:
 		if str(s).ends_with("h=1.0") and shown < 8:
 			print("   mur ouvert ", s)
 			shown += 1
+	# (1 bis) Édifices détaillés : la collision suit le volume visible (rect du POI), pas l'emprise OSM, plus large. Un point de l'emprise hors du volume,
+	# à plus de 0,5 m de lui, doit être libre : sinon, mur invisible (mairie, entre la place et chez Kévin).
+	var phantom := []
+	for pp in CityBuilder.read_json("res://assets/city/poi.json").pois:
+		if not (pp.has("facility") and pp.has("rect") and pp.has("building")):
+			continue
+		var c0 := Vector2(float(pp.position[0]), float(pp.position[1]))
+		var f0 := float(pp.get("facing", 0.0))
+		var hw := float(pp.rect[0]) * 0.5 + 0.5
+		var hd := float(pp.rect[1]) * 0.5 + 0.5
+		var ring0 := PackedVector2Array()
+		for f in DirAccess.get_files_at(dir):
+			var dd = CityBuilder.read_json(dir + f)
+			for bb in dd.buildings:
+				if str(bb.id) == str(pp.building):
+					for v in bb.footprint:
+						ring0.append(Vector2(v[0], v[1]))
+		if ring0.size() < 3:
+			continue
+		var lo0 := Vector2(INF, INF)
+		var hi0 := Vector2(-INF, -INF)
+		for v in ring0:
+			lo0 = lo0.min(v)
+			hi0 = hi0.max(v)
+		var gx := lo0.x
+		while gx < hi0.x:
+			var gz := lo0.y
+			while gz < hi0.y:
+				var pt := Vector2(gx, gz)
+				# repère du volume visible : +x/+z locaux ; Basis(UP, f) envoie (x, 0, z) sur (x cos f + z sin f, -x sin f + z cos f)
+				var rel := pt - c0
+				var lx := rel.x * cos(f0) - rel.y * sin(f0)
+				var lz := rel.x * sin(f0) + rel.y * cos(f0)
+				if Geometry2D.is_point_in_polygon(pt, ring0) and (absf(lx) > hw or absf(lz) > hd):
+					var gy: float = world.builder.height_at(pt.x, pt.y)
+					var qs := PhysicsPointQueryParameters3D.new()
+					qs.position = Vector3(pt.x, gy + 1.0, pt.y)
+					qs.collision_mask = 1
+					for hit in space.intersect_point(qs, 8):
+						if (hit.collider as Node).name == "Prismes":
+							phantom.append("%s (%.0f, %.0f)" % [pp.id, pt.x, pt.y])
+							break
+				gz += 1.5
+			gx += 1.5
+	check(phantom.is_empty(), "aucun volume fantôme (collision hors de l'édifice visible) : %d points %s" % [phantom.size(), str(phantom.slice(0, 4))])
 	# (2) Objets hauts sans collision.
 	var skip := ["Sol", "Terrain", "SolRoche", "Batiments", "Contours", "Contour", "Faisceau", "Tablier", "Eau", "Ciel"]
 	var bad := {}
