@@ -18,6 +18,8 @@ var mission: MissionBase
 var mission_key := "m01"
 ## Après la mission (solo) : balade libre jusqu'au point de rendez-vous de la suivante (remplace la touche Entrée).
 var after: AfterMission
+## Missions annexes de la balade (calva, fromage…) : voir Annexes.
+var annexes: Annexes
 var parked: ParkedVehicles          # voitures, vélos et mobylettes garés qu'on peut emprunter (sans conducteur)
 ## Héros incarné par le joueur de cette mission (0 : aucun) ; voir Heroes.
 var hero_id := 0
@@ -71,6 +73,10 @@ func _ready() -> void:
 	after.name = "ApresMission"
 	after.world = self
 	add_child(after)
+	annexes = Annexes.new()
+	annexes.name = "Annexes"
+	add_child(annexes)
+	annexes.setup(self)
 	parked = ParkedVehicles.new()
 	parked.name = "Garees"
 	add_child(parked)
@@ -334,6 +340,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var pl := players_root.get_node_or_null(str(me)) as Node3D
 		if parked and pl and parked_first(me, pl.global_position):
 			parked.request_interact()
+		elif annexes and Net.is_server() and pl and annexes.resolve(me, pl.global_position).has("label"):
+			annexes.interact(me)
 		elif after and after.active and Net.is_server():
 			after.interact(me)
 		else:
@@ -352,6 +360,8 @@ func parked_first(peer: int, pos: Vector3) -> bool:
 	if m.has("label") and str(m.get("kind", "")) != "none":
 		return false
 	if after and after.active and after.resolve(peer, pos).has("label"):
+		return false
+	if annexes and annexes.resolve(peer, pos).has("label"):
 		return false
 	return true
 

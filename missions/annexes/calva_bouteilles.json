@@ -1,0 +1,919 @@
+{
+ "version": 1,
+ "annexe": "calva_100",
+ "seed": 1987,
+ "count": 100,
+ "fromagere": {
+  "x": 1332.0,
+  "z": 1380.59,
+  "yaw": 1.683,
+  "shop": "Le Comptoir à Fromages"
+ },
+ "maison": {
+  "x": 1441.48,
+  "z": 1749.96,
+  "yaw": -2.548
+ },
+ "bottles": [
+  {
+   "x": 758.47,
+   "z": 1629.56,
+   "yaw": 5.17,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 0
+  },
+  {
+   "x": 762.56,
+   "z": 1691.51,
+   "yaw": 5.55,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "en lisière du bois",
+   "id": 1
+  },
+  {
+   "x": 801.05,
+   "z": 1586.27,
+   "yaw": 6.0,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 2
+  },
+  {
+   "x": 821.5,
+   "z": 1391.62,
+   "yaw": 3.61,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 3
+  },
+  {
+   "x": 837.74,
+   "z": 1364.99,
+   "yaw": 2.33,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 4
+  },
+  {
+   "x": 858.32,
+   "z": 1663.42,
+   "yaw": 5.07,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 5
+  },
+  {
+   "x": 872.55,
+   "z": 1532.97,
+   "yaw": 4.45,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "entre les racines",
+   "id": 6
+  },
+  {
+   "x": 894.24,
+   "z": 1822.28,
+   "yaw": 4.83,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 7
+  },
+  {
+   "x": 912.04,
+   "z": 1110.88,
+   "yaw": 1.99,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "en lisière du bois",
+   "id": 8
+  },
+  {
+   "x": 951.33,
+   "z": 1783.45,
+   "yaw": 5.34,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 9
+  },
+  {
+   "x": 978.38,
+   "z": 1574.97,
+   "yaw": 4.0,
+   "lying": false,
+   "kind": "cour",
+   "hint": "au fond du jardin",
+   "id": 10
+  },
+  {
+   "x": 985.01,
+   "z": 1746.36,
+   "yaw": 3.64,
+   "lying": true,
+   "kind": "cour",
+   "hint": "au fond du jardin",
+   "id": 11
+  },
+  {
+   "x": 1022.63,
+   "z": 1167.01,
+   "yaw": 2.66,
+   "lying": false,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 12
+  },
+  {
+   "x": 1048.92,
+   "z": 1042.0,
+   "yaw": 2.26,
+   "lying": true,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 13
+  },
+  {
+   "x": 1068.19,
+   "z": 1142.5,
+   "yaw": 4.99,
+   "lying": false,
+   "kind": "cour",
+   "hint": "dans l'arrière-cour",
+   "id": 14
+  },
+  {
+   "x": 1080.8,
+   "z": 1430.38,
+   "yaw": 2.48,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 15
+  },
+  {
+   "x": 1086.38,
+   "z": 1485.12,
+   "yaw": 2.13,
+   "lying": true,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 16
+  },
+  {
+   "x": 1102.65,
+   "z": 1788.24,
+   "yaw": 0.42,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "derrière un coin de mur",
+   "id": 17
+  },
+  {
+   "x": 1111.96,
+   "z": 1896.5,
+   "yaw": 4.07,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 18
+  },
+  {
+   "x": 1111.99,
+   "z": 1097.28,
+   "yaw": 2.99,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 19
+  },
+  {
+   "x": 1123.07,
+   "z": 1016.9,
+   "yaw": 2.26,
+   "lying": false,
+   "kind": "champ",
+   "hint": "au bord du champ",
+   "id": 20
+  },
+  {
+   "x": 1129.53,
+   "z": 1620.06,
+   "yaw": 0.92,
+   "lying": true,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 21
+  },
+  {
+   "x": 1131.75,
+   "z": 1824.39,
+   "yaw": 5.3,
+   "lying": false,
+   "kind": "mur",
+   "hint": "dans le recoin d'une ruelle",
+   "id": 22
+  },
+  {
+   "x": 1150.03,
+   "z": 1604.23,
+   "yaw": 1.66,
+   "lying": true,
+   "kind": "lieu",
+   "hint": "derrière un coin de mur",
+   "id": 23
+  },
+  {
+   "x": 1152.97,
+   "z": 942.58,
+   "yaw": 4.44,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "entre les racines",
+   "id": 24
+  },
+  {
+   "x": 1175.63,
+   "z": 1457.28,
+   "yaw": 6.22,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "là où tout le monde passe sans regarder",
+   "id": 25
+  },
+  {
+   "x": 1176.35,
+   "z": 1950.13,
+   "yaw": 5.79,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 26
+  },
+  {
+   "x": 1177.05,
+   "z": 1582.26,
+   "yaw": 1.42,
+   "lying": false,
+   "kind": "champ",
+   "hint": "au bord du champ",
+   "id": 27
+  },
+  {
+   "x": 1177.35,
+   "z": 1195.75,
+   "yaw": 4.67,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 28
+  },
+  {
+   "x": 1185.92,
+   "z": 893.02,
+   "yaw": 1.58,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "au pied d'un pommier",
+   "id": 29
+  },
+  {
+   "x": 1188.07,
+   "z": 2021.98,
+   "yaw": 4.68,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "cachée en pleine vue",
+   "id": 30
+  },
+  {
+   "x": 1217.39,
+   "z": 1346.26,
+   "yaw": 3.95,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 31
+  },
+  {
+   "x": 1221.19,
+   "z": 1265.29,
+   "yaw": 0.72,
+   "lying": false,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 32
+  },
+  {
+   "x": 1232.5,
+   "z": 1321.5,
+   "yaw": 1.49,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 33
+  },
+  {
+   "x": 1238.41,
+   "z": 1490.78,
+   "yaw": 5.73,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "en lisière du bois",
+   "id": 34
+  },
+  {
+   "x": 1245.33,
+   "z": 1385.18,
+   "yaw": 4.39,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 35
+  },
+  {
+   "x": 1248.61,
+   "z": 1959.9,
+   "yaw": 4.34,
+   "lying": false,
+   "kind": "cour",
+   "hint": "dans l'arrière-cour",
+   "id": 36
+  },
+  {
+   "x": 1253.31,
+   "z": 1865.32,
+   "yaw": 5.68,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 37
+  },
+  {
+   "x": 1253.54,
+   "z": 871.33,
+   "yaw": 5.44,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 38
+  },
+  {
+   "x": 1259.77,
+   "z": 1628.8,
+   "yaw": 1.0,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "au pied d'un pommier",
+   "id": 39
+  },
+  {
+   "x": 1261.71,
+   "z": 1545.32,
+   "yaw": 0.75,
+   "lying": false,
+   "kind": "champ",
+   "hint": "le long de la clôture",
+   "id": 40
+  },
+  {
+   "x": 1264.69,
+   "z": 1253.22,
+   "yaw": 0.55,
+   "lying": true,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 41
+  },
+  {
+   "x": 1276.32,
+   "z": 1887.29,
+   "yaw": 1.3,
+   "lying": false,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 42
+  },
+  {
+   "x": 1300.09,
+   "z": 1751.37,
+   "yaw": 4.56,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 43
+  },
+  {
+   "x": 1300.1,
+   "z": 1184.22,
+   "yaw": 2.19,
+   "lying": false,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 44
+  },
+  {
+   "x": 1303.58,
+   "z": 1607.48,
+   "yaw": 1.77,
+   "lying": false,
+   "kind": "champ",
+   "hint": "au bord du champ",
+   "id": 45
+  },
+  {
+   "x": 1315.2,
+   "z": 1073.51,
+   "yaw": 3.81,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans la haie",
+   "id": 46
+  },
+  {
+   "x": 1315.49,
+   "z": 1042.51,
+   "yaw": 0.49,
+   "lying": false,
+   "kind": "champ",
+   "hint": "le long de la clôture",
+   "id": 47
+  },
+  {
+   "x": 1318.74,
+   "z": 1276.56,
+   "yaw": 2.97,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 48
+  },
+  {
+   "x": 1321.41,
+   "z": 1170.92,
+   "yaw": 2.24,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 49
+  },
+  {
+   "x": 1323.46,
+   "z": 1763.77,
+   "yaw": 3.43,
+   "lying": true,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 50
+  },
+  {
+   "x": 1323.87,
+   "z": 1418.68,
+   "yaw": 2.34,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 51
+  },
+  {
+   "x": 1331.79,
+   "z": 1141.08,
+   "yaw": 5.2,
+   "lying": true,
+   "kind": "cour",
+   "hint": "derrière le tas de bois",
+   "id": 52
+  },
+  {
+   "x": 1332.33,
+   "z": 1991.72,
+   "yaw": 2.56,
+   "lying": false,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 53
+  },
+  {
+   "x": 1349.44,
+   "z": 769.79,
+   "yaw": 5.2,
+   "lying": true,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 54
+  },
+  {
+   "x": 1356.75,
+   "z": 1189.81,
+   "yaw": 0.11,
+   "lying": true,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 55
+  },
+  {
+   "x": 1357.3,
+   "z": 1778.74,
+   "yaw": 0.53,
+   "lying": true,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 56
+  },
+  {
+   "x": 1363.28,
+   "z": 1598.13,
+   "yaw": 4.39,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 57
+  },
+  {
+   "x": 1374.68,
+   "z": 1633.2,
+   "yaw": 2.92,
+   "lying": false,
+   "kind": "cour",
+   "hint": "au fond du jardin",
+   "id": 58
+  },
+  {
+   "x": 1384.58,
+   "z": 1575.71,
+   "yaw": 5.37,
+   "lying": false,
+   "kind": "mur",
+   "hint": "dans le recoin d'une ruelle",
+   "id": 59
+  },
+  {
+   "x": 1394.3,
+   "z": 1550.09,
+   "yaw": 3.14,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 60
+  },
+  {
+   "x": 1402.19,
+   "z": 1439.87,
+   "yaw": 3.41,
+   "lying": false,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 61
+  },
+  {
+   "x": 1422.96,
+   "z": 1059.36,
+   "yaw": 4.57,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 62
+  },
+  {
+   "x": 1433.04,
+   "z": 1663.22,
+   "yaw": 4.14,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 63
+  },
+  {
+   "x": 1435.88,
+   "z": 1389.81,
+   "yaw": 0.42,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "là où tout le monde passe sans regarder",
+   "id": 64
+  },
+  {
+   "x": 1439.96,
+   "z": 1457.92,
+   "yaw": 4.51,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 65
+  },
+  {
+   "x": 1445.37,
+   "z": 1995.98,
+   "yaw": 4.35,
+   "lying": false,
+   "kind": "cour",
+   "hint": "derrière le tas de bois",
+   "id": 66
+  },
+  {
+   "x": 1449.61,
+   "z": 1583.02,
+   "yaw": 4.26,
+   "lying": false,
+   "kind": "mur",
+   "hint": "dans le recoin d'une ruelle",
+   "id": 67
+  },
+  {
+   "x": 1459.89,
+   "z": 1926.07,
+   "yaw": 0.68,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 68
+  },
+  {
+   "x": 1461.17,
+   "z": 1629.96,
+   "yaw": 6.19,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 69
+  },
+  {
+   "x": 1474.54,
+   "z": 1356.73,
+   "yaw": 0.92,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 70
+  },
+  {
+   "x": 1477.55,
+   "z": 1431.76,
+   "yaw": 4.48,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "derrière un coin de mur",
+   "id": 71
+  },
+  {
+   "x": 1485.15,
+   "z": 1029.55,
+   "yaw": 1.27,
+   "lying": false,
+   "kind": "cour",
+   "hint": "au fond du jardin",
+   "id": 72
+  },
+  {
+   "x": 1493.23,
+   "z": 1964.06,
+   "yaw": 0.62,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "cachée en pleine vue",
+   "id": 73
+  },
+  {
+   "x": 1499.7,
+   "z": 1667.19,
+   "yaw": 1.95,
+   "lying": false,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 74
+  },
+  {
+   "x": 1510.7,
+   "z": 1623.87,
+   "yaw": 5.15,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 75
+  },
+  {
+   "x": 1523.76,
+   "z": 747.52,
+   "yaw": 3.76,
+   "lying": true,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 76
+  },
+  {
+   "x": 1535.75,
+   "z": 1652.45,
+   "yaw": 3.64,
+   "lying": true,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 77
+  },
+  {
+   "x": 1536.52,
+   "z": 1866.74,
+   "yaw": 0.95,
+   "lying": true,
+   "kind": "mur",
+   "hint": "sous un rebord de fenêtre",
+   "id": 78
+  },
+  {
+   "x": 1542.43,
+   "z": 1471.59,
+   "yaw": 1.14,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 79
+  },
+  {
+   "x": 1544.91,
+   "z": 1364.31,
+   "yaw": 0.87,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "derrière un coin de mur",
+   "id": 80
+  },
+  {
+   "x": 1551.51,
+   "z": 1959.81,
+   "yaw": 1.86,
+   "lying": false,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 81
+  },
+  {
+   "x": 1564.31,
+   "z": 1016.71,
+   "yaw": 0.92,
+   "lying": false,
+   "kind": "lieu",
+   "hint": "cachée en pleine vue",
+   "id": 82
+  },
+  {
+   "x": 1598.58,
+   "z": 1438.72,
+   "yaw": 5.75,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 83
+  },
+  {
+   "x": 1607.64,
+   "z": 998.93,
+   "yaw": 1.39,
+   "lying": false,
+   "kind": "champ",
+   "hint": "au bord du champ",
+   "id": 84
+  },
+  {
+   "x": 1619.3,
+   "z": 1729.03,
+   "yaw": 1.95,
+   "lying": true,
+   "kind": "cour",
+   "hint": "derrière le tas de bois",
+   "id": 85
+  },
+  {
+   "x": 1625.23,
+   "z": 933.81,
+   "yaw": 3.26,
+   "lying": false,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 86
+  },
+  {
+   "x": 1647.89,
+   "z": 1716.93,
+   "yaw": 3.02,
+   "lying": false,
+   "kind": "cour",
+   "hint": "au fond du jardin",
+   "id": 87
+  },
+  {
+   "x": 1665.41,
+   "z": 1827.69,
+   "yaw": 0.64,
+   "lying": true,
+   "kind": "cour",
+   "hint": "sous la brouette retournée",
+   "id": 88
+  },
+  {
+   "x": 1705.25,
+   "z": 2020.28,
+   "yaw": 1.76,
+   "lying": false,
+   "kind": "champ",
+   "hint": "le long de la clôture",
+   "id": 89
+  },
+  {
+   "x": 1769.94,
+   "z": 1108.19,
+   "yaw": 1.49,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "en lisière du bois",
+   "id": 90
+  },
+  {
+   "x": 1774.17,
+   "z": 1576.45,
+   "yaw": 4.49,
+   "lying": true,
+   "kind": "mur",
+   "hint": "au pied de la façade, dans l'ombre",
+   "id": 91
+  },
+  {
+   "x": 1803.97,
+   "z": 1652.18,
+   "yaw": 1.78,
+   "lying": false,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 92
+  },
+  {
+   "x": 1804.01,
+   "z": 1699.06,
+   "yaw": 5.83,
+   "lying": true,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 93
+  },
+  {
+   "x": 1833.05,
+   "z": 1716.84,
+   "yaw": 3.34,
+   "lying": true,
+   "kind": "cour",
+   "hint": "dans l'arrière-cour",
+   "id": 94
+  },
+  {
+   "x": 1837.96,
+   "z": 1020.99,
+   "yaw": 1.7,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "entre les racines",
+   "id": 95
+  },
+  {
+   "x": 1852.25,
+   "z": 1530.56,
+   "yaw": 1.63,
+   "lying": true,
+   "kind": "mur",
+   "hint": "contre le mur, derrière une poubelle",
+   "id": 96
+  },
+  {
+   "x": 1872.27,
+   "z": 1031.58,
+   "yaw": 5.64,
+   "lying": false,
+   "kind": "arbre",
+   "hint": "dans les feuilles mortes",
+   "id": 97
+  },
+  {
+   "x": 1875.17,
+   "z": 994.3,
+   "yaw": 0.41,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 98
+  },
+  {
+   "x": 1989.33,
+   "z": 1807.49,
+   "yaw": 3.06,
+   "lying": false,
+   "kind": "champ",
+   "hint": "dans l'herbe haute",
+   "id": 99
+  }
+ ]
+}

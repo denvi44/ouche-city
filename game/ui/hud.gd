@@ -495,7 +495,11 @@ func _process(_delta: float) -> void:
 		if af and af.active:
 			markers = markers.duplicate()
 			markers.append_array(af.markers())
-		_markers.markers = markers
+		var ax = world.get("annexes")
+		if ax:
+			markers = markers.duplicate()
+			markers.append_array(ax.markers())
+		_markers.markers = markers.filter(func(mk): return not mk.get("map_only", false))          # repères « carte seulement » (annexes) : pas de flèche à l'écran
 		_markers.text_scale = Settings.text_scale
 		_markers.queue_redraw()
 		_minimap.markers = markers
@@ -525,6 +529,8 @@ func _process(_delta: float) -> void:
 		_speed_box.visible = false
 		if me:
 			var r := mission.resolve(me.peer_id, me.global_position)
+			if not r.has("label") and world.get("annexes"):
+				r = world.annexes.resolve(me.peer_id, me.global_position)
 			if not r.has("label") and af and af.active:
 				r = af.resolve(me.peer_id, me.global_position)
 			var wd = mission.get_parent()

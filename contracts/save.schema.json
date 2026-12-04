@@ -3,7 +3,7 @@
   "$id": "https://frouch-city/contracts/save.schema.json",
   "title": "Sauvegarde Frouch City",
   "description": "Sauvegarde d'un joueur, écrite uniquement par le serveur (local en solo : user://saves/, lobby en ligne). Jamais décidée par le client.",
-  "version": 1,
+  "version": 2,
   "type": "object",
   "required": ["schemaVersion", "playerId", "updatedAt", "money", "missions", "reputation", "position"],
   "additionalProperties": false,
@@ -31,6 +31,23 @@
     "reputation": { "type": "object", "additionalProperties": { "type": "integer" } },
     "unlocks": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "vehicles": { "type": "array", "items": { "type": "string" } },
-    "position": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3 }
+    "position": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3 },
+    "annexes": {
+      "description": "v2 (optionnel, une sauvegarde v1 sans ce champ reste valide) : missions annexes jouées pendant la balade entre deux missions, une clé par annexe.",
+      "type": "object",
+      "properties": {
+        "calva_100": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "found": { "description": "Bouteilles trouvées (index dans assets/annexes/calva_bouteilles.json).", "type": "array", "items": { "type": "integer", "minimum": 0 }, "uniqueItems": true },
+            "cheese": { "description": "Récompense : le fromage le plus pourri de la région, à rapporter chez soi sans vomir.", "type": "string", "enum": ["none", "offered", "carrying", "home"] },
+            "tries": { "type": "integer", "minimum": 0 },
+            "best_nausea": { "description": "Nausée la plus basse à l'arrivée (0 à 100).", "type": ["integer", "null"], "minimum": 0, "maximum": 100 }
+          }
+        }
+      },
+      "additionalProperties": { "type": "object" }
+    }
   }
 }

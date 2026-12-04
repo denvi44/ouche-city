@@ -1517,6 +1517,8 @@ static func carried(kind: String) -> PropKit:
 	match kind:
 		"camembert":
 			return camembert()
+		"fromage_pourri":
+			return AnnexeModels.rotten_cheese()          # annexe des 100 bouteilles de calva
 		"pasteque":
 			pass          # modèle à part (watermelon, sphère lisse à rayures) : voir CharacterModel._make_held
 		"calva":
@@ -1569,7 +1571,7 @@ static func carried_kind_for(label: String, shape := "") -> String:
 
 
 static func carried_scale(kind: String) -> float:
-	return {"camembert": 1.7, "pasteque": 0.8, "calva": 1.3, "caisse_calva": 1.2, "assiette": 1.6, "gobelet": 1.8, "fut": 1.0, "serviette": 1.2, "pieces": 1.0, "lanterne": 1.0}.get(kind, 1.0)
+	return {"camembert": 1.7, "pasteque": 0.8, "calva": 1.3, "caisse_calva": 1.2, "assiette": 1.6, "gobelet": 1.8, "fut": 1.0, "serviette": 1.2, "pieces": 1.0, "lanterne": 1.0, "fromage_pourri": 1.3}.get(kind, 1.0)
 
 
 # --- Mission 17 « Le Picogny FC » : stade communal, buvette, toilettes sèches ---------------------------------------------------------------
