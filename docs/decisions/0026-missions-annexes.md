@@ -8,11 +8,12 @@ la réussite, c'est la fromagère qui te donne le fromage le plus pourri de la r
   leurs trajets ne changent pas. Comme la balade, elles n'existent qu'en solo (serveur local, même code).
 - Chaque annexe appartient à une ou plusieurs saisons (`Annexes.SEASONS`) et range sa progression dans la sauvegarde de la saison
   (`Progress.data.annexes.<id>`) : contrat `save.schema.json` **v2**, champ facultatif (une sauvegarde v1 reste valide).
-- Première annexe (saison 1) : **Les 100 bouteilles de calva** (`AnnexeCalva`).
+- Première annexe, ouverte dans **les trois saisons** (demande de Leepoko) : **Les 100 bouteilles de calva** (`AnnexeCalva`).
+  Chaque saison a sa propre chasse (sauvegarde de la saison) : les mêmes 100 cachettes, à retrouver de nouveau dans chaque saison.
   - Cachettes calculées hors ligne par `tools/plan_calva.py` (`make calva`, puis `make city`) : 100 points, 25 m d'écart, au pied des murs, dans les cours,
     sous les arbres, au bord des champs, près des lieux connus ; ni bâtiment, ni chaussée, ni eau, ni lieu de mission.
   - Rendu : un `MultiMesh` (corps + contour) pour les 100 bouteilles ; une bouteille ramassée devient une instance d'échelle nulle.
-  - Aides : jauge « Flair à calva » (40 m), reflet sur la plus proche (12 m), les 10 dernières sur la carte.
+  - Aides : jauge « Flair à calva » (40 m), reflet sur la plus proche (12 m). **Aucune bouteille sur la carte** ni la minicarte (demande de Leepoko).
   - Récompense : la fromagère du Comptoir à Fromages offre le Vieux Fétide de Frouch, à rapporter à la maison de la mission 7 sans vomir.
     Jauge de nausée (`AnnexeCalva.nausea_step`, pure et testée) : odeur permanente qui s'aggrave, course à pied, et au volant accélérations, freinages,
     virages, bosses, chocs. À 100 % : flaque, le fromage retourne chez la fromagère. Réussite : trophée sous cloche devant la porte, 150 €.

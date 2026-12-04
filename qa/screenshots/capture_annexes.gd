@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captures de l'annexe « Les 100 bouteilles de calva » : compteur et flair, bouteilles cachées, fromagère, transport du fromage (à pied,
-## en voiture), malheur, trophée, grande carte des dernières bouteilles, encart du menu pause.
+## en voiture), malheur, trophée, grande carte sans bouteilles, encart du menu pause.
 ## Usage : xvfb-run godot --fixed-fps 60 --rendering-driver vulkan --path game -s ../qa/screenshots/capture_annexes.gd -- --out=DIR
 const WORLD := "res://scenes/temoin_rue_sainte_foy.tscn"
 var out_dir := ""
@@ -228,7 +228,7 @@ func _run() -> void:
 	cam2.queue_free()
 	w.queue_free()
 	await frames(5)
-	# 8. Grande carte : les 10 dernières bouteilles ; 9. menu pause.
+	# 8. Grande carte : aucune bouteille, même à 10 de la fin ; 9. menu pause.
 	progress.data = progress.fresh()
 	w = await _open("m03")
 	c = w.annexes.calva
@@ -240,7 +240,7 @@ func _run() -> void:
 		hud._bigmap.visible = true
 		hud._bigmap.reset_view()
 		await frames(15)
-		await shot("13_grande_carte_dernieres_bouteilles")
+		await shot("13_grande_carte_sans_bouteilles")
 		hud._bigmap.visible = false
 		hud._toggle_pause()
 		await frames(15)

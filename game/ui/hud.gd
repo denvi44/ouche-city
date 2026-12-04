@@ -499,7 +499,7 @@ func _process(_delta: float) -> void:
 		if ax:
 			markers = markers.duplicate()
 			markers.append_array(ax.markers())
-		_markers.markers = markers.filter(func(mk): return not mk.get("map_only", false))          # repères « carte seulement » (annexes) : pas de flèche à l'écran
+		_markers.markers = markers
 		_markers.text_scale = Settings.text_scale
 		_markers.queue_redraw()
 		_minimap.markers = markers

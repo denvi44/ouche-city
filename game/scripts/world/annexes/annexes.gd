@@ -1,14 +1,14 @@
 class_name Annexes
 extends Node3D
 ## Missions annexes : de petits défis jouables pendant la balade libre entre deux missions (voir `AfterMission`), jamais pendant une mission
-## (les 30 missions, leurs temps et leurs trajets ne changent pas). Chaque annexe appartient à une saison et garde sa progression dans la
-## sauvegarde de cette saison (`Progress.data.annexes`, contrat save v2).
-##   - Saison 1 : « Les 100 bouteilles de calva » (`AnnexeCalva`), récompense : le fromage le plus pourri de la région, à rapporter sans vomir.
+## (les 30 missions, leurs temps et leurs trajets ne changent pas). Chaque annexe est ouverte dans une ou plusieurs saisons et garde sa progression dans la
+## sauvegarde de la saison en cours (`Progress.data.annexes`, contrat save v2).
+##   - Saisons 1, 2 et 3 : « Les 100 bouteilles de calva » (`AnnexeCalva`), récompense : le fromage le plus pourri de la région, à rapporter sans vomir.
 ## Comme la balade, les annexes n'existent qu'en solo (serveur local, même code) ; en ligne, rien ne change.
 ## Interface d'une annexe : setup(world), set_active(bool), resolve(peer, pos), interact(peer), markers(), hud_state(), signal toast.
 
 ## Saison de chaque annexe (une annexe peut être ouverte dans plusieurs saisons : mettre plusieurs numéros).
-const SEASONS := {"calva_100": [1]}
+const SEASONS := {"calva_100": [1, 2, 3]}
 
 var world: Node3D
 var calva: AnnexeCalva

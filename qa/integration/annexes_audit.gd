@@ -1,6 +1,7 @@
 extends SceneTree
 ## Missions annexes (balade d'après-mission, saison 1) : « Les 100 bouteilles de calva » puis le fromage à rapporter sans vomir.
-## - fermées pendant la mission, ouvertes dans la balade ; fermées en saison 2 ;
+## - fermées pendant la mission, ouvertes dans la balade, dans les trois saisons (une chasse par sauvegarde de saison) ;
+## - aucune bouteille sur la carte, même quand il en reste peu ;
 ## - on ramasse une bouteille en marchant dessus (à pied) et en roulant dessus (au volant) ; la sauvegarde la retient ;
 ## - à 100, la fromagère offre le fromage ; à pied, en marchant, on arrive chez soi sous la barre ; en courant, on vomit ; au volant,
 ##   des coups de frein et d'accélérateur font vomir, une conduite douce non ;
@@ -125,7 +126,10 @@ func _run() -> void:
 		v.controller = 0
 		me.global_position = Vector3(float(b2.x) + 4.0, float(b2.y) + 0.5, float(b2.z) + 4.0)
 		await physics_frame
-	# Les 98 autres d'un coup, puis la fromagère.
+	# Les autres d'un coup (la carte ne montre jamais de bouteille), puis la fromagère.
+	for i in c.bottles.size() - 3:
+		c.collect(i)
+	check(ax.markers().filter(func(m): return str(m.get("label", "")) == "Calva").is_empty() and ax.markers().is_empty(), "plus que 3 bouteilles : aucune sur la carte")
 	for i in c.bottles.size():
 		c.collect(i)
 	check(c.found_count() == 100 and c.cheese() == "offered", "100 bouteilles : le fromage est offert (%s)" % c.cheese())
@@ -202,12 +206,15 @@ func _run() -> void:
 	check(soft < 40.0, "conduite douce 60 s : nausée %.0f" % soft)
 	check(hard >= 100.0, "conduite brutale 60 s : vomi (%.0f)" % hard)
 	check(C.nausea_step(50.0, 1.0, {"driving": true, "impact": 8.0, "t": 0.0}) > 70.0, "un choc à 8 m/s fait bondir la nausée")
-	# Saison 2 : pas d'annexe calva.
-	progress.set_season(2, false)
-	w = await _open("m10")
-	await _roam(w)
-	check(not w.annexes.calva.active and w.annexes.hud_state().is_empty(), "saison 2 : pas de chasse au calva")
-	await _close(w)
+	# Saisons 2 et 3 : la chasse est ouverte aussi, avec sa propre progression (sauvegarde de la saison).
+	for s in [[2, "m10"], [3, "m20"]]:
+		progress.set_season(s[0], false)
+		progress.data = progress.fresh()
+		w = await _open(s[1])
+		await _roam(w)
+		var cs = w.annexes.calva
+		check(cs.active and int(w.annexes.hud_state().get("total", 0)) == 100 and cs.found_count() == 0, "saison %d : chasse au calva ouverte, repartie de zéro (%d trouvées)" % [s[0], cs.found_count()])
+		await _close(w)
 	progress.set_season(1, false)
 	root.get_node("Net").leave()
 	print("annexes_audit : %s (%d échec(s))" % ["OK" if fails == 0 else "ÉCHEC", fails])

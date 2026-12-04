@@ -1,10 +1,10 @@
 class_name AnnexeCalva
 extends Node3D
-## Mission annexe « Les 100 bouteilles de calva » (saison 1), jouable pendant la balade entre deux missions.
+## Mission annexe « Les 100 bouteilles de calva » (les trois saisons), jouable pendant la balade entre deux missions.
 ##
 ## 1. Chasse : 100 bouteilles cachées dans tout le village (assets/annexes/calva_bouteilles.json, `tools/plan_calva.py`). On les ramasse
-##    en passant dessus, à pied ou au volant. Jauge « flair » quand une bouteille est proche, reflet sur la plus proche à moins de 12 m ;
-##    les 10 dernières apparaissent sur la carte.
+##    en passant dessus, à pied ou au volant. Jauge « flair » quand une bouteille est proche, reflet sur la plus proche à moins de 12 m.
+##    Aucune bouteille n'apparaît sur la carte (demande de Leepoko) : on les cherche au flair.
 ## 2. Récompense : la fromagère du Comptoir à Fromages offre le Vieux Fétide de Frouch, le fromage le plus pourri de la région.
 ## 3. Épreuve : le rapporter chez soi (maison de la mission 7) SANS VOMIR. La nausée monte doucement (le fromage s'affine), vite en courant,
 ##    et au volant à chaque coup d'accélérateur, freinage, virage serré, bosse ou choc. À 100 % : on vomit, la fromagère en garde un autre.
@@ -20,7 +20,6 @@ const PICK_FOOT := 1.4             # m : rayon de ramassage à pied
 const PICK_CAR := 2.6              # m : au volant (centre du véhicule)
 const FLAIR_RANGE := 40.0          # m : la jauge de flair se remplit en deçà
 const GLINT_RANGE := 12.0          # m : reflet sur la bouteille la plus proche
-const SHOW_LAST := 10              # les N dernières bouteilles apparaissent sur la carte
 const TALK_RANGE := 3.2            # m : parler à la fromagère
 const HOME_RANGE := 3.2            # m : arrivée à la maison (à pied)
 const REWARD_MONEY := 150
@@ -110,8 +109,8 @@ static func fromagere_line(found: int, total: int, cheese: String) -> String:
 static func milestone_text(found: int, total: int) -> String:
 	if found == total:
 		return "Les %d bouteilles ! La fromagère du Comptoir à Fromages vous attend." % total
-	if found == total - SHOW_LAST:
-		return "Plus que %d : elles apparaissent sur la carte." % SHOW_LAST
+	if found == total - 10:
+		return "Plus que 10 ! Suivez votre flair."
 	if found == 1:
 		return "Une bouteille de calva ! Il en reste %d cachées dans Frouch." % (total - 1)
 	if found % 25 == 0:
@@ -614,8 +613,8 @@ func _clear_carry(me: Player) -> void:
 
 # --- HUD -------------------------------------------------------------------------------------------------------------------------
 
-## Balises (même forme que `MissionBase.marker`) : la fromagère quand le fromage attend, la maison pendant le transport,
-## les dernières bouteilles quand il en reste peu.
+## Balises (même forme que `MissionBase.marker`) : la fromagère quand le fromage attend, la maison pendant le transport.
+## Jamais les bouteilles : elles ne sont ni sur la carte ni sur la minicarte.
 func markers() -> Array:
 	if not active:
 		return []
@@ -627,12 +626,6 @@ func markers() -> Array:
 			var m := MissionBase.marker(home_pos() + Vector3(0, 1.5, 0), "Chez vous", MissionBase.C_GOAL, true)
 			m["map_label"] = "Chez vous : rapportez-y le fromage"
 			out.append(m)
-	if cheese() == "none" and total() - found_count() <= SHOW_LAST:
-		for b in bottles:
-			if not _found.has(int(b.id)):
-				var bm := MissionBase.marker(Vector3(float(b.x), float(b.y) + 0.8, float(b.z)), "Calva", MissionBase.C_ITEM, true)
-				bm["map_only"] = true          # minicarte et grande carte seulement (pas dix flèches au bord de l'écran)
-				out.append(bm)
 	return out
 
 
