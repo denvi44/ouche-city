@@ -18,9 +18,9 @@ const CHOUCHEN_L := Vector3(44.6, 0.0, 43.7)                   # fût du Breton 
 const ROW_Z := 45.4                                            # ligne de travail des barmans, entre les fûts et le comptoir
 const REACH := 1.9
 const SERVE_REACH := 2.9
-const BRETON_SPEED := 4.6                                      # m/s : le Breton trottine (moins vite que le sprint du joueur, plus que sa marche)
-const BRETON_FILL := 0.8                                       # s pour remplir un gobelet
-const BRETON_SERVE_PAUSE := 0.6                                # s pour tendre le gobelet
+const BRETON_SPEED := 3.4                                      # m/s : le Breton trottine (plus lent que la marche du joueur : 4,2). Simulation 04/12 : à 4,6 il battait un joueur à pied d'un ou deux points
+const BRETON_FILL := 1.5                                       # s pour remplir un gobelet
+const BRETON_SERVE_PAUSE := 0.9                                # s pour tendre le gobelet
 
 var _stade: Node3D
 var _fut_nodes := {}
@@ -44,11 +44,11 @@ static func is_win(gege: int, breton: int) -> bool:
 	return gege > breton
 
 
-## Médaille : or = 14 servis et 6 de mieux que le Breton ; argent = 11 servis ; bronze = simple victoire.
+## Médaille : or = 16 servis et 10 de mieux que le Breton ; argent = 11 servis ; bronze = simple victoire.
 static func medal_for(gege: int, breton: int) -> String:
 	if not is_win(gege, breton):
 		return ""
-	if gege >= 14 and gege - breton >= 6:
+	if gege >= 16 and gege - breton >= 10:
 		return "gold"
 	if gege >= 11:
 		return "silver"
