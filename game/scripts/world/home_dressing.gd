@@ -526,7 +526,14 @@ const SOLIDS := {
 	"tree_lime": [Vector3(0, 1.5, 0), null, Vector2(0.25, 3.0)],
 	"bus_shelter": [Vector3(0, 1.2, -0.6), Vector3(3.1, 2.4, 0.15), Vector2.ZERO],
 	"glass_bank": [Vector3(0, 0.8, 0), Vector3(1.2, 1.6, 1.2), Vector2.ZERO],
+	# Boîtes aux lettres sur poteau : le poteau et la boîte se heurtent (le joueur et les véhicules ne les traversent plus).
+	"mailbox_green": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_cream": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_red": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_grey": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
 }
+## Les deux poteaux d'un étendoir (le linge entre eux se traverse : on passe dessous) : décalages en x.
+const CLOTHESLINE_POSTS := [-1.6, 1.6]
 
 
 func _instantiate() -> Node3D:
@@ -541,6 +548,12 @@ func _instantiate() -> Node3D:
 				for mi in root.get_child(i).get_children():
 					if mi is GeometryInstance3D:
 						(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if kit == "clothesline":
+			var ch := Node3D.new()
+			ch.name = "Solides_clothesline"
+			root.add_child(ch)
+			for sx in CLOTHESLINE_POSTS:
+				StreetFurniture._collisions(ch, xfs, Vector3(sx, 0.9, 0), null, Vector2(0.08, 1.8))
 		if SOLIDS.has(kit):
 			var sd: Array = SOLIDS[kit]
 			var holder := Node3D.new()

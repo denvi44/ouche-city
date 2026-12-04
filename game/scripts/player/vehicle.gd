@@ -144,6 +144,12 @@ func unpack_input(a: PackedFloat32Array) -> Dictionary:
 ## Ajoute (ou retire) la couche des figurants solides au masque, sans toucher aux autres bits.
 func _update_solo_mask() -> void:
 	collision_mask = (collision_mask & ~SoloSolids.LAYER) | SoloSolids.extra()
+	# Mobilier de rue (couche 2 : poteaux, lampadaires, troncs, haies, boîtes aux lettres…) : un véhicule conduit par un joueur le heurte comme le piéton.
+	# Les véhicules menés par un script de mission (poursuites, circuits) l'ignorent : un lampadaire ne doit pas bloquer une mission.
+	if ai_script.is_valid():
+		collision_mask &= ~StreetFurniture.LAYER_FURNITURE
+	else:
+		collision_mask |= StreetFurniture.LAYER_FURNITURE
 
 
 ## Pas de conduite déterministe. move.y < 0 = avant (même convention que la marche).

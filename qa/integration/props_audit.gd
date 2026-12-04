@@ -126,6 +126,15 @@ func _audit_home_dressing(city: Node, pois: Array, builder: CityBuilder) -> void
 	print("  décor de bourg, causes : mur %d, chaussée %d, mission %d" % [int(bad.get("mur", 0)), int(bad.get("chaussée", 0)), int(bad.get("mission", 0))])
 	for kind in counts:
 		check(int(bad.get(kind, 0)) <= maxi(1, int(counts[kind]) / 100), "décor de bourg « %s » : %d sur %d dans un mur, sur la chaussée ou sur un lieu de mission" % [kind, int(bad.get(kind, 0)), counts[kind]])
+	# Solidité : tout accessoire du décor de bourg haut de plus de 0,8 m et large de plus de 0,12 m a une forme de collision (SOLIDS) ou figure dans la liste des
+	# accessoires volontairement traversables (végétation basse, linge, panneaux muraux).
+	var passable := ["bush", "flowers_red", "flowers_yellow", "flowers_white", "garden_gnome", "grass_tuft", "parking_bay", "mailbox_wall", "hedge_low_gap"]
+	for kind in counts:
+		if kind in passable or not Callable(PropKit, str(kind)).is_valid():
+			continue
+		var kb: AABB = StreetFurniture.kit(str(kind)).bounds()
+		if kb.size.y >= 0.8 and maxf(kb.size.x, kb.size.z) >= 0.12:
+			check(HomeDressing.SOLIDS.has(kind) or kind == "clothesline", "décor de bourg « %s » (%.1f m de haut) est solide" % [kind, kb.size.y])
 	var mail := 0
 	for k in counts:
 		if str(k).begins_with("mailbox"):
