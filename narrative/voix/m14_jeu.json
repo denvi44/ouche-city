@@ -1,0 +1,23 @@
+{
+  "_doc": "Mission 14 : charabia inventé (même méthode et même lexique que m01/m02_jeu.json), sans racine française. Généré sans language_code. Balises eleven_v3 entre crochets, jamais lues.",
+  "m14_intro_01": "[confident] Fivva undiez, yoinka. Nobbo seeka. [shrugs] Easya.",
+  "m14_intro_02": "[sassy, skeptical] Easya, hee saya.",
+  "m14_tirs_01": "[warning] Attenzza, twoo wittnezz, plazza! [informative] Eyeza... redda, onna groundda.",
+  "m14_oups_01": "[stern, suspicious] Yoongo! Whatta yoo doo... behinda mistah?",
+  "m14_repel_01": "[innocent whistle] Nuttinka.",
+  "m14_item_01": "[gleeful] Wunka moora! [wincing laugh] OUCHKA... bellissimoo.",
+  "m14_catch_01": "[cheerful] Voilooka.",
+  "m14_hit_01": "[cheerful] Voilooka.",
+  "m14_done_01": "[mocking, grudging] Fivva, fivva. [reluctantly] Almosta prouda... yoo.",
+  "m14_failed_01": "[stern] Evva for betta... nanoo dissa!",
+  "m14_done_d79a98ad": "[proud, then worried] Fivva, fivva! Betta wiinka! [nervous] Ee... trubbla starta.",
+  "m14_done_5bbe710b": "[mocking, impressed] Impressivva. [smug] Meeka nevva admitta.",
+  "m14_failed_73d848b1": "[stern lecture] Yoongo, nanoo yoinka undiez peepa! [shaking head] Evva for betta!",
+  "m14_failed_95968281": "[shrugging, upbeat] Atta leasta... clappa-clappa!",
+  "m14_intro_31e134b0": "[determined] Fivva undiez, fivva peepa, zerro wittnezz. Betta onna.",
+  "m14_intro_2a2be088": "[mocking, sly] Meeka takka bettas. [covering eyes] Bott nanoo looka... grownupza bizznezz.",
+  "m14_intro_86e5d504": "[sassy, warm] Ee dinnah, tutti laffa. [firmly] Froosh rula.",
+  "m14_radio_2e94cfa0": "[excited] Fivva undiez, fivva! Kevka wiinka betta! [mischievously] Dillo impressivva... bott nevva admitta, onna radda!",
+  "m14_radio_c223c105": "[gossipy] Cindoo datta... bestta vroom-vroom! [dramatic] Dillo, kitta komplettla... forra nowka. [whispering] Nighty operazza!",
+  "m14_radio_03daa351": "[excited] Rizzo pompa-loo, nineka-tree! [mischievously] Onna radda, granja-granja! [warmly] Chowka, chowka!"
+}
