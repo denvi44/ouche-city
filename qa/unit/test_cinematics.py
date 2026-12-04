@@ -20,6 +20,8 @@ def _lieux_de_jeu(mission):
     if f is None:
         return set()
     return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
+# Lieux montrés en cinématique sans être un lieu de jeu : m16, l'intro montre Dylan seul dans sa cour (lieu de m15) avant la course au garage.
+DECOR_D_INTRO = {("m16", "intro", "cour_dylan")}
 DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
 STUDIO = set(re.findall(r'"(studio_[a-z_]+)": \{"pos"', (ROOT / "game/scripts/cinematic/radio_studio.gd").read_text(encoding="utf-8")))      # ancres du studio de Radio Pommiers (scènes « studio »)
 
@@ -96,7 +98,7 @@ def test_lieux_existent_et_appartiennent_a_la_mission(path):
                 continue
             assert r["at"] in POIS or r["at"] in DYNAMIQUES, f"POI inconnu : {r['at']}"
             ok_missions = [d["mission"]] + (["m0%d" % (int(d["mission"][1:]) + 1)] if d["when"] == "bridge" else [])   # la liaison peut montrer les lieux de la suite
-            if r["at"] in DYNAMIQUES:
+            if r["at"] in DYNAMIQUES or (d["mission"], d["when"], r["at"]) in DECOR_D_INTRO:
                 continue
             assert any(m.startswith(k) for m in POIS[r["at"]].get("missions", []) for k in ok_missions) or r["at"] in _lieux_de_jeu(d["mission"]), f"{r['at']} n'est pas un lieu de {ok_missions}"
         if "cam_to" in s:
