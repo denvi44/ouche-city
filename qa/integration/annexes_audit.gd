@@ -142,7 +142,11 @@ func _run() -> void:
 	var home: Vector3 = c.home_pos()
 	await _walk_to(me, home, true, 12000, c)
 	check(c.cheese() == "offered" and not c.carrying(), "en courant tout le trajet : vomi (fromage de nouveau chez la fromagère)")
-	check(c.get_children().any(func(n): return str(n.name).begins_with("Flaque")), "une flaque verte au sol")
+	var flaques: Array = c.get_children().filter(func(n): return str(n.name).begins_with("Flaque"))
+	check(not flaques.is_empty(), "une flaque verte au sol")
+	if not flaques.is_empty():
+		var fy: float = flaques[0].global_position.y
+		check(absf(fy - me.global_position.y) < 0.6, "la flaque est posée sur le sol, aux pieds du joueur (flaque %.2f, pieds %.2f)" % [fy, me.global_position.y])
 	# En marchant : on arrive.
 	me.global_position = npc + Vector3(0.0, 0.3, 0.0) + (home - npc).normalized() * 1.5
 	await physics_frame

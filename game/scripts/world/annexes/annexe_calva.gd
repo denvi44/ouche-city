@@ -181,6 +181,23 @@ func _save() -> void:
 		pr.save()
 
 
+## Hauteur du sol réel sous un point (chaussée, trottoir, socle : rayon physique), le relief sinon.
+func _floor(at: Vector3) -> float:
+	var g := _ground(at.x, at.z)
+	if not is_inside_tree():
+		return g
+	var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, maxf(at.y, g) + 3.0, at.z), Vector3(at.x, g - 2.0, at.z))
+	q.collision_mask = 1
+	var me := local_player()
+	if me:
+		var ex: Array[RID] = [me.get_rid()]
+		if me.vehicle:
+			ex.append(me.vehicle.get_rid())
+		q.exclude = ex
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return float(hit.position.y) if not hit.is_empty() else g
+
+
 func _ground(x: float, z: float) -> float:
 	var b = world.get("builder") if world else null
 	return b.height_at(x, z) if b else 0.0
@@ -266,7 +283,7 @@ func _build_npc() -> void:
 	lbl.name = "Nom"
 	lbl.text = "La fromagère"
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.pixel_size = 0.01
+	lbl.pixel_size = 0.006
 	lbl.font_size = 44
 	lbl.outline_size = 8
 	lbl.modulate = Color(1, 0.97, 0.88)
@@ -502,7 +519,7 @@ func _carry_tick(me: Player, delta: float) -> void:
 	_last_pos = Vector3.INF if driving else me.global_position
 	nausea = nausea_step(nausea, delta, s)
 	if _stink:
-		var at := _pos(me) + Vector3(0, 1.0 if driving else 1.55, 0)
+		var at := _pos(me) + Vector3(0, 1.0 if driving else 2.1, 0)          # à pied : au-dessus du fromage tenu à bout de bras
 		_stink.global_position = at
 		AnnexeModels.set_intensity(_stink, nausea / 100.0)
 	for w in WARN:
@@ -539,15 +556,17 @@ func _on_impact(strength: float) -> void:
 func _vomit(me: Player) -> void:
 	var at := _pos(me)
 	if me.is_driving():
-		at -= me.vehicle.global_transform.basis.x * 1.6          # par la fenêtre, côté conducteur
+		at -= me.vehicle.global_transform.basis.x * 2.2          # par la fenêtre, côté conducteur
 	var puddle := AnnexeModels.puddle()
 	puddle.name = "Flaque_%d" % int(_state().get("tries", 0))
-	puddle.position = Vector3(at.x, _ground(at.x, at.z) + 0.02, at.z)
+	var fy := maxf(_floor(at), _ground(at.x, at.z))
+	if not me.is_driving():
+		fy = maxf(fy, me.global_position.y - 0.1)          # le maillage de la chaussée est un peu au-dessus de sa collision
+	puddle.position = Vector3(at.x, fy + 0.07, at.z)
 	puddle.rotation.y = randf() * TAU
 	add_child(puddle)
 	var sfx := get_node_or_null("/root/Sfx")
 	if sfx:
-		sfx.play("gurgle")
 		sfx.play_at("splash", at)
 		sfx.say_onoma("BLEUAAARGH !", at + Vector3(0, 1.6, 0), "bad")
 	_drop_cheese(true)

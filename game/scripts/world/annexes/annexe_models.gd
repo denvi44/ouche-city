@@ -55,8 +55,8 @@ static func stink(intensity := 1.0) -> Node3D:
 	root.name = "Odeur"
 	var p := CPUParticles3D.new()
 	p.name = "Volutes"
-	p.amount = 18
-	p.lifetime = 2.4
+	p.amount = 26
+	p.lifetime = 2.6
 	p.preprocess = 2.0
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -77,11 +77,11 @@ static func stink(intensity := 1.0) -> Node3D:
 	p.scale_amount_curve = curve
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0.55, 0.78, 0.25, 0.0))
-	grad.add_point(0.15, Color(0.55, 0.8, 0.25, 0.75))
+	grad.add_point(0.15, Color(0.5, 0.85, 0.18, 0.9))
 	grad.set_color(grad.get_point_count() - 1, Color(0.4, 0.6, 0.2, 0.0))
 	p.color_ramp = grad
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.32, 0.32)
+	quad.size = Vector2(0.55, 0.55)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -115,10 +115,10 @@ static func set_intensity(stink_root: Node3D, intensity: float) -> void:
 ## Flaque verte au sol (après le malheur).
 static func puddle() -> Node3D:
 	var k := PropKit.new()
-	var green := Color(0.6, 0.72, 0.22)
-	k.add_cyl(0.55, 0.6, 0.02, Vector3(0, 0.01, 0), green, Vector3.ZERO, 14)
-	k.add_cyl(0.25, 0.28, 0.025, Vector3(0.55, 0.012, 0.2), green.lightened(0.1), Vector3.ZERO, 10)
-	k.add_cyl(0.18, 0.2, 0.025, Vector3(-0.4, 0.012, 0.45), green.darkened(0.1), Vector3.ZERO, 10)
+	var green := Color(0.62, 0.8, 0.2)
+	k.add_cyl(0.8, 0.85, 0.03, Vector3(0, 0.015, 0), green, Vector3.ZERO, 16)
+	k.add_cyl(0.35, 0.38, 0.035, Vector3(0.8, 0.018, 0.3), green.lightened(0.12), Vector3.ZERO, 10)
+	k.add_cyl(0.25, 0.28, 0.035, Vector3(-0.6, 0.018, 0.65), green.darkened(0.1), Vector3.ZERO, 10)
 	for p in [Vector3(0.15, 0.03, -0.1), Vector3(-0.2, 0.03, 0.12), Vector3(0.3, 0.03, 0.25)]:
 		k.add_sphere(0.05, p, Color(0.85, 0.75, 0.35), Vector3(1.2, 0.5, 1.0), 5)          # morceaux (le fromage, sans doute)
 	var n := k.build(false)

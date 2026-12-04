@@ -67,6 +67,20 @@ func stand_near(w, me, at: Vector3, from: Vector3, back: float) -> void:
 	me.facing = atan2(-(at.x - p.x), -(at.z - p.z))
 
 
+## Direction horizontale dégagée depuis un point (aucun mur sur `dist` m, rayon physique) ; `pref` d'abord.
+func clear_dir(w, at: Vector3, dist: float, h: float, pref := Vector3(1, 0, 0.6)) -> Vector3:
+	var space = w.get_world_3d().direct_space_state
+	var best := pref.normalized()
+	for k in 16:
+		var d := pref.normalized().rotated(Vector3.UP, TAU * float(k) / 16.0)
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.5, 0), at + d * dist + Vector3(0, h, 0))
+		if space.intersect_ray(q).is_empty():
+			var up := PhysicsRayQueryParameters3D.create(at + d * dist + Vector3(0, h + 40.0, 0), at + d * dist + Vector3(0, h, 0))
+			if space.intersect_ray(up).is_empty():
+				return d
+	return best
+
+
 func close_cam(at: Vector3, from_dir: Vector3, dist: float, h: float) -> Camera3D:
 	var cam := Camera3D.new()
 	root.add_child(cam)
@@ -108,7 +122,7 @@ func _run() -> void:
 			by_kind[k] = i
 	var mur: Dictionary = c.bottles[int(by_kind.get("mur", 0))]
 	var mur_pos := Vector3(float(mur.x), float(mur.y), float(mur.z))
-	stand_near(w, me, mur_pos, mur_pos + Vector3(5, 0, 5), 6.0)
+	stand_near(w, me, mur_pos, mur_pos + clear_dir(w, mur_pos, 6.5, 1.0) * 6.0, 5.0)
 	await frames(15)
 	aim(me, mur_pos, -0.25)
 	await frames(20)
@@ -121,7 +135,7 @@ func _run() -> void:
 		var b: Dictionary = c.bottles[int(by_kind[k])]
 		var at := Vector3(float(b.x), float(b.y), float(b.z))
 		me.global_position = at + Vector3(14, 1, 14)
-		var cam := close_cam(at, Vector3(1, 0, 0.6), 2.6, 1.3)
+		var cam := close_cam(at, clear_dir(w, at, 2.8, 1.2), 2.6, 1.2)
 		await frames(20)
 		await shot("%02d_cachette_%s" % [n, k])
 		cam.queue_free()
@@ -137,12 +151,14 @@ func _run() -> void:
 	me.global_position = w.find_free_spawn(npc + face * 2.2)
 	me.facing = atan2(-(npc.x - me.global_position.x), -(npc.z - me.global_position.z))
 	await frames(10)
-	aim(me, npc, -0.12, 3.8)
+	var side := face.cross(Vector3.UP).normalized()
+	var cam_f := close_cam(npc.lerp(me.global_position, 0.5) + Vector3(0, 0.6, 0), (face * 1.2 + side).normalized(), 4.6, 0.9)
 	await frames(25)
 	await shot("06_fromagere_recevoir_le_fromage")
 	w.annexes.interact(1)
 	await frames(30)
 	await shot("07_le_vieux_fetide_remis")
+	cam_f.queue_free()
 	# 4. À pied, le fromage à bout de bras, nausée à 62 %.
 	c.nausea = 62.0
 	c.carry_t = 90.0
@@ -179,12 +195,15 @@ func _run() -> void:
 		for ch in c.get_children():
 			if str(ch.name).begins_with("Flaque"):
 				pud = ch
+		var cam_p: Camera3D = null
 		if pud:
-			stand_near(w, me, pud.global_position, pud.global_position + Vector3(3, 0, 2), 2.5)
+			stand_near(w, me, pud.global_position, pud.global_position + clear_dir(w, pud.global_position, 3.0, 1.0) * 3.0, 1.6)
 			await frames(5)
-			aim(me, pud.global_position, -0.45, 3.4)
+			cam_p = close_cam(pud.global_position, clear_dir(w, pud.global_position, 4.0, 2.5, (me.global_position - pud.global_position).rotated(Vector3.UP, 0.9)), 3.6, 2.6)
 		await frames(15)
 		await shot("10_bleuargh_flaque")
+		if cam_p:
+			cam_p.queue_free()
 	# 7. Réussite : le trophée devant la maison.
 	me.global_position = w.find_free_spawn(npc + face * 2.0)
 	await frames(3)
@@ -199,10 +218,11 @@ func _run() -> void:
 	me.global_position = w.find_free_spawn(tr + out * 3.0)
 	me.facing = atan2(-(tr.x - me.global_position.x), -(tr.z - me.global_position.z))
 	await frames(5)
-	aim(me, tr, -0.2, 3.4)
+	var cam_t := close_cam(tr + Vector3(0, 0.5, 0), clear_dir(w, tr, 5.0, 1.6, out.rotated(Vector3.UP, 0.7)), 4.8, 1.4)
 	await frames(30)
 	await shot("11_trophee_devant_la_maison")
-	var cam2 := close_cam(tr, out + Vector3(0.3, 0, 0), 1.6, 0.9)
+	cam_t.queue_free()
+	var cam2 := close_cam(tr, clear_dir(w, tr, 1.8, 0.9, out + Vector3(0.3, 0, 0)), 1.6, 0.9)
 	await frames(15)
 	await shot("12_trophee_gros_plan")
 	cam2.queue_free()

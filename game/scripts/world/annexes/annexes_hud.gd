@@ -11,7 +11,7 @@ const HUD_LAYER := 10              # celui de hud.gd
 
 var annexes: Node                  # Annexes
 var _veil_layer: CanvasLayer
-var _veil: ColorRect
+var _veil: TextureRect
 var _ui: CanvasLayer
 var _chip: PanelContainer
 var _count: Label
@@ -23,38 +23,35 @@ var _toast_t := 0.0
 var _pause_panel: PanelContainer
 var _pause_text: Label
 
-const VEIL_SHADER := "shader_type canvas_item;
-uniform float amount = 0.0;
-uniform float t = 0.0;
-void fragment() {
-	vec2 d = UV - vec2(0.5);
-	float edge = smoothstep(0.18, 0.75, length(d * vec2(1.25, 1.0)) + 0.04 * sin(t * 2.3 + UV.y * 9.0));
-	float a = amount * (0.12 + 0.7 * edge) * (0.85 + 0.15 * sin(t * 3.1));
-	COLOR = vec4(0.42, 0.62, 0.12, a);
-}"
-
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var ts: float = Settings.text_scale
 	_veil_layer = CanvasLayer.new()
 	_veil_layer.layer = HUD_LAYER - 1
 	add_child(_veil_layer)
-	_veil = ColorRect.new()
-	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil = TextureRect.new()          # voile vert : bords d'écran qui verdissent (dégradé radial), plus un léger fond vert
+	_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sh := Shader.new()
-	sh.code = VEIL_SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	_veil.material = mat
+	_veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_veil.stretch_mode = TextureRect.STRETCH_SCALE
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.4, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(0.55, 0.78, 0.1, 0.16), Color(0.55, 0.78, 0.1, 0.3), Color(0.5, 0.72, 0.05, 0.75), Color(0.42, 0.62, 0.02, 1.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 1.0)
+	gt.width = 256
+	gt.height = 256
+	_veil.texture = gt
 	_veil.visible = false
 	_veil_layer.add_child(_veil)
 	_ui = CanvasLayer.new()
 	_ui.layer = HUD_LAYER + 1
 	add_child(_ui)
 	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = ThemeUtil.make_material_theme()
 	_ui.add_child(root)
@@ -165,13 +162,12 @@ func _process(delta: float) -> void:
 			"text": "%d %%" % int(st.nausea), "danger": true, "danger_from": 0.75, "shake": n > 0.75}, ts)
 	_veil.visible = carrying and n > 0.2 and not map_open
 	if _veil.visible:
-		var mat := _veil.material as ShaderMaterial
-		mat.set_shader_parameter("amount", clampf((n - 0.2) / 0.8, 0.0, 1.0) * 0.6)
-		mat.set_shader_parameter("t", Time.get_ticks_msec() / 1000.0)
+		var tt := Time.get_ticks_msec() / 1000.0
+		_veil.modulate.a = clampf((n - 0.2) / 0.7, 0.0, 1.0) * (0.88 + 0.12 * sin(tt * 3.1))
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		_toast.modulate.a = clampf(_toast_t / 0.6, 0.0, 1.0)
-		_toast.visible = _toast_t > 0.0 and not map_open
+		_toast.visible = _toast_t > 0.0 and not map_open and not pause_open
 
 
 ## Petite bouteille de calva dessinée (icône de la pastille).
