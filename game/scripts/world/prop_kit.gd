@@ -653,35 +653,70 @@ static func charcoal() -> PropKit:
 
 # --- Ferme (mission 05) ------------------------------------------------------------------------------------------------------------
 
-## Vache normande : corps blanc taché de brun, pis, tête à mufle rose, cornes, oreilles, queue à houppe, quatre pattes, étiquettes
-## d'oreille. `variant` 1 : Marguerite, plus sombre, avec sa cloche dorée au cou.
-static func cow(variant := 0) -> PropKit:
+## Vache normande : corps en barrique arrondi (poitrail, ventre, croupe), cou et tête à mufle rose, yeux cerclés de brun, oreilles
+## horizontales, petites cornes, pis à quatre trayons, queue à houppe, pattes à jarret et sabots, taches brunes irrégulières.
+## L'avant est +Z, l'origine au sol ; hauteur au garrot 1,6 m. `variant` 1 : Marguerite, plus sombre, avec sa cloche dorée au cou.
+## `legs` à faux : sans les pattes (Cow les ajoute en nœuds articulés, voir `cow_leg`).
+const COW_HIP := 0.72                  # hauteur de la hanche : pivot des pattes articulées
+
+static func cow(variant := 0, legs := true) -> PropKit:
 	var k := PropKit.new()
-	var white := Color(0.95, 0.93, 0.88)
+	var white := Color(0.95, 0.93, 0.88) if variant == 0 else Color(0.82, 0.78, 0.72)
 	var brown := Color(0.52, 0.31, 0.17) if variant == 0 else Color(0.32, 0.2, 0.12)
 	var pink := Color(0.93, 0.66, 0.66)
-	k.add_sphere(0.55, Vector3(0, 1.05, 0), white if variant == 0 else Color(0.82, 0.78, 0.72), Vector3(0.95, 0.9, 1.75), 10)
-	k.add_sphere(0.3, Vector3(0.28, 1.2, 0.35), brown, Vector3(0.7, 0.9, 1.1), 7)
-	k.add_sphere(0.32, Vector3(-0.3, 1.1, -0.35), brown, Vector3(0.7, 0.8, 1.2), 7)
-	k.add_sphere(0.22, Vector3(0.1, 1.45, -0.2), brown, Vector3(1.0, 0.5, 1.0), 6)
-	k.add_sphere(0.2, Vector3(0, 0.62, -0.62), pink, Vector3(1.0, 0.8, 1.0), 7)
-	for sx in [-0.09, 0.09]:
-		k.add_cyl(0.025, 0.02, 0.12, Vector3(sx, 0.48, -0.62), pink, Vector3.ZERO, 5)
-	k.add_box(Vector3(0.36, 0.38, 0.5), Vector3(0, 1.28, 0.95), white if variant == 0 else Color(0.82, 0.78, 0.72))
-	k.add_box(Vector3(0.28, 0.2, 0.2), Vector3(0, 1.12, 1.25), pink)
-	k.add_box(Vector3(0.18, 0.1, 0.06), Vector3(0, 1.1, 1.36), Color(0.75, 0.45, 0.45))
+	var dark := Color(0.16, 0.12, 0.11)
+	# Tronc : poitrail, flanc, croupe plus étroite, ventre qui pend.
+	k.add_sphere(0.5, Vector3(0, 1.14, 0.42), white, Vector3(0.92, 1.0, 1.12), 12)
+	k.add_sphere(0.49, Vector3(0, 1.12, -0.4), white, Vector3(0.9, 0.98, 1.12), 12)
+	k.add_sphere(0.5, Vector3(0, 1.08, 0.0), white, Vector3(0.94, 0.95, 1.55), 12)
+	k.add_sphere(0.28, Vector3(0, 1.58, 0.5), white, Vector3(1.0, 0.3, 1.5), 8)            # garrot
+	# Taches brunes irrégulières (mordent sur la peau blanche).
+	k.add_sphere(0.3, Vector3(0.3, 1.22, 0.12), brown, Vector3(0.62, 0.95, 1.3), 8)
+	k.add_sphere(0.34, Vector3(-0.3, 1.08, -0.32), brown, Vector3(0.62, 0.9, 1.15), 8)
+	k.add_sphere(0.24, Vector3(0.06, 1.58, -0.18), brown, Vector3(1.1, 0.5, 1.3), 7)
+	k.add_sphere(0.2, Vector3(-0.3, 1.38, 0.55), brown, Vector3(0.6, 0.9, 1.0), 7)
+	k.add_sphere(0.17, Vector3(0.3, 1.0, 0.7), brown, Vector3(0.6, 0.9, 0.9), 6)
+	k.add_sphere(0.17, Vector3(0.32, 1.28, -0.66), brown, Vector3(0.6, 0.9, 1.0), 6)
+	# Pis et trayons.
+	k.add_sphere(0.17, Vector3(0, 0.72, -0.52), pink, Vector3(1.05, 0.75, 1.15), 8)
+	for sx in [-0.06, 0.06]:
+		for sz in [-0.45, -0.6]:
+			k.add_cyl(0.018, 0.024, 0.09, Vector3(sx, 0.6, sz), pink, Vector3.ZERO, 5)
+	# Cou, tête, mufle.
+	k.add_cyl(0.19, 0.27, 0.68, Vector3(0, 1.33, 1.06), white, Vector3(1.2, 0, 0), 8)
+	k.add_sphere(0.23, Vector3(0, 1.24, 1.42), white, Vector3(0.86, 1.0, 1.15), 10)
+	k.add_sphere(0.16, Vector3(0, 1.12, 1.65), pink, Vector3(1.15, 0.9, 0.9), 9)
+	k.add_box(Vector3(0.18, 0.025, 0.04), Vector3(0, 1.05, 1.76), Color(0.75, 0.45, 0.45))
 	for sx in [-1.0, 1.0]:
-		k.add_box(Vector3(0.22, 0.07, 0.14), Vector3(sx * 0.27, 1.38, 0.85), brown, Vector3(0, 0, sx * 0.3))
-		k.add_cyl(0.025, 0.04, 0.16, Vector3(sx * 0.2, 1.55, 0.92), CREAM, Vector3(0, 0, sx * 0.6), 5)
-		for sz in [-0.55, 0.62]:
-			k.add_cyl(0.07, 0.055, 0.7, Vector3(sx * 0.27, 0.35, sz), white, Vector3.ZERO, 6)
-			k.add_cyl(0.065, 0.065, 0.1, Vector3(sx * 0.27, 0.05, sz), Color(0.2, 0.17, 0.15), Vector3.ZERO, 6)
-	k.add_cyl(0.025, 0.04, 0.8, Vector3(0, 0.95, -0.95), white, Vector3(0.25, 0, 0), 5)
-	k.add_sphere(0.07, Vector3(0, 0.52, -1.0), brown, Vector3(1, 1.4, 1), 5)
-	k.add_box(Vector3(0.05, 0.06, 0.02), Vector3(0.26, 1.34, 0.9), Color(0.95, 0.8, 0.2))
+		k.add_sphere(0.03, Vector3(sx * 0.065, 1.15, 1.78), dark, Vector3.ONE, 5)          # narines
+		k.add_sphere(0.115, Vector3(sx * 0.165, 1.3, 1.41), brown, Vector3(0.6, 1.0, 1.15), 7)  # lunettes brunes
+		k.add_sphere(0.034, Vector3(sx * 0.2, 1.3, 1.46), dark, Vector3.ONE, 5)           # œil
+		k.add_sphere(0.1, Vector3(sx * 0.3, 1.3, 1.29), brown, Vector3(1.7, 0.35, 0.85), 6)  # oreille à plat
+		k.add_cyl(0.015, 0.032, 0.17, Vector3(sx * 0.15, 1.47, 1.32), CREAM, Vector3(0, 0, sx * -0.55), 5)  # corne
+	k.add_sphere(0.1, Vector3(0, 1.45, 1.31), white, Vector3(1.2, 0.7, 1.0), 6)             # toupet
+	k.add_box(Vector3(0.05, 0.06, 0.02), Vector3(0.36, 1.29, 1.24), Color(0.95, 0.8, 0.2))  # étiquette d'oreille
+	# Queue : fine, plaquée à la croupe, houppe brune.
+	k.add_cyl(0.022, 0.032, 0.9, Vector3(0, 1.0, -0.99), white, Vector3(0.08, 0, 0), 5)
+	k.add_sphere(0.07, Vector3(0, 0.5, -1.04), brown, Vector3(1, 1.6, 1), 5)
 	if variant == 1:
-		k.add_cyl(0.1, 0.12, 0.14, Vector3(0, 0.98, 0.75), Color(0.95, 0.75, 0.2), Vector3.ZERO, 8)
-		k.add_box(Vector3(0.5, 0.05, 0.05), Vector3(0, 1.12, 0.72), Color(0.4, 0.25, 0.15))
+		k.add_box(Vector3(0.4, 0.05, 0.07), Vector3(0, 1.08, 0.9), Color(0.4, 0.25, 0.15), Vector3(0.35, 0, 0))
+		k.add_cyl(0.1, 0.12, 0.14, Vector3(0, 0.94, 0.98), Color(0.95, 0.75, 0.2), Vector3.ZERO, 8)
+	if legs:
+		for sx in [-1.0, 1.0]:
+			k.append(cow_leg(variant, false), Transform3D(Basis.IDENTITY, Vector3(sx * 0.27, 0, 0.58)))
+			k.append(cow_leg(variant, true), Transform3D(Basis.IDENTITY, Vector3(sx * 0.27, 0, -0.55)))
+	return k
+
+
+## Une patte de vache, en repère du sol (hanche à `COW_HIP`) : cuisse, canon, sabot ; `rear` : jarret coudé en arrière.
+static func cow_leg(variant := 0, rear := false) -> PropKit:
+	var k := PropKit.new()
+	var white := Color(0.95, 0.93, 0.88) if variant == 0 else Color(0.82, 0.78, 0.72)
+	var dark := Color(0.2, 0.17, 0.15)
+	var tilt := -0.18 if rear else 0.0
+	k.add_cyl(0.11, 0.07, 0.44, Vector3(0, COW_HIP - 0.22, 0), white, Vector3(-tilt, 0, 0), 7)
+	k.add_cyl(0.055, 0.045, 0.26, Vector3(0, 0.17, -0.04 if rear else 0.0), white, Vector3(tilt * -0.4, 0, 0), 6)
+	k.add_cyl(0.06, 0.068, 0.09, Vector3(0, 0.045, -0.035 if rear else 0.0), dark, Vector3.ZERO, 6)
 	return k
 
 

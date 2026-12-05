@@ -78,24 +78,17 @@ func _build_visual() -> void:
 	visual = Node3D.new()
 	visual.name = "Visuel"
 	add_child(visual)
-	var tris := []
-	var blanc := Color(0.95, 0.93, 0.88)
-	var brun := Color(0.48, 0.3, 0.2)
-	# Avant de la vache = -Z.
-	_part(visual, tris, Vector3(0.85, 0.8, 1.7), Vector3(0, 1.05, 0), blanc)                 # corps
-	_part(visual, tris, Vector3(0.9, 0.5, 0.7), Vector3(0, 1.15, 0.2), brun)                  # tache (flanc)
-	_part(visual, tris, Vector3(0.5, 0.5, 0.6), Vector3(0, 1.3, -1.05), blanc)                # tête
-	_part(visual, tris, Vector3(0.36, 0.26, 0.3), Vector3(0, 1.15, -1.4), Color(0.9, 0.7, 0.68))  # museau
-	_part(visual, tris, Vector3(0.52, 0.2, 0.3), Vector3(0, 1.5, -1.0), brun)                 # tache sur l'œil
-	_part(visual, tris, Vector3(0.08, 0.18, 0.08), Vector3(-0.22, 1.62, -1.0), Color(0.9, 0.85, 0.7))  # corne
-	_part(visual, tris, Vector3(0.08, 0.18, 0.08), Vector3(0.22, 1.62, -1.0), Color(0.9, 0.85, 0.7))
-	_part(visual, tris, Vector3(0.1, 0.5, 0.1), Vector3(0, 1.05, 0.95), brun, 0.0, Vector3(0.3, 0, 0))  # queue
-	_finish_hull(visual, tris)
-	for lx in [-0.28, 0.28]:
-		for lz in [-0.6, 0.6]:
+	# Même modèle que les vaches de la ferme (PropKit.cow) ; son avant est +Z, celui de Cow est -Z : on le retourne.
+	var body := PropKit.cow(0, false).build()
+	body.rotation.y = PI
+	visual.add_child(body)
+	for lx in [-0.27, 0.27]:
+		for lz in [-0.58, 0.55]:
 			var leg := Node3D.new()
-			leg.position = Vector3(lx, 0.7, lz)
+			leg.position = Vector3(lx, PropKit.COW_HIP, lz)
 			visual.add_child(leg)
-			var ltris := []
-			_part(leg, ltris, Vector3(0.18, 0.7, 0.18), Vector3(0, -0.35, 0), blanc)
+			var kit := PropKit.cow_leg(0, lz > 0.0).build()
+			kit.position.y = -PropKit.COW_HIP
+			kit.rotation.y = PI
+			leg.add_child(kit)
 			_legs.append(leg)
