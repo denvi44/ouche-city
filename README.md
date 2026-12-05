@@ -59,6 +59,42 @@ make screenshots   # captures 1920×1080 de la scène témoin (qa/screenshots/ou
 
 Scénarios, dialogues et règles détaillées : document « Frouch City — Plan de production ».
 
+## Modifications récentes
+
+Résumé des travaux fusionnés dans `main` entre le 29/11 et le 05/12/2026 (détail : `git log`, décisions dans `docs/decisions/`).
+
+**Structure du jeu**
+- Un seul jeu en trois saisons ouvertes l'une après l'autre : saison 1 = missions 1 à 9, saison 2 = 10 à 19, saison 3 = 20 à 30 ; sauvegarde par saison.
+- Jeu en ligne masqué pour le moment (Héberger, Rejoindre, Ouvrir aux amis).
+- Revue des temps et distances des 30 missions, départs de mission régénérés après fusion.
+
+**Missions**
+- m20 : enquête aux étendoirs de 7 minutes, la coupable est Mémé Odette, tancarvilles et témoins en charabia, Kévin indique l'est du village.
+- m22 : fronde à viser depuis la terrasse de la mairie, plus facile (zone d'impact élargie, 12 essais), objets portés.
+- m15 (4 pièces reconnaissables) et m16 (vache dans l'axe de la route, jet de Marguerite sur les voleurs enduits de bouse), intro chez Dylan.
+- m17 (shorts de foot, Gégé derrière le comptoir) et Kenavo again rééquilibré ; m19, m21 et m11 (circuit de boue) ajustées.
+- Annexes de la balade : 100 bouteilles de calva (3 saisons, aucune bouteille sur la carte) et fromage à rapporter sans vomir ; un seul compteur pour tout le jeu.
+- Inspectrices : carnet d'épreuves du Label, tampon en fin de mission ; une seule Inspectrice Hautefeuille.
+- Checkpoints traversables qui disparaissent, radar de m02.
+
+**Cinématiques**
+- Les deux personnages ne se chevauchent plus (interlocuteur côte à côte), audit des chevauchements.
+- Contre-plongées pour la jaquette et défauts vus d'en bas corrigés (foulard d'Odette, barbe de Kévin, gilet du fermier).
+
+**Décor, PNJ et collisions**
+- Décor de bourg : boîtes aux lettres, haies, pommiers et buissons, voitures garées, commerçants et PNJ de métier hors de la chaussée, klaxon des véhicules garés.
+- Parkings : plus de voiture dans l'eau, toute place sur une dalle de bitume.
+- Collisions du bourg (mur de la mairie, herbe sur la route), escalade des murs bas.
+- Visages des personnages réparés et uniformisés ; vêtements collés au corps.
+
+**Sons et voix**
+- Voix en charabia inventé pour les 30 missions, import Godot.
+- Bruitages et ambiances de lieu par mission, vrais meuglements et pets de vache, klaxons, musiques ; scratch DJ chez Paulo.
+- Jingles radio de début, de réussite et d'échec (ElevenLabs).
+
+**Interface**
+- Minicarte et grande carte orientées cap en haut (elles tournent avec le joueur), HUD sans nom de rue.
+
 ## Documentation
 
 `docs/gdd.md`, `docs/style-guide.md`, décisions dans `docs/decisions/`, budgets dans `qa/budgets.md`, contrats dans `contracts/`.
