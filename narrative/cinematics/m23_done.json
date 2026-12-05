@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m23_done",
   "mission": "m23",
   "when": "done",
@@ -7,49 +7,49 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          -3.1,
+          -12.1,
           9.0,
-          22.6
+          -11.9
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
-          2.0,
-          0.0
+          1.5,
+          22.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
-        "who": "Un Parisien",
-        "text": "On reviendra… peut-être pas. Les cars repartent."
+        "who": "Paulo",
+        "text": "Les cars repartent, les pneus restent. La harde a repris l'aire."
       }
     },
     {
       "dur": 5.5,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          0.0,
-          9.0,
-          16.0
+          21.0,
+          13.0,
+          41.6
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
           1.5,
-          0.0
+          30.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
-        "who": "Gégé",
-        "text": "Les sangliers ont déclaré l'aire libre."
+        "who": "Un Parisien",
+        "text": "On a oublié les chaises. Et les roues."
       }
     }
   ]

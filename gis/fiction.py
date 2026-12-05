@@ -388,6 +388,18 @@ STADE_SITE = (1604.0, 2162.0)
 LABEL_STADE = "Stade municipal de Frouch"
 
 
+# Aire d'autoroute des Quatre Vents (mission 23 « Les sangliers contre-attaquent ») : centre d'une zone libre de 240 × 90 m au sud du village, trouvée par balayage de la carte
+# (ni bâtiment, route, eau, forêt ni arbre ; relief de 1,3 m sur toute la zone ; couverte par les tuiles). Le décor (autoroute, bretelles, parking, pelouse) est construit par le jeu.
+AIRE_SITE = (1120.0, 2070.0)
+LABEL_AIRE = "Aire des Quatre Vents (autoroute)"
+
+
+def lieu_aire_autoroute(taille: float) -> list:
+    x, z = AIRE_SITE
+    return [{"id": "aire_autoroute", "kind": "landmark", "label": LABEL_AIRE, "position": [x, z],
+             "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 70.0, "source": "design", "missions": ["m23_sangliers_contre_attaquent"], "facing": 0.0}]
+
+
 def lieu_stade(taille: float) -> list:
     x, z = STADE_SITE
     return [{"id": "stade_communal", "kind": "landmark", "label": LABEL_STADE, "position": [x, z],

@@ -63,7 +63,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	if mine:
 		return {"kind": "ride_exit", "label": "Descendre de %s" % mine.vehicle_name, "i": rides.find(mine)}
 	var p := _player(peer)
-	if p == null or p.is_driving() or p.carrying or p.avatar == "oie":
+	if p == null or p.is_driving() or p.carrying or p.avatar != "humain":
 		return {}
 	var best := -1
 	var bd := REACH

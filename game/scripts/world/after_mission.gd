@@ -75,7 +75,7 @@ func start() -> void:
 	else:
 		next_key = ""
 	var me := local_player()
-	if me and me.avatar != "oie" and _vehicle() == null:
+	if me and me.avatar == "humain" and _vehicle() == null:
 		_park_car(me)
 	_armed = me == null or next_key == "" or distance(me) >= RADIUS
 	if me and me.avatar == "oie" and me.flying:          # mission finie en plein vol (m30) : on garde la main sur l'altitude
@@ -120,7 +120,7 @@ func resolve(peer: int, pos: Vector3) -> Dictionary:
 	var p := _player(peer)
 	if p == null:
 		return {}
-	var v := _vehicle() if p.avatar != "oie" else null
+	var v := _vehicle() if p.avatar == "humain" else null
 	if v and v.driver == peer:
 		return {"kind": "exit", "label": "Descendre de %s" % _vehicle_name(v)}
 	if v and v.driver == 0 and v.global_position.distance_to(pos) < 4.5:
@@ -303,7 +303,7 @@ func hint_text() -> String:
 	if next_key == "":
 		return end_text(str(world.get("mission_key")) if world else "")
 	var d := "%d m" % int(distance(me)) if me else ""
-	var how := "à pied ou en voiture"
+	var how := "à pied ou en voiture" if not (me and me.avatar == "sanglier") else "au galop"
 	if me and me.avatar == "oie":
 		how = "en volant"
 		var k := func(a: String) -> String: return Bindings.key_text(Bindings.key_of(a))

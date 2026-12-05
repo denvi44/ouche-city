@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m23_intro",
   "mission": "m23",
   "when": "intro",
@@ -9,73 +9,73 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          -3.1,
+          -12.1,
           9.0,
-          22.6
+          -11.9
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
-          2.0,
-          0.0
+          1.5,
+          22.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
+      "caption": {
+        "who": "Paulo",
+        "text": "Voici l'aire des Quatre Vents. Ici, la harde vient se reposer. Enfin, venait."
+      }
+    },
+    {
+      "dur": 6.0,
+      "cam": {
+        "at": "aire_autoroute",
+        "off": [
+          21.0,
+          13.0,
+          41.6
+        ]
+      },
+      "look": {
+        "at": "aire_autoroute",
+        "off": [
+          0.0,
+          1.5,
+          30.0
+        ]
+      },
+      "fov": 55,
       "caption": {
         "who": "Un Parisien",
-        "text": "Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."
+        "text": "Chérie, il y a un cochon ! — Un sanglier, Philippe. C'est plus rapide."
       }
     },
     {
       "dur": 6.0,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          0.0,
-          9.0,
-          16.0
+          14.4,
+          18.0,
+          60.2
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
           1.5,
-          0.0
+          41.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
-        "who": "Gégé",
-        "text": "Ici, c'est chez les sangliers. Et ils vont le faire savoir."
-      }
-    },
-    {
-      "dur": 6.0,
-      "cam": {
-        "at": "stand_comite",
-        "off": [
-          -1.0,
-          9.0,
-          16.0
-        ]
-      },
-      "look": {
-        "at": "stand_comite",
-        "off": [
-          0.0,
-          1.5,
-          0.0
-        ]
-      },
-      "fov": 55.0,
-      "caption": {
-        "who": "Une Parisienne",
-        "text": "Oh, un petit cochon, c'est mignon… il est gros, non ?"
+        "who": "Paulo",
+        "text": "Majestueux, patient, et profondément contrarié par un sandwich au saumon."
       }
     }
   ]

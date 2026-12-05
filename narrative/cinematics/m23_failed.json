@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m23_failed",
   "mission": "m23",
   "when": "failed",
@@ -7,49 +7,49 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          -3.1,
+          -12.1,
           9.0,
-          22.6
+          -11.9
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
-          2.0,
-          0.0
+          1.5,
+          22.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
-        "who": "Une Parisienne",
-        "text": "Quelle ambiance conviviale. On reste déjeuner !"
+        "who": "Paulo",
+        "text": "L'aire tient debout. Les Parigots finissent leur déjeuner."
       }
     },
     {
       "dur": 5.5,
       "cam": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
-          0.0,
-          9.0,
-          16.0
+          21.0,
+          13.0,
+          41.6
         ]
       },
       "look": {
-        "at": "stand_comite",
+        "at": "aire_autoroute",
         "off": [
           0.0,
           1.5,
-          0.0
+          30.0
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
-        "who": "Gégé",
-        "text": "Les touristes ont gagné. Ce sont des durs."
+        "who": "Une Parisienne",
+        "text": "Quelle ambiance conviviale. On reste déjeuner !"
       }
     }
   ]

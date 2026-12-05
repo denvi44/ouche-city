@@ -101,12 +101,14 @@ func _ready() -> void:
 	controller = 0 if is_ai else peer_id
 	_shape = CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.35 if avatar != "oie" else 0.3
-	capsule.height = 1.8 if avatar != "oie" else 1.0
+	capsule.radius = 0.35 if avatar == "humain" else (0.3 if avatar == "oie" else 0.42)
+	capsule.height = 1.8 if avatar == "humain" else (1.0 if avatar == "oie" else 1.0)
 	_shape.shape = capsule
-	_shape.position.y = 0.9 if avatar != "oie" else 0.5
+	_shape.position.y = 0.9 if avatar == "humain" else 0.5
 	if avatar == "oie":
 		speed_scale = 0.85
+	elif avatar == "sanglier":
+		speed_scale = 1.1
 	add_child(_shape)
 	_build_visual()
 	if is_local() and Net.has_local_player() and DisplayServer.get_name() != "headless":
@@ -116,6 +118,8 @@ func _ready() -> void:
 		add_child(camera_rig)
 		if avatar == "oie":
 			camera_rig.distance = 3.4
+		elif avatar == "sanglier":
+			camera_rig.distance = 4.0
 
 
 func is_local() -> bool:
@@ -149,6 +153,8 @@ func _build_visual() -> void:
 	var color: Color = PALETTE[absi(peer_id) % PALETTE.size()]
 	if avatar == "oie":
 		model = GooseModel.make_goose(2 if peer_id == 1 else absi(peer_id) % 2)
+	elif avatar == "sanglier":
+		model = BoarModel.make_boar(absi(peer_id) % 2)
 	elif hero_id != 0 and OUTFITS.has(hero_id):
 		var oh: Dictionary = OUTFITS[hero_id]
 		model = CharacterModel.make(oh.shirt, oh.trousers, oh.hat, oh.get("style", {}))
@@ -167,7 +173,7 @@ func _build_visual() -> void:
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.add_to_group("etiquettes")
 		label.set_meta("prio", 3)
-		label.position.y = 2.5 if avatar != "oie" else 1.7
+		label.position.y = 2.5 if avatar == "humain" else 1.7
 		label.font_size = 48
 		label.outline_size = 12
 		label.pixel_size = 0.004

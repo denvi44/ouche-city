@@ -866,24 +866,25 @@ add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Ci
            "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Hop.")], "item": [("Paulo", "Pastèque en main.")], "catch": [("Paulo", "Hop.")], "hit": [("Dylan", "Mon pare-brise !")],
            "done": [("La Cindy", "Pastèque en piqué : réussi.")], "failed": [("La Cindy", "Pas assez de pastèques.")]})
 
-add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-attaquent", sub="aire de pique-nique, aire de panique", hero="gege",
-    summary="Trois cars de touristes parisiens déferlent sur l'aire de repos, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : effrayer les touristes et abîmer leur pique-nique. Mission en inversion : le joueur est le sanglier meneur. Personne n'est blessé, on les fait hurler et perdre leur déjeuner.",
-    roles=["sanglier meneur"], spawn=at("stand_comite", 20, 20), max_mistakes=5,
-    stages=[
-        chase("pique_nique", "Chargez les Parigots pour les faire fuir (six au total)",
-              [{"at": at("stand_comite", dx, dz), "label": l, "col": c} for (dx, dz, l, c) in [(-12, -6, "Parigot au col roulé", "#7f8c8d"), (6, -12, "Parisienne au chapeau", "#e84393"), (14, 4, "Touriste photographe", "#2c3e50"), (-8, 10, "Parigot aux chaussures de ville", "#95a5a6"), (0, 0, "Parisienne au thermos", "#a569bd"), (10, -4, "Parigot au sandwich", "#5d6d7e")]],
-              6, 150, speed=3.4, area=at("stand_comite", 0, 0), verb="Charger", catch_text="Un Parigot hurle et lâche son sandwich !",
-              log="Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent."),
-    ],
-    intro=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Un Parisien", "Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."),
-           ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Ici, c'est chez les sangliers. Et ils vont le faire savoir."),
-           ("stand_comite", (-8, 5, 12), (0, 1.5, 0), "Une Parisienne", "Oh, un petit cochon, c'est mignon… il est gros, non ?")],
-    done=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Un Parisien", "On reviendra… peut-être pas. Les cars repartent."), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les sangliers ont déclaré l'aire libre.")],
-    failed=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Une Parisienne", "Quelle ambiance conviviale. On reste déjeuner !"), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les touristes ont gagné. Ce sont des durs.")],
-    lines={"intro": [("Gégé", "Les sangliers contre-attaquent. Menez la harde !"), ("Un Parisien", "Oh, la jolie nature. Prenez une photo.")],
-           "pique_nique": [("Paulo", "Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.")],
-           "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Hop.")], "item": [("Gégé", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Gégé", "Hop.")],
-           "done": [("Un Parisien", "Les cars repartent. On a oublié les chaises.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
+# --- Mission 23 : le joueur EST un sanglier ; l'aire d'autoroute des Quatre Vents (POI `aire_autoroute`, site libre au sud du village, voir gis/fiction.py) est construite par
+# game/scripts/world/missions/mission_m23.gd (décor, véhicules, tables, Parigots) : le JSON ne porte que les quotas, le chrono et les médailles (en euros de dégâts).
+AIRE = {"poi": "aire_autoroute", "off": [0.0, 0.0]}
+add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-attaquent", sub="aire de pique-nique, aire de panique", hero=None, avatar="sanglier", script="mission_m23",
+    summary="Des cars de Parigots ont envahi l'aire d'autoroute des Quatre Vents, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : le joueur EST un sanglier et doit faire le plus de dégâts en un minimum de temps, en chargeant tout. Il pique la nourriture du pique-nique, crève les pneus des voitures et fait fuir les Parigots. Chaque objet a une valeur en euros, les casses enchaînées font un combo, et les médailles dépendent des dégâts et du temps. Personne n'est blessé.",
+    roles=["sanglier meneur"], spawn={"poi": "aire_autoroute", "off": [0.0, 43.0]}, max_mistakes=5,
+    medals={"gold": {"score": 5200}, "silver": {"score": 3400}, "bronze": {"win": True}},
+    stages=[{"id": "aire", "kind": "aire", "text": "Chargez tout : pique-nique, pneus, Parigots", "time": 120, "need_tires": 8, "need_food": 6, "need_flee": 6,
+             "area": dict(AIRE, off=[0.0, 22.0]),
+             "intro_log": "Courez pour charger (casse au contact), E : coup de défenses. Plus vous cassez vite, plus la prime de temps est belle."}],
+    intro=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "Voici l'aire des Quatre Vents. Ici, la harde vient se reposer. Enfin, venait."),
+           ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Un Parisien", "Chérie, il y a un cochon ! — Un sanglier, Philippe. C'est plus rapide."),
+           ("aire_autoroute", (6, 2.0, 49), (0, 1.5, 41), "Paulo", "Majestueux, patient, et profondément contrarié par un sandwich au saumon.")],
+    done=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "Les cars repartent, les pneus restent. La harde a repris l'aire."), ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Un Parisien", "On a oublié les chaises. Et les roues.")],
+    failed=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "L'aire tient debout. Les Parigots finissent leur déjeuner."), ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Une Parisienne", "Quelle ambiance conviviale. On reste déjeuner !")],
+    lines={"intro": [("Paulo", "Les sangliers contre-attaquent. Dégâts maximum, temps minimum.")],
+           "aire": [("Paulo", "Piquez le pique-nique, crevez les pneus, faites fuir les Parigots. Et enchaînez : le combo paie.")],
+           "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Ouste.")], "item": [("Paulo", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Paulo", "Boum.")],
+           "done": [("Paulo", "Aire dévastée. Les cars repartent sur les jantes.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
 
 add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub="Judith est à la caisse, Judith voit tout", hero="ginette",
     summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, elle doit scanner, ensacher, encaisser, et alerter la gendarmerie dès qu'elle voit un vol. Les voleurs sont maladroits, mal cachés, et presque tous des habitués du village. Personne n'est blessé.",
@@ -1106,12 +1107,12 @@ def requires(m):
 
 
 def step_type(kind):
-    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "sling": "event", "takeoff": "event", "bombing": "event"}[kind]
+    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "sling": "event", "aire": "event", "takeoff": "event", "bombing": "event"}[kind]
 
 
 # Heure du jour de chaque mission (de, à) sur ~10 min de jeu : le soleil et la nuit suivent le scénario (lampadaires, fenêtres, phares réagissent).
 HOURS = {"m10": (14.0, 15.5), "m11": (15.0, 16.0), "m12": (10.0, 11.0), "m14": (16.5, 18.0), "m15": (20.3, 22.3), "m16": (22.0, 23.5),
-         "m18": (14.0, 15.0), "m19": (19.0, 20.5), "m20": (9.0, 10.0), "m21": (17.0, 18.5), "m22": (18.0, 19.5), "m23": (19.5, 21.0), "m24": (14.0, 15.0),
+         "m18": (14.0, 15.0), "m19": (19.0, 20.5), "m20": (9.0, 10.0), "m21": (17.0, 18.5), "m22": (18.0, 19.5), "m23": (13.0, 14.5), "m24": (14.0, 15.0),
          "m25": (15.0, 16.0), "m26": (15.0, 16.0), "m27": (20.0, 23.0), "m28": (11.0, 12.0), "m29": (10.0, 11.0), "m30": (11.0, 12.0)}
 
 
@@ -1124,7 +1125,7 @@ def write_mission(m):
         steps.append({"id": s["id"], "type": step_type(s["kind"]), "events": [s["kind"] + "_fait"]})
     steps.append({"id": "outro", "type": "cutscene"})
     roles = [re.sub(r"[^a-z_]", "", r.lower().replace(" ", "_").replace("é", "e").replace("è", "e")) for r in m["roles"]]
-    d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)] if requires(m) else [], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
+    d = {"id": mid(m), "title": m["title"], **({"hero": m["hero"]} if m.get("hero") else {}), "requires": [requires(m)] if requires(m) else [], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
          "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}), **({"hour": m["hour"]} if m.get("hour") else {}),
@@ -1201,7 +1202,7 @@ def write_registry():
     s = p.read_text(encoding="utf-8")
     ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m16_dylan_veut_ses_pieces"},']
     for m in M:
-        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
+        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "%s"' % ("oie" if m["avatar"] is True else m["avatar"]) if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
     s = re.sub(r"const EXTRA := \{.*?\n\}\n", "const EXTRA := {\n" + "\n".join(ents) + "\n}\n", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
 
