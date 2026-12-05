@@ -1,7 +1,6 @@
 {
   "id": "m23_sangliers_contre_attaquent",
   "title": "Les sangliers contre-attaquent",
-  "hero": "gege",
   "requires": [
     "m22_pasteque_en_pique"
   ],
@@ -9,7 +8,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Trois cars de touristes parisiens déferlent sur l'aire de repos, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : effrayer les touristes et abîmer leur pique-nique. Mission en inversion : le joueur est le sanglier meneur. Personne n'est blessé, on les fait hurler et perdre leur déjeuner.",
+  "summary": "Des cars de Parigots ont envahi l'aire d'autoroute des Quatre Vents, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : le joueur EST un sanglier et doit faire le plus de dégâts en un minimum de temps, en chargeant tout. Il pique la nourriture du pique-nique, crève les pneus des voitures et fait fuir les Parigots. Chaque objet a une valeur en euros, les casses enchaînées font un combo, et les médailles dépendent des dégâts et du temps. Personne n'est blessé.",
   "roles": [
     "sanglier_meneur"
   ],
@@ -23,10 +22,10 @@
       "skip": "majority_vote"
     },
     {
-      "id": "pique_nique",
+      "id": "aire",
       "type": "event",
       "events": [
-        "chase_fait"
+        "aire_fait"
       ]
     },
     {
@@ -37,11 +36,10 @@
   "checkpoints": [],
   "medals": {
     "gold": {
-      "mistakes": 0,
-      "time": 0.65
+      "score": 5200
     },
     "silver": {
-      "mistakes": 2
+      "score": 3400
     },
     "bronze": {
       "win": true
@@ -55,104 +53,35 @@
   },
   "gameplay": {
     "spawn": {
-      "poi": "stand_comite",
+      "poi": "aire_autoroute",
       "off": [
-        16.0,
-        20.0
+        0.0,
+        43.0
       ]
     },
     "stages": [
       {
-        "id": "pique_nique",
-        "kind": "chase",
-        "text": "Chargez les Parigots pour les faire fuir (six au total)",
-        "runners": [
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                -2.0,
-                -6.0
-              ]
-            },
-            "label": "Parigot au col roulé",
-            "col": "#7f8c8d"
-          },
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                6.0,
-                -12.0
-              ]
-            },
-            "label": "Parisienne au chapeau",
-            "col": "#e84393"
-          },
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                14.0,
-                4.0
-              ]
-            },
-            "label": "Touriste photographe",
-            "col": "#2c3e50"
-          },
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                -4.0,
-                10.0
-              ]
-            },
-            "label": "Parigot aux chaussures de ville",
-            "col": "#95a5a6"
-          },
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                0.0,
-                0.0
-              ]
-            },
-            "label": "Parisienne au thermos",
-            "col": "#a569bd"
-          },
-          {
-            "at": {
-              "poi": "stand_comite",
-              "off": [
-                10.0,
-                -4.0
-              ]
-            },
-            "label": "Parigot au sandwich",
-            "col": "#5d6d7e"
-          }
-        ],
-        "need": 6,
-        "time": 150,
-        "speed": 3.4,
-        "verb": "Charger",
+        "id": "aire",
+        "kind": "aire",
+        "text": "Chargez tout : pique-nique, pneus, Parigots",
+        "time": 120,
+        "need_tires": 8,
+        "need_food": 6,
+        "need_flee": 6,
         "area": {
-          "poi": "stand_comite",
+          "poi": "aire_autoroute",
           "off": [
             0.0,
-            0.0
+            22.0
           ]
         },
-        "catch_text": "Un Parigot hurle et lâche son sandwich !",
-        "intro_log": "Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent."
+        "intro_log": "Courez pour charger (casse au contact), E : coup de défenses. Plus vous cassez vite, plus la prime de temps est belle."
       }
     ],
     "max_mistakes": 5,
     "hour": {
-      "from": 19.5,
-      "to": 21.0,
+      "from": 13.0,
+      "to": 14.5,
       "span": 600.0
     },
     "done_text": "Mission accomplie : Les sangliers contre-attaquent.",

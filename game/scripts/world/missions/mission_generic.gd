@@ -222,6 +222,34 @@ func _cow_spot(goal: Vector2, from: Vector2) -> Vector2:
 	return goal + base * 10.0
 
 
+## Marguerite dans l'axe de la route (m16) : sur la ligne centrale de la chaussée la plus proche du garage, remorque alignée sur la route,
+## croupe tournée vers l'arrivée des voleurs. `[position, cap]`, ou `[]` si aucune route carrossable n'est à moins de 40 m.
+func _cow_on_road(goal: Vector2, from: Vector2) -> Array:
+	var w := get_parent()
+	var b = w.get("builder") if w else null
+	if b == null:
+		return []
+	var best := 40.0
+	var res := []
+	for r in b.road_lines:
+		if not (str(r.kind) in ["primary", "secondary", "tertiary", "residential", "unclassified", "living_street"]) or float(r.width) < 4.0:
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in range(pts.size() - 1):
+			if pts[i].distance_to(pts[i + 1]) < 0.01:
+				continue
+			var c := Geometry2D.get_closest_point_to_segment(goal, pts[i], pts[i + 1])
+			var d := c.distance_to(goal)
+			if d < best:
+				best = d
+				var t := (pts[mini(i + 3, pts.size() - 1)] - pts[maxi(i - 2, 0)]).normalized()          # cap lissé sur quelques segments : la chaussée est dessinée par petits tronçons
+				var yaw := atan2(t.x, t.y)
+				if t.dot(from - c) > 0.0:
+					yaw += PI          # la croupe (-Z du nœud) regarde du côté des voleurs
+				res = [c, yaw]
+	return res
+
+
 func _add_cow() -> void:
 	var c: Array = data.cow
 	_add_ent("cow", Vector2(float(c[0]), float(c[1])), "Marguerite", "#f4f0e6")["f"] = float(c[2])
@@ -230,6 +258,13 @@ func _add_cow() -> void:
 func _ent(id: int) -> Dictionary:
 	for e in data.ents:
 		if int(e.id) == id:
+			return e
+	return {}
+
+
+func _first_ent(kind: String) -> Dictionary:
+	for e in data.ents:
+		if str(e.k) == kind:
 			return e
 	return {}
 
@@ -381,7 +416,8 @@ func _enter_stage(i: int) -> void:
 			var items: Array = st.get("items", [])
 			for it in items:
 				var xz := _xz(place_pos(it.at))
-				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0)))})
+				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0))),
+				"guilty": bool(it.get("coupable", false)), "ok": str(it.get("ok", "")), "ko": str(it.get("ko", "")), "bark": str(it.get("bark", ""))})
 				if st.kind == "stealth" and st.has("victims") and str(ne.k) == "npc":
 					_victim_radar(ne, it, st.victims)
 			data.need = int(st.get("need", items.size()))
@@ -427,6 +463,10 @@ func _enter_stage(i: int) -> void:
 				var from := _xz(place_pos((st.pests as Array)[0].from))
 				var mid := _cow_spot(Vector2(tp.x, tp.z), from)
 				data["cow"] = [mid.x, mid.y, atan2(from.x - mid.x, from.y - mid.y) + PI]          # la croupe face aux voleurs : c'est par là qu'elle tire
+				var on_road := _cow_on_road(Vector2(tp.x, tp.z), from)
+				if not on_road.is_empty():          # dans l'axe de la route, remorque dans le sens de la chaussée
+					var rp: Vector2 = on_road[0]
+					data["cow"] = [rp.x, rp.y, float(on_road[1])]
 				data["tail_t"] = -99.0
 				_add_cow()
 		"chase":
@@ -842,9 +882,8 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 
 ## Touches citées dans un texte de mission : « {wave} » devient la touche (remappable) qui brandit le drapeau.
 static func key_text(t: String) -> String:
-	if not t.contains("{wave}"):
-		return t
-	return t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
+	var out := t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
+	return out
 
 
 ## Bête attirée par le drapeau rouge (m19, Titine). Sans drapeau, elle flâne vers le joueur le plus proche. Brandir le drapeau à moins de
@@ -2068,6 +2107,13 @@ func _on_interact(peer: int) -> void:
 			pass
 		_log(str(sp.get("repel_text", "%s repoussé !" % str(pe.lab))))
 		data["tail_t"] = float(data.used)           # Marguerite lève la queue
+		if bool(st.get("cow", false)) and data.has("cow"):
+			# Le jet part vers le voleur visé (pas vers le côté du garage) : on retient sa position, et Marguerite pivote croupe vers lui.
+			data["tail_to"] = [float(pe.x), float(pe.z)]
+			var cw: Array = data.cow
+			var cow_e := _first_ent("cow")
+			if not cow_e.is_empty():
+				cow_e["f"] = atan2(float(pe.x) - float(cw[0]), float(pe.z) - float(cw[1])) + PI
 		bark("%s_repel" % dialogue_prefix(), 8.0)
 		if bool(st.get("cow", false)):
 			# Le voleur gazé vire au vert et file se réfugier chez Dylan en se bouchant le nez.
@@ -2209,12 +2255,20 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 				_log(str((st.victims as Dictionary).get("front_text", "{nom} vous voit venir : passez par derrière !")).replace("{nom}", str(e.lab)))
 				_mark()
 				return
+		if bool(st.get("verdict", false)) and str(e.get("shp", "")) in ["etendoir", "etendoir_soutif", "etendoir_vide", "tancarville", "tancarville_vide"]:
+			# Enquête (m20) : on examine l'étendoir, puis on tranche avec deux touches (coupable / innocent) avant de passer à la suite.
+			data["judge"] = {"id": int(e.id), "p": peer}
+			_log(str(e.get("act", "")))
+			_log("Le propriétaire est-il coupable ou innocent ?")
+			_set_insp(peer, e)
+			_mark()
+			return
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
-		bark("%s_item" % dialogue_prefix(), 6.0)
+		bark("%s_%s" % [dialogue_prefix(), str(e.get("bark", "")) if str(e.get("bark", "")) != "" else "item"], 6.0)
 		if bool(st.get("inspect", false)):
 			# Enquête (m20) : l'enquêtrice se penche, loupe à l'œil, et un gros plan accompagne l'examen.
-			data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
+			_set_insp(peer, e)
 		if str(e.k) == "npc" and str(st.kind) == "collect":
 			e["st"] = "posed"                      # photo prise ou interrogatoire : la personne reste là (elle ne s'en va plus)
 			e["t0"] = float(data.used)
@@ -2231,6 +2285,157 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 			(data.lamps as Array).append({"id": 3000 + (data.lamps as Array).size(), "x": float(e.x), "z": float(e.z), "t0": float(data.used)})      # elle reste allumée pour le reste de la mission
 		_remove_ent(it2)
 		_mark()
+
+
+var _jv_layer: CanvasLayer
+var _jv_sel := 0
+var _jv_boxes: Array = []
+
+
+## Choix du verdict (m20) : deux cartes à l'écran, « Coupable » et « Innocent » ; gauche / droite (flèches, croix directionnelle, A/D) pour choisir, Entrée (ou A sur la manette) pour valider.
+func _judging_here() -> bool:
+	var j = data.get("judge", null) if not data.is_empty() else null
+	return j is Dictionary and int((j as Dictionary).p) == local_peer() and step not in ["done", "failed", "scene"]
+
+
+func _refresh_judge() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var on := _judging_here()
+	if on and _jv_layer == null:
+		_build_judge_ui()
+	if _jv_layer != null:
+		if on and not _jv_layer.visible:
+			_jv_sel = 0
+		_jv_layer.visible = on
+		for i in _jv_boxes.size():
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = (Color(0.96, 0.78, 0.2) if _jv_sel == i else Color(0.16, 0.16, 0.2, 0.92))
+			sb.set_corner_radius_all(10)
+			sb.set_border_width_all(4 if _jv_sel == i else 2)
+			sb.border_color = Color.WHITE if _jv_sel == i else Color(0.6, 0.6, 0.65)
+			sb.set_content_margin_all(14)
+			(_jv_boxes[i] as PanelContainer).add_theme_stylebox_override("panel", sb)
+			var lab := (_jv_boxes[i] as PanelContainer).get_child(0) as Label
+			lab.add_theme_color_override("font_color", Color(0.1, 0.08, 0.05) if _jv_sel == i else Color.WHITE)
+
+
+func _build_judge_ui() -> void:
+	_jv_layer = CanvasLayer.new()
+	_jv_layer.layer = 40
+	add_child(_jv_layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_jv_layer.add_child(root)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	col.offset_bottom = -80
+	col.add_theme_constant_override("separation", 12)
+	root.add_child(col)
+	var title := Label.new()
+	title.text = "Votre verdict ?"
+	title.add_theme_font_size_override("font_size", 30)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 8)
+	col.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	col.add_child(row)
+	_jv_boxes.clear()
+	for t in ["Coupable", "Innocent"]:
+		var pc := PanelContainer.new()
+		var l := Label.new()
+		l.text = t
+		l.add_theme_font_size_override("font_size", 36)
+		l.custom_minimum_size = Vector2(220, 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pc.add_child(l)
+		row.add_child(pc)
+		_jv_boxes.append(pc)
+	var hint := Label.new()
+	hint.text = "%s / %s ou ← → pour choisir · Entrée (ou A manette) pour valider" % [Bindings.key_text(Bindings.key_of("move_left")), Bindings.key_text(Bindings.key_of("move_right"))]
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint.add_theme_constant_override("outline_size", 6)
+	col.add_child(hint)
+
+
+func _input(event: InputEvent) -> void:
+	if _jv_layer == null or not _jv_layer.visible or not _judging_here():
+		return
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"):
+		_jv_sel = 0
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("move_right"):
+		_jv_sel = 1
+	elif event.is_action_pressed("ui_accept"):
+		request_verdict(_jv_sel == 0)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _set_insp(peer: int, e: Dictionary) -> void:
+	data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
+
+
+## Verdict de l'enquêtrice (m20) : deux touches (coupable / innocent). Le serveur tranche : bonne réponse = l'indice compte ; mauvaise = une erreur, et l'on réexamine.
+func request_verdict(guilty: bool) -> void:
+	if is_server():
+		_verdict(multiplayer.get_unique_id(), guilty)
+	else:
+		_request_verdict.rpc_id(1, guilty)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_verdict(guilty: bool) -> void:
+	if is_server():
+		_verdict(multiplayer.get_remote_sender_id(), guilty)
+
+
+func _verdict(peer: int, guilty: bool) -> void:
+	if data.is_empty() or not data.has("judge") or step in ["done", "failed", "scene"]:
+		return
+	var j: Dictionary = data.judge
+	var a := actor(peer)
+	var e := _ent(int(j.id))
+	if e.is_empty() or a == null:
+		data.erase("judge")
+		return
+	if Vector2(a.global_position.x, a.global_position.z).distance_to(_ent_xz(e)) > REACH + 4.0:
+		return                                   # trop loin de l'étendoir : le verdict attend
+	var st := _stage()
+	if guilty and bool(e.get("guilty", false)) and st.has("solve"):
+		# Enquête (m20) : accuser la bonne coupable règle l'affaire, à condition d'avoir réuni assez d'indices ; sinon, on le dit, sans erreur, et l'on poursuit l'enquête.
+		var need_clues: int = int((st.solve as Dictionary).get("min", 0))
+		var have: int = int(data.count)
+		if have < need_clues:
+			var left := need_clues - have
+			_log(str((st.solve as Dictionary).get("short_text", "Pas assez de preuves : encore {n} indice(s) à examiner avant d'accuser.")).replace("{n}", str(left)))
+			data.erase("judge")
+			_mark()
+			return
+		data.erase("judge")
+		_log(str(e.get("ok", "")))
+		bark("%s_item" % dialogue_prefix(), 6.0)
+		_remove_ent(int(e.id))
+		data.count = int(data.need)                # la coupable est démasquée : l'enquête est bouclée, les indices restants n'ont plus d'importance
+		_mark()
+		return
+	data.erase("judge")
+	if guilty == bool(e.get("guilty", false)):
+		data.count = int(data.count) + 1
+		_log(str(e.get("ok", "")) if str(e.get("ok", "")) != "" else "Verdict juste (%d/%d)." % [int(data.count), int(data.need)])
+		bark("%s_item" % dialogue_prefix(), 6.0)
+		_remove_ent(int(e.id))
+	else:
+		_mistake(str(e.get("ko", "")) if str(e.get("ko", "")) != "" else "Mauvais verdict : on réexamine l'étendoir.")
+	_mark()
 
 
 func _interact_rhythm(st: Dictionary) -> void:
@@ -2369,6 +2574,8 @@ func _objective_text() -> String:
 		"collect", "stealth", "chase":
 			if int(data.need) > 0:
 				base += " (%d/%d)" % [int(data.count), int(data.need)]
+			if data.has("judge"):
+				base += " — Coupable ou innocent ?"
 		"goto":
 			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
 			if not (data.rivals as Array).is_empty():
@@ -2539,10 +2746,14 @@ func _refresh_visuals(delta: float) -> void:
 			if tt > -50.0 and float(n.get_meta("tail_seen", -99.0)) != tt:
 				n.set_meta("tail_seen", tt)
 				var rear := n.global_transform * Vector3(0, 2.2, -2.4)
-				FartFx.puff(n, rear, 0.9, false)          # nuage vert côté croupe
+				if data.has("tail_to"):
+					var tto: Array = data.tail_to
+					FartFx.jet_to(n, rear, Vector3(float(tto[0]), ground_y(Vector3(float(tto[0]), 0.0, float(tto[1]))) + 0.9, float(tto[1])))          # jet de diarrhée visé sur le voleur
+				else:
+					FartFx.jet(n, rear, n.global_transform.basis * Vector3(0, 0.22, -1.0))          # salve finale : droit derrière la croupe
 				var sfx := get_node_or_null("/root/Sfx")
 				if sfx:
-					sfx.play_at("cow_fart_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
+					sfx.play_at("cow_jet_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
 		if e.has("cone") and str(e.k) == "npc":
 			var radar := n.get_node_or_null("Radar") as Node3D
 			if radar == null:
@@ -2562,6 +2773,7 @@ func _refresh_visuals(delta: float) -> void:
 			_ent_nodes.erase(id)
 	_refresh_flock(delta)
 	_refresh_inspect()
+	_refresh_judge()
 	_refresh_shot()
 	_refresh_rivals(delta)
 	_refresh_lamps(delta)
@@ -2689,6 +2901,13 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
 				scale_item = 1.0
+			elif str(e.get("shp", "")) in ["etendoir", "etendoir_vide", "etendoir_soutif"]:
+				k = _etendoir_kit(str(e.get("shp", "")) == "etendoir_vide", col, str(e.get("shp", "")) == "etendoir_soutif")
+			elif str(e.get("shp", "")) in ["tancarville", "tancarville_vide"]:
+				k = _tancarville_kit(col, str(e.get("shp", "")) == "tancarville_vide")
+			elif str(e.get("shp", "")) in PropKit.CAR_PARTS:
+				k = PropKit.car_part(str(e.get("shp", "")), col)          # pièce de la Sapristi GT de Dylan (m15) : aileron, pot, néons, jantes… chacune reconnaissable
+				scale_item = 1.7
 			elif str(e.get("shp", "")) == "botte":
 				k.append(PropKit.hay_bale(), Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
 			elif str(e.get("shp", "")) == "ticket":
@@ -2709,7 +2928,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col)
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide", "etendoir_soutif"] else (1.8 if str(e.get("shp", "")) in ["tancarville", "tancarville_vide"] else 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -2772,15 +2991,37 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				return _make_miss(e, col, root)
 			if str(e.get("shp", "")) == "mamie":      # une Miss du village : cheveux blancs en chignon, lunettes, foulard
 				style = {"headgear": "none", "hair": Color(0.86, 0.86, 0.9), "hair_style": "bun", "glasses": true, "scarf": col.lightened(0.5)}
-			if str(e.k) == "flee":
-				style["skin"] = Color(0.55, 0.8, 0.3)          # gazé par Marguerite : vert de la tête aux pieds
 			var m := CharacterModel.make(col, Color(0.2, 0.22, 0.3), col.darkened(0.3), style)
 			root.set_meta("model", m)
 			m.rotation.y = PI          # le visage d'un CharacterModel regarde -Z ; ce nœud tourne de `f` pour que +Z (le cône de vision, le sens de marche) soit devant : le PNJ marche face à lui
 			root.add_child(m)
+			if str(e.k) == "flee":
+				_splash_stains(root)          # éclaboussé par le jet de Marguerite : taches brunes sur le devant, le visage reste normal
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
 	return root
+
+
+## Taches brunes sur le devant d'un voleur touché par le jet de Marguerite (m16) : torse, jambes, une coulure ; ni visage ni peau teintés.
+func _splash_stains(root: Node3D) -> void:
+	var k := PropKit.new()
+	var brown := Color(0.36, 0.25, 0.1)
+	var wet := Color(0.46, 0.33, 0.12)
+	var dark := Color(0.27, 0.18, 0.07)
+	# Enduit de la tête aux pieds : devant, dos, flancs, jambes, bras, cheveux/couvre-chef ; seul le visage reste dégagé.
+	for sgn in [1.0, -1.0]:
+		k.add_sphere(0.26, Vector3(0.0, 1.15, 0.12 * sgn), brown, Vector3(1.5, 1.5, 0.7), 8)          # torse, devant et dos
+		k.add_sphere(0.15, Vector3(0.0, 1.38, 0.1 * sgn), dark, Vector3(1.7, 0.9, 0.6), 6)          # épaules
+		k.add_sphere(0.12, Vector3(0.2 * sgn, 1.0, 0.0), wet, Vector3(0.7, 1.6, 1.2), 6)          # flancs
+		k.add_sphere(0.14, Vector3(0.12 * sgn, 0.55, 0.05), brown, Vector3(1.0, 2.6, 1.0), 6)          # jambes
+		k.add_sphere(0.1, Vector3(0.3 * sgn, 1.15, 0.0), dark, Vector3(0.8, 2.2, 0.9), 6)          # bras
+		k.add_sphere(0.1, Vector3(0.12 * sgn, 0.12, 0.08), dark, Vector3(1.2, 0.8, 1.6), 6)          # chaussures
+	k.add_sphere(0.17, Vector3(0.0, 1.78, -0.05), brown, Vector3(1.3, 0.7, 1.2), 7)          # le dessus de la tête
+	k.add_sphere(0.07, Vector3(0.1, 1.62, 0.2), wet, Vector3(1.4, 1.0, 0.5), 6)          # un paquet sur la joue
+	k.add_sphere(0.05, Vector3(-0.12, 1.52, 0.21), dark, Vector3(1.0, 2.2, 0.5), 5)          # une coulure sur le menton
+	k.add_sphere(0.05, Vector3(0.15, 0.85, 0.24), dark, Vector3(1.0, 2.4, 0.5), 5)          # coulures sur le ventre
+	k.add_sphere(0.05, Vector3(-0.1, 0.75, 0.24), dark, Vector3(1.0, 2.4, 0.5), 5)
+	root.add_child(k.build())
 
 
 ## Une Miss du calendrier (m18) : mamie en maillot une pièce rétro, figée dans sa pose de mannequin sur une serviette de plage rayée.
@@ -3084,8 +3325,82 @@ func _arch(col: Color) -> Node3D:
 # --- Décors propres à une mission (statiques, construits à l'identique chez tous les pairs) -----------------------------------------------------
 
 ## Décor d'après sa fiche {"kind", "at", "yaw", …}. Repère local : l'avant (côté des joueurs) est -Z, les jurés sont assis côté +Z.
+## Étendoir de jardin (m20) : deux poteaux, deux fils, du linge de campagne sur les deux fils. Chaque étendoir du village est plein, ou porte
+## déjà son propre soutien-gorge rose (`soutif`) ; seul celui de la coupable (`vide`) garde une place vide sur le fil du haut, avec une pince
+## seule : c'est là que manque le soutien-gorge rose. `col` : couleur de la fausse piste (serviette ou chaussette) sur le fil du bas.
+func _etendoir_kit(vide: bool, col: Color, soutif := false) -> PropKit:
+	var k := PropKit.new()
+	for sx in [-1.3, 1.3]:
+		k.add_cyl(0.05, 0.06, 1.9, Vector3(sx, 0.95, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 6)
+	for ly in [1.8, 1.45]:
+		k.add_box(Vector3(2.6, 0.02, 0.02), Vector3(0, ly, 0), Color(0.85, 0.82, 0.75))
+	var linge := [Color(0.5, 0.7, 0.9), Color(0.96, 0.96, 0.92), Color(0.35, 0.45, 0.35), Color(0.9, 0.8, 0.3), Color(0.96, 0.96, 0.92), Color(0.55, 0.35, 0.3)]
+	for i in 6:
+		var lx := -1.0 + 0.4 * float(i)
+		if i == 2 and vide:
+			k.add_cyl(0.03, 0.03, 0.08, Vector3(lx, 1.78, 0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)     # la pince est restée, le soutif non
+			continue
+		if i == 2 and soutif:
+			_soutif_rose(k, Vector3(lx, 1.8, 0))                                                         # son soutif à elle, bien en place
+			continue
+		k.add_box(Vector3(0.3, 0.32 if i % 2 == 0 else 0.22, 0.02), Vector3(lx, 1.62 if i % 2 == 0 else 1.67, 0), linge[i])
+	# Fil du bas : plein lui aussi (torchons, chaussettes), la pièce de couleur au bout.
+	var bas := [Color(0.96, 0.96, 0.92), Color(0.62, 0.3, 0.3), Color(0.45, 0.55, 0.75), Color(0.96, 0.96, 0.92), Color(0.4, 0.4, 0.42)]
+	for i in 5:
+		var bh := 0.26 if i % 2 == 0 else 0.18
+		k.add_box(Vector3(0.28, bh, 0.02), Vector3(-1.0 + 0.4 * float(i), 1.45 - bh * 0.5 - 0.01, 0), bas[i])
+	k.add_sphere(0.1, Vector3(1.0, 1.33, 0), col, Vector3(1.0, 0.7, 0.4), 6)             # serviette ou chaussette de couleur : fausse piste
+	return k
+
+
+## Soutien-gorge rose suspendu à un fil (centre du fil en `at`) : deux pinces, deux bretelles, deux bonnets, la bande.
+func _soutif_rose(k: PropKit, at: Vector3) -> void:
+	var rose := Color(1.0, 0.36, 0.62)
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.03, 0.03, 0.09, at + Vector3(sx * 0.17, 0.0, 0.0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)
+		k.add_box(Vector3(0.03, 0.17, 0.02), at + Vector3(sx * 0.17, -0.1, 0.0), rose.darkened(0.15))
+		k.add_sphere(0.14, at + Vector3(sx * 0.12, -0.3, 0.0), rose, Vector3(1.0, 0.85, 0.6), 8)
+	k.add_box(Vector3(0.6, 0.07, 0.04), at + Vector3(0, -0.4, 0.0), rose.darkened(0.08))
+
+
+## « Tancarville » (m20) : petit étendoir pliant en accordéon, quatre pieds et trois barres de chaque côté, plein de linge menu, avec une pièce
+## de couleur (fausse piste). `vide` (la coupable) : une place vide au milieu de la barre du haut, une pince seule, un fil rose qui pend jusqu'au sol.
+func _tancarville_kit(col: Color, vide := false) -> PropKit:
+	var k := PropKit.new()
+	for sz in [-0.3, 0.3]:
+		for sx in [-0.4, 0.4]:
+			k.add_box(Vector3(0.03, 1.0, 0.03), Vector3(sx, 0.5, sz), Color(0.62, 0.5, 0.32), Vector3(0, 0, 0.0))
+	for by in [0.95, 0.7, 0.45]:
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, 0.3), Color(0.7, 0.58, 0.38))
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, -0.3), Color(0.7, 0.58, 0.38))
+	var menu := [Color(0.96, 0.96, 0.92), Color(0.5, 0.7, 0.9), Color(0.9, 0.8, 0.3), Color(0.7, 0.7, 0.72), Color(0.96, 0.96, 0.92), Color(0.55, 0.35, 0.3)]
+	var n := 0
+	for sz in [0.3, -0.3]:
+		for by in [0.95, 0.7, 0.45]:
+			for sx in [-0.27, 0.0, 0.27]:
+				n += 1
+				var trou: bool = vide and by == 0.95 and sx == 0.0
+				if trou:
+					if sz > 0.0:
+						k.add_cyl(0.022, 0.022, 0.06, Vector3(sx, by - 0.01, sz), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)     # la pince seule
+						k.add_box(Vector3(0.012, by - 0.02, 0.012), Vector3(sx + 0.02, (by - 0.02) * 0.5, sz + 0.02), col)     # le fil rose qui pend
+						k.add_box(Vector3(0.9, 0.012, 0.012), Vector3(sx + 0.47, 0.01, sz + 0.06), col, Vector3(0, -0.25, 0))  # puis file dans l'herbe
+					continue
+				if not vide and sz < 0.0 and by == 0.7 and sx == 0.27:
+					k.add_sphere(0.08, Vector3(sx, by - 0.08, sz), col, Vector3(1.0, 0.7, 0.4), 6)   # la pièce de couleur : fausse piste
+					continue
+				var h := 0.16 if n % 2 == 0 else 0.12
+				k.add_box(Vector3(0.2, h, 0.02), Vector3(sx, by - h * 0.5 - 0.015, sz), menu[n % menu.size()])
+	return k
+
+
 func _make_decor(d: Dictionary) -> Node3D:
 	match str(d.get("kind", "")):
+		"etendoir":
+			var ek := _etendoir_kit(bool(d.get("vide", false)), Color(str(d.get("col", "#ff8fb1"))))
+			var en := ek.build()
+			en.name = "Etendoir"
+			return en
 		"jury":
 			return _make_jury_stand(d)
 		"cave":

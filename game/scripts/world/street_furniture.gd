@@ -442,5 +442,7 @@ static func dress_tile(data: Dictionary, height_at: Callable, avoid: Array = [],
 	# Collisions (couche mobilier : les piétons les heurtent, pas les véhicules) : garde-corps, arceaux, corbeilles, poteaux.
 	_collisions(root, _xfs(rails), Vector3(0, 0.5, 0), Vector3(2.5, 1.0, 0.12), Vector2.ZERO)
 	_collisions(root, _xfs(bins), Vector3(0, 0.55, 0), null, Vector2(0.24, 1.1))
+	var bike_box := kit("bike_pair").bounds()          # deux vélos à l'arceau : une boîte à leur taille
+	_collisions(root, _xfs(bikes), bike_box.get_center(), Vector3(bike_box.size.x, maxf(bike_box.size.y, 0.9), maxf(bike_box.size.z, 0.5)), Vector2.ZERO)
 	_collisions(root, _xfs(poles), Vector3(0, 4.0, 0), null, Vector2(0.15, 8.0))
 	return root

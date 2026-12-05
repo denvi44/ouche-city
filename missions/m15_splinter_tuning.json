@@ -81,7 +81,8 @@
             },
             "label": "Jantes chromées",
             "k": "item",
-            "col": "#c0c7d0"
+            "col": "#c0c7d0",
+            "shape": "jantes"
           },
           {
             "at": {
@@ -93,7 +94,8 @@
             },
             "label": "Aileron",
             "k": "item",
-            "col": "#e04040"
+            "col": "#e04040",
+            "shape": "aileron"
           },
           {
             "at": {
@@ -105,7 +107,8 @@
             },
             "label": "Pot d'échappement",
             "k": "item",
-            "col": "#8a8f98"
+            "col": "#8a8f98",
+            "shape": "pot"
           },
           {
             "at": {
@@ -117,7 +120,8 @@
             },
             "label": "Néons de caisse",
             "k": "item",
-            "col": "#40e0ff"
+            "col": "#40e0ff",
+            "shape": "neons"
           }
         ],
         "guards": [

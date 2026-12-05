@@ -25,6 +25,17 @@ const SHIRTS := [Color(0.75, 0.3, 0.25), Color(0.3, 0.45, 0.65), Color(0.85, 0.7
 const TROUSERS := [Color(0.2, 0.22, 0.3), Color(0.35, 0.3, 0.25), Color(0.25, 0.3, 0.25), Color(0.4, 0.4, 0.45)]
 
 static var force := false
+const ENGINE_RANGE := 75.0      # m : au-delà, le moteur d'une voiture de décor ne s'entend plus
+
+
+## Hauteur (pitch) du moteur d'une voiture de décor selon sa vitesse (m/s) : ralenti grave, monte en roulant (fonction pure, testée).
+static func engine_pitch(speed: float) -> float:
+	return 0.55 + 0.45 * clampf(speed / 8.5, 0.0, 1.0)
+
+
+## Niveau (dB) du moteur d'une voiture de décor : discret au ralenti, plus présent en roulant (fonction pure, testée).
+static func engine_db(speed: float) -> float:
+	return -22.0 + 8.0 * clampf(speed / 8.5, 0.0, 1.0)
 
 var world: Node
 var builder: CityBuilder
@@ -418,7 +429,7 @@ func _spawn_car(f: Vector2) -> void:
 	var r: Dictionary = pick[0]
 	var dir := 1.0 if _rng.randf() < 0.5 else -1.0
 	var car := {"road": r, "s": clampf(float(pick[1]), 6.0, float(r.len) - 6.0), "dir": dir, "speed": 0.0, "cruise": _rng.randf_range(5.0, 8.5),
-		"node": null, "honk": 0.0, "level": 0.0}
+		"node": null, "honk": 0.0, "level": 0.0, "engine": null}
 	var posdir: Array = _car_pos(car)
 	if (posdir[0] as Vector2).distance_to(f) < CAR_SPAWN_MIN:
 		return
@@ -442,6 +453,18 @@ func _spawn_car(f: Vector2) -> void:
 	ExhaustFx.attach(holder, Vector3(0.55, 0.3, 2.1), Vector3(0, 0.25, 1))
 	SoloSolids.attach_box(holder, Vector3(1.9, 1.35, 4.2))      # en solo, une voiture de décor est un obstacle
 	add_child(holder)
+	var sfx = get_node_or_null("/root/Sfx")
+	if sfx:                                    # son du moteur porté par la voiture : on n'entend une voiture que s'il y en a une, là où elle roule
+		var eng: AudioStreamPlayer3D = sfx.make_loop("engine", engine_db(0.0))
+		if eng:
+			eng.name = "Moteur"
+			eng.bus = "Ambiance"
+			eng.unit_size = 6.0
+			eng.max_distance = ENGINE_RANGE
+			eng.pitch_scale = engine_pitch(0.0)
+			holder.add_child(eng)
+			eng.play(randf() * 0.5)
+			car.engine = eng
 	car.node = holder
 	cars.append(car)
 	_place_car(car)
@@ -541,6 +564,10 @@ func _update_cars(delta: float) -> void:
 			if sfx:
 				sfx.play_at("car_horn", (c.node as Node3D).global_position, -2.0)
 		_place_car(c)
+		var eng = c.get("engine")
+		if eng != null and is_instance_valid(eng):
+			eng.pitch_scale = engine_pitch(float(c.speed))
+			eng.volume_db = engine_db(float(c.speed))
 		for ch in (c.node as Node3D).get_children():
 			if ch is ExhaustFx:
 				(ch as ExhaustFx).set_level(0.15 + 0.85 * clampf(float(c.speed) / 8.0, 0.0, 1.0))

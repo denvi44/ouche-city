@@ -531,6 +531,7 @@ func _build_bales() -> void:
 	add_child(b)
 	var walls := StaticBody3D.new()
 	walls.name = "Bottes"
+	walls.set_meta("no_mantle", true)          # les bottes de paille bordent le circuit : on ne les escalade pas
 	walls.collision_layer = 1
 	add_child(walls)
 	var box := BoxShape3D.new()

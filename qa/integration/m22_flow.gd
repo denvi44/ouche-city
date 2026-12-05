@@ -54,6 +54,16 @@ func ent(k: String) -> Dictionary:
 func plan(want: String) -> Dictionary:
 	var st: Vector2 = mission._station_xz()
 	var face := float(mission.data.sl_face)
+	if want == "dylan":          # cible immobile : on vise droit sur elle et on ne cherche que la tension
+		var dz: Dictionary = mission.data.dylan
+		var pr: Vector3 = mission._pocket_rest()
+		var yaw0 := atan2(float(dz.x) - pr.x, float(dz.z) - pr.z)
+		for ti in range(4, 31):
+			var t0 := float(ti) / 30.0
+			var r0: Dictionary = mission.simulate(pr, mission.launch_velocity(t0, yaw0), float(mission.data.used) + 2.0 / 60.0)
+			if str(r0.end) == "dylan":
+				return {"pos": st - Vector2(sin(yaw0), cos(yaw0)) * (mission.PULL_DEAD + t0 * mission.PULL_MAX), "end": "dylan"}
+		return {}
 	for ti in range(4, 31):
 		var t := float(ti) / 30.0
 		for ai in range(-30, 31, 3):
@@ -112,6 +122,10 @@ func _run() -> void:
 	check(has_stop and has_back, "en panique, Dylan pile et fait demi-tour")
 	check(M.hits_car(Vector3(0.5, 1.0, 1.5), Vector2.ZERO, 0.0, 0.0) and not M.hits_car(Vector3(3.0, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0), "boîte de la voiture : touché sur le capot, raté à côté")
 	check(not M.hits_car(Vector3(0.0, 4.0, 0.0), Vector2.ZERO, 0.0, 0.0), "une pastèque qui passe au-dessus ne touche pas")
+	check(M.hits_car(Vector3(2.2, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0) and M.hits_car(Vector3(0.0, 1.0, 3.5), Vector2.ZERO, 0.0, 0.0), "zone généreuse : une pastèque qui frôle la carrosserie (≈ 1 m) éclabousse quand même")
+	check(not M.hits_car(Vector3(4.0, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0) and not M.hits_car(Vector3(0.0, 1.0, 5.0), Vector2.ZERO, 0.0, 0.0), "la tolérance reste raisonnable : 2 m à côté, c'est raté")
+	var sp: Vector3 = M.car_splash(Vector3(2.2, 1.0, 3.5), Vector2.ZERO, 0.0, 0.0)
+	check(absf(sp.x) <= M.CAR_HALF.x + 0.001 and absf(sp.z) <= M.CAR_HALF.y + 0.001, "l'éclaboussure se dépose sur la carrosserie, pas dans le vide")
 	# --- Partie ---------------------------------------------------------------------------------------------------------------------------------
 	if not check(await boot(), "monde de la mission 22 : script de la fronde et joueur présents"):
 		quit(1)
@@ -136,7 +150,7 @@ func _run() -> void:
 					break
 		await frames(2)
 	check(mission.step == "tir", "les trois pastèques livrées : place au tir")
-	check(int(mission.data.ammo) == 3 and int(mission.data.reserve) == 5, "munitions = pastèques livrées (3), 5 à l'étal")
+	check(int(mission.data.ammo) == 3 and int(mission.data.reserve) == 15, "munitions = pastèques livrées (3), 15 à l'étal")
 	check(not ent("runner").is_empty() and not ent("sling22").is_empty() and not ent("kr").is_empty() and not ent("etal").is_empty(), "fronde, étal, Paulo et voiture de Dylan en place")
 	var c0 := ent("runner")
 	var p_a := Vector2(float(c0.x), float(c0.z))
@@ -166,18 +180,33 @@ func _run() -> void:
 	end = await shoot("car")
 	check(end == "car" and int(mission.data.hits) == 1 and int(mission.data.car.mode) == 1 and int(ent("runner").get("dmg", 0)) == 1, "1re touche : pare-brise rose, Dylan accélère")
 	await frames(240)
-	check(int(mission.data.ammo) >= 1 or bool(ent("kr").get("held", false)) or int(mission.data.reserve) < 5, "Paulo recharge la fronde (fronde %d, étal %d)" % [int(mission.data.ammo), int(mission.data.reserve)])
+	check(int(mission.data.ammo) >= 1 or bool(ent("kr").get("held", false)) or int(mission.data.reserve) < 15, "Paulo recharge la fronde (fronde %d, étal %d)" % [int(mission.data.ammo), int(mission.data.reserve)])
 	end = await shoot("car")
 	check(end == "car" and int(mission.data.car.mode) == 2 and (mission.data.car.legs as Array).size() == 8, "2e touche : Dylan panique (freins, demi-tours)")
 	var guard2 := 0
 	while int(mission.data.ammo) <= 0 and guard2 < 1200:
 		guard2 += 1
 		await frames(1)
-	end = await shoot("car")
-	check(end == "car" and int(mission.data.car.mode) == 3, "3e touche : Dylan cale")
+	check(mission.data.has("dylan") and not bool(mission.data.dylan.out), "après la 2e touche, la sortie de Dylan est programmée")
 	var guard3 := 0
-	while mission.step == "tir" and guard3 < 600:
+	while not bool((mission.data.get("dylan", {}) as Dictionary).get("out", false)) and guard3 < 2000:
 		guard3 += 1
+		await frames(5)
+	check(int(mission.data.car.mode) == 3 and not ent("dylan").is_empty(), "Dylan cale et descend de sa voiture (entité à pied)")
+	var cp0: Dictionary = mission.car_at(float(mission.data.used))
+	await frames(60)
+	var cp1: Dictionary = mission.car_at(float(mission.data.used))
+	check((cp0.pos as Vector2).distance_to(cp1.pos) < 0.01, "la voiture calée ne bouge plus")
+	check(not M.hits_car(Vector3(2.4, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0, M.STOP_PAD) and M.hits_car(Vector3(0.5, 1.0, 1.5), Vector2.ZERO, 0.0, 0.0, M.STOP_PAD), "voiture calée : zone serrée, Dylan à côté reste la cible")
+	while int(mission.data.ammo) <= 0 and guard2 < 2400:
+		guard2 += 1
+		await frames(1)
+	end = await shoot("dylan")
+	check(end == "dylan", "3e tir : en pleine figure de Dylan")
+	check(mission.step == "scene" and mission.scene_id == "visage" and int(mission.data.hits) == 3, "la scène « visage » (cinématique) s'ouvre")
+	var guard4 := 0
+	while mission.step == "scene" and guard4 < 600:
+		guard4 += 1
 		await frames(1)
 	check(mission.step == "done" and mission.result == "win", "mission réussie (étape %s, %d faute(s))" % [mission.step, int(mission.data.mist)])
 	check(mission.medal in ["silver", "bronze", "gold"], "médaille : %s" % mission.medal)

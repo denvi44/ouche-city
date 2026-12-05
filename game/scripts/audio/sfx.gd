@@ -26,6 +26,7 @@ const CATALOG := {
 	"chime": {"gen": "chime", "caption": "", "db": -5.0, "bus": "Effets"},
 	"fail": {"gen": "fail", "caption": "[Échec]", "db": -4.0, "bus": "Effets"},
 	"jingle_win": {"gen": "jingle_win", "caption": "[Jingle : mission réussie]", "db": -3.0, "bus": "Effets"},
+	"jingle_radio": {"gen": "jingle_win", "caption": "[Jingle : Radio Pommiers]", "db": -3.0, "bus": "Effets"},          # enregistrement (assets/audio, ElevenLabs), fanfare synthétisée en repli
 	"step_ok": {"gen": "step_ok", "caption": "[Jingle : étape réussie]", "db": -4.0, "bus": "Effets"},
 	"jingle_fail": {"gen": "jingle_fail", "caption": "[Jingle : mission ratée]", "db": -3.0, "bus": "Effets"},
 	"fanfare": {"gen": "fanfare", "caption": "[Fanfare de victoire]", "db": -4.0, "bus": "Effets"},
@@ -46,6 +47,8 @@ const CATALOG := {
 	"toot_big": {"gen": "toot_big", "caption": "[Un bruit sans équivoque]", "db": -1.0, "bus": "Effets"},
 	"cow_fart_1": {"gen": "toot_big", "caption": "[Pet de vache]", "db": 0.0, "bus": "Effets"},          # enregistrements (assets/audio), synthèse en repli
 	"cow_fart_2": {"gen": "toot_big", "caption": "[Pet de vache]", "db": 0.0, "bus": "Effets"},
+	"cow_jet_1": {"gen": "splash", "caption": "[Jet de diarrhée]", "db": 0.0, "bus": "Effets"},          # enregistrements (assets/audio), éclaboussure en repli
+	"cow_jet_2": {"gen": "splash", "caption": "[Jet de diarrhée]", "db": 0.0, "bus": "Effets"},
 	"honk": {"gen": "honk", "caption": "[HONK d'oie]", "db": -2.0, "bus": "Effets"},
 	"train_horn": {"gen": "train_horn", "caption": "[Klaxon du train]", "db": -3.0, "bus": "Effets"},
 	"bird": {"gen": "bird", "caption": "", "db": -10.0, "bus": "Ambiance"},
@@ -60,10 +63,10 @@ const CATALOG := {
 ## Onomatopée de chaque son (texte, ton) : le bruitage a toujours un équivalent écrit, façon bande dessinée.
 const ONOMA := {
 	"klaxon": ["POUUUT !", "loud"], "klaxon_tuning": ["TA-TA-TA TAAA TAAA !", "loud"], "car_horn": ["TUT TUUUT !", "loud"], "thud": ["BOUM !", "loud"], "stamp": ["CHTAK !", "loud"], "glass": ["CRAAAC !", "bad"], "crate": ["TOC !", "soft"],
-	"moo": ["MEUUUH !", "soft"], "moo_charge": ["MEUUUUH !!", "loud"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
+	"moo": ["MEUUUH !", "soft"], "moo_charge": ["MEUUUUH !!", "loud"], "chime": ["DING !", "good"], "fail": ["OUPS…", "bad"], "fanfare": ["TADAAAA !", "good"], "jingle_win": ["TADAAAA !", "good"], "jingle_radio": ["POMM-POMM-POMMIERS !", "good"], "step_ok": ["TADA !", "good"], "jingle_fail": ["OUPS…", "bad"],
 	"radio_blip": ["KSSSH…", "soft"], "bell": ["DING DONG !", "good"], "bark": ["OUAF OUAF !", "loud"], "sizzle": ["TSSSSS", "soft"],
 	"firework": ["BOUM ! PSCHIIIT", "loud"], "whistle": ["FIIIIIT !", "loud"], "beep": ["BIP !", "soft"], "coin": ["CLING !", "good"],
-	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "cow_fart_1": ["PRRRRRRT !", "loud"], "cow_fart_2": ["PRRRRRRT !", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
+	"sigh": ["PFFFF…", "bad"], "groan": ["AÏÏÏE…", "bad"], "gurgle": ["GRRRBLOUP !", "bad"], "splash": ["SPLOTCH !", "soft"], "toot": ["PFRRT !", "bad"], "toot_big": ["PRRRRRRRT !!", "loud"], "cow_fart_1": ["PRRRRRRT !", "loud"], "cow_fart_2": ["PRRRRRRT !", "loud"], "cow_jet_1": ["SPLOUTCHHHH !", "loud"], "cow_jet_2": ["PFFLOUSSSH !", "loud"], "honk": ["HONK !", "loud"], "train_horn": ["POUUUT POUUUT !", "loud"],
 	"church_peal": ["DING… DONG…", "soft"], "horn_far": ["TUUT TUUT !", "soft"], "dog_far": ["OUAF !", "soft"],
 }
 const ONOMA_COOLDOWN := 8.0                 # s minimum entre deux onomatopées du même son
@@ -91,13 +94,16 @@ var _cache := {}
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _mission_player: AudioStreamPlayer
-## Fondu de la musique de mission : basse pendant les cinématiques (elle démarre dès l'introduction), elle monte quand le jeu reprend la main (et redescend à la cinématique de fin).
+## Musique de mission : elle attend la fin de la cinématique d'introduction pour démarrer (en fondu depuis le silence), puis se fait basse
+## pendant les cinématiques suivantes (scène pendant la mission, scène de fin) et remonte quand le jeu reprend la main.
 const MUSIC_DB_LOW := -26.0
 const MUSIC_DB_GAME := -9.0
-const MUSIC_UP := 3.5                 ## dB/s à la montée (≈ 5 s de -26 à -9 dB)
+const MUSIC_DB_START := -40.0         ## niveau de départ du fondu d'entrée, après l'introduction
+const MUSIC_UP := 6.0                 ## dB/s à la montée (≈ 5 s de -40 à -9 dB)
 const MUSIC_DOWN := 14.0              ## dB/s à la descente
-var _music_wait := 0.0                ## délai laissé à la cinématique d'introduction pour démarrer avant de monter
-var _music_start_low := false
+const MUSIC_HOLD_MAX := 120.0         ## s : filet de sécurité, la musique démarre quoi qu'il arrive si personne ne la libère
+var music_held := false               ## vrai tant que la musique de la mission attend la fin de l'introduction (CinematicDirector la libère)
+var _hold_t := 0.0
 var mission_category := ""            ## catégorie de musique d'ambiance en cours (tests)
 var _mission_track := ""
 
@@ -313,21 +319,33 @@ func stop_track() -> void:
 # --- Musique d'ambiance des missions (fichiers livrés avec le jeu) ---------------------------------------------------------------
 
 ## Musique d'ambiance d'une mission (ou « titre ») : les fichiers du dossier de la catégorie, en boucle sur la liste.
-func play_mission_music(category: String) -> void:
+## `hold` : la musique est choisie mais ne démarre qu'à `release_mission_music()` (fin de la cinématique d'introduction).
+func play_mission_music(category: String, hold := false) -> void:
 	stop_mission_music()
 	var list: Array = MusicLibrary.tracks(category)
 	if list.is_empty():
 		return
 	mission_category = category
-	_music_wait = 2.5
-	_music_start_low = true
 	_mission_track = list[0]
 	counts["musique_" + category] = counts.get("musique_" + category, 0) + 1
 	played.append("musique_" + category)
+	if hold:
+		music_held = true
+		_hold_t = 0.0
+		return
 	_play_mission_track()
 
 
-func _play_mission_track() -> void:
+## Fin de l'introduction (ou pas d'introduction) : la musique de la mission démarre, en fondu.
+func release_mission_music() -> void:
+	if not music_held:
+		return
+	music_held = false
+	if mission_category != "" and _mission_track != "":
+		_play_mission_track(true)
+
+
+func _play_mission_track(fade_in := false) -> void:
 	if Settings.subtitles and _mission_track != "":
 		caption.emit("[Musique : %s]" % MusicLibrary.title_of(_mission_track), 3.0)
 	if not enabled or _mission_track == "":
@@ -348,28 +366,32 @@ func _play_mission_track() -> void:
 		add_child(_mission_player)
 	_mission_player.stream = st
 	_mission_player.stream_paused = false
-	if _music_start_low:                  # la musique démarre à bas niveau (cinématique d'introduction) et monte ensuite
-		_mission_player.volume_db = MUSIC_DB_LOW
-		_music_start_low = false
+	if fade_in:                           # après l'introduction : la musique entre en fondu depuis le silence
+		_mission_player.volume_db = MUSIC_DB_START
 	_mission_player.play()
 	_apply_mission_pause()
 
 
-## Niveau visé (dB) de la musique de mission : bas pendant une cinématique ou juste après le lancement, normal en jeu.
-static func music_target_db(cinematic: bool, wait: float) -> float:
-	return MUSIC_DB_LOW if (cinematic or wait > 0.0) else MUSIC_DB_GAME
+## Niveau visé (dB) de la musique de mission : bas pendant une cinématique, normal en jeu.
+static func music_target_db(cinematic: bool) -> float:
+	return MUSIC_DB_LOW if cinematic else MUSIC_DB_GAME
 
 
 func _process(delta: float) -> void:
+	if music_held:
+		_hold_t += delta
+		if _hold_t > MUSIC_HOLD_MAX and not CinematicPlayer.active and not CinematicPlayer.chain:
+			release_mission_music()
+		return
 	if _mission_player == null or not _mission_player.playing:
 		return
-	_music_wait = maxf(_music_wait - delta, 0.0)
-	var target := music_target_db(CinematicPlayer.active, _music_wait)
+	var target := music_target_db(CinematicPlayer.active)
 	var cur := _mission_player.volume_db
 	_mission_player.volume_db = move_toward(cur, target, (MUSIC_UP if target > cur else MUSIC_DOWN) * delta)
 
 
 func stop_mission_music() -> void:
+	music_held = false
 	mission_category = ""
 	_mission_track = ""
 	if _mission_player:

@@ -7,7 +7,8 @@ extends MissionGeneric
 ##   - On RECULE pour tendre (la distance à la fronde donne la tension), on se DÉCALE pour viser (la poche part à l'opposé du joueur).
 ##   - On lâche (E) : la pastèque suit une vraie trajectoire (gravité), ~3 s de vol jusqu'à la rue des Fontaines, 28 m plus bas.
 ##   - La voiture de Dylan fait des allers-retours ; il faut viser avec de l'avance. Chaque touche change son manège :
-##     1re touche : pare-brise rose, essuie-glaces, il accélère ; 2e : il panique (coups de frein, demi-tours) ; 3e : il cale, mission gagnée.
+##     1re touche : pare-brise rose, essuie-glaces, il accélère ; 2e : il panique (coups de frein, demi-tours) ; puis il cale et SORT de sa voiture
+##     (chiffon à la main) : la 3e pastèque doit lui arriver en pleine figure, sous une cinématique (scène « visage »), et la mission est gagnée.
 ##   - Le barnum de son rassemblement tuning (pyramide de packs, flamant gonflable, barbecue) se renverse si on le touche : bonus, pas une faute.
 ##   - Les pastèques de la fronde sont comptées ; l'étal en garde d'autres. Paulo (PNJ du serveur) recharge quand il en reste une ; un joueur peut aussi le faire.
 ## Tout est décidé par le serveur au moment du lâcher (trajectoire et voiture sont déterministes) : chaque pair rejoue le même vol, la même fin.
@@ -29,7 +30,16 @@ const MELON_R := 0.42
 const CAR_HALF := Vector2(0.95, 2.25)     # demi-largeur, demi-longueur de la berline
 const CAR_TOP := 1.75
 const TARGET_R := 1.4
+const HIT_PAD := 1.2                # marge de tolérance autour de la voiture (m) : une pastèque qui passe tout près éclabousse quand même
+const HIT_PAD_UP := 0.7             # idem en hauteur
 const SPEEDS := [5.0, 8.0, 0.0, 0.0]      # vitesse de croisière de Dylan selon le nombre de touches (2 = panique, voir legs)
+const PANIC_T := 7.0               # s de panique avant que Dylan cale et sorte de sa voiture
+const DYLAN_OFF := 2.5              # m : où il se tient, à côté de sa portière
+const DYLAN_R := 0.55               # rayon du corps de Dylan (m) ; la zone de tir ajoute MELON_R et DYLAN_PAD
+const DYLAN_PAD := 0.6
+const DYLAN_H := 2.1                # hauteur de la zone qui compte comme « en pleine figure » (m)
+const STOP_PAD := 0.3               # une voiture calée n'éclabousse plus que de près : Dylan, debout à côté, doit rester la cible
+const SCENE_T := 9.0                # durée de la scène « visage » (s) si elle est jouée sans rendu
 const END_PAUSE := 3.0              # s pour voir Dylan caler avant la fin de l'étape
 const KR_SPEED := 3.2               # Paulo recharge en marchant vite
 
@@ -175,12 +185,19 @@ static func car_pose(path: Array, s: float, sgn: float, last_f := 0.0) -> Dictio
 	return {"pos": a.pos, "f": f}
 
 
-## La pastèque (centre `p`) touche-t-elle la voiture posée en `c` (cap `f`, sol `gy`) ?
-static func hits_car(p: Vector3, c: Vector2, f: float, gy: float) -> bool:
-	if p.y > gy + CAR_TOP + MELON_R or p.y < gy - 0.3:
+## La pastèque (centre `p`) touche-t-elle la voiture posée en `c` (cap `f`, sol `gy`) ? Zone généreuse : la boîte de la voiture + HIT_PAD.
+static func hits_car(p: Vector3, c: Vector2, f: float, gy: float, pad := HIT_PAD) -> bool:
+	if p.y > gy + CAR_TOP + MELON_R + HIT_PAD_UP or p.y < gy - 0.3:
 		return false
 	var rel := Vector2(p.x - c.x, p.z - c.y).rotated(f)          # repère de la voiture : x = largeur, y = longueur (avant en +y)
-	return absf(rel.x) <= CAR_HALF.x + MELON_R and absf(rel.y) <= CAR_HALF.y + MELON_R
+	return absf(rel.x) <= CAR_HALF.x + MELON_R + pad and absf(rel.y) <= CAR_HALF.y + MELON_R + pad
+
+
+## Point d'éclaboussure : le point de la vraie carrosserie le plus proche de la pastèque (la tolérance ne doit pas faire éclater la pastèque dans le vide).
+static func car_splash(p: Vector3, c: Vector2, f: float, gy: float) -> Vector3:
+	var rel := Vector2(p.x - c.x, p.z - c.y).rotated(f)
+	rel = Vector2(clampf(rel.x, -CAR_HALF.x, CAR_HALF.x), clampf(rel.y, -CAR_HALF.y, CAR_HALF.y)).rotated(-f)
+	return Vector3(c.x + rel.x, minf(p.y, gy + CAR_TOP), c.y + rel.y)
 
 
 # --- Lieux de l'étape -------------------------------------------------------------------------------------------------------------------------
@@ -258,6 +275,7 @@ func _enter_stage(i: int) -> void:
 	data["fly"] = {"n": 0}
 	data["car"] = {"t0": 0.0, "s0": 0.0, "mode": 0, "legs": [], "f": 0.0}
 	data["end_t"] = -1.0
+	data.erase("dylan")
 	var sl := _add_ent("sling22", sp, "La fronde géante", "#ff8fb1")
 	sl["f"] = face
 	var et := _add_ent("etal", ep, "L'étal du primeur", "#2ecc71")
@@ -284,6 +302,7 @@ func _server_tick(delta: float) -> void:
 	if not _is_sling() or step in ["scene", "done", "failed"]:
 		return
 	_tick_car(delta)
+	_tick_dylan()
 	_tick_holder()
 	_tick_flight()
 	_tick_kevin(delta)
@@ -313,7 +332,40 @@ func _tick_car(_delta: float) -> void:
 	e.f = float(pose.f)
 
 
+## À l'heure dite, la voiture cale et Dylan en descend : il apparaît à côté de la portière, chiffon à la main, et regarde la fronde.
+func _tick_dylan() -> void:
+	if not data.has("dylan"):
+		return
+	var d: Dictionary = data.dylan
+	if bool(d.get("out", false)) or float(data.used) < float(d.t):
+		return
+	d["out"] = true
+	_car_mode(3)
+	var de := _add_ent("dylan", Vector2(float(d.x), float(d.z)), "Dylan", "#e74c3c", {"f": float(d.f), "hit": false})
+	_rt["dylan"] = int(de.id)
+	_log("La voiture cale. Dylan descend, le chiffon à la main, et se met à frotter son pare-brise. Il est là, debout, de face : la dernière pastèque, c'est pour lui.")
+	bark("%s_hit" % dialogue_prefix(), 3.0)
+	_mark()
+
+
+## Prépare la sortie de Dylan : où sa voiture finira son manège de panique (calculé d'avance, donc prévisible pour les tirs), et où il se tiendra.
+func _plan_dylan() -> void:
+	var t_exit := float(data.used) + PANIC_T
+	var cp := car_at(t_exit)
+	var c: Vector2 = cp.pos
+	var f := float(cp.f)
+	var side := Vector2(cos(f), -sin(f))
+	var spot := c + side * DYLAN_OFF
+	_ensure_nav()
+	if _walls != null and _walls._inside(spot):
+		spot = c - side * DYLAN_OFF
+	var st := _station_xz()
+	data["dylan"] = {"t": t_exit, "x": spot.x, "z": spot.y, "f": atan2(st.x - spot.x, st.y - spot.y), "out": false}
+
+
 func car_at(t: float) -> Dictionary:
+	if data.has("dylan"):
+		t = minf(t, float(data.dylan.t))          # calée : la voiture ne bouge plus une fois Dylan sorti (même pour les tirs déjà en l'air)
 	var c: Dictionary = data.car
 	var dt := maxf(t - float(c.t0), 0.0)
 	var mode := int(c.mode)
@@ -361,7 +413,12 @@ func _tick_flight() -> void:
 	fly["done"] = true
 	match str(fly.end):
 		"car":
-			_hit_car()
+			if data.has("dylan") and float(data.used) >= float(data.dylan.t):
+				_log("SPLOTCH sur le capot de la voiture calée ! Ce n'est pas elle qu'il faut viser : Dylan est debout, à côté.")
+			else:
+				_hit_car()
+		"dylan":
+			_hit_dylan()
 		"cible":
 			var te := _target_by_j(int(fly.j))
 			if not te.is_empty() and not bool(te.down):
@@ -394,6 +451,31 @@ static func _target_text(shp: String) -> String:
 	return "Touché dans le barnum !"
 
 
+## La pastèque l'attrape en pleine figure : la scène « visage » (cinématique) s'ouvre, la mission est gagnée à sa fin.
+func _hit_dylan() -> void:
+	var e := _ent(int(_rt.get("dylan", -1)))
+	data.hits = int(data.need)
+	data.count = int(data.hits)
+	if not e.is_empty():
+		e["hit"] = true
+		e["hit_t"] = float(data.used)
+	_log("SPLAAAASH ! La pastèque s'écrase en pleine figure de Dylan.")
+	begin_scene("visage", SCENE_T)
+
+
+func _scene_done(scene: String) -> void:
+	if scene == "visage":
+		_finish_all()
+
+
+## Ancres de la cinématique : Dylan, là où il se tient (+Z = la direction où il regarde, vers la fronde).
+func cinematic_anchors() -> Dictionary:
+	if not data.has("dylan"):
+		return {}
+	var d: Dictionary = data.dylan
+	return {"dylan": {"pos": Vector3(float(d.x), ground_y(Vector3(float(d.x), 0, float(d.z))), float(d.z)), "facing": float(d.f)}}
+
+
 func _hit_car() -> void:
 	var e := _ent(int(_rt.get("runner", -1)))
 	data.hits = int(data.hits) + 1
@@ -407,10 +489,11 @@ func _hit_car() -> void:
 			_log("SPLASH ! Pare-brise rose. Dylan met les essuie-glaces à fond… et accélère pour faire le malin.")
 			_car_mode(1)
 		2:
-			_log("SPLOTCH ! Dylan panique : coups de frein, demi-tours, il ne sait plus où aller.")
+			_log("SPLOTCH ! Dylan panique : coups de frein, demi-tours, il ne sait plus où aller. Il finira bien par caler…")
 			_car_mode(2)
+			_plan_dylan()
 		_:
-			_log("SPLAAASH ! Dylan cale au milieu de la rue, le pare-brise tout rose. Il sort son chiffon.")
+			_log("SPLAAASH ! Dylan cale au milieu de la rue, le pare-brise tout rose.")
 			_car_mode(3)
 			if int(data.hits) >= int(data.need):
 				data.end_t = float(data.used) + END_PAUSE
@@ -466,8 +549,16 @@ func simulate(p0: Vector3, v0: Vector3, now: float) -> Dictionary:
 		var gy := ground_y(p)
 		var cp := car_at(now + t)
 		var cxz: Vector2 = cp.pos
-		if hits_car(p, cxz, float(cp.f), ground_y(Vector3(cxz.x, 0, cxz.y))):
-			return {"T": t, "end": "car", "x": p.x, "y": p.y, "z": p.z}
+		if data.has("dylan") and now + t >= float(data.dylan.t):
+			var dz: Dictionary = data.dylan
+			var dxz := Vector2(float(dz.x), float(dz.z))
+			var dgy := ground_y(Vector3(dxz.x, 0, dxz.y))
+			if Vector2(p.x, p.z).distance_to(dxz) <= DYLAN_R + MELON_R + DYLAN_PAD and p.y >= dgy + 0.2 and p.y <= dgy + DYLAN_H:
+				return {"T": t, "end": "dylan", "x": p.x, "y": p.y, "z": p.z}
+		var cgy := ground_y(Vector3(cxz.x, 0, cxz.y))
+		if hits_car(p, cxz, float(cp.f), cgy, STOP_PAD if (data.has("dylan") and now + t >= float(data.dylan.t)) else HIT_PAD):
+			var sp := car_splash(p, cxz, float(cp.f), cgy)
+			return {"T": t, "end": "car", "x": sp.x, "y": sp.y, "z": sp.z}
 		for e in data.ents:
 			if str(e.k) == "cible" and not bool(e.down):
 				var tg := _ent_xz(e)
@@ -578,7 +669,7 @@ func _gauges() -> Array:
 	if _is_sling() and step not in ["done", "failed"]:
 		if int(data.sl_holder) == local_peer() and local_peer() != 0:
 			out.append(gauge("tension", "Tension", float(data.sl_t), Color(1.0, 0.56, 0.69), "%d %%" % int(round(float(data.sl_t) * 100.0))))
-		out.append(gauge("pasteques", "Pastèques", float(int(data.ammo)) / 8.0, C_OK, "%d + %d" % [int(data.ammo), int(data.reserve)]))
+		out.append(gauge("pasteques", "Pastèques", float(int(data.ammo)) / 12.0, C_OK, "%d + %d" % [int(data.ammo), int(data.reserve)]))
 	return out
 
 
@@ -644,6 +735,14 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			r4.set_meta("model", mk)
 			r4.add_child(mk)
 			return r4
+		"dylan":
+			var r7 := Node3D.new()
+			var mk7 := CharacterModel.make(Color(0.15, 0.15, 0.17), Color(0.2, 0.22, 0.3), Color(0.12, 0.12, 0.14), {"hair": Color(0.15, 0.1, 0.08), "detail": 2})
+			mk7.rotation.y = PI
+			r7.set_meta("model", mk7)
+			r7.add_child(mk7)
+			_add_label(r7, "Dylan", 2.4, Color(1.0, 0.7, 0.7))
+			return r7
 		"item":
 			if str(e.lab).begins_with("Pastèque"):
 				var r5 := Node3D.new()
@@ -734,9 +833,9 @@ func _etal_model() -> Node3D:
 	root.add_child(k.build())
 	var pile := Node3D.new()
 	pile.name = "Pile"
-	for i in 8:
+	for i in 12:
 		var m := melon_model()
-		m.position = Vector3(-0.7 + float(i % 4) * 0.46, 1.25 if i >= 4 else 1.25, -0.2 + (0.4 if i >= 4 else 0.0))
+		m.position = Vector3(-0.7 + float(i % 4) * 0.46 + (0.23 if i >= 8 else 0.0), 1.25 if i < 8 else 1.58, (-0.2 if i < 4 else 0.2) if i < 8 else 0.0)
 		m.rotation.y = float(i) * 0.9
 		m.scale = Vector3.ONE * 0.85
 		pile.add_child(m)
@@ -812,6 +911,7 @@ func _refresh_visuals(delta: float) -> void:
 	_refresh_targets(delta)
 	_refresh_car(delta)
 	_refresh_kevin()
+	_refresh_dylan()
 	_refresh_etal()
 
 
@@ -1165,6 +1265,17 @@ func _refresh_car(delta: float) -> void:
 		w.visible = dmg >= 1
 		var rate := 9.0 if dmg >= 2 else 5.0
 		w.rotation.z = (sin(_wipe_t * rate) * 0.9 + 0.9) * (-1.0 if nm == "EssuieG" else 1.0) if dmg < 3 else 0.0
+
+
+## Dylan à pied : il frotte son pare-brise avec un chiffon ; pendant la cinématique du visage, c'est la marionnette de la scène qui le joue.
+func _refresh_dylan() -> void:
+	var n := _node_of_k("dylan")
+	if n == null:
+		return
+	n.visible = step != "scene"
+	var model = n.get_meta("model", null)
+	if model != null:
+		(model as CharacterModel).pose_override = {"speed": 0.0}
 
 
 func _refresh_kevin() -> void:

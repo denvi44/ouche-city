@@ -88,6 +88,23 @@ func _run() -> void:
 		await physics_frame
 	check(root.get_node("Net").mission_id == "m03", "m03 : rien ne se lance tout seul sur le rendez-vous")
 	check(str(w.after.resolve(1, me.global_position).get("kind", "")) == "start", "m03 : E propose de commencer la mission 4")
+	# on rend la voiture à la mission suivante : on la gare près du rendez-vous, on part, elle est là au chargement
+	var af = w.after
+	var net = root.get_node("Net")
+	af.car.global_position = af.rdv + Vector3(8, 0.5, 0)
+	var want: Vector3 = af.car.global_position
+	var snap: Dictionary = af.snapshot_vehicle()
+	check(not snap.is_empty(), "m03 : voiture mémorisée au rendez-vous")
+	await _close(w)
+	var AM = load("res://scripts/world/after_mission.gd")          # pas de référence directe à la classe : elle ne compile pas avant les autoloads en mode -s
+	AM.carried = snap
+	w = await _open("m04")
+	for f in 5:
+		await physics_frame
+	var back = w.after.car
+	check(back != null and is_instance_valid(back), "m04 : la voiture est rendue après le changement de mission")
+	check(back != null and Vector2(back.global_position.x - want.x, back.global_position.z - want.z).length() < 5.0, "m04 : elle est restée où on l'avait laissée")
+	check(AM.carried.is_empty(), "m04 : mémoire vidée après usage")
 	await _close(w)
 	# m08 : l'oie vole
 	w = await _open("m08")

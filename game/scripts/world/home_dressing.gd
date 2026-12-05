@@ -33,6 +33,7 @@ var _road_cells := {}               # Vector2i -> [[indice de route, indice de s
 var _keep: Array = []               # [Vector2, rayon]
 var _keep_car: Array = []
 var _height: Callable
+var _water: Callable                # (Vector2, marge) -> bool : dans un plan d'eau ou à moins de `marge` m de sa rive
 var _clear: Callable                # (Vector2) -> bool : circuits et cercles dégagés de la mission
 var _used: Array = []               # [Vector2, rayon] : objets déjà posés (pas de chevauchement entre familles)
 var _used_cells := {}
@@ -67,6 +68,7 @@ static func plan(tiles: Array, pois: Array, builder: CityBuilder) -> HomeDressin
 	var hd := HomeDressing.new()
 	hd._height = builder.height_at
 	hd._clear = builder._in_clear_circle
+	hd._water = builder.in_water
 	hd._index(tiles, pois, builder.sign_spots)
 	var skip: Dictionary = builder.landmark_buildings
 	var shops: Dictionary = builder.shop_trades
@@ -78,6 +80,7 @@ static func plan(tiles: Array, pois: Array, builder: CityBuilder) -> HomeDressin
 	hd._street_trees()
 	hd._shelters()
 	hd._squares()
+	hd._roadside_pads(builder.parking_spots, pois)
 	return hd
 
 
@@ -286,15 +289,13 @@ func _dress_house(b: Dictionary) -> void:
 	var drive_hi := 4.6
 	if has_car:
 		var cp := mid + t * car_side * 3.1 + n * (gap - 0.45 - 2.7)
-		var ok := not near_keep(cp, true) and _free(cp, 2.0)
-		for k in [-2.2, 0.0, 2.2]:
-			for s in [-0.95, 0.95]:
-				var probe: Vector2 = cp + n * float(k) + t * float(s)
-				ok = ok and not in_building(probe, 0.4) and not on_road(probe, 0.1)
+		var cyaw := atan2(-n.x, -n.y)
+		var ok := not near_keep(cp, true) and _free(cp, 2.0) and _pad_fits(cp, cyaw)
 		if ok:
 			_take(cp, 2.0)
+			var pad_y := _pad(cp, cyaw)
 			var kind := 0 if _h(id + "k") < 0.55 else (1 if _h(id + "k") < 0.85 else 2)
-			car_xfs.append([Transform3D(Basis(Vector3.UP, atan2(-n.x, -n.y) + (_h(id + "r") - 0.5) * 0.12), Vector3(cp.x, _height.call(cp.x, cp.y) + 0.02, cp.y)), CAR_COLORS[int(_h(id + "c") * CAR_COLORS.size()) % CAR_COLORS.size()], kind])
+			car_xfs.append([Transform3D(Basis(Vector3.UP, atan2(-n.x, -n.y) + (_h(id + "r") - 0.5) * 0.12), Vector3(cp.x, pad_y + 0.04, cp.y)), CAR_COLORS[int(_h(id + "c") * CAR_COLORS.size()) % CAR_COLORS.size()], kind])
 			stats["voiture_allee"] = int(stats.get("voiture_allee", 0)) + 1
 		else:
 			has_car = false
@@ -481,23 +482,18 @@ func _squares() -> void:
 				for sgn in [1.0, -1.0]:
 					# Place en bataille : 5 m de profondeur, perpendiculaire à la voie, juste après le trottoir.
 					var p: Vector2 = a + dir * (next - walked) + nrm * sgn * (float(r.half) + maxf(float(r.sw), 0.0) + 2.6)
-					var ok := true
-					for k in [-2.3, 0.0, 2.3]:
-						for s in [-1.15, 1.15]:
-							var probe: Vector2 = p + nrm * sgn * k + dir * s
-							ok = ok and not in_building(probe, 0.5) and not on_road(probe, 0.0)
-					if not ok or near_keep(p, true) or not _free(p, 1.35):
+					var yaw := atan2(nrm.x * sgn, nrm.y * sgn)
+					if not _pad_fits(p, yaw) or near_keep(p, true) or not _free(p, 1.35):
 						continue
 					_take(p, 1.35)
-					var yaw := atan2(nrm.x * sgn, nrm.y * sgn)
-					var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, _height.call(p.x, p.y), p.y))
+					var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, _pad(p, yaw) + 0.045, p.y))
 					_add("parking_bay", xf)
 					var hh := _h("%d|%d|%d" % [ri, int(next), int(sgn)])
 					if hh < 0.62:
 						var col: Color = CAR_COLORS[int(hh * 53.0) % CAR_COLORS.size()]
 						# Garée en marche arrière une fois sur trois (avant vers la voie).
 						var flip := PI if hh < 0.2 else 0.0
-						car_xfs.append([Transform3D(Basis(Vector3.UP, yaw + PI + flip + (hh - 0.3) * 0.08), xf.origin + Vector3(0, 0.02, 0)), col, 0 if hh < 0.4 else 1])
+						car_xfs.append([Transform3D(Basis(Vector3.UP, yaw + PI + flip + (hh - 0.3) * 0.08), xf.origin + Vector3(0, 0.0, 0)), col, 0 if hh < 0.4 else 1])
 						stats["voiture_place"] = int(stats.get("voiture_place", 0)) + 1
 					elif not glass_done and hh > 0.9:
 						_add("glass_bank", xf)
@@ -506,13 +502,54 @@ func _squares() -> void:
 			walked += seg
 
 
+## Dalle de bitume (`parking_pad`, 2,9 × 5,2 m) : tout stationnement (allée, place, bord de rue) est goudronné, jamais sur l'herbe ni dans l'eau.
+const PAD_HX := 1.45
+const PAD_HZ := 2.6
+
+
+## La dalle tient-elle à cet endroit : hors des murs (30 cm de jeu), hors chaussée et trottoir, hors de l'eau (2,5 m de rive) ?
+func _pad_fits(p: Vector2, yaw: float) -> bool:
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	for k in [-1.0, 0.0, 1.0]:
+		for s in [-1.0, 0.0, 1.0]:
+			var probe: Vector2 = p + fwd * (PAD_HZ * float(k)) + side * (PAD_HX * float(s))
+			if in_building(probe, 0.3) or on_road(probe, 0.0) or bool(_water.call(probe, 2.5)):
+				return false
+	return true
+
+
+## Pose la dalle : son dessus affleure 4 cm au-dessus du point le plus haut de son emprise (elle s'enfonce dans la pente côté aval).
+func _pad(p: Vector2, yaw: float) -> float:
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	var top := -INF
+	for k in [-1.0, 0.0, 1.0]:
+		for s in [-1.0, 1.0]:
+			var q: Vector2 = p + fwd * (PAD_HZ * float(k)) + side * (PAD_HX * float(s))
+			top = maxf(top, float(_height.call(q.x, q.y)))
+	_add("parking_pad", Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, top, p.y)))
+	return top
+
+
+## Places de bord de rue où un véhicule emprunté (ParkedVehicles) est garé : les mêmes que celles que le jeu retient, goudronnées, le long du trottoir.
+func _roadside_pads(spots: Array, pois: Array) -> void:
+	for t in ParkingSpots.pick(spots, ParkingSpots.avoid_of(pois)):
+		var xf: Transform3D = t
+		var yaw := atan2(xf.basis.z.x, xf.basis.z.z) + PI / 2.0
+		var p := Vector2(xf.origin.x, xf.origin.z)
+		if not bool(_water.call(p, 2.5)):
+			_pad(p, yaw)
+			stats["place_rue"] = int(stats.get("place_rue", 0)) + 1
+
+
 # --- Instanciation -------------------------------------------------------------------------------------------------------------------------
 
 const RANGES := {"hedge": RANGE_MID, "hedge_low": RANGE_MID, "garden_wall": RANGE_MID, "gate_pillar": RANGE_SMALL, "thuja": RANGE_MID, "bush": RANGE_SMALL,
 	"flowers_red": 35.0, "flowers_yellow": 35.0, "flowers_white": 35.0, "garden_gnome": 25.0, "wheelie_bin_green": 50.0, "wheelie_bin_yellow": 50.0,
-	"mailbox_wall": 45.0, "tree_lime": 220.0, "tree_apple": 180.0, "bus_shelter": 150.0, "parking_bay": 90.0, "glass_bank": 90.0, "clothesline": 70.0}
+	"mailbox_wall": 45.0, "tree_lime": 220.0, "tree_apple": 180.0, "bus_shelter": 150.0, "parking_bay": 90.0, "parking_pad": 90.0, "glass_bank": 90.0, "clothesline": 70.0}
 const CAST_SHADOW := ["hedge", "garden_wall", "thuja", "tree_lime", "tree_apple", "bus_shelter"]
-const NO_OUTLINE := ["parking_bay", "flowers_red", "flowers_yellow", "flowers_white", "garden_gnome", "mailbox_wall"]
+const NO_OUTLINE := ["parking_bay", "parking_pad", "flowers_red", "flowers_yellow", "flowers_white", "garden_gnome", "mailbox_wall"]
 ## Formes de collision par accessoire (couche mobilier) : [décalage, boîte (Vector3) ou null, cylindre (rayon, hauteur)].
 const SOLIDS := {
 	"hedge": [Vector3(0, 0.6, 0), Vector3(2.0, 1.2, 0.75), Vector2.ZERO],
@@ -526,7 +563,14 @@ const SOLIDS := {
 	"tree_lime": [Vector3(0, 1.5, 0), null, Vector2(0.25, 3.0)],
 	"bus_shelter": [Vector3(0, 1.2, -0.6), Vector3(3.1, 2.4, 0.15), Vector2.ZERO],
 	"glass_bank": [Vector3(0, 0.8, 0), Vector3(1.2, 1.6, 1.2), Vector2.ZERO],
+	# Boîtes aux lettres sur poteau : le poteau et la boîte se heurtent (le joueur et les véhicules ne les traversent plus).
+	"mailbox_green": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_cream": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_red": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
+	"mailbox_grey": [Vector3(0, 0.65, 0), Vector3(0.36, 1.3, 0.4), Vector2.ZERO],
 }
+## Les deux poteaux d'un étendoir (le linge entre eux se traverse : on passe dessous) : décalages en x.
+const CLOTHESLINE_POSTS := [-1.6, 1.6]
 
 
 func _instantiate() -> Node3D:
@@ -541,6 +585,12 @@ func _instantiate() -> Node3D:
 				for mi in root.get_child(i).get_children():
 					if mi is GeometryInstance3D:
 						(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if kit == "clothesline":
+			var ch := Node3D.new()
+			ch.name = "Solides_clothesline"
+			root.add_child(ch)
+			for sx in CLOTHESLINE_POSTS:
+				StreetFurniture._collisions(ch, xfs, Vector3(sx, 0.9, 0), null, Vector2(0.08, 1.8))
 		if SOLIDS.has(kit):
 			var sd: Array = SOLIDS[kit]
 			var holder := Node3D.new()

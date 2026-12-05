@@ -2443,6 +2443,22 @@
    ],
    "prop": "colline",
    "facing": 0.0
+  },
+  {
+   "id": "aire_autoroute",
+   "kind": "landmark",
+   "label": "Aire des Quatre Vents (autoroute)",
+   "position": [
+    1120.0,
+    2070.0
+   ],
+   "tile": "4_8",
+   "radius": 70.0,
+   "source": "design",
+   "missions": [
+    "m23_sangliers_contre_attaquent"
+   ],
+   "facing": 0.0
   }
  ]
 }

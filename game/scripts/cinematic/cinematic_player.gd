@@ -33,6 +33,12 @@ var _cards := {}                 # plan -> carton plein écran (logo de mission,
 var _card_logos := {}            # plan -> TextureRect du carton (logo principal, puis titre de la mission suivante pour « À suivre »)
 var _card_paths := {}            # plan -> chemins des logos (venant de plan_cards)
 var _studio: Node3D              # décor du studio de Radio Pommiers (scènes « studio »)
+var _studio_bed: AudioStreamPlayer      # fond musical du studio : Paulo scratche ses platines pendant qu'il parle
+## Fond musical du studio de Radio Pommiers (boucle de scratch DJ, ElevenLabs) et ses niveaux : sous la voix de Paulo, un peu plus fort entre deux répliques.
+const STUDIO_BED := "res://assets/audio/studio_scratch.ogg"
+const STUDIO_BED_DB := -11.0
+const STUDIO_BED_UNDER_VOICE_DB := -17.0
+const STUDIO_BED_FADE := 12.0            ## dB/s
 var _dial: Control               # cadran FM des scènes radio
 var _sub: Label
 var _hint: Label
@@ -222,6 +228,7 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 		_studio = RadioStudio.new()
 		host.add_child(_studio)
 		anchors.merge(RadioStudio.anchors(), true)
+		_start_studio_bed()
 	_prev_cam = get_viewport().get_camera_3d()
 	_cam = Camera3D.new()
 	_cam.name = "CameraCinematique"
@@ -251,6 +258,28 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	add_child(_voice)
 	_build_ui()
 	_next_shot()
+
+
+## Lance la boucle de scratch du studio (bus Musique), en fondu, pour habiller les répliques de Paulo.
+func _start_studio_bed() -> void:
+	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(STUDIO_BED):
+		return
+	var st: AudioStream = load(STUDIO_BED)
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	_studio_bed = AudioStreamPlayer.new()
+	_studio_bed.name = "FondStudio"
+	_studio_bed.stream = st
+	if AudioServer.get_bus_index("Musique") >= 0:
+		_studio_bed.bus = "Musique"
+	_studio_bed.volume_db = -40.0
+	add_child(_studio_bed)
+	_studio_bed.play()
+
+
+## Niveau visé (dB) du fond de studio : plus bas quand Paulo parle (fonction pure, testée).
+static func studio_bed_db(speaking: bool) -> float:
+	return STUDIO_BED_UNDER_VOICE_DB if speaking else STUDIO_BED_DB
 
 
 func _build_ui() -> void:
@@ -340,6 +369,8 @@ func _next_shot() -> void:
 		return
 	var s: Dictionary = shots[_shot]
 	var cap: Dictionary = s.get("caption", {})
+	if str(cap.get("who", "")) == "Jingle" or (_cards.has(_shot) and str(def.get("when", "")) == "intro"):
+		get_node("/root/Sfx").play("jingle_radio")          # indicatif de Radio Pommiers : sur le titre de la mission et dans les flashs de Paulo
 	_who.text = str(cap.get("who", ""))
 	_text.text = str(cap.get("text", ""))
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:
@@ -387,6 +418,8 @@ func _spawn_actors(shot: Dictionary) -> void:
 	speaker.global_position = p
 	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
 	_actors.append(speaker)
+	if str(def.get("id", "")) == "m22_scene_visage":          # pastèque en pleine figure (pas de champ dédié : le contrat des cinématiques reste inchangé)
+		_splat_face(speaker)
 	# Interlocuteur : celui qui parlait au plan précédent, sinon celui qui répondra au plan suivant. Il se tient du côté vide du cadre (là où la caméra décentre
 	# l'orateur), un peu en retrait, et les deux se regardent : l'orateur tourne le corps et la tête vers lui, lui vers l'orateur.
 	var listener_who := ""
@@ -402,10 +435,10 @@ func _spawn_actors(shot: Dictionary) -> void:
 		var dn := to_cam.normalized() if to_cam.length() > 0.01 else Vector2(0, 1)
 		var lat := Vector2(-dn.y, dn.x)
 		var sgn := 1.0 if _shot % 2 == 0 else -1.0
-		var lp := Vector3(p.x + lat.x * 0.9 * sgn - dn.x * 0.35, p.y, p.z + lat.y * 0.9 * sgn - dn.y * 0.35)
+		var lp := _listener_spot(p, dn, lat, sgn)
 		var listener := make_actor(listener_who)
 		host.add_child(listener)
-		listener.global_position = _free_spot(lp)
+		listener.global_position = lp
 		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
 		_actors.append(listener)
 		var to_l := Vector2(listener.global_position.x - p.x, listener.global_position.z - p.z)
@@ -416,9 +449,63 @@ func _spawn_actors(shot: Dictionary) -> void:
 	_last_spot = p
 
 
+## Pastèque écrasée sur le visage (plan « splat ») : jus rose sur le front et les joues, quelques morceaux de chair et d'écorce.
+func _splat_face(m: CharacterModel) -> void:
+	var head: Node3D = m._head
+	if head == null:
+		return
+	var pink := StandardMaterial3D.new()
+	pink.albedo_color = Color(0.97, 0.3, 0.45)
+	var rind := StandardMaterial3D.new()
+	rind.albedo_color = Color(0.16, 0.46, 0.2)
+	for sp in [[0.0, 0.02, 0.05, 1.0], [-0.09, 0.07, 0.03, 0.7], [0.09, -0.05, 0.03, 0.7], [0.02, -0.1, 0.02, 0.6], [-0.1, -0.06, 0.02, 0.5]]:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.11 * float(sp[3])
+		sm.height = sm.radius * 1.2
+		mi.mesh = sm
+		mi.material_override = pink
+		mi.position = CharacterModel.on_head(float(sp[0]), float(sp[1]), float(sp[2]) * 0.3)
+		mi.scale = Vector3(1.0, 1.0, 0.45)
+		head.add_child(mi)
+	var piece := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.1, 0.03, 0.06)
+	piece.mesh = bm
+	piece.material_override = rind
+	piece.position = CharacterModel.on_head(0.1, 0.13, 0.04)
+	piece.rotation = Vector3(0.2, 0.0, 0.5)
+	head.add_child(piece)
+
+
+## Place de l'interlocuteur : côte à côte avec l'orateur (écart LISTENER_GAP_MIN..LISTENER_GAP_MAX), côté préféré puis côté opposé, puis plus loin, puis un peu
+## plus en retrait. Jamais sur l'orateur ni dans un décor ; s'il n'y a vraiment pas de place, le moins mauvais emplacement libre à distance correcte.
+const LISTENER_GAP_MIN := 0.85
+const LISTENER_GAP_MAX := 2.2
+
+
+func _listener_spot(p: Vector3, dn: Vector2, lat: Vector2, sgn: float) -> Vector3:
+	var best := Vector3.INF
+	var best_d := INF
+	for back in [0.35, 0.0, 0.7]:
+		for gap in [0.95, 1.15, 1.4, 1.8]:
+			for side in [sgn, -sgn]:
+				var c := Vector3(p.x + lat.x * gap * side - dn.x * back, p.y, p.z + lat.y * gap * side - dn.y * back)
+				var f := _free_spot(c, p, LISTENER_GAP_MIN, 0.6 * 3.0)
+				var d := Vector2(f.x - p.x, f.z - p.z).length()
+				if d >= LISTENER_GAP_MIN and d <= LISTENER_GAP_MAX and Vector2(f.x - c.x, f.z - c.z).length() < 0.35:
+					return f          # tombé à peu près là où on le voulait
+				if d >= LISTENER_GAP_MIN and absf(d - gap) < best_d:
+					best_d = absf(d - gap)
+					best = f
+	if best != Vector3.INF:
+		return best
+	return _free_spot(Vector3(p.x + lat.x * 1.2 * sgn, p.y, p.z + lat.y * 1.2 * sgn), p, LISTENER_GAP_MIN)
+
+
 ## Emplacement libre le plus proche de `want` (spirale de 0,6 m) : un orateur ne se tient jamais DANS une camionnette, une barrière, un stand ou un mur (les objets
 ## et bâtiments solides comptent ; les joueurs, masqués pendant la scène, non).
-func _free_spot(want: Vector3) -> Vector3:
+func _free_spot(want: Vector3, avoid := Vector3.INF, avoid_dist := 0.0, max_radius := 4.8) -> Vector3:
 	var host := get_parent()
 	if host == null or not host.has_method("find_free_spawn") or host.get("builder") == null:
 		return want
@@ -430,11 +517,13 @@ func _free_spot(want: Vector3) -> Vector3:
 	q.shape = cap
 	q.collision_mask = 0xFFFFF
 	q.exclude = _player_rids()
-	for ring in range(0, 9):
+	for ring in range(0, int(max_radius / 0.6) + 1):
 		var count := maxi(1, ring * 8)
 		for k in count:
 			var ang := TAU * float(k) / float(count)
 			var c := Vector3(want.x + cos(ang) * float(ring) * 0.6, 0.0, want.z + sin(ang) * float(ring) * 0.6)
+			if avoid != Vector3.INF and Vector2(c.x - avoid.x, c.z - avoid.z).length() < avoid_dist:
+				continue          # trop près de l'autre personnage : les deux se chevaucheraient
 			c.y = maxf(float(host.builder.height_at(c.x, c.z)), want.y - 0.6)
 			c.y = maxf(c.y, _socle_y(space, c))          # terrain de foot, place du méchoui… : le sol surélevé, pas le terrain dessous (orateur enterré jusqu'au buste)
 			q.transform = Transform3D(Basis(), c + Vector3(0, 1.15, 0))
@@ -507,6 +596,11 @@ func _read_pace() -> float:
 func _process(delta: float) -> void:
 	if _done:
 		return
+	if _studio_bed:
+		var target := studio_bed_db(_voice != null and _voice.is_speaking())
+		if _total - _t < FADE * 3.0:
+			target = -40.0                     # fin de la scène : le fond s'efface avec l'image
+		_studio_bed.volume_db = move_toward(_studio_bed.volume_db, target, STUDIO_BED_FADE * delta)
 	_t += delta
 	_shot_t += delta
 	var shots: Array = def.get("shots", [])
@@ -724,6 +818,8 @@ func _end() -> void:
 	_clear_actors()
 	if is_instance_valid(_studio):
 		_studio.queue_free()
+	if _studio_bed:
+		_studio_bed.stop()
 	if _voice:
 		_voice.stop()
 	for b in _hidden_bodies:

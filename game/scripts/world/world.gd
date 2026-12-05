@@ -40,7 +40,7 @@ func _ready() -> void:
 	_build_environment()
 	builder = CityBuilder.new()
 	mission_key = str(Net.arg("mission", Net.mission_id))
-	Sfx.play_mission_music(mission_key)          # vos mp3 du dossier de la mission, s'il y en a
+	Sfx.play_mission_music(mission_key, true)    # vos mp3 du dossier de la mission, s'il y en a ; ils attendent la fin de l'introduction (CinematicDirector)
 	hero_id = Heroes.hero_of(mission_key)
 	city = builder.build_city(CITY_DIR, mission_full_id())
 	CityBuilder.prof("build_city terminé")
@@ -73,6 +73,7 @@ func _ready() -> void:
 	after.name = "ApresMission"
 	after.world = self
 	add_child(after)
+	after.restore_vehicle()          # la voiture laissée au rendez-vous suit d'une mission à l'autre
 	annexes = Annexes.new()
 	annexes.name = "Annexes"
 	add_child(annexes)
@@ -337,8 +338,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		mission.request_skip()
 	if event.is_action_pressed("wave_flag") and mission and mission.has_method("request_wave") and Net.has_local_player():
 		mission.request_wave()
-	if event.is_action_pressed("horn") and mission and van and van.driver == multiplayer.get_unique_id():
-		mission.request_horn()
+	if event.is_action_pressed("horn") and Net.has_local_player():
+		if parked and parked._ride_of(multiplayer.get_unique_id()) != null:
+			parked.request_horn()
+		elif mission and van and van.driver == multiplayer.get_unique_id():
+			mission.request_horn()
 	if event.is_action_pressed("interact") and mission and Net.has_local_player() and DisplayServer.get_name() != "headless":
 		var me := multiplayer.get_unique_id()
 		var pl := players_root.get_node_or_null(str(me)) as Node3D
@@ -436,7 +440,7 @@ func _spawn(id: int, player_name: String, pos: Vector3) -> Player:
 	p.display_name = player_name
 	p.position = pos
 	p.vehicle = van
-	p.avatar = "oie" if (mission_key == "m08" or MissionRegistry.avatar(mission_key) == "oie") else "humain"
+	p.avatar = "oie" if (mission_key == "m08" or MissionRegistry.avatar(mission_key) == "oie") else ("sanglier" if MissionRegistry.avatar(mission_key) == "sanglier" else "humain")
 	if id == 1 and hero_id != 0:           # le premier joueur (hôte ou solo) incarne le héros de la mission
 		p.hero_id = hero_id
 		p.display_name = Heroes.name_of(hero_id)

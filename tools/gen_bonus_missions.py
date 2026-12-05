@@ -287,8 +287,12 @@ def pest(label, frm, to="player", speed=2.0, every=10.0, mx=2, effect="mistake",
     return d
 
 
-def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False):
+def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False, verdict=False, solve=None):
     s = {"id": sid, "kind": "collect", "text": text, "items": items, "time": time, "verb": verb}
+    if verdict:
+        s["verdict"] = True        # après l'examen d'un étendoir, deux touches : coupable / innocent (m20)
+    if solve:
+        s["solve"] = solve         # accuser la bonne coupable (coupable: true) termine l'étape si assez d'indices sont réunis (m20)
     if photo:
         s["photo"] = True          # les PNJ « photographiés » posent et reçoivent un flash (m18)
     if inspect:
@@ -651,10 +655,10 @@ add(key="m15", slug="splinter_tuning", title="Splinter Tuning", sub="discrétion
     roles=["infiltré", "guetteur", "chauffeur"], spawn=at("garage_kevin", 20, -12), max_mistakes=2, medals={"gold": {"mistakes": 0, "time": 0.7}, "silver": {"mistakes": 1}, "bronze": {"win": True}},
     stages=[
         stealth("casse", "Récupérez les quatre pièces dans la cour de Dylan et planquez-les au garage de Kévin",
-                [{"at": at("cour_dylan", -6, -4), "label": "Jantes chromées", "k": "item", "col": "#c0c7d0"},
-                 {"at": at("cour_dylan", 7, -3), "label": "Aileron", "k": "item", "col": "#e04040"},
-                 {"at": at("cour_dylan", -4, 8), "label": "Pot d'échappement", "k": "item", "col": "#8a8f98"},
-                 {"at": at("cour_dylan", 8, 7), "label": "Néons de caisse", "k": "item", "col": "#40e0ff"}],
+                [{"at": at("cour_dylan", -6, -4), "label": "Jantes chromées", "k": "item", "shape": "jantes", "col": "#c0c7d0"},
+                 {"at": at("cour_dylan", 7, -3), "label": "Aileron", "k": "item", "shape": "aileron", "col": "#e04040"},
+                 {"at": at("cour_dylan", -4, 8), "label": "Pot d'échappement", "k": "item", "shape": "pot", "col": "#8a8f98"},
+                 {"at": at("cour_dylan", 8, 7), "label": "Néons de caisse", "k": "item", "shape": "neons", "col": "#40e0ff"}],
                 [guard("Dylan (en robe de chambre)", "cour_dylan", [(-10, 0), (10, 0)], speed=1.2, rng=10, cone=70, col="#8e44ad"),
                  guard("Le chien (a des opinions)", "cour_dylan", [(0, -9), (0, 11), (12, 6)], speed=2.6, rng=7, cone=110, col="#7f5a3a", phase=5),
                  guard("Voisin insomniaque", "cour_dylan", [(-14, 12), (14, 14)], speed=0.9, rng=9, cone=50, col="#16a085", phase=3)],
@@ -685,9 +689,9 @@ add(key="m16", slug="dylan_veut_ses_pieces", title="Dylan veut ses pièces", sub
                     log="Les voleurs ont fui chez Dylan. Dernière étape, la salve finale : rejoignez Marguerite (balise jaune)."),
              start_log="Marguerite est prête : E à chaque « TOP ! » de la jauge Tempo. Il faut 7 coups au bon moment sur 12."),
     ],
-    intro=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Je viens récupérer mes pièces. Avec toute ma bande et un sac."),
-           ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "J'ai Marguerite. Elle a un tracteur, une queue et aucune retenue."),
-           ("garage_kevin", (-10, 5, 12), (0, 2, 0), "Marguerite", "Meuh.")],
+    intro=[("cour_dylan", (-18, 8, 22), (0, 2, 0), "Dylan", "Mes jantes... mon aileron... mes néons... mon pot. Tout a disparu cette nuit. Même le chien n'a rien dit."),
+           ("cour_dylan", (14, 6, 16), (0, 1.5, 0), "Dylan", "Qui peut bien en vouloir à ma Sapristi GT ? Personne n'ose, dans ce village. Personne. À part..."),
+           ("cour_dylan", (-6, 5, 18), (0, 1.8, 0), "Dylan", "Une odeur de calva dans ma cour. Et un seau oublié par un Gégé en pyjama. Kévin. Évidemment, Kévin.")],
     done=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "J'abandonne. Ça sent trop fort pour continuer."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, tu es la meilleure artificière du canton.")],
     failed=[("garage_kevin", (-14, 6, 16), (0, 2, 0), "Dylan", "Mes pièces ! Et merci pour le parfum de la vache."), ("garage_kevin", (12, 5, 14), (0, 2, 0), "Kévin", "Marguerite, la prochaine fois, vise.")],
     lines={"intro": [("Kévin", "Marguerite, en position. Une seule touche pour lever la queue."), ("Marguerite", "Meuh.")],
@@ -750,27 +754,58 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
            "oups": [("Gégé", "Aïe.")], "repel": [("Gégé", "Top à la vachette !")], "item": [("Gégé", "Ouf.")], "catch": [("Gégé", "Ouf.")], "hit": [("Gégé", "Ouf.")],
            "done": [("Mémé Odette", "Titine est rentrée. Elle a mangé le drapeau. Rien de grave.")], "failed": [("Le maire", "Titine a gagné. Les tables sont à refaire.")]})
 
+# Enquête de la Cindy (m20) : cinq étendoirs de jardin et deux témoins, sur une boucle de ~150 m autour de l'église et de la mairie (points vérifiés libres : hors bâti, hors route).
+ETENDOIRS_M20 = [      # (position, étiquette, couleur de la fausse piste, indice, coupable ?, réplique si juste, réplique si faux)
+    ((1424.5, 1337.7), "Étendoir de Mme Hubert", "#ff8fb1", "Une serviette rose avec un canard, six pinces, toutes d'origine, et son soutien-gorge rose bien accroché à sa place. Rien ne manque. Propriétaire : Mme Hubert.", False,
+     "Innocente ! Elle n'a rien à cacher, pas même son canard.", "Mme Hubert proteste : « Moi ? J'ai un alibi : la messe de neuf heures. »"),
+    ((1374.8, 1390.0), "Étendoir du père Gustave", "#e8a33c", "Des bottes pleines de boue, un œuf cassé dans la poche d'un tablier, des plumes sur la corde : il soigne ses poules. Aucun soutien-gorge, aucune pince en moins. Propriétaire : le père Gustave.", False,
+     "Innocent ! Les plumes sont celles de ses poules, l'œuf est un accident.", "Le père Gustave croise les bras : « Mes poules, c'est pas un crime ! »"),
+    ((1379.0, 1412.5), "Étendoir du cousin Raymond", "#8fd18f", "Linge de bébé, bretelles, pinces numérotées, et un mot : « Parti à la pêche, retour 18 h ». Alibi en béton. Propriétaire : le cousin Raymond.", False,
+     "Innocent ! Il pêchait. Même s'il n'a rien pris.", "Raymond, au loin, agite sa canne : « J'étais à la pêche ! » Il avait laissé un mot."),
+    ((1376.0, 1438.5), "Étendoir de Tante Simone", "#ff9ec4", "Un torchon rose pâle… passé à l'eau de Javel, c'est du blanc. Propriétaire : Tante Simone, qui jure n'avoir jamais porté de rose.", False,
+     "Innocente ! Le torchon était blanc, la Cindy s'est un peu emballée.", "Tante Simone se vexe : « Du rose, moi ? Jamais ! » Le torchon était blanc."),
+    ((1380.3, 1460.8), "Étendoir du voisin d'en bas", "#7fb3e8", "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Le soutien-gorge rose de sa dame, lui, n'a pas quitté la corde. Propriétaire : le voisin d'en bas.", False,
+     "Innocent ! Le coupable est son chien, qui se sent déjà très mal.", "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."),
+]
+TANCARVILLES_M20 = [   # petits étendoirs pliants (mêmes champs) : près des maisons du centre, à quelques mètres de la boucle ; le coupable est une mamie, Mémé Odette
+    ((1423.4, 1448.0), "Tancarville de Mémé Josette", "#ff9ec4", "Un petit étendoir pliant : chaussettes, mouchoirs en tissu, une serviette rose… à pois, trop petite pour être un soutien-gorge. Propriétaire : Mémé Josette.", False,
+     "Innocente ! Une serviette de poupée, rien de plus.", "Josette s'indigne : « Un soutif, moi ? Ma serviette est pour la poupée ! »"),
+    ((1427.6, 1467.1), "Tancarville du boulanger", "#e8a33c", "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.", False,
+     "Innocent ! Le sucre, c'est son travail, pas un crime.", "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"),
+]
+ODETTE_M20 = (1545.0, 1440.0)       # à l'est du village, ~130 m de l'église : le dernier indice est le plus loin du départ
+TANCARVILLE_ODETTE_M20 = [   # le petit étendoir de la coupable, en dernier dans la liste : le plus loin du départ
+    (ODETTE_M20, "Tancarville de Mémé Odette", "#ff5c93", "Un petit étendoir pliant de mamie, plein de chaussettes de laine… sauf une place vide en haut : une pince seule, et un fil rose qui pend et file vers le grand étendoir. Il manque le soutien-gorge rose. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.", True,
+     "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.", "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."),
+]
+ETENDOIR_VIDE_M20 = (1560.0, 1455.0)
+FORMES_M20 = {          # chaque étendoir est plein ou porte déjà son soutif rose ; seul celui d'Odette garde une place vide (le soutif manque)
+    "Étendoir de Mme Hubert": "etendoir_soutif", "Étendoir du voisin d'en bas": "etendoir_soutif", "Tancarville de Mémé Odette": "tancarville_vide"}
 add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="cindy",
-    summary="Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié.",
-    roles=["enquêtrice", "assistant"], spawn=at("comite_fetes", 14, 10), max_mistakes=5,
+    summary="Un soutien-gorge rose a disparu d'un étendoir du village. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige de jardin en jardin : cinq étendoirs et trois petits tancarvilles à fouiller, deux témoins à interroger, un chien de garde à éviter, puis la révélation devant le seul étendoir où il manque le rose. Tout le village joue la comédie, et personne n'est touché ni humilié.",
+    roles=["enquêtrice", "assistant"], spawn=at("eglise", 6, 10), max_mistakes=5,
+    decor=[{"kind": "etendoir", "at": at_xy(ETENDOIR_VIDE_M20), "yaw": 90.0, "vide": True}],
     stages=[
-        collect("indices", "Interrogez les habitants et examinez les indices (six au total)", [
-            {"at": at("comite_fetes", -4, 6), "label": "Le fil à linge du lavoir", "k": "item", "shape": "fil_soutif", "col": "#ff8fb1", "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."},
-            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"},
-            {"at": at("eglise", -8, 8), "label": "Une botte de paille", "k": "item", "shape": "botte", "col": "#e8c547", "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."},
-            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"},
-            {"at": at("mairie", 8, 8), "label": "Mémé Josette", "k": "npc", "shape": "mamie", "col": "#a05a8c", "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"},
-            {"at": at("supermarche", -8, -4), "label": "Ticket de caisse", "k": "item", "shape": "ticket", "col": "#ffffff", "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."}], 360, verb="Examiner", inspect=True,
-            log="Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."),
-        goto("lavoir", "Rendez-vous à la mairie pour la révélation", [at("mairie", 0, 10, "La révélation")], 90),
-        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at("mairie", 0, 10), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
+        collect("indices", "Fouillez les étendoirs et les tancarvilles (examiner, puis coupable ou innocent) et interrogez les témoins", [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": FORMES_M20.get(lab, "etendoir"), "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in ETENDOIRS_M20] + [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": FORMES_M20.get(lab, "tancarville"), "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in TANCARVILLES_M20] + [
+            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "bark": "temoin_gege", "act": "Gégé parle vite, en charabia, mais le sous-titre dit tout : écoutez-le."},
+            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "bark": "temoin_kevin", "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."}] + [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": FORMES_M20.get(lab, "tancarville"), "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in TANCARVILLE_ODETTE_M20], 420, verb="Fouiller", inspect=True, verdict=True,
+            solve={"min": 5, "short_text": "Pas assez de preuves pour accuser : encore {n} indice(s) à examiner avant de démasquer la coupable."},
+            pests=[pest("Chien de garde", at("cave_gege", 8, 14), speed=2.4, every=22, mx=1, col="#8d6e63", hit_text="Le chien de garde vous mordille le bas de jupe : la Cindy perd son sang-froid.", repel_text="Le chien renifle la loupe, puis s'en va, déçu.")],
+            log="Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l\u2019étendoir (E), puis tranchez : coupable ou innocent ? Réunissez au moins cinq indices avant d\u2019accuser."),
+        goto("vers_odette", "Rendez-vous à l'étendoir de Mémé Odette, à l'est du village", [at_xy((1560.0, 1455.0), "L'étendoir de Mémé Odette")], 60),
+        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at_xy((1560.0, 1455.0)), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
     ],
-    intro=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire."),
-           ("comite_fetes", (12, 5, 14), (0, 2, 0), "Ginette", "Cindy, ce n'est qu'un soutien-gorge."), ("comite_fetes", (-8, 5, 12), (0, 2, 0), "La Cindy", "C'est ce qu'ils veulent nous faire croire.")],
-    done=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Mais chut.")],
-    failed=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
-    lines={"intro": [("La Cindy", "Un soutien-gorge rose, un fil à linge, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
-           "indices": [("La Cindy", "Interrogez tout le monde. Même les bottes de paille.")], "lavoir": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
+    intro=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "Le soutien-gorge rose a disparu d'un étendoir. Et personne qui avoue. Ça sent l'affaire."),
+           ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "Cindy, ce n'est qu'un soutien-gorge."), ("eglise", (-8, 5, 12), (0, 3, 0), "La Cindy", "C'est ce qu'ils veulent nous faire croire.")],
+    done=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'affaire est classée. L'étendoir était celui de… un spectacle de mémé. Ça restera entre nous."), ("eglise", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Il s'est envolé. Mais chut.")],
+    failed=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
+    lines={"intro": [("La Cindy", "Un soutien-gorge rose volatilisé, des étendoirs, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
+           "temoin_gege": [("Gégé", "Un soutif rose ? À mon âge, que des bretelles ! Gustave, c'est ses poules, pas un crime, et Raymond pêche jusqu'à dix-huit heures."), ("Gégé", "Le voisin d'en bas jure que c'est son chien, et le chien a de petites dents. Cherchez plutôt du côté des mamies, Cindy.")],
+           "temoin_kevin": [("Kévin", "Moi, je répare ma Fusée. Le boulanger a les doigts sucrés par métier, Josette ne lave que la serviette de sa poupée, Simone n'a que du blanc."), ("Kévin", "Mais Mémé Odette, à l'est du village, a un petit étendoir qui sent la lavande, et un fil rose traîne jusqu'à son grand étendoir.")],
+           "indices": [("La Cindy", "Fouillez chaque étendoir. Même les tout petits.")], "vers_odette": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
            "oups": [("La Cindy", "Hm.")], "repel": [("La Cindy", "Pas maintenant.")], "item": [("La Cindy", "Un indice. La vérité est ailleurs.")], "catch": [("La Cindy", "Intéressant.")], "hit": [("La Cindy", "Intéressant.")],
            "done": [("La Cindy", "Affaire classée. Il était à Odette. Chut.")], "failed": [("La Cindy", "L'enquête continue. Les lunettes aussi.")]})
 
@@ -813,12 +848,12 @@ def fronde(sid, text, station, etal, path, targets, need, reserve, time, log=Non
 
 add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy", script="mission_m22",
     summary="La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la route, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
-    roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=5,
+    roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=9, medals={"gold": {"mistakes": 0, "time": 0.65}, "silver": {"mistakes": 3}, "bronze": {"win": True}},
     stages=[
         collect("pasteques", "Chargez la fronde : trois pastèques de l'étal du primeur", ring(_ETAL22["poi"], 3, 1.6, "Pastèque n°{}", col="#2ecc71", cx=_ETAL22["off"][0], cz=_ETAL22["off"][1]), 90,
                 deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
-        fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
-               need=3, reserve=5, time=180,
+        fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : deux pastèques sur la voiture de Dylan, puis une en pleine figure quand il en descend", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
+               need=3, reserve=15, time=180,
                log="Dylan frime en bas, sur la route. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
@@ -831,24 +866,25 @@ add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Ci
            "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Hop.")], "item": [("Paulo", "Pastèque en main.")], "catch": [("Paulo", "Hop.")], "hit": [("Dylan", "Mon pare-brise !")],
            "done": [("La Cindy", "Pastèque en piqué : réussi.")], "failed": [("La Cindy", "Pas assez de pastèques.")]})
 
-add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-attaquent", sub="aire de pique-nique, aire de panique", hero="gege",
-    summary="Trois cars de touristes parisiens déferlent sur l'aire de repos, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : effrayer les touristes et abîmer leur pique-nique. Mission en inversion : le joueur est le sanglier meneur. Personne n'est blessé, on les fait hurler et perdre leur déjeuner.",
-    roles=["sanglier meneur"], spawn=at("stand_comite", 20, 20), max_mistakes=5,
-    stages=[
-        chase("pique_nique", "Chargez les Parigots pour les faire fuir (six au total)",
-              [{"at": at("stand_comite", dx, dz), "label": l, "col": c} for (dx, dz, l, c) in [(-12, -6, "Parigot au col roulé", "#7f8c8d"), (6, -12, "Parisienne au chapeau", "#e84393"), (14, 4, "Touriste photographe", "#2c3e50"), (-8, 10, "Parigot aux chaussures de ville", "#95a5a6"), (0, 0, "Parisienne au thermos", "#a569bd"), (10, -4, "Parigot au sandwich", "#5d6d7e")]],
-              6, 150, speed=3.4, area=at("stand_comite", 0, 0), verb="Charger", catch_text="Un Parigot hurle et lâche son sandwich !",
-              log="Menez la harde et foncez sur les touristes : ils crient, ils courent, ils repartent."),
-    ],
-    intro=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Un Parisien", "Quelle jolie aire de repos ! On déjeune sur l'herbe, avec nos cols roulés."),
-           ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Ici, c'est chez les sangliers. Et ils vont le faire savoir."),
-           ("stand_comite", (-8, 5, 12), (0, 1.5, 0), "Une Parisienne", "Oh, un petit cochon, c'est mignon… il est gros, non ?")],
-    done=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Un Parisien", "On reviendra… peut-être pas. Les cars repartent."), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les sangliers ont déclaré l'aire libre.")],
-    failed=[("stand_comite", (-14, 6, 18), (0, 2, 0), "Une Parisienne", "Quelle ambiance conviviale. On reste déjeuner !"), ("stand_comite", (12, 5, 14), (0, 1.5, 0), "Gégé", "Les touristes ont gagné. Ce sont des durs.")],
-    lines={"intro": [("Gégé", "Les sangliers contre-attaquent. Menez la harde !"), ("Un Parisien", "Oh, la jolie nature. Prenez une photo.")],
-           "pique_nique": [("Paulo", "Six touristes sur l'aire. Chargez-les un par un, ils partiront seuls.")],
-           "oups": [("Gégé", "Raté.")], "repel": [("Gégé", "Hop.")], "item": [("Gégé", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Gégé", "Hop.")],
-           "done": [("Un Parisien", "Les cars repartent. On a oublié les chaises.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
+# --- Mission 23 : le joueur EST un sanglier ; l'aire d'autoroute des Quatre Vents (POI `aire_autoroute`, site libre au sud du village, voir gis/fiction.py) est construite par
+# game/scripts/world/missions/mission_m23.gd (décor, véhicules, tables, Parigots) : le JSON ne porte que les quotas, le chrono et les médailles (en euros de dégâts).
+AIRE = {"poi": "aire_autoroute", "off": [0.0, 0.0]}
+add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-attaquent", sub="aire de pique-nique, aire de panique", hero=None, avatar="sanglier", script="mission_m23",
+    summary="Des cars de Parigots ont envahi l'aire d'autoroute des Quatre Vents, qui est à la harde de sangliers. Cette fois, c'est elle qui passe à l'offensive : le joueur EST un sanglier et doit faire le plus de dégâts en un minimum de temps, en chargeant tout. Il pique la nourriture du pique-nique, crève les pneus des voitures et fait fuir les Parigots. Chaque objet a une valeur en euros, les casses enchaînées font un combo, et les médailles dépendent des dégâts et du temps. Personne n'est blessé.",
+    roles=["sanglier meneur"], spawn={"poi": "aire_autoroute", "off": [0.0, 43.0]}, max_mistakes=5,
+    medals={"gold": {"score": 5200}, "silver": {"score": 3400}, "bronze": {"win": True}},
+    stages=[{"id": "aire", "kind": "aire", "text": "Chargez tout : pique-nique, pneus, Parigots", "time": 120, "need_tires": 8, "need_food": 6, "need_flee": 6,
+             "area": dict(AIRE, off=[0.0, 22.0]),
+             "intro_log": "Courez pour charger (casse au contact), E : coup de défenses. Plus vous cassez vite, plus la prime de temps est belle."}],
+    intro=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "Voici l'aire des Quatre Vents. Ici, la harde vient se reposer. Enfin, venait."),
+           ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Un Parisien", "Chérie, il y a un cochon ! — Un sanglier, Philippe. C'est plus rapide."),
+           ("aire_autoroute", (6, 2.0, 49), (0, 1.5, 41), "Paulo", "Majestueux, patient, et profondément contrarié par un sandwich au saumon.")],
+    done=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "Les cars repartent, les pneus restent. La harde a repris l'aire."), ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Un Parisien", "On a oublié les chaises. Et les roues.")],
+    failed=[("aire_autoroute", (-34, 14, 62), (0, 1.5, 22), "Paulo", "L'aire tient debout. Les Parigots finissent leur déjeuner."), ("aire_autoroute", (6, 2.4, 40), (0, 1.5, 30), "Une Parisienne", "Quelle ambiance conviviale. On reste déjeuner !")],
+    lines={"intro": [("Paulo", "Les sangliers contre-attaquent. Dégâts maximum, temps minimum.")],
+           "aire": [("Paulo", "Piquez le pique-nique, crevez les pneus, faites fuir les Parigots. Et enchaînez : le combo paie.")],
+           "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Ouste.")], "item": [("Paulo", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Paulo", "Boum.")],
+           "done": [("Paulo", "Aire dévastée. Les cars repartent sur les jantes.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
 
 add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub="Judith est à la caisse, Judith voit tout", hero="ginette",
     summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, elle doit scanner, ensacher, encaisser, et alerter la gendarmerie dès qu'elle voit un vol. Les voleurs sont maladroits, mal cachés, et presque tous des habitués du village. Personne n'est blessé.",
@@ -1071,12 +1107,12 @@ def requires(m):
 
 
 def step_type(kind):
-    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "sling": "event", "takeoff": "event", "bombing": "event"}[kind]
+    return {"collect": "collect", "stealth": "stealth", "goto": "event", "rhythm": "rhythm_battle", "defend": "sabotage_defend", "chase": "event", "shoot": "event", "sling": "event", "aire": "event", "takeoff": "event", "bombing": "event"}[kind]
 
 
 # Heure du jour de chaque mission (de, à) sur ~10 min de jeu : le soleil et la nuit suivent le scénario (lampadaires, fenêtres, phares réagissent).
 HOURS = {"m10": (14.0, 15.5), "m11": (15.0, 16.0), "m12": (10.0, 11.0), "m14": (16.5, 18.0), "m15": (20.3, 22.3), "m16": (22.0, 23.5),
-         "m18": (14.0, 15.0), "m19": (19.0, 20.5), "m20": (9.0, 10.0), "m21": (17.0, 18.5), "m22": (18.0, 19.5), "m23": (19.5, 21.0), "m24": (14.0, 15.0),
+         "m18": (14.0, 15.0), "m19": (19.0, 20.5), "m20": (9.0, 10.0), "m21": (17.0, 18.5), "m22": (18.0, 19.5), "m23": (13.0, 14.5), "m24": (14.0, 15.0),
          "m25": (15.0, 16.0), "m26": (15.0, 16.0), "m27": (20.0, 23.0), "m28": (11.0, 12.0), "m29": (10.0, 11.0), "m30": (11.0, 12.0)}
 
 
@@ -1089,7 +1125,7 @@ def write_mission(m):
         steps.append({"id": s["id"], "type": step_type(s["kind"]), "events": [s["kind"] + "_fait"]})
     steps.append({"id": "outro", "type": "cutscene"})
     roles = [re.sub(r"[^a-z_]", "", r.lower().replace(" ", "_").replace("é", "e").replace("è", "e")) for r in m["roles"]]
-    d = {"id": mid(m), "title": m["title"], "hero": m["hero"], "requires": [requires(m)] if requires(m) else [], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
+    d = {"id": mid(m), "title": m["title"], **({"hero": m["hero"]} if m.get("hero") else {}), "requires": [requires(m)] if requires(m) else [], "players": {"min": 1, "max": 4}, "summary": m["summary"], "roles": roles,
          "companions": {r: ["gege", "ginette", "radio", "kevin"][i % 4] for i, r in enumerate(roles)},
          "steps": steps, "checkpoints": [], "medals": m["medals"], "rewards": {"reputation": m["reputation"], "unlocks": []},
          "gameplay": {"spawn": m["spawn"], "stages": stages, "max_mistakes": m["max_mistakes"], **({"decor": m["decor"]} if m.get("decor") else {}), **({"vehicle": m["vehicle"]} if m.get("vehicle") else {}), **({"flock": m["flock"]} if m.get("flock") else {}), **({"hour": m["hour"]} if m.get("hour") else {}),
@@ -1166,7 +1202,7 @@ def write_registry():
     s = p.read_text(encoding="utf-8")
     ents = ['\t"m17": {"id": "m17_picogny_fc", "script": "res://scripts/world/missions/mission_m17.gd", "on_foot": true, "title": "Le Picogny FC", "requires": "m16_dylan_veut_ses_pieces"},']
     for m in M:
-        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "oie"' if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
+        ents.append('\t"%s": {"id": "%s", "script": "res://scripts/world/missions/%s.gd", "on_foot": true%s, "title": "%s", "requires": "%s"},' % (m["key"], mid(m), m.get("script", "mission_generic"), ', "avatar": "%s"' % ("oie" if m["avatar"] is True else m["avatar"]) if m.get("avatar") else "", m["title"].replace('"', '\\"'), requires(m)))
     s = re.sub(r"const EXTRA := \{.*?\n\}\n", "const EXTRA := {\n" + "\n".join(ents) + "\n}\n", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
 

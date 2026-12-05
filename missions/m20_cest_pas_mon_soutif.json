@@ -7,7 +7,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié.",
+  "summary": "Un soutien-gorge rose a disparu d'un étendoir du village. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige de jardin en jardin : cinq étendoirs et trois petits tancarvilles à fouiller, deux témoins à interroger, un chien de garde à éviter, puis la révélation devant le seul étendoir où il manque le rose. Tout le village joue la comédie, et personne n'est touché ni humilié.",
   "roles": [
     "enqutrice",
     "assistant"
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "id": "lavoir",
+      "id": "vers_odette",
       "type": "event",
       "events": [
         "goto_fait"
@@ -69,31 +69,143 @@
   },
   "gameplay": {
     "spawn": {
-      "poi": "comite_fetes",
+      "poi": "eglise",
       "off": [
-        14.0,
-        4.0
+        6.0,
+        10.0
       ]
     },
     "stages": [
       {
         "id": "indices",
         "kind": "collect",
-        "text": "Interrogez les habitants et examinez les indices (six au total)",
+        "text": "Fouillez les étendoirs et les tancarvilles (examiner, puis coupable ou innocent) et interrogez les témoins",
         "items": [
           {
             "at": {
-              "poi": "comite_fetes",
+              "poi": "commerce_19016",
+              "off": [
+                9.6,
+                -27.4
+              ],
+              "label": "Étendoir de Mme Hubert"
+            },
+            "label": "Étendoir de Mme Hubert",
+            "k": "item",
+            "shape": "etendoir_soutif",
+            "col": "#ff8fb1",
+            "act": "Une serviette rose avec un canard, six pinces, toutes d'origine, et son soutien-gorge rose bien accroché à sa place. Rien ne manque. Propriétaire : Mme Hubert.",
+            "coupable": false,
+            "ok": "Innocente ! Elle n'a rien à cacher, pas même son canard.",
+            "ko": "Mme Hubert proteste : « Moi ? J'ai un alibi : la messe de neuf heures. »"
+          },
+          {
+            "at": {
+              "poi": "commerce_18746",
+              "off": [
+                -9.6,
+                9.6
+              ],
+              "label": "Étendoir du père Gustave"
+            },
+            "label": "Étendoir du père Gustave",
+            "k": "item",
+            "shape": "etendoir",
+            "col": "#e8a33c",
+            "act": "Des bottes pleines de boue, un œuf cassé dans la poche d'un tablier, des plumes sur la corde : il soigne ses poules. Aucun soutien-gorge, aucune pince en moins. Propriétaire : le père Gustave.",
+            "coupable": false,
+            "ok": "Innocent ! Les plumes sont celles de ses poules, l'œuf est un accident.",
+            "ko": "Le père Gustave croise les bras : « Mes poules, c'est pas un crime ! »"
+          },
+          {
+            "at": {
+              "poi": "commerce_18746",
               "off": [
                 -5.4,
-                7.4
-              ]
+                32.1
+              ],
+              "label": "Étendoir du cousin Raymond"
             },
-            "label": "Le fil à linge du lavoir",
+            "label": "Étendoir du cousin Raymond",
             "k": "item",
-            "shape": "fil_soutif",
-            "col": "#ff8fb1",
-            "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."
+            "shape": "etendoir",
+            "col": "#8fd18f",
+            "act": "Linge de bébé, bretelles, pinces numérotées, et un mot : « Parti à la pêche, retour 18 h ». Alibi en béton. Propriétaire : le cousin Raymond.",
+            "coupable": false,
+            "ok": "Innocent ! Il pêchait. Même s'il n'a rien pris.",
+            "ko": "Raymond, au loin, agite sa canne : « J'étais à la pêche ! » Il avait laissé un mot."
+          },
+          {
+            "at": {
+              "poi": "cave_gege",
+              "off": [
+                -15.6,
+                -4.8
+              ],
+              "label": "Étendoir de Tante Simone"
+            },
+            "label": "Étendoir de Tante Simone",
+            "k": "item",
+            "shape": "etendoir",
+            "col": "#ff9ec4",
+            "act": "Un torchon rose pâle… passé à l'eau de Javel, c'est du blanc. Propriétaire : Tante Simone, qui jure n'avoir jamais porté de rose.",
+            "coupable": false,
+            "ok": "Innocente ! Le torchon était blanc, la Cindy s'est un peu emballée.",
+            "ko": "Tante Simone se vexe : « Du rose, moi ? Jamais ! » Le torchon était blanc."
+          },
+          {
+            "at": {
+              "poi": "item_broche",
+              "off": [
+                -13.3,
+                -6.4
+              ],
+              "label": "Étendoir du voisin d'en bas"
+            },
+            "label": "Étendoir du voisin d'en bas",
+            "k": "item",
+            "shape": "etendoir_soutif",
+            "col": "#7fb3e8",
+            "act": "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Le soutien-gorge rose de sa dame, lui, n'a pas quitté la corde. Propriétaire : le voisin d'en bas.",
+            "coupable": false,
+            "ok": "Innocent ! Le coupable est son chien, qui se sent déjà très mal.",
+            "ko": "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."
+          },
+          {
+            "at": {
+              "poi": "commerce_18584",
+              "off": [
+                -11.3,
+                -15.9
+              ],
+              "label": "Tancarville de Mémé Josette"
+            },
+            "label": "Tancarville de Mémé Josette",
+            "k": "item",
+            "shape": "tancarville",
+            "col": "#ff9ec4",
+            "act": "Un petit étendoir pliant : chaussettes, mouchoirs en tissu, une serviette rose… à pois, trop petite pour être un soutien-gorge. Propriétaire : Mémé Josette.",
+            "coupable": false,
+            "ok": "Innocente ! Une serviette de poupée, rien de plus.",
+            "ko": "Josette s'indigne : « Un soutif, moi ? Ma serviette est pour la poupée ! »"
+          },
+          {
+            "at": {
+              "poi": "commerce_18587",
+              "off": [
+                -4.9,
+                -3.6
+              ],
+              "label": "Tancarville du boulanger"
+            },
+            "label": "Tancarville du boulanger",
+            "k": "item",
+            "shape": "tancarville",
+            "col": "#e8a33c",
+            "act": "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.",
+            "coupable": false,
+            "ok": "Innocent ! Le sucre, c'est son travail, pas un crime.",
+            "ko": "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"
           },
           {
             "at": {
@@ -107,21 +219,8 @@
             "k": "npc",
             "shape": "gege",
             "col": "#8b5a2b",
-            "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"
-          },
-          {
-            "at": {
-              "poi": "eglise",
-              "off": [
-                -5.0,
-                13.2
-              ]
-            },
-            "label": "Une botte de paille",
-            "k": "item",
-            "shape": "botte",
-            "col": "#e8c547",
-            "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."
+            "bark": "temoin_gege",
+            "act": "Gégé parle vite, en charabia, mais le sous-titre dit tout : écoutez-le."
           },
           {
             "at": {
@@ -135,60 +234,78 @@
             "k": "npc",
             "shape": "kevin",
             "col": "#2c3e50",
-            "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"
+            "bark": "temoin_kevin",
+            "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."
           },
           {
             "at": {
-              "poi": "mairie",
+              "poi": "camp_pommiers",
               "off": [
-                14.0,
-                8.0
-              ]
+                -3.3,
+                65.6
+              ],
+              "label": "Tancarville de Mémé Odette"
             },
-            "label": "Mémé Josette",
-            "k": "npc",
-            "shape": "mamie",
-            "col": "#a05a8c",
-            "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"
-          },
-          {
-            "at": {
-              "poi": "supermarche",
-              "off": [
-                -8.0,
-                -4.0
-              ]
-            },
-            "label": "Ticket de caisse",
+            "label": "Tancarville de Mémé Odette",
             "k": "item",
-            "shape": "ticket",
-            "col": "#ffffff",
-            "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."
+            "shape": "tancarville_vide",
+            "col": "#ff5c93",
+            "act": "Un petit étendoir pliant de mamie, plein de chaussettes de laine… sauf une place vide en haut : une pince seule, et un fil rose qui pend et file vers le grand étendoir. Il manque le soutien-gorge rose. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
+            "coupable": true,
+            "ok": "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.",
+            "ko": "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."
           }
         ],
-        "time": 360,
-        "verb": "Examiner",
+        "time": 420,
+        "verb": "Fouiller",
+        "verdict": true,
+        "solve": {
+          "min": 5,
+          "short_text": "Pas assez de preuves pour accuser : encore {n} indice(s) à examiner avant de démasquer la coupable."
+        },
         "inspect": true,
-        "intro_log": "Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."
+        "pests": [
+          {
+            "label": "Chien de garde",
+            "from": {
+              "poi": "cave_gege",
+              "off": [
+                8.0,
+                14.0
+              ]
+            },
+            "to": "player",
+            "speed": 2.4,
+            "every": 22,
+            "max": 1,
+            "effect": "mistake",
+            "col": "#8d6e63",
+            "total": 999,
+            "repel": true,
+            "hit_text": "Le chien de garde vous mordille le bas de jupe : la Cindy perd son sang-froid.",
+            "repel_text": "Le chien renifle la loupe, puis s'en va, déçu."
+          }
+        ],
+        "intro_log": "Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l’étendoir (E), puis tranchez : coupable ou innocent ? Réunissez au moins cinq indices avant d’accuser."
       },
       {
-        "id": "lavoir",
+        "id": "vers_odette",
         "kind": "goto",
-        "text": "Rendez-vous à la mairie pour la révélation",
+        "text": "Rendez-vous à l'étendoir de Mémé Odette, à l'est du village",
         "points": [
           {
             "at": {
-              "poi": "mairie",
+              "poi": "camp_pommiers",
               "off": [
-                1.4,
-                11.4
+                11.7,
+                80.6
               ],
-              "label": "La révélation"
+              "label": "L'étendoir de Mémé Odette"
             },
-            "label": "La révélation"
+            "label": "L'étendoir de Mémé Odette"
           }
         ],
-        "time": 90,
+        "time": 60,
         "radius": 3.6
       },
       {
@@ -200,16 +317,30 @@
         "window": 0.45,
         "need_frac": 0.5,
         "at": {
-          "poi": "mairie",
+          "poi": "camp_pommiers",
           "off": [
-            1.4,
-            11.4
+            11.7,
+            80.6
           ]
         },
         "verb": "Enlever les lunettes"
       }
     ],
     "max_mistakes": 5,
+    "decor": [
+      {
+        "kind": "etendoir",
+        "at": {
+          "poi": "camp_pommiers",
+          "off": [
+            11.7,
+            80.6
+          ]
+        },
+        "yaw": 90.0,
+        "vide": true
+      }
+    ],
     "hour": {
       "from": 9.0,
       "to": 10.0,

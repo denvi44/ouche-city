@@ -1548,6 +1548,8 @@ static func carried(kind: String) -> PropKit:
 		"serviette":
 			for i in 3:
 				k.add_box(Vector3(0.42, 0.06, 0.3), Vector3(0, 0.03 + float(i) * 0.065, 0), [Color(0.9, 0.3, 0.3), Color(0.95, 0.95, 0.95), Color(0.25, 0.5, 0.85)][i])
+		"jantes", "aileron", "pot", "neons", "parechocs":
+			return car_part(kind)          # pièces de la Sapristi GT de Dylan (m15) : chacune a sa propre forme
 		"pieces":
 			k.add_cyl(0.3, 0.3, 0.16, Vector3(0, 0.3, 0), Color(0.82, 0.84, 0.88), Vector3(0, 0, PI / 2.0), 14)     # jante chromée
 			k.add_cyl(0.12, 0.12, 0.18, Vector3(0, 0.3, 0), Color(0.35, 0.35, 0.38), Vector3(0, 0, PI / 2.0), 8)
@@ -1563,15 +1565,69 @@ static func carried(kind: String) -> PropKit:
 static func carried_kind_for(label: String, shape := "") -> String:
 	var l := (label + " " + shape).to_lower()
 	for pair in [["camembert", "camembert"], ["fromage", "camembert"], ["pastèque", "pasteque"], ["pasteque", "pasteque"], ["melon", "pasteque"],
-			["fût", "fut"], ["fut", "fut"], ["tonneau", "fut"], ["calva", "calva"], ["bouteille", "calva"], ["serviette", "serviette"], ["jante", "pieces"],
-			["aileron", "pieces"], ["pot d'échappement", "pieces"], ["pièce", "pieces"], ["lanterne", "lanterne"], ["gobelet", "gobelet"], ["assiette", "assiette"]]:
+			["fût", "fut"], ["fut", "fut"], ["tonneau", "fut"], ["calva", "calva"], ["bouteille", "calva"], ["serviette", "serviette"], ["jante", "jantes"],
+			["aileron", "aileron"], ["pot d'échappement", "pot"], ["échappement", "pot"], ["néon", "neons"], ["neon", "neons"], ["pare-chocs", "parechocs"], ["pare-choc", "parechocs"], ["pièce", "pieces"], ["lanterne", "lanterne"], ["gobelet", "gobelet"], ["assiette", "assiette"]]:
 		if l.contains(pair[0]):
 			return pair[1]
 	return "caisse"
 
 
 static func carried_scale(kind: String) -> float:
-	return {"camembert": 1.7, "pasteque": 0.8, "calva": 1.3, "caisse_calva": 1.2, "assiette": 1.6, "gobelet": 1.8, "fut": 1.0, "serviette": 1.2, "pieces": 1.0, "lanterne": 1.0, "fromage_pourri": 1.3}.get(kind, 1.0)
+	return {"camembert": 1.7, "pasteque": 0.8, "calva": 1.3, "caisse_calva": 1.2, "assiette": 1.6, "gobelet": 1.8, "fut": 1.0, "serviette": 1.2, "pieces": 1.0, "jantes": 0.85, "aileron": 0.5, "pot": 0.55, "neons": 0.55, "parechocs": 0.5, "lanterne": 1.0, "fromage_pourri": 1.3}.get(kind, 1.0)
+
+
+## Pièces de voiture de la cour de Dylan (m15), posées au sol ou portées : chacune se reconnaît à sa forme.
+## `kind` : "jantes" (deux roues à rayons chromées), "aileron" (aile sur deux montants), "pot" (pot d'échappement avec silencieux et embout),
+## "neons" (deux tubes lumineux sur leur support), "parechocs" (pare-chocs chromé avec calandre basse et antibrouillards). Origine au sol, centré en x/z, grand axe selon X.
+const CAR_PARTS := ["jantes", "aileron", "pot", "neons", "parechocs"]
+
+
+static func car_part(kind: String, color := Color(0.88, 0.2, 0.2)) -> PropKit:
+	var k := PropKit.new()
+	var chrome := Color(0.82, 0.85, 0.9)
+	var dark := Color(0.12, 0.12, 0.14)
+	match kind:
+		"jantes":
+			for w in 2:
+				var oz := -0.12 + float(w) * 0.26
+				var ox := -0.22 + float(w) * 0.5
+				k.add_cyl(0.36, 0.36, 0.2, Vector3(ox, 0.36, oz), dark, Vector3(PI / 2.0, 0, 0), 14)               # pneu
+				k.add_cyl(0.27, 0.27, 0.22, Vector3(ox, 0.36, oz), chrome, Vector3(PI / 2.0, 0, 0), 14)            # jante chromée
+				k.add_cyl(0.07, 0.07, 0.25, Vector3(ox, 0.36, oz), dark, Vector3(PI / 2.0, 0, 0), 8)               # moyeu
+				for a in 5:
+					k.add_box(Vector3(0.5, 0.045, 0.24), Vector3(ox, 0.36, oz), chrome.darkened(0.15), Vector3(0, 0, float(a) * PI / 5.0))      # rayons
+		"aileron":
+			k.add_rbox(Vector3(1.5, 0.05, 0.7), Vector3(0, 0.03, 0), dark, 0.02)                                   # morceau de coffre noir : il se lit comme un accessoire de voiture
+			for sx in [-0.5, 0.5]:
+				k.add_box(Vector3(0.06, 0.62, 0.14), Vector3(sx, 0.34, -0.1), dark, Vector3(0.2, 0, 0))             # hauts montants penchés
+			k.add_box(Vector3(1.6, 0.045, 0.34), Vector3(0, 0.68, -0.16), color, Vector3(-0.22, 0, 0))             # aile haute, fine
+			k.add_box(Vector3(1.6, 0.025, 0.1), Vector3(0, 0.74, -0.04), color.lightened(0.3), Vector3(-0.22, 0, 0))   # bord d'attaque clair
+			for sx in [-0.82, 0.82]:
+				k.add_box(Vector3(0.035, 0.26, 0.5), Vector3(sx, 0.66, -0.16), dark)                              # dérives d'extrémité
+		"pot":
+			k.add_cyl(0.085, 0.085, 1.3, Vector3(0, 0.24, 0), Color(0.55, 0.57, 0.6), Vector3(0, 0, PI / 2.0), 10)      # tuyau
+			k.add_cyl(0.19, 0.19, 0.5, Vector3(-0.1, 0.24, 0), Color(0.45, 0.47, 0.5), Vector3(0, 0, PI / 2.0), 12)     # silencieux
+			k.add_cyl(0.12, 0.12, 0.22, Vector3(0.7, 0.24, 0), chrome, Vector3(0, 0, PI / 2.0), 12)                    # embout chromé
+			k.add_cyl(0.08, 0.08, 0.23, Vector3(0.7, 0.24, 0), dark, Vector3(0, 0, PI / 2.0), 10)                      # intérieur noir
+			for sx in [-0.4, 0.3]:
+				k.add_box(Vector3(0.05, 0.2, 0.05), Vector3(sx, 0.1, 0), Color(0.3, 0.3, 0.32))                         # pattes
+		"neons":
+			k.add_box(Vector3(1.4, 0.05, 0.18), Vector3(0, 0.025, 0), dark)                                           # socle
+			for i in 2:
+				var oz := -0.05 + float(i) * 0.1
+				k.add_cyl(0.035, 0.035, 1.3, Vector3(0, 0.1 + float(i) * 0.14, oz), Color(0.4, 0.95, 1.0), Vector3(0, 0, PI / 2.0), 6, true)    # tubes lumineux
+			for sx in [-0.62, 0.62]:
+				k.add_box(Vector3(0.05, 0.3, 0.06), Vector3(sx, 0.15, 0), dark)                                       # supports
+		"parechocs":
+			k.add_rbox(Vector3(1.5, 0.2, 0.3), Vector3(0, 0.38, 0), chrome, 0.06)                                      # lame chromée
+			k.add_box(Vector3(1.0, 0.16, 0.12), Vector3(0, 0.2, 0.06), dark)                                           # calandre basse
+			k.add_box(Vector3(0.3, 0.07, 0.04), Vector3(0, 0.38, 0.17), Color(0.95, 0.95, 0.9))                        # plaque
+			for sx in [-0.55, 0.55]:
+				k.add_sphere(0.07, Vector3(sx, 0.22, 0.13), Color(1.0, 0.95, 0.55), Vector3.ONE, 6, true)             # antibrouillards
+				k.add_rbox(Vector3(0.22, 0.28, 0.3), Vector3(sx * 1.2, 0.38, -0.08), chrome, 0.05, Vector3(0, sx * 0.6, 0))   # retours d'angle
+		_:
+			k.add_box(Vector3(0.5, 0.3, 0.36), Vector3(0, 0.15, 0), Color(0.62, 0.47, 0.3))
+	return k
 
 
 # --- Mission 17 « Le Picogny FC » : stade communal, buvette, toilettes sèches ---------------------------------------------------------------
@@ -1987,6 +2043,14 @@ static func parking_bay() -> PropKit:
 	var white := Color(0.92, 0.92, 0.88)
 	for sx in [-1.25, 1.25]:
 		k.add_box(Vector3(0.12, 0.02, 5.0), Vector3(sx, 0.01, 0), white)
+	return k
+
+
+## Dalle de bitume sous une voiture garée (stationnement, allée, place) : 2,9 × 5,2 m, épaisse de 40 cm vers le bas pour épouser le relief en pente.
+## Le dessus est à +4 cm ; la couleur est celle d'un enrobé usé, sans marque (les lignes blanches sont dans `parking_bay`).
+static func parking_pad() -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(2.9, 0.4, 5.2), Vector3(0, -0.16, 0), Color(0.27, 0.28, 0.3))
 	return k
 
 

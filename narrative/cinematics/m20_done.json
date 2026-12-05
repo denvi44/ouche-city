@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m20_done",
   "mission": "m20",
   "when": "done",
@@ -7,49 +7,49 @@
     {
       "dur": 5.5,
       "cam": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          16.0,
+          -9.9,
           9.0,
-          -2.0
+          28.3
         ]
       },
       "look": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          0.0,
-          2.0,
-          -2.0
+          6.0,
+          3,
+          10.4
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "La Cindy",
-        "text": "L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous."
+        "text": "L'affaire est classée. L'étendoir était celui de… un spectacle de mémé. Ça restera entre nous."
       }
     },
     {
       "dur": 5.5,
       "cam": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          18.1,
-          9.0,
-          -5.4
+          23.4,
+          26.0,
+          16.5
         ]
       },
       "look": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          0.0,
-          2.0,
-          -2.0
+          6.0,
+          2,
+          10.4
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "Mémé Odette",
-        "text": "Il était à moi. Mais chut."
+        "text": "Il était à moi. Il s'est envolé. Mais chut."
       }
     }
   ]

@@ -50,7 +50,7 @@
       "time": 0.65
     },
     "silver": {
-      "mistakes": 2
+      "mistakes": 3
     },
     "bronze": {
       "win": true
@@ -132,7 +132,7 @@
       {
         "id": "tir",
         "kind": "sling",
-        "text": "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan",
+        "text": "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : deux pastèques sur la voiture de Dylan, puis une en pleine figure quand il en descend",
         "station": {
           "poi": "mairie",
           "off": [
@@ -195,7 +195,7 @@
           }
         ],
         "need": 3,
-        "reserve": 5,
+        "reserve": 15,
         "time": 180,
         "label": "Voiture de Dylan",
         "shape": "voiture",
@@ -203,7 +203,7 @@
         "intro_log": "Dylan frime en bas, sur la route. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."
       }
     ],
-    "max_mistakes": 5,
+    "max_mistakes": 9,
     "hour": {
       "from": 18.0,
       "to": 19.5,
