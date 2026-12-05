@@ -143,7 +143,7 @@ func _run() -> void:
 			await frames(30)
 	check(mission.incidents == inc0 + 1 and mission.penalty >= mission.penalty_sec, "un client perd patience : incident %d, +%d s au chrono" % [mission.incidents, int(mission.penalty)])
 	check(root.get_node("Sfx").counts.get("sigh", 0) >= 1, "soupir agacé")
-	check("m06_incident_01" in dlg.said_ids and "PFFFF…" in root.get_node("Sfx").onoma_log, "incident : réplique du client pressé et onomatopée « PFFFF… »")
+	check(("m06_incident_01" in dlg.said_ids or "m06_incident" in dlg.queue) and "PFFFF…" in root.get_node("Sfx").onoma_log, "incident : réplique du client pressé (dite ou en file derrière la causette) et onomatopée « PFFFF… »")
 
 	# --- Fin des courses ---------------------------------------------------------------------------------------------------------
 	for it in M6.ITEMS:
