@@ -5,9 +5,9 @@ extends Node
 ## le serveur seul décide qui monte et qui descend, et le fait savoir à tous (`_set_driver`, fiable) ; la conduite elle-même
 ## est celle de tout `NetBody` (le pilote prédit, le serveur fait autorité). Jamais de vol : un véhicule occupé reste interdit.
 
-const MAX_RIDES := 18
+const MAX_RIDES := ParkingSpots.MAX_RIDES
 const REACH := 3.2                      # m : distance pour monter
-const KEEP_CLEAR := 30.0                # m : rien de garé près d'un lieu de mission (on ne barre pas un décor ni un départ)
+const KEEP_CLEAR := ParkingSpots.KEEP_CLEAR
 const COLORS := [Color(0.62, 0.2, 0.18), Color(0.25, 0.4, 0.62), Color(0.82, 0.78, 0.66), Color(0.3, 0.45, 0.35), Color(0.75, 0.75, 0.78), Color(0.9, 0.7, 0.2)]
 
 var world: Node
@@ -26,32 +26,12 @@ static func kind_for(i: int) -> String:
 
 ## Places retenues parmi les places de stationnement (pure, testée) : loin des lieux de mission, espacées d'au moins 40 m, au plus MAX_RIDES.
 static func pick_spots(spots: Array, avoid: Array) -> Array:
-	var out := []
-	for t in spots:
-		var p := Vector2((t as Transform3D).origin.x, (t as Transform3D).origin.z)
-		var ok := true
-		for a in avoid:
-			if p.distance_to(a) < KEEP_CLEAR:
-				ok = false
-				break
-		for o in out:
-			if p.distance_to(Vector2((o as Transform3D).origin.x, (o as Transform3D).origin.z)) < 40.0:
-				ok = false
-				break
-		if ok:
-			out.append(t)
-			if out.size() >= MAX_RIDES:
-				break
-	return out
+	return ParkingSpots.pick(spots, avoid)
 
 
 func setup(p_world: Node, spots: Array, pois: Array) -> void:
 	world = p_world
-	var avoid := []
-	for p in pois:
-		if p.has("missions") or p.has("prop") or str(p.get("kind", "")) == "mission_target":
-			avoid.append(Vector2(float(p.position[0]), float(p.position[1])))
-	var chosen := pick_spots(spots, avoid)
+	var chosen := pick_spots(spots, ParkingSpots.avoid_of(pois))
 	for i in chosen.size():
 		var t: Transform3D = chosen[i]
 		var kind := kind_for(i)

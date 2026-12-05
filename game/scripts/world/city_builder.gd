@@ -173,6 +173,19 @@ func _apply_basin(b: Dictionary) -> void:
 					hs[idx] = lerpf(level - 0.1, float(hs[idx]), t)
 
 
+## Le point (x, z) est-il dans un plan d'eau (étang, mare), ou à moins de `margin` m de sa rive ? Sert aux audits et au placement des voitures garées.
+func in_water(p: Vector2, margin := 0.0) -> bool:
+	for b in water_basins:
+		var ring: PackedVector2Array = b.ring
+		if Geometry2D.is_point_in_polygon(p, ring):
+			return true
+		if margin > 0.0:
+			for k in ring.size():
+				if Geometry2D.get_closest_point_to_segment(p, ring[k], ring[(k + 1) % ring.size()]).distance_to(p) < margin:
+					return true
+	return false
+
+
 ## Niveau d'eau du plan d'eau dont le contour a ce premier sommet (-INF s'il n'y en a pas).
 func water_level_of(first: Vector2) -> float:
 	for b in water_basins:
@@ -1008,7 +1021,9 @@ func build_tile(data: Dictionary) -> Node3D:
 		root.add_child(_build_undergrowth(data.trees, data.get("roads", [])))
 	root.add_child(StreetFurniture.build_tile(data, height_at, sign_spots))
 	var dressing := StreetFurniture.dress_tile(data, height_at, sign_spots, landmark_buildings)
-	parking_spots.append_array(dressing.get_meta("parking", []))
+	for t in dressing.get_meta("parking", []):          # jamais de place de stationnement dans l'eau (ni à moins de 3 m de la rive)
+		if not in_water(Vector2((t as Transform3D).origin.x, (t as Transform3D).origin.z), 3.0):
+			parking_spots.append(t)
 	root.add_child(dressing)
 	if PackVegetation.available():          # herbes, pierres, haies, clôtures et décor de marais des packs privés (absents du build public : on garde alors la végétation d'origine)
 		var veg := Node3D.new()

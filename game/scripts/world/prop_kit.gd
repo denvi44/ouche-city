@@ -2046,6 +2046,14 @@ static func parking_bay() -> PropKit:
 	return k
 
 
+## Dalle de bitume sous une voiture garée (stationnement, allée, place) : 2,9 × 5,2 m, épaisse de 40 cm vers le bas pour épouser le relief en pente.
+## Le dessus est à +4 cm ; la couleur est celle d'un enrobé usé, sans marque (les lignes blanches sont dans `parking_bay`).
+static func parking_pad() -> PropKit:
+	var k := PropKit.new()
+	k.add_box(Vector3(2.9, 0.4, 5.2), Vector3(0, -0.16, 0), Color(0.27, 0.28, 0.3))
+	return k
+
+
 ## Abribus de campagne : toit de tôle, paroi du fond et une joue en verre fumé, banc ; panneau d'horaires sans marque.
 static func bus_shelter() -> PropKit:
 	var k := PropKit.new()
