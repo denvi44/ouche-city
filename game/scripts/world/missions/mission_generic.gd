@@ -2255,7 +2255,7 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 				_log(str((st.victims as Dictionary).get("front_text", "{nom} vous voit venir : passez par derrière !")).replace("{nom}", str(e.lab)))
 				_mark()
 				return
-		if bool(st.get("verdict", false)) and str(e.get("shp", "")) in ["etendoir", "tancarville"]:
+		if bool(st.get("verdict", false)) and str(e.get("shp", "")) in ["etendoir", "etendoir_soutif", "etendoir_vide", "tancarville", "tancarville_vide"]:
 			# Enquête (m20) : on examine l'étendoir, puis on tranche avec deux touches (coupable / innocent) avant de passer à la suite.
 			data["judge"] = {"id": int(e.id), "p": peer}
 			_log(str(e.get("act", "")))
@@ -2901,10 +2901,10 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
 				scale_item = 1.0
-			elif str(e.get("shp", "")) in ["etendoir", "etendoir_vide"]:
-				k = _etendoir_kit(str(e.get("shp", "")) == "etendoir_vide", col)
-			elif str(e.get("shp", "")) == "tancarville":
-				k = _tancarville_kit(col)
+			elif str(e.get("shp", "")) in ["etendoir", "etendoir_vide", "etendoir_soutif"]:
+				k = _etendoir_kit(str(e.get("shp", "")) == "etendoir_vide", col, str(e.get("shp", "")) == "etendoir_soutif")
+			elif str(e.get("shp", "")) in ["tancarville", "tancarville_vide"]:
+				k = _tancarville_kit(col, str(e.get("shp", "")) == "tancarville_vide")
 			elif str(e.get("shp", "")) in PropKit.CAR_PARTS:
 				k = PropKit.car_part(str(e.get("shp", "")), col)          # pièce de la Sapristi GT de Dylan (m15) : aileron, pot, néons, jantes… chacune reconnaissable
 				scale_item = 1.7
@@ -2928,7 +2928,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide"] else (1.8 if str(e.get("shp", "")) == "tancarville" else 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide", "etendoir_soutif"] else (1.8 if str(e.get("shp", "")) in ["tancarville", "tancarville_vide"] else 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -3325,9 +3325,10 @@ func _arch(col: Color) -> Node3D:
 # --- Décors propres à une mission (statiques, construits à l'identique chez tous les pairs) -----------------------------------------------------
 
 ## Décor d'après sa fiche {"kind", "at", "yaw", …}. Repère local : l'avant (côté des joueurs) est -Z, les jurés sont assis côté +Z.
-## Étendoir de jardin (m20) : deux poteaux, deux fils, du linge de campagne ; sur l'« étendoir vide », une pince seule et un trou entre deux torchons
-## (le soutien-gorge rose a disparu). `col` : couleur de la fausse piste (serviette ou chaussette) sur les étendoirs ordinaires.
-func _etendoir_kit(vide: bool, col: Color) -> PropKit:
+## Étendoir de jardin (m20) : deux poteaux, deux fils, du linge de campagne sur les deux fils. Chaque étendoir du village est plein, ou porte
+## déjà son propre soutien-gorge rose (`soutif`) ; seul celui de la coupable (`vide`) garde une place vide sur le fil du haut, avec une pince
+## seule : c'est là que manque le soutien-gorge rose. `col` : couleur de la fausse piste (serviette ou chaussette) sur le fil du bas.
+func _etendoir_kit(vide: bool, col: Color, soutif := false) -> PropKit:
 	var k := PropKit.new()
 	for sx in [-1.3, 1.3]:
 		k.add_cyl(0.05, 0.06, 1.9, Vector3(sx, 0.95, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 6)
@@ -3336,17 +3337,35 @@ func _etendoir_kit(vide: bool, col: Color) -> PropKit:
 	var linge := [Color(0.5, 0.7, 0.9), Color(0.96, 0.96, 0.92), Color(0.35, 0.45, 0.35), Color(0.9, 0.8, 0.3), Color(0.96, 0.96, 0.92), Color(0.55, 0.35, 0.3)]
 	for i in 6:
 		var lx := -1.0 + 0.4 * float(i)
-		if vide and i == 2:
+		if i == 2 and vide:
 			k.add_cyl(0.03, 0.03, 0.08, Vector3(lx, 1.78, 0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)     # la pince est restée, le soutif non
 			continue
+		if i == 2 and soutif:
+			_soutif_rose(k, Vector3(lx, 1.8, 0))                                                         # son soutif à elle, bien en place
+			continue
 		k.add_box(Vector3(0.3, 0.32 if i % 2 == 0 else 0.22, 0.02), Vector3(lx, 1.62 if i % 2 == 0 else 1.67, 0), linge[i])
-	if not vide:
-		k.add_sphere(0.1, Vector3(0.9, 1.25, 0), col, Vector3(1.0, 0.7, 0.4), 6)             # serviette ou chaussette de couleur : fausse piste
+	# Fil du bas : plein lui aussi (torchons, chaussettes), la pièce de couleur au bout.
+	var bas := [Color(0.96, 0.96, 0.92), Color(0.62, 0.3, 0.3), Color(0.45, 0.55, 0.75), Color(0.96, 0.96, 0.92), Color(0.4, 0.4, 0.42)]
+	for i in 5:
+		var bh := 0.26 if i % 2 == 0 else 0.18
+		k.add_box(Vector3(0.28, bh, 0.02), Vector3(-1.0 + 0.4 * float(i), 1.45 - bh * 0.5 - 0.01, 0), bas[i])
+	k.add_sphere(0.1, Vector3(1.0, 1.33, 0), col, Vector3(1.0, 0.7, 0.4), 6)             # serviette ou chaussette de couleur : fausse piste
 	return k
 
 
-## « Tancarville » (m20) : petit étendoir pliant en accordéon, deux pieds en X et trois barres, quelques pièces de linge menu et une pièce de couleur (fausse piste).
-func _tancarville_kit(col: Color) -> PropKit:
+## Soutien-gorge rose suspendu à un fil (centre du fil en `at`) : deux pinces, deux bretelles, deux bonnets, la bande.
+func _soutif_rose(k: PropKit, at: Vector3) -> void:
+	var rose := Color(1.0, 0.36, 0.62)
+	for sx in [-1.0, 1.0]:
+		k.add_cyl(0.03, 0.03, 0.09, at + Vector3(sx * 0.17, 0.0, 0.0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)
+		k.add_box(Vector3(0.03, 0.17, 0.02), at + Vector3(sx * 0.17, -0.1, 0.0), rose.darkened(0.15))
+		k.add_sphere(0.14, at + Vector3(sx * 0.12, -0.3, 0.0), rose, Vector3(1.0, 0.85, 0.6), 8)
+	k.add_box(Vector3(0.6, 0.07, 0.04), at + Vector3(0, -0.4, 0.0), rose.darkened(0.08))
+
+
+## « Tancarville » (m20) : petit étendoir pliant en accordéon, quatre pieds et trois barres de chaque côté, plein de linge menu, avec une pièce
+## de couleur (fausse piste). `vide` (la coupable) : une place vide au milieu de la barre du haut, une pince seule, un fil rose qui pend jusqu'au sol.
+func _tancarville_kit(col: Color, vide := false) -> PropKit:
 	var k := PropKit.new()
 	for sz in [-0.3, 0.3]:
 		for sx in [-0.4, 0.4]:
@@ -3354,10 +3373,24 @@ func _tancarville_kit(col: Color) -> PropKit:
 	for by in [0.95, 0.7, 0.45]:
 		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, 0.3), Color(0.7, 0.58, 0.38))
 		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, -0.3), Color(0.7, 0.58, 0.38))
-	k.add_box(Vector3(0.25, 0.3, 0.02), Vector3(-0.25, 0.82, 0.3), Color(0.96, 0.96, 0.92))
-	k.add_box(Vector3(0.2, 0.2, 0.02), Vector3(0.1, 0.6, 0.3), Color(0.5, 0.7, 0.9))
-	k.add_box(Vector3(0.15, 0.12, 0.02), Vector3(-0.2, 0.55, -0.3), Color(0.9, 0.8, 0.3))
-	k.add_sphere(0.08, Vector3(0.3, 0.8, -0.3), col, Vector3(1.0, 0.7, 0.4), 6)
+	var menu := [Color(0.96, 0.96, 0.92), Color(0.5, 0.7, 0.9), Color(0.9, 0.8, 0.3), Color(0.7, 0.7, 0.72), Color(0.96, 0.96, 0.92), Color(0.55, 0.35, 0.3)]
+	var n := 0
+	for sz in [0.3, -0.3]:
+		for by in [0.95, 0.7, 0.45]:
+			for sx in [-0.27, 0.0, 0.27]:
+				n += 1
+				var trou: bool = vide and by == 0.95 and sx == 0.0
+				if trou:
+					if sz > 0.0:
+						k.add_cyl(0.022, 0.022, 0.06, Vector3(sx, by - 0.01, sz), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)     # la pince seule
+						k.add_box(Vector3(0.012, by - 0.02, 0.012), Vector3(sx + 0.02, (by - 0.02) * 0.5, sz + 0.02), col)     # le fil rose qui pend
+						k.add_box(Vector3(0.9, 0.012, 0.012), Vector3(sx + 0.47, 0.01, sz + 0.06), col, Vector3(0, -0.25, 0))  # puis file dans l'herbe
+					continue
+				if not vide and sz < 0.0 and by == 0.7 and sx == 0.27:
+					k.add_sphere(0.08, Vector3(sx, by - 0.08, sz), col, Vector3(1.0, 0.7, 0.4), 6)   # la pièce de couleur : fausse piste
+					continue
+				var h := 0.16 if n % 2 == 0 else 0.12
+				k.add_box(Vector3(0.2, h, 0.02), Vector3(sx, by - h * 0.5 - 0.015, sz), menu[n % menu.size()])
 	return k
 
 

@@ -92,9 +92,9 @@
             },
             "label": "Étendoir de Mme Hubert",
             "k": "item",
-            "shape": "etendoir",
+            "shape": "etendoir_soutif",
             "col": "#ff8fb1",
-            "act": "Une serviette rose avec un canard, six pinces, toutes d'origine. Rien ne manque. Propriétaire : Mme Hubert.",
+            "act": "Une serviette rose avec un canard, six pinces, toutes d'origine, et son soutien-gorge rose bien accroché à sa place. Rien ne manque. Propriétaire : Mme Hubert.",
             "coupable": false,
             "ok": "Innocente ! Elle n'a rien à cacher, pas même son canard.",
             "ko": "Mme Hubert proteste : « Moi ? J'ai un alibi : la messe de neuf heures. »"
@@ -164,9 +164,9 @@
             },
             "label": "Étendoir du voisin d'en bas",
             "k": "item",
-            "shape": "etendoir",
+            "shape": "etendoir_soutif",
             "col": "#7fb3e8",
-            "act": "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Propriétaire : le voisin d'en bas.",
+            "act": "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Le soutien-gorge rose de sa dame, lui, n'a pas quitté la corde. Propriétaire : le voisin d'en bas.",
             "coupable": false,
             "ok": "Innocent ! Le coupable est son chien, qui se sent déjà très mal.",
             "ko": "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."
@@ -248,15 +248,15 @@
             },
             "label": "Tancarville de Mémé Odette",
             "k": "item",
-            "shape": "tancarville",
+            "shape": "tancarville_vide",
             "col": "#ff5c93",
-            "act": "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
+            "act": "Un petit étendoir pliant de mamie, plein de chaussettes de laine… sauf une place vide en haut : une pince seule, et un fil rose qui pend et file vers le grand étendoir. Il manque le soutien-gorge rose. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
             "coupable": true,
             "ok": "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.",
             "ko": "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."
           }
         ],
-        "time": 180,
+        "time": 420,
         "verb": "Fouiller",
         "verdict": true,
         "solve": {
