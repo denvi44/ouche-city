@@ -112,6 +112,10 @@ func _run() -> void:
 	check(has_stop and has_back, "en panique, Dylan pile et fait demi-tour")
 	check(M.hits_car(Vector3(0.5, 1.0, 1.5), Vector2.ZERO, 0.0, 0.0) and not M.hits_car(Vector3(3.0, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0), "boîte de la voiture : touché sur le capot, raté à côté")
 	check(not M.hits_car(Vector3(0.0, 4.0, 0.0), Vector2.ZERO, 0.0, 0.0), "une pastèque qui passe au-dessus ne touche pas")
+	check(M.hits_car(Vector3(2.2, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0) and M.hits_car(Vector3(0.0, 1.0, 3.5), Vector2.ZERO, 0.0, 0.0), "zone généreuse : une pastèque qui frôle la carrosserie (≈ 1 m) éclabousse quand même")
+	check(not M.hits_car(Vector3(4.0, 1.0, 0.0), Vector2.ZERO, 0.0, 0.0) and not M.hits_car(Vector3(0.0, 1.0, 5.0), Vector2.ZERO, 0.0, 0.0), "la tolérance reste raisonnable : 2 m à côté, c'est raté")
+	var sp: Vector3 = M.car_splash(Vector3(2.2, 1.0, 3.5), Vector2.ZERO, 0.0, 0.0)
+	check(absf(sp.x) <= M.CAR_HALF.x + 0.001 and absf(sp.z) <= M.CAR_HALF.y + 0.001, "l'éclaboussure se dépose sur la carrosserie, pas dans le vide")
 	# --- Partie ---------------------------------------------------------------------------------------------------------------------------------
 	if not check(await boot(), "monde de la mission 22 : script de la fronde et joueur présents"):
 		quit(1)
@@ -136,7 +140,7 @@ func _run() -> void:
 					break
 		await frames(2)
 	check(mission.step == "tir", "les trois pastèques livrées : place au tir")
-	check(int(mission.data.ammo) == 3 and int(mission.data.reserve) == 5, "munitions = pastèques livrées (3), 5 à l'étal")
+	check(int(mission.data.ammo) == 3 and int(mission.data.reserve) == 9, "munitions = pastèques livrées (3), 9 à l'étal")
 	check(not ent("runner").is_empty() and not ent("sling22").is_empty() and not ent("kr").is_empty() and not ent("etal").is_empty(), "fronde, étal, Paulo et voiture de Dylan en place")
 	var c0 := ent("runner")
 	var p_a := Vector2(float(c0.x), float(c0.z))
@@ -166,7 +170,7 @@ func _run() -> void:
 	end = await shoot("car")
 	check(end == "car" and int(mission.data.hits) == 1 and int(mission.data.car.mode) == 1 and int(ent("runner").get("dmg", 0)) == 1, "1re touche : pare-brise rose, Dylan accélère")
 	await frames(240)
-	check(int(mission.data.ammo) >= 1 or bool(ent("kr").get("held", false)) or int(mission.data.reserve) < 5, "Paulo recharge la fronde (fronde %d, étal %d)" % [int(mission.data.ammo), int(mission.data.reserve)])
+	check(int(mission.data.ammo) >= 1 or bool(ent("kr").get("held", false)) or int(mission.data.reserve) < 9, "Paulo recharge la fronde (fronde %d, étal %d)" % [int(mission.data.ammo), int(mission.data.reserve)])
 	end = await shoot("car")
 	check(end == "car" and int(mission.data.car.mode) == 2 and (mission.data.car.legs as Array).size() == 8, "2e touche : Dylan panique (freins, demi-tours)")
 	var guard2 := 0

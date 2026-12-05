@@ -839,12 +839,12 @@ def fronde(sid, text, station, etal, path, targets, need, reserve, time, log=Non
 
 add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy", script="mission_m22",
     summary="La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
-    roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=5,
+    roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=9, medals={"gold": {"mistakes": 0, "time": 0.65}, "silver": {"mistakes": 3}, "bronze": {"win": True}},
     stages=[
         collect("pasteques", "Chargez la fronde : trois pastèques de l'étal du primeur", ring(_ETAL22["poi"], 3, 1.6, "Pastèque n°{}", col="#2ecc71", cx=_ETAL22["off"][0], cz=_ETAL22["off"][1]), 90,
                 deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
         fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
-               need=3, reserve=5, time=180,
+               need=3, reserve=9, time=180,
                log="Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),

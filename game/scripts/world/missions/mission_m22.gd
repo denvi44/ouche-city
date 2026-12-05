@@ -29,6 +29,8 @@ const MELON_R := 0.42
 const CAR_HALF := Vector2(0.95, 2.25)     # demi-largeur, demi-longueur de la berline
 const CAR_TOP := 1.75
 const TARGET_R := 1.4
+const HIT_PAD := 1.2                # marge de tolérance autour de la voiture (m) : une pastèque qui passe tout près éclabousse quand même
+const HIT_PAD_UP := 0.7             # idem en hauteur
 const SPEEDS := [5.0, 8.0, 0.0, 0.0]      # vitesse de croisière de Dylan selon le nombre de touches (2 = panique, voir legs)
 const END_PAUSE := 3.0              # s pour voir Dylan caler avant la fin de l'étape
 const KR_SPEED := 3.2               # Paulo recharge en marchant vite
@@ -175,12 +177,19 @@ static func car_pose(path: Array, s: float, sgn: float, last_f := 0.0) -> Dictio
 	return {"pos": a.pos, "f": f}
 
 
-## La pastèque (centre `p`) touche-t-elle la voiture posée en `c` (cap `f`, sol `gy`) ?
+## La pastèque (centre `p`) touche-t-elle la voiture posée en `c` (cap `f`, sol `gy`) ? Zone généreuse : la boîte de la voiture + HIT_PAD.
 static func hits_car(p: Vector3, c: Vector2, f: float, gy: float) -> bool:
-	if p.y > gy + CAR_TOP + MELON_R or p.y < gy - 0.3:
+	if p.y > gy + CAR_TOP + MELON_R + HIT_PAD_UP or p.y < gy - 0.3:
 		return false
 	var rel := Vector2(p.x - c.x, p.z - c.y).rotated(f)          # repère de la voiture : x = largeur, y = longueur (avant en +y)
-	return absf(rel.x) <= CAR_HALF.x + MELON_R and absf(rel.y) <= CAR_HALF.y + MELON_R
+	return absf(rel.x) <= CAR_HALF.x + MELON_R + HIT_PAD and absf(rel.y) <= CAR_HALF.y + MELON_R + HIT_PAD
+
+
+## Point d'éclaboussure : le point de la vraie carrosserie le plus proche de la pastèque (la tolérance ne doit pas faire éclater la pastèque dans le vide).
+static func car_splash(p: Vector3, c: Vector2, f: float, gy: float) -> Vector3:
+	var rel := Vector2(p.x - c.x, p.z - c.y).rotated(f)
+	rel = Vector2(clampf(rel.x, -CAR_HALF.x, CAR_HALF.x), clampf(rel.y, -CAR_HALF.y, CAR_HALF.y)).rotated(-f)
+	return Vector3(c.x + rel.x, minf(p.y, gy + CAR_TOP), c.y + rel.y)
 
 
 # --- Lieux de l'étape -------------------------------------------------------------------------------------------------------------------------
@@ -466,8 +475,10 @@ func simulate(p0: Vector3, v0: Vector3, now: float) -> Dictionary:
 		var gy := ground_y(p)
 		var cp := car_at(now + t)
 		var cxz: Vector2 = cp.pos
-		if hits_car(p, cxz, float(cp.f), ground_y(Vector3(cxz.x, 0, cxz.y))):
-			return {"T": t, "end": "car", "x": p.x, "y": p.y, "z": p.z}
+		var cgy := ground_y(Vector3(cxz.x, 0, cxz.y))
+		if hits_car(p, cxz, float(cp.f), cgy):
+			var sp := car_splash(p, cxz, float(cp.f), cgy)
+			return {"T": t, "end": "car", "x": sp.x, "y": sp.y, "z": sp.z}
 		for e in data.ents:
 			if str(e.k) == "cible" and not bool(e.down):
 				var tg := _ent_xz(e)
