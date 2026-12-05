@@ -1,8 +1,9 @@
 # Frouch City — commandes de production (agent 10).
 GODOT ?= godot
 PY ?= python3
-## NET=0 saute les tests réseau multijoueur (2 joueurs, conduite en ligne, missions en ligne) : multijoueur hors périmètre pour l'instant (5 déc. 2026).
-NET ?= 1
+## NET=0 (par défaut) saute les tests réseau multijoueur (2 joueurs, conduite en ligne, missions en ligne) : multijoueur hors périmètre pour l'instant (5 déc. 2026).
+## `make test NET=1` les relance. Défaut à 0 pour que le builder Unraid les saute même avec une ancienne image Docker (build-loop.sh y est copié).
+NET ?= 0
 NETRUN := $(if $(filter 0,$(NET)),echo "test réseau ignoré (NET=0) :",)
 
 .PHONY: packs veg calva gis gis-fetch city test test-py test-godot screenshots server capture-titre

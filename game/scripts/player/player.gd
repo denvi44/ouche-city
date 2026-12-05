@@ -327,7 +327,7 @@ func _step_up(delta: float) -> void:
 ## on se hisse par-dessus. Déterministe (rayons et tests de mouvement seulement), donc identique client / serveur. Seuls le décor et le mobilier
 ## (couches 1 et 2) s'escaladent : ni voitures ni passants.
 func _try_mantle(dir: Vector3) -> bool:
-	if not is_on_floor() or velocity.y > 0.1 or flying or is_driving():
+	if is_ai or not is_on_floor() or velocity.y > 0.1 or flying or is_driving():     # les compagnons IA ne grimpent pas : ils se retrouvaient coincés sur les toits (m03, Ginette)
 		return false
 	var t := global_transform
 	var col := KinematicCollision3D.new()
