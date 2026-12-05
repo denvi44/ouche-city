@@ -139,6 +139,8 @@ func walk_tests(m) -> void:
 			var start2: float = f.distance_to(goal)
 			if start2 < 20.0:
 				continue
+			if m._walls.grid_path(f, goal, 70.0, true).size() < 2:
+				continue                                  # but enfermé (clôture, décor) : aucun chemin n'existe, personne ne peut s'en approcher
 			for i in 5000:
 				m._walk(e2, goal, 2.5, 0.1)
 				var q := Vector2(float(e2.x), float(e2.z))

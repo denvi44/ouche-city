@@ -1985,16 +1985,56 @@ func _legs(a: Vector2, b: Vector2) -> Array:
 	return out2 if not out2.is_empty() else [b]
 
 
+## PNJ coincé contre un obstacle que seule la sonde physique voit (clôture, décor sans contour) : itinéraire A* sur grille avec la sonde, sinon pas de côté de plus en plus large.
+func _unstick(rt: Dictionary, p: Vector2, goal: Vector2, dir: Vector2) -> void:
+	var gp: PackedVector2Array = _walls.grid_path(p, goal, 25.0, true)
+	if gp.size() < 2:
+		gp = _walls.grid_path(p, goal, 70.0, true)
+	if gp.size() >= 2:
+		var np: Array = [p]
+		for i in range(1, gp.size()):
+			np.append(gp[i])
+		rt["path"] = np
+		rt["pi"] = 1
+		rt["replan"] = 5.0
+		rt["detour_t"] = 0.0
+		rt["phys"] = true
+		return
+	rt["replan"] = 0.0
+	_start_detour(rt, p, dir)
+
+
+## Point de contournement sur le côté du cap, de plus en plus loin à chaque blocage (le premier côté libre est gardé).
+func _start_detour(rt: Dictionary, p: Vector2, dir: Vector2) -> void:
+	var n := int(rt.get("detours", 0)) + 1
+	rt["detours"] = n
+	var fwd := dir.normalized()
+	var sgn := float(rt.get("detour_side", 1.0))
+	for k in 2:
+		var cand: Vector2 = p + fwd.rotated(deg_to_rad(90.0) * sgn) * (4.0 * n) + fwd * 1.5
+		if not _walls.blocked(cand):
+			rt["detour"] = cand
+			rt["detour_t"] = 3.0 + 1.0 * n
+			rt["detour_side"] = sgn
+			return
+		sgn = -sgn
+
+
 ## Un PNJ marche vers `goal` en contournant les bâtiments : itinéraire par les rues recalculé toutes les secondes (le joueur bouge), et jamais un pas dans un mur.
 func _walk(e: Dictionary, goal: Vector2, speed: float, delta: float) -> void:
 	var rt: Dictionary = _rt.get(int(e.id), {})
 	var p := _ent_xz(e)
 	rt["replan"] = float(rt.get("replan", 0.0)) - delta
-	if float(rt.replan) <= 0.0 or (rt.get("goal", Vector2(INF, INF)) as Vector2).distance_to(goal) > 6.0:
+	var new_goal := (rt.get("goal", Vector2(INF, INF)) as Vector2).distance_to(goal) > 6.0
+	if new_goal:
+		rt["phys"] = false
+	if float(rt.replan) <= 0.0 or new_goal:
 		rt["replan"] = 1.0
 		rt["goal"] = goal
 		rt["path"] = [p] + _legs(p, goal)
 		rt["pi"] = 1
+		if bool(rt.get("phys", false)) and not new_goal:     # déjà coincé vers ce but : on garde l'itinéraire qui tient compte de la physique
+			_unstick(rt, p, goal, goal - p)
 	var path: Array = rt.path
 	var pi := int(rt.pi)
 	while pi < path.size() - 1 and (p.distance_to(path[pi]) < 1.2 or _walls.blocked(path[pi])):          # point atteint, ou pris dans un mur (collision plus large que le contour) : on passe au suivant
@@ -2002,6 +2042,15 @@ func _walk(e: Dictionary, goal: Vector2, speed: float, delta: float) -> void:
 	rt["pi"] = pi
 	_rt[int(e.id)] = rt
 	var tgt: Vector2 = path[mini(pi, path.size() - 1)]
+	# Contournement d'un obstacle que seule la sonde physique voit (clôture, haie, décor : absent des contours de bâtiments, donc l'itinéraire est « direct ») :
+	# on s'écarte de plus en plus loin sur le côté jusqu'à longer l'obstacle.
+	if float(rt.get("detour_t", 0.0)) > 0.0:
+		rt["detour_t"] = float(rt.detour_t) - delta
+		var dv: Vector2 = rt.detour
+		if p.distance_to(dv) < 1.2:
+			rt["detour_t"] = 0.0
+		else:
+			tgt = dv
 	var dir := tgt - p
 	var np := _walls.step(p, dir, speed * delta, float(rt.get("side", 0.0)))
 	if _walls.last_side != 0.0:                        # il longe un mur : il garde ce côté 2 s (jusqu'au bout du bâtiment)
@@ -2013,10 +2062,18 @@ func _walk(e: Dictionary, goal: Vector2, speed: float, delta: float) -> void:
 			rt["side"] = 0.0
 	# Coincé contre un mur plus d'une seconde et demie : on saute le point visé et on recalcule l'itinéraire.
 	rt["still"] = float(rt.get("still", 0.0)) + delta if np.distance_to(p) < speed * delta * 0.3 and dir.length() > 1.0 else 0.0
+	# Il zigzague contre un obstacle sans avancer (le pas n'est jamais nul) : s'il a bougé de moins de 1,5 m en 3 s, même remède.
+	rt["anchor_t"] = float(rt.get("anchor_t", 0.0)) + delta
+	if not rt.has("anchor"):
+		rt["anchor"] = p
+	if float(rt.anchor_t) >= 3.0:
+		rt["anchor_t"] = 0.0
+		if p.distance_to(rt.anchor) < 1.5 and p.distance_to(goal) > 3.0 and float(rt.get("detour_t", 0.0)) <= 0.0:
+			_unstick(rt, p, goal, goal - p)
+		rt["anchor"] = p
 	if float(rt.still) > 1.5:
 		rt["still"] = 0.0
-		rt["pi"] = mini(pi + 1, path.size() - 1)
-		rt["replan"] = 0.0
+		_unstick(rt, p, goal, dir)
 	e.x = np.x
 	e.z = np.y
 	if dir.length() > 0.01:
