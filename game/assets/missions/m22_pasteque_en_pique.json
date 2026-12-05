@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
+  "summary": "La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la route, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
   "roles": [
     "tireur",
     "chargeur"
@@ -200,7 +200,7 @@
         "label": "Voiture de Dylan",
         "shape": "voiture",
         "col": "#e74c3c",
-        "intro_log": "Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."
+        "intro_log": "Dylan frime en bas, sur la route. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."
       }
     ],
     "max_mistakes": 5,

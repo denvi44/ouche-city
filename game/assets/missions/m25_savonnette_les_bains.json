@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la rue des Fontaines, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
+  "summary": "La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la pente, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
   "roles": [
     "pilote",
     "pousseur"
@@ -91,7 +91,7 @@
       {
         "id": "descente",
         "kind": "goto",
-        "text": "Dévalez la rue des Fontaines en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
+        "text": "Dévalez la pente en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
         "points": [
           {
             "at": {
