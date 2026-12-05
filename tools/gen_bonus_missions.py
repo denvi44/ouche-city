@@ -852,8 +852,8 @@ add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Ci
     stages=[
         collect("pasteques", "Chargez la fronde : trois pastèques de l'étal du primeur", ring(_ETAL22["poi"], 3, 1.6, "Pastèque n°{}", col="#2ecc71", cx=_ETAL22["off"][0], cz=_ETAL22["off"][1]), 90,
                 deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
-        fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
-               need=3, reserve=9, time=180,
+        fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : deux pastèques sur la voiture de Dylan, puis une en pleine figure quand il en descend", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
+               need=3, reserve=15, time=180,
                log="Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),

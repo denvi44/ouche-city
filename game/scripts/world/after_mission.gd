@@ -23,6 +23,10 @@ var _leaving := false
 ## Faux tant que le joueur n'est pas sorti une fois du cercle : s'il finit la mission déjà dessus, rien ne se lance tout seul (il appuie sur E).
 var _armed := true
 var _beam: Node3D
+## Véhicule laissé au rendez-vous, rendu à la mission suivante (chaque mission est une scène neuve : sans ça, la voiture disparaissait
+## dès qu'on lançait la mission d'après). Statique : survit au changement de scène. Vide = rien à rendre.
+static var carried := {}
+const CARRY_MAX := 150.0            # m : plus loin du rendez-vous, on l'a laissée trop loin pour la retrouver là
 
 
 ## Clé de la mission qui suit (pure, testée) : victoire → la suivante dans la même saison (m01 → … → m09, m10 → … → m19,
@@ -203,7 +207,35 @@ func _go() -> void:
 		return
 	_leaving = true
 	print("[apres] rendez-vous atteint : %s" % next_key)
+	carried = snapshot_vehicle()
 	Net.go_to_mission(next_key)
+
+
+## Où est la voiture (ou la camionnette) au moment de partir : {pos, yaw, color}, ou {} si trop loin du rendez-vous / aucune.
+func snapshot_vehicle() -> Dictionary:
+	var v := _vehicle()
+	if v == null or not is_instance_valid(v) or Vector2(v.global_position.x - rdv.x, v.global_position.z - rdv.z).length() > CARRY_MAX:
+		return {}
+	return {"pos": v.global_position, "yaw": v.rotation.y, "color": (v as Car).body_color if v is Car else Color(0.35, 0.55, 0.75)}
+
+
+## Au chargement d'une mission : rend la voiture laissée au rendez-vous, si la mission n'a pas de véhicule à elle (appelé par World).
+func restore_vehicle() -> void:
+	var c := carried
+	carried = {}
+	if c.is_empty() or Net.mode != Net.Mode.SOLO or world == null or world.get("van") != null:
+		return
+	var me := local_player()
+	var pos: Vector3 = c.pos
+	if me and Vector2(me.global_position.x - pos.x, me.global_position.z - pos.z).length() < 4.0:
+		pos += Vector3.RIGHT.rotated(Vector3.UP, float(c.yaw)) * 4.5          # pas pile sur le joueur qui apparaît
+	car = Car.new()
+	car.name = CAR_NAME
+	car.vehicle_name = "Voiture"
+	car.body_color = c.color
+	car.position = Vector3(pos.x, _ground(pos.x, pos.z) + 0.4, pos.z)
+	car.rotation.y = float(c.yaw)
+	world.add_child(car)
 
 
 func _player(peer: int) -> Player:

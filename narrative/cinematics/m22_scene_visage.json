@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "m22_scene_visage",
+  "mission": "m22",
+  "when": "scene",
+  "live_world": true,
+  "shots": [
+    {
+      "dur": 3.5,
+      "cam": {
+        "at": "dylan",
+        "off": [
+          2.2,
+          1.7,
+          3.6
+        ]
+      },
+      "cam_to": {
+        "at": "dylan",
+        "off": [
+          1.0,
+          1.7,
+          2.0
+        ]
+      },
+      "look": {
+        "at": "dylan",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 50,
+      "onoma": "SPLAAAASH !",
+      "caption": {
+        "who": "Dylan",
+        "text": "Gloub. Pastèque. En pleine figure."
+      }
+    },
+    {
+      "dur": 4.0,
+      "cam": {
+        "at": "dylan",
+        "off": [
+          -3.0,
+          1.5,
+          2.0
+        ]
+      },
+      "cam_to": {
+        "at": "dylan",
+        "off": [
+          -1.6,
+          1.6,
+          1.4
+        ]
+      },
+      "look": {
+        "at": "dylan",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 50,
+      "caption": {
+        "who": "Dylan",
+        "text": "Mon visage est rose. Je sais très bien pourquoi, cette fois."
+      }
+    },
+    {
+      "dur": 3.0,
+      "cam": {
+        "at": "dylan",
+        "off": [
+          0.6,
+          1.7,
+          1.6
+        ]
+      },
+      "look": {
+        "at": "dylan",
+        "off": [
+          0,
+          1.6,
+          0
+        ]
+      },
+      "fov": 45,
+      "caption": {
+        "who": "La Cindy",
+        "text": "Ça, c'est de la balistique de précision."
+      }
+    }
+  ]
+}

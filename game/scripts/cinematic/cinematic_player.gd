@@ -418,6 +418,8 @@ func _spawn_actors(shot: Dictionary) -> void:
 	speaker.global_position = p
 	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)
 	_actors.append(speaker)
+	if str(def.get("id", "")) == "m22_scene_visage":          # pastèque en pleine figure (pas de champ dédié : le contrat des cinématiques reste inchangé)
+		_splat_face(speaker)
 	# Interlocuteur : celui qui parlait au plan précédent, sinon celui qui répondra au plan suivant. Il se tient du côté vide du cadre (là où la caméra décentre
 	# l'orateur), un peu en retrait, et les deux se regardent : l'orateur tourne le corps et la tête vers lui, lui vers l'orateur.
 	var listener_who := ""
@@ -445,6 +447,35 @@ func _spawn_actors(shot: Dictionary) -> void:
 			speaker.rotation.y = atan2(-v.x, -v.y)
 	_last_who = who
 	_last_spot = p
+
+
+## Pastèque écrasée sur le visage (plan « splat ») : jus rose sur le front et les joues, quelques morceaux de chair et d'écorce.
+func _splat_face(m: CharacterModel) -> void:
+	var head: Node3D = m._head
+	if head == null:
+		return
+	var pink := StandardMaterial3D.new()
+	pink.albedo_color = Color(0.97, 0.3, 0.45)
+	var rind := StandardMaterial3D.new()
+	rind.albedo_color = Color(0.16, 0.46, 0.2)
+	for sp in [[0.0, 0.02, 0.05, 1.0], [-0.09, 0.07, 0.03, 0.7], [0.09, -0.05, 0.03, 0.7], [0.02, -0.1, 0.02, 0.6], [-0.1, -0.06, 0.02, 0.5]]:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.11 * float(sp[3])
+		sm.height = sm.radius * 1.2
+		mi.mesh = sm
+		mi.material_override = pink
+		mi.position = CharacterModel.on_head(float(sp[0]), float(sp[1]), float(sp[2]) * 0.3)
+		mi.scale = Vector3(1.0, 1.0, 0.45)
+		head.add_child(mi)
+	var piece := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.1, 0.03, 0.06)
+	piece.mesh = bm
+	piece.material_override = rind
+	piece.position = CharacterModel.on_head(0.1, 0.13, 0.04)
+	piece.rotation = Vector3(0.2, 0.0, 0.5)
+	head.add_child(piece)
 
 
 ## Place de l'interlocuteur : côte à côte avec l'orateur (écart LISTENER_GAP_MIN..LISTENER_GAP_MAX), côté préféré puis côté opposé, puis plus loin, puis un peu

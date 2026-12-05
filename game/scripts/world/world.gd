@@ -73,6 +73,7 @@ func _ready() -> void:
 	after.name = "ApresMission"
 	after.world = self
 	add_child(after)
+	after.restore_vehicle()          # la voiture laissée au rendez-vous suit d'une mission à l'autre
 	annexes = Annexes.new()
 	annexes.name = "Annexes"
 	add_child(annexes)
