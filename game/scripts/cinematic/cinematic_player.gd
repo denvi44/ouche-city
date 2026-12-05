@@ -369,6 +369,8 @@ func _next_shot() -> void:
 		return
 	var s: Dictionary = shots[_shot]
 	var cap: Dictionary = s.get("caption", {})
+	if str(cap.get("who", "")) == "Jingle" or (_cards.has(_shot) and str(def.get("when", "")) == "intro"):
+		get_node("/root/Sfx").play("jingle_radio")          # indicatif de Radio Pommiers : sur le titre de la mission et dans les flashs de Paulo
 	_who.text = str(cap.get("who", ""))
 	_text.text = str(cap.get("text", ""))
 	if s.has("onoma") and get_node("/root/Settings").onomatopees:

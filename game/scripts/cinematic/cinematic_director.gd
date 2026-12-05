@@ -26,6 +26,7 @@ func _ready() -> void:
 		return
 	_last_step = str(mission.step)
 	mission.changed.connect(_on_changed)
+	CinematicPlayer.chain = true          # dès le chargement : les répliques du jeu (introduction comprise) attendent le titre et la scène d'ouverture
 	_intro.call_deferred()
 
 
@@ -44,6 +45,7 @@ func _intro() -> void:
 	var mission = world.get("mission")
 	if mission != null and float(mission.get("elapsed") if mission.get("elapsed") != null else 0.0) > 45.0:
 		Sfx.release_mission_music()
+		CinematicPlayer.chain = false
 		return        # partie en cours rejointe plus tard : pas d'introduction
 	await play(str(world.mission_key) + "_intro")
 	Sfx.release_mission_music()               # la musique de la mission ne démarre qu'une fois l'introduction finie (ou passée)
