@@ -114,6 +114,48 @@ func _request() -> void:
 		_interact(multiplayer.get_remote_sender_id())
 
 
+## Klaxon (touche H) d'un véhicule emprunté : le serveur le fait entendre à tous. Voiture = klaxon, vélo et mobylette = timbre.
+var _horn_t := -100.0
+
+
+func horn_sound_for(kind: String) -> String:
+	return "klaxon" if kind == "voiture" else "beep"
+
+
+func request_horn() -> void:
+	if multiplayer.is_server():
+		_horn_from(multiplayer.get_unique_id())
+	else:
+		_request_horn.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_horn() -> void:
+	if multiplayer.is_server():
+		_horn_from(multiplayer.get_remote_sender_id())
+
+
+func _horn_from(peer: int) -> void:
+	var v := _ride_of(peer)
+	if v == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _horn_t < 0.6:
+		return
+	_horn_t = now
+	_play_horn(horn_sound_for(v.kind), v.global_position)
+	for id in Net.ready_peers():
+		if id != multiplayer.get_unique_id():
+			_play_horn.rpc_id(id, horn_sound_for(v.kind), v.global_position)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _play_horn(sound: String, at: Vector3) -> void:
+	var sfx := get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.play_at(sound, at)
+
+
 ## Serveur : vérifie de nouveau (personne dedans, à portée) puis applique chez tous.
 func _interact(peer: int) -> void:
 	var p := _player(peer)
