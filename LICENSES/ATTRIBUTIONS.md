@@ -50,3 +50,8 @@ Les rochers de ce pack (CC0, Quaternius, Stylized Nature MegaKit) n'ont pas ét�
 ## Polices des logos « À suivre » et « Radio Pommiers »
 
 `game/assets/ui/radio_pommiers.png` est générée par `tools/make_logo.py` (hors macOS, `TITLE_FONT`) avec Anton et Pacifico ; `game/assets/ui/missions/a_suivre.png` (étiquette de cidre) par `tools/make_a_suivre.py etiquette` avec Pacifico, Alfa Slab One et Special Elite. Anton, Pacifico, Alfa Slab One : SIL Open Font 1.1 ; Special Elite : Apache 2.0 (Google Fonts). Aucun fichier de police n'est embarqué dans le jeu.
+
+## Polices du style BD pop-art (2026-12-05)
+
+Bangers — © 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers), SIL Open Font License 1.1 (texte : `LICENSES/OFL-Bangers.txt`). Fichier : `game/assets/fonts/Bangers-Regular.ttf` (titres, boutons, onomatopées).
+Lilita One — © 2011 The Lilita Project Authors (https://github.com/googlefonts/LilitaOne), SIL Open Font License 1.1 (texte : `LICENSES/OFL-LilitaOne.txt`). Fichier : `game/assets/fonts/LilitaOne-Regular.ttf` (textes courants du HUD et des menus, lisibles en petit).

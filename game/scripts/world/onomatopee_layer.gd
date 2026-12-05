@@ -7,8 +7,34 @@ extends Node3D
 
 const MAX_BUBBLES := 6
 const LIFE := 1.25
+const INK := Color(0.078, 0.063, 0.118)
+const HALFTONE := """shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled;
+uniform vec4 base : source_color;
+uniform float density = 22.0;
+uniform vec2 off = vec2(0.0);
+uniform float flat_ink = 0.0;
+varying vec2 pos;
+void vertex() {
+	pos = UV;
+	VERTEX.xy += off;
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+}
+void fragment() {
+	// Trame de points en quinconce (halftone), blanche et translucide sur l'aplat.
+	vec2 g = pos * density;
+	vec2 id = floor(g);
+	if (mod(id.y, 2.0) > 0.5) { g.x += 0.5; }
+	vec2 f = fract(g) - 0.5;
+	float dot_ = 1.0 - smoothstep(0.22, 0.3, length(f));
+	// Pas de points derrière le texte : la trame ne couvre que la couronne extérieure de l'étoile.
+	dot_ *= smoothstep(0.5, 0.62, length((pos - 0.5) * 2.0));
+	ALBEDO = mix(mix(base.rgb, vec3(1.0), 0.4 * dot_), base.rgb, flat_ink);
+}
+"""
 const TONES := {
-	"loud": Color(0.9, 0.22, 0.2), "soft": Color(0.3, 0.55, 0.9), "good": Color(0.3, 0.75, 0.4), "bad": Color(0.6, 0.35, 0.75),
+	"loud": Color(1.0, 0.24, 0.5), "soft": Color(0.13, 0.83, 0.77), "good": Color(1.0, 0.88, 0.3), "bad": Color(0.42, 0.3, 1.0),
 }
 
 var _bubbles: Array = []
@@ -24,21 +50,32 @@ func _ready() -> void:
 
 
 ## Étoile à `spikes` pointes (rayon `r` / `r * 0.62`), éventail de triangles dans le plan XY.
-static func star_mesh(spikes := 11, r := 1.0) -> ArrayMesh:
+static func star_mesh(spikes := 11, r := 1.0, seed := 0) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := spikes * 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 17
+	var radii: Array = []
+	for i in n:
+		# Pointes de longueurs inégales (1,0 à 1,12), creux entre 0,6 et 0,68 : l'étoile fait « dessinée à la main ».
+		radii.append(r * (rng.randf_range(0.98, 1.12) if i % 2 == 0 else rng.randf_range(0.6, 0.68)))
 	for i in n:
 		var a0 := TAU * float(i) / float(n)
 		var a1 := TAU * float(i + 1) / float(n)
-		var r0 := r if i % 2 == 0 else r * 0.62
-		var r1 := r if (i + 1) % 2 == 0 else r * 0.62
+		var r0: float = radii[i]
+		var r1: float = radii[(i + 1) % n]
+		var p0 := Vector3(cos(a0) * r0, sin(a0) * r0 * 0.72, 0)
+		var p1 := Vector3(cos(a1) * r1, sin(a1) * r1 * 0.72, 0)
 		st.set_normal(Vector3(0, 0, 1))
+		st.set_uv(Vector2(0.5, 0.5))
 		st.add_vertex(Vector3.ZERO)
 		st.set_normal(Vector3(0, 0, 1))
-		st.add_vertex(Vector3(cos(a1) * r1, sin(a1) * r1 * 0.72, 0))
+		st.set_uv(Vector2(0.5, 0.5) + Vector2(p1.x, p1.y) * 0.5)
+		st.add_vertex(p1)
 		st.set_normal(Vector3(0, 0, 1))
-		st.add_vertex(Vector3(cos(a0) * r0, sin(a0) * r0 * 0.72, 0))
+		st.set_uv(Vector2(0.5, 0.5) + Vector2(p0.x, p0.y) * 0.5)
+		st.add_vertex(p0)
 	return st.commit()
 
 
@@ -50,6 +87,18 @@ func _material(color: Color, priority := 10) -> StandardMaterial3D:
 	m.no_depth_test = true
 	m.render_priority = priority
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+func _halftone_material(color: Color, priority := 11, off := Vector2.ZERO, flat_ink := false) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = HALFTONE
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("base", color)
+	m.set_shader_parameter("off", off)
+	m.set_shader_parameter("flat_ink", 1.0 if flat_ink else 0.0)
+	m.render_priority = priority
 	return m
 
 
@@ -110,24 +159,26 @@ func spawn(text: String, at: Vector3, tone := "loud") -> Node3D:
 	root.global_position = at + side + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 	var color: Color = TONES.get(tone, TONES.loud)
 	var w := clampf(0.9 + float(text.length()) * 0.2, 1.6, 4.6)
-	var outline := MeshInstance3D.new()
-	outline.mesh = star_mesh()
-	outline.scale = Vector3(w * 0.62, w * 0.5, 1.0)
-	outline.material_override = _material(Color(0.12, 0.08, 0.08), 10)
-	root.add_child(outline)
-	var star := MeshInstance3D.new()
-	star.mesh = star_mesh()
-	star.scale = Vector3(w * 0.56, w * 0.45, 1.0)
-	star.position.z = 0.01
-	star.material_override = _material(color, 11)
-	root.add_child(star)
+	# Style BD pop-art : ombre portée dure (encre, décalée en bas à droite), contour d'encre épais, aplat à trame de points.
+	var seed := text.hash() % 1000
+	for layer in [["shadow", 1.0, Vector2(0.12, -0.12), 9, true], ["outline", 1.0, Vector2.ZERO, 10, true], ["fill", 0.96, Vector2.ZERO, 11, false]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = star_mesh(11, 1.0, seed)
+		mi.scale = Vector3(w * 0.62, w * 0.5, 1.0) * float(layer[1])
+		mi.material_override = _halftone_material(INK if layer[4] else color, int(layer[3]), layer[2], layer[4])
+		mi.position.z = 0.0
+		root.add_child(mi)
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 96
 	label.pixel_size = 0.0042
-	label.outline_size = 10
-	label.outline_modulate = Color(0.12, 0.08, 0.08)
-	label.modulate = Color(1.0, 0.97, 0.85)
+	label.outline_size = 16
+	label.outline_modulate = INK
+	label.outline_render_priority = 12
+	var fnt := PopStyle.font(PopStyle.FONT_TITLE)
+	if fnt:
+		label.font = fnt
+	label.modulate = Color(1, 1, 1) if tone != "good" else Color(1, 1, 1)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.render_priority = 13
