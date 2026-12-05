@@ -686,27 +686,66 @@ static func cow(variant := 0) -> PropKit:
 
 
 ## Enclos de ferme : clôture sur trois côtés (côté +Z ouvert, porte de 4,4 m), auge et botte de foin au fond.
-static func pen(half := 6.0) -> PropKit:
+## `ground` : Callable (x, z locaux) -> hauteur du terrain relative à l'origine du prop ; vide = sol plat. Poteaux et lisses suivent le relief :
+## chaque poteau est posé à la hauteur du sol (il descend de 0,5 m dessous pour ne jamais flotter) et chaque lisse est inclinée entre deux poteaux.
+static func pen(half := 6.0, ground := Callable()) -> PropKit:
 	var k := PropKit.new()
 	var n := int(half * 2.0 / 2.0)
 	for i in n + 1:
 		var t := -half + i * 2.0
-		k.add_box(Vector3(0.14, 1.2, 0.14), Vector3(t, 0.6, -half), WOOD_DARK)
-		k.add_box(Vector3(0.14, 1.2, 0.14), Vector3(-half, 0.6, t), WOOD_DARK)
-		k.add_box(Vector3(0.14, 1.2, 0.14), Vector3(half, 0.6, t), WOOD_DARK)
-	for h in [0.45, 0.95]:
-		k.add_box(Vector3(half * 2.0, 0.1, 0.06), Vector3(0, h, -half), WOOD)
-		k.add_box(Vector3(0.06, 0.1, half * 2.0), Vector3(-half, h, 0), WOOD)
-		k.add_box(Vector3(0.06, 0.1, half * 2.0), Vector3(half, h, 0), WOOD)
-		for sx in [-1.0, 1.0]:
-			k.add_box(Vector3(half - 2.2, 0.1, 0.06), Vector3(sx * (2.2 + (half - 2.2) / 2.0), h, half), WOOD)
+		for pt in [Vector2(t, -half), Vector2(-half, t), Vector2(half, t)]:
+			var g := pen_ground(ground, pt.x, pt.y)
+			k.add_box(Vector3(0.14, 1.7, 0.14), Vector3(pt.x, g + 0.35, pt.y), WOOD_DARK)     # 0,5 m enterré + 1,2 m visible
+	var rails := pen_rails(half)
+	for r in rails:
+		var a: Vector2 = r[0]
+		var b: Vector2 = r[1]
+		for h in [0.45, 0.95]:
+			for seg in pen_rail(a, b, ground, h):
+				k.add_box(seg[0], seg[1], WOOD, seg[2])
 	for sx in [-2.2, 2.2]:
-		k.add_box(Vector3(0.2, 1.6, 0.2), Vector3(sx, 0.8, half), WOOD_DARK)
-		k.add_box(Vector3(0.26, 0.06, 0.26), Vector3(sx, 1.62, half), WOOD)
-	k.add_box(Vector3(2.2, 0.4, 0.55), Vector3(0, 0.2, -half + 1.0), WOOD)
-	k.add_box(Vector3(2.0, 0.06, 0.4), Vector3(0, 0.38, -half + 1.0), Color(0.3, 0.5, 0.75))
-	k.append(hay_bale(), Transform3D(Basis(Vector3.UP, 0.5), Vector3(-half + 1.4, 0, -half + 1.6)))
+		var gg := pen_ground(ground, sx, half)
+		k.add_box(Vector3(0.2, 2.1, 0.2), Vector3(sx, gg + 0.55, half), WOOD_DARK)         # montant de porte : 0,5 m enterré + 1,6 m
+		k.add_box(Vector3(0.26, 0.06, 0.26), Vector3(sx, gg + 1.62, half), WOOD)
+	var gt := pen_ground(ground, 0.0, -half + 1.0)
+	k.add_box(Vector3(2.2, 0.4, 0.55), Vector3(0, gt + 0.2, -half + 1.0), WOOD)
+	k.add_box(Vector3(2.0, 0.06, 0.4), Vector3(0, gt + 0.38, -half + 1.0), Color(0.3, 0.5, 0.75))
+	k.append(hay_bale(), Transform3D(Basis(Vector3.UP, 0.5), Vector3(-half + 1.4, pen_ground(ground, -half + 1.4, -half + 1.6), -half + 1.6)))
 	return k
+
+
+## Tronçons de clôture entre poteaux [a, b] (x, z locaux) : fond et côtés par pas de 2 m, devant deux tronçons de 3,8 m de part et d'autre de l'entrée (en 2 pas).
+static func pen_rails(half: float) -> Array:
+	var rails: Array = []
+	var n := int(half * 2.0 / 2.0)
+	for i in n:
+		var t0 := -half + i * 2.0
+		rails.append([Vector2(t0, -half), Vector2(t0 + 2.0, -half)])
+		rails.append([Vector2(-half, t0), Vector2(-half, t0 + 2.0)])
+		rails.append([Vector2(half, t0), Vector2(half, t0 + 2.0)])
+	for sx in [-1.0, 1.0]:
+		var xa: float = sx * 2.2
+		var xb: float = sx * half
+		for j in 2:
+			rails.append([Vector2(lerpf(xa, xb, float(j) / 2.0), half), Vector2(lerpf(xa, xb, float(j + 1) / 2.0), half)])
+	return rails
+
+
+static func pen_ground(ground: Callable, x: float, z: float) -> float:
+	return float(ground.call(x, z)) if ground.is_valid() else 0.0
+
+
+## Une lisse entre deux poteaux a et b (x, z locaux) à `h` m au-dessus du sol : [[taille, position, rotation euler]]. Fonction pure.
+static func pen_rail(a: Vector2, b: Vector2, ground: Callable, h: float) -> Array:
+	var ya := pen_ground(ground, a.x, a.y) + h
+	var yb := pen_ground(ground, b.x, b.y) + h
+	var run := a.distance_to(b)
+	var length := sqrt(run * run + (yb - ya) * (yb - ya))
+	var mid := Vector3((a.x + b.x) / 2.0, (ya + yb) / 2.0, (a.y + b.y) / 2.0)
+	var yaw := atan2(-(b.y - a.y), b.x - a.x)                              # lisse le long de +X tournée vers b
+	var pitch := atan2(yb - ya, run)
+	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3(0, 0, 1), pitch)
+	return [[Vector3(length, 0.1, 0.06), mid, basis.get_euler()]]
 
 
 ## Vantail de porte d'enclos (2,2 m, charnière à l'origine, s'étend vers +X).
