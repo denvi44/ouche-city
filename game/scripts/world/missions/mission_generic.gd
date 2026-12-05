@@ -416,7 +416,8 @@ func _enter_stage(i: int) -> void:
 			var items: Array = st.get("items", [])
 			for it in items:
 				var xz := _xz(place_pos(it.at))
-				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0)))})
+				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0))),
+				"guilty": bool(it.get("coupable", false)), "ok": str(it.get("ok", "")), "ko": str(it.get("ko", "")), "bark": str(it.get("bark", ""))})
 				if st.kind == "stealth" and st.has("victims") and str(ne.k) == "npc":
 					_victim_radar(ne, it, st.victims)
 			data.need = int(st.get("need", items.size()))
@@ -881,9 +882,8 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 
 ## Touches citées dans un texte de mission : « {wave} » devient la touche (remappable) qui brandit le drapeau.
 static func key_text(t: String) -> String:
-	if not t.contains("{wave}"):
-		return t
-	return t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
+	var out := t.replace("{wave}", Bindings.key_text(Bindings.key_of("wave_flag")))
+	return out
 
 
 ## Bête attirée par le drapeau rouge (m19, Titine). Sans drapeau, elle flâne vers le joueur le plus proche. Brandir le drapeau à moins de
@@ -2255,12 +2255,20 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 				_log(str((st.victims as Dictionary).get("front_text", "{nom} vous voit venir : passez par derrière !")).replace("{nom}", str(e.lab)))
 				_mark()
 				return
+		if bool(st.get("verdict", false)) and str(e.get("shp", "")) in ["etendoir", "tancarville"]:
+			# Enquête (m20) : on examine l'étendoir, puis on tranche avec deux touches (coupable / innocent) avant de passer à la suite.
+			data["judge"] = {"id": int(e.id), "p": peer}
+			_log(str(e.get("act", "")))
+			_log("Le propriétaire est-il coupable ou innocent ?")
+			_set_insp(peer, e)
+			_mark()
+			return
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
-		bark("%s_item" % dialogue_prefix(), 6.0)
+		bark("%s_%s" % [dialogue_prefix(), str(e.get("bark", "")) if str(e.get("bark", "")) != "" else "item"], 6.0)
 		if bool(st.get("inspect", false)):
 			# Enquête (m20) : l'enquêtrice se penche, loupe à l'œil, et un gros plan accompagne l'examen.
-			data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
+			_set_insp(peer, e)
 		if str(e.k) == "npc" and str(st.kind) == "collect":
 			e["st"] = "posed"                      # photo prise ou interrogatoire : la personne reste là (elle ne s'en va plus)
 			e["t0"] = float(data.used)
@@ -2277,6 +2285,139 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 			(data.lamps as Array).append({"id": 3000 + (data.lamps as Array).size(), "x": float(e.x), "z": float(e.z), "t0": float(data.used)})      # elle reste allumée pour le reste de la mission
 		_remove_ent(it2)
 		_mark()
+
+
+var _jv_layer: CanvasLayer
+var _jv_sel := 0
+var _jv_boxes: Array = []
+
+
+## Choix du verdict (m20) : deux cartes à l'écran, « Coupable » et « Innocent » ; gauche / droite (flèches, croix directionnelle, A/D) pour choisir, Entrée (ou A sur la manette) pour valider.
+func _judging_here() -> bool:
+	var j = data.get("judge", null) if not data.is_empty() else null
+	return j is Dictionary and int((j as Dictionary).p) == local_peer() and step not in ["done", "failed", "scene"]
+
+
+func _refresh_judge() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var on := _judging_here()
+	if on and _jv_layer == null:
+		_build_judge_ui()
+	if _jv_layer != null:
+		if on and not _jv_layer.visible:
+			_jv_sel = 0
+		_jv_layer.visible = on
+		for i in _jv_boxes.size():
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = (Color(0.96, 0.78, 0.2) if _jv_sel == i else Color(0.16, 0.16, 0.2, 0.92))
+			sb.set_corner_radius_all(10)
+			sb.set_border_width_all(4 if _jv_sel == i else 2)
+			sb.border_color = Color.WHITE if _jv_sel == i else Color(0.6, 0.6, 0.65)
+			sb.set_content_margin_all(14)
+			(_jv_boxes[i] as PanelContainer).add_theme_stylebox_override("panel", sb)
+			var lab := (_jv_boxes[i] as PanelContainer).get_child(0) as Label
+			lab.add_theme_color_override("font_color", Color(0.1, 0.08, 0.05) if _jv_sel == i else Color.WHITE)
+
+
+func _build_judge_ui() -> void:
+	_jv_layer = CanvasLayer.new()
+	_jv_layer.layer = 40
+	add_child(_jv_layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_jv_layer.add_child(root)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	col.offset_bottom = -80
+	col.add_theme_constant_override("separation", 12)
+	root.add_child(col)
+	var title := Label.new()
+	title.text = "Votre verdict ?"
+	title.add_theme_font_size_override("font_size", 30)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 8)
+	col.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	col.add_child(row)
+	_jv_boxes.clear()
+	for t in ["Coupable", "Innocent"]:
+		var pc := PanelContainer.new()
+		var l := Label.new()
+		l.text = t
+		l.add_theme_font_size_override("font_size", 36)
+		l.custom_minimum_size = Vector2(220, 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pc.add_child(l)
+		row.add_child(pc)
+		_jv_boxes.append(pc)
+	var hint := Label.new()
+	hint.text = "%s / %s ou ← → pour choisir · Entrée (ou A manette) pour valider" % [Bindings.key_text(Bindings.key_of("move_left")), Bindings.key_text(Bindings.key_of("move_right"))]
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint.add_theme_constant_override("outline_size", 6)
+	col.add_child(hint)
+
+
+func _input(event: InputEvent) -> void:
+	if _jv_layer == null or not _jv_layer.visible or not _judging_here():
+		return
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"):
+		_jv_sel = 0
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("move_right"):
+		_jv_sel = 1
+	elif event.is_action_pressed("ui_accept"):
+		request_verdict(_jv_sel == 0)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _set_insp(peer: int, e: Dictionary) -> void:
+	data["insp"] = {"p": peer, "t": float(data.used), "x": float(e.x), "z": float(e.z), "n": int((data.get("insp", {}) as Dictionary).get("n", 0)) + 1}
+
+
+## Verdict de l'enquêtrice (m20) : deux touches (coupable / innocent). Le serveur tranche : bonne réponse = l'indice compte ; mauvaise = une erreur, et l'on réexamine.
+func request_verdict(guilty: bool) -> void:
+	if is_server():
+		_verdict(multiplayer.get_unique_id(), guilty)
+	else:
+		_request_verdict.rpc_id(1, guilty)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_verdict(guilty: bool) -> void:
+	if is_server():
+		_verdict(multiplayer.get_remote_sender_id(), guilty)
+
+
+func _verdict(peer: int, guilty: bool) -> void:
+	if data.is_empty() or not data.has("judge") or step in ["done", "failed", "scene"]:
+		return
+	var j: Dictionary = data.judge
+	var a := actor(peer)
+	var e := _ent(int(j.id))
+	if e.is_empty() or a == null:
+		data.erase("judge")
+		return
+	if Vector2(a.global_position.x, a.global_position.z).distance_to(_ent_xz(e)) > REACH + 4.0:
+		return                                   # trop loin de l'étendoir : le verdict attend
+	data.erase("judge")
+	if guilty == bool(e.get("guilty", false)):
+		data.count = int(data.count) + 1
+		_log(str(e.get("ok", "")) if str(e.get("ok", "")) != "" else "Verdict juste (%d/%d)." % [int(data.count), int(data.need)])
+		bark("%s_item" % dialogue_prefix(), 6.0)
+		_remove_ent(int(e.id))
+	else:
+		_mistake(str(e.get("ko", "")) if str(e.get("ko", "")) != "" else "Mauvais verdict : on réexamine l'étendoir.")
+	_mark()
 
 
 func _interact_rhythm(st: Dictionary) -> void:
@@ -2415,6 +2556,8 @@ func _objective_text() -> String:
 		"collect", "stealth", "chase":
 			if int(data.need) > 0:
 				base += " (%d/%d)" % [int(data.count), int(data.need)]
+			if data.has("judge"):
+				base += " — Coupable ou innocent ?"
 		"goto":
 			base += " (%d/%d)" % [int(data.points_done), int(data.need)]
 			if not (data.rivals as Array).is_empty():
@@ -2612,6 +2755,7 @@ func _refresh_visuals(delta: float) -> void:
 			_ent_nodes.erase(id)
 	_refresh_flock(delta)
 	_refresh_inspect()
+	_refresh_judge()
 	_refresh_shot()
 	_refresh_rivals(delta)
 	_refresh_lamps(delta)
@@ -2739,6 +2883,10 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(-1.0, 1.82, 0.0), Color(0.9, 0.9, 0.95))     # une chemise
 				k.add_box(Vector3(0.2, 0.16, 0.02), Vector3(1.0, 1.82, 0.0), Color(0.5, 0.7, 0.9))
 				scale_item = 1.0
+			elif str(e.get("shp", "")) in ["etendoir", "etendoir_vide"]:
+				k = _etendoir_kit(str(e.get("shp", "")) == "etendoir_vide", col)
+			elif str(e.get("shp", "")) == "tancarville":
+				k = _tancarville_kit(col)
 			elif str(e.get("shp", "")) in PropKit.CAR_PARTS:
 				k = PropKit.car_part(str(e.get("shp", "")), col)          # pièce de la Sapristi GT de Dylan (m15) : aileron, pot, néons, jantes… chacune reconnaissable
 				scale_item = 1.7
@@ -2762,7 +2910,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide"] else (1.8 if str(e.get("shp", "")) == "tancarville" else 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -3159,8 +3307,49 @@ func _arch(col: Color) -> Node3D:
 # --- Décors propres à une mission (statiques, construits à l'identique chez tous les pairs) -----------------------------------------------------
 
 ## Décor d'après sa fiche {"kind", "at", "yaw", …}. Repère local : l'avant (côté des joueurs) est -Z, les jurés sont assis côté +Z.
+## Étendoir de jardin (m20) : deux poteaux, deux fils, du linge de campagne ; sur l'« étendoir vide », une pince seule et un trou entre deux torchons
+## (le soutien-gorge rose a disparu). `col` : couleur de la fausse piste (serviette ou chaussette) sur les étendoirs ordinaires.
+func _etendoir_kit(vide: bool, col: Color) -> PropKit:
+	var k := PropKit.new()
+	for sx in [-1.3, 1.3]:
+		k.add_cyl(0.05, 0.06, 1.9, Vector3(sx, 0.95, 0), Color(0.45, 0.32, 0.2), Vector3.ZERO, 6)
+	for ly in [1.8, 1.45]:
+		k.add_box(Vector3(2.6, 0.02, 0.02), Vector3(0, ly, 0), Color(0.85, 0.82, 0.75))
+	var linge := [Color(0.5, 0.7, 0.9), Color(0.96, 0.96, 0.92), Color(0.35, 0.45, 0.35), Color(0.9, 0.8, 0.3), Color(0.96, 0.96, 0.92), Color(0.55, 0.35, 0.3)]
+	for i in 6:
+		var lx := -1.0 + 0.4 * float(i)
+		if vide and i == 2:
+			k.add_cyl(0.03, 0.03, 0.08, Vector3(lx, 1.78, 0), Color(0.5, 0.35, 0.2), Vector3.ZERO, 5)     # la pince est restée, le soutif non
+			continue
+		k.add_box(Vector3(0.3, 0.32 if i % 2 == 0 else 0.22, 0.02), Vector3(lx, 1.62 if i % 2 == 0 else 1.67, 0), linge[i])
+	if not vide:
+		k.add_sphere(0.1, Vector3(0.9, 1.25, 0), col, Vector3(1.0, 0.7, 0.4), 6)             # serviette ou chaussette de couleur : fausse piste
+	return k
+
+
+## « Tancarville » (m20) : petit étendoir pliant en accordéon, deux pieds en X et trois barres, quelques pièces de linge menu et une pièce de couleur (fausse piste).
+func _tancarville_kit(col: Color) -> PropKit:
+	var k := PropKit.new()
+	for sz in [-0.3, 0.3]:
+		for sx in [-0.4, 0.4]:
+			k.add_box(Vector3(0.03, 1.0, 0.03), Vector3(sx, 0.5, sz), Color(0.62, 0.5, 0.32), Vector3(0, 0, 0.0))
+	for by in [0.95, 0.7, 0.45]:
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, 0.3), Color(0.7, 0.58, 0.38))
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, -0.3), Color(0.7, 0.58, 0.38))
+	k.add_box(Vector3(0.25, 0.3, 0.02), Vector3(-0.25, 0.82, 0.3), Color(0.96, 0.96, 0.92))
+	k.add_box(Vector3(0.2, 0.2, 0.02), Vector3(0.1, 0.6, 0.3), Color(0.5, 0.7, 0.9))
+	k.add_box(Vector3(0.15, 0.12, 0.02), Vector3(-0.2, 0.55, -0.3), Color(0.9, 0.8, 0.3))
+	k.add_sphere(0.08, Vector3(0.3, 0.8, -0.3), col, Vector3(1.0, 0.7, 0.4), 6)
+	return k
+
+
 func _make_decor(d: Dictionary) -> Node3D:
 	match str(d.get("kind", "")):
+		"etendoir":
+			var ek := _etendoir_kit(bool(d.get("vide", false)), Color(str(d.get("col", "#ff8fb1"))))
+			var en := ek.build()
+			en.name = "Etendoir"
+			return en
 		"jury":
 			return _make_jury_stand(d)
 		"cave":

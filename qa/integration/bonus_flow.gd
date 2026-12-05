@@ -54,6 +54,7 @@ func ents(kind: String) -> Array:
 
 
 ## Un geste du joueur idéal ; faux si rien à faire pour l'instant.
+var _judge_tried := false
 var _front_tried := false
 var _far_tried := false
 var drive_top := 0.0          # vitesse maximale atteinte au volant (étape à conduire)
@@ -100,6 +101,18 @@ func act() -> void:
 				return
 			if int(mission.data.count) >= int(mission.data.need):
 				place(goal.x, goal.y)
+				return
+			if mission.data.has("judge"):
+				# Enquête (m20) : une fois l'étendoir examiné, le testeur tranche. Un premier mauvais verdict vérifie qu'il coûte une erreur.
+				var je: Dictionary = mission._ent(int(mission.data.judge.id))
+				if not _judge_tried:
+					_judge_tried = true
+					var m0 := int(mission.data.mist)
+					mission._verdict(1, not bool(je.guilty))
+					check(int(mission.data.mist) == m0 + 1, "enquête : un mauvais verdict coûte une erreur")
+					return
+				mission.interact(1)
+				mission._verdict(1, bool(je.guilty))
 				return
 			var best := {}
 			var bd := INF

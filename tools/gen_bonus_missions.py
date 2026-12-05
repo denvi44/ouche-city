@@ -287,8 +287,10 @@ def pest(label, frm, to="player", speed=2.0, every=10.0, mx=2, effect="mistake",
     return d
 
 
-def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False):
+def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False, verdict=False):
     s = {"id": sid, "kind": "collect", "text": text, "items": items, "time": time, "verb": verb}
+    if verdict:
+        s["verdict"] = True        # après l'examen d'un étendoir, deux touches : coupable / innocent (m20)
     if photo:
         s["photo"] = True          # les PNJ « photographiés » posent et reçoivent un flash (m18)
     if inspect:
@@ -750,27 +752,51 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
            "oups": [("Gégé", "Aïe.")], "repel": [("Gégé", "Top à la vachette !")], "item": [("Gégé", "Ouf.")], "catch": [("Gégé", "Ouf.")], "hit": [("Gégé", "Ouf.")],
            "done": [("Mémé Odette", "Titine est rentrée. Elle a mangé le drapeau. Rien de grave.")], "failed": [("Le maire", "Titine a gagné. Les tables sont à refaire.")]})
 
+# Enquête de la Cindy (m20) : cinq étendoirs de jardin et deux témoins, sur une boucle de ~150 m autour de l'église et de la mairie (points vérifiés libres : hors bâti, hors route).
+ETENDOIRS_M20 = [      # (position, étiquette, couleur de la fausse piste, indice, coupable ?, réplique si juste, réplique si faux)
+    ((1424.5, 1337.7), "Étendoir de Mme Hubert", "#ff8fb1", "Une serviette rose avec un canard, six pinces, toutes d'origine. Rien ne manque. Propriétaire : Mme Hubert.", False,
+     "Innocente ! Elle n'a rien à cacher, pas même son canard.", "Mme Hubert proteste : « Moi ? J'ai un alibi : la messe de neuf heures. »"),
+    ((1374.8, 1390.0), "Étendoir du père Gustave", "#e8a33c", "Des bottes pleines de boue, un œuf cassé dans la poche d'un tablier, des plumes sur la corde : il soigne ses poules. Aucun soutien-gorge, aucune pince en moins. Propriétaire : le père Gustave.", False,
+     "Innocent ! Les plumes sont celles de ses poules, l'œuf est un accident.", "Le père Gustave croise les bras : « Mes poules, c'est pas un crime ! »"),
+    ((1379.0, 1412.5), "Étendoir du cousin Raymond", "#8fd18f", "Linge de bébé, bretelles, pinces numérotées, et un mot : « Parti à la pêche, retour 18 h ». Alibi en béton. Propriétaire : le cousin Raymond.", False,
+     "Innocent ! Il pêchait. Même s'il n'a rien pris.", "Raymond, au loin, agite sa canne : « J'étais à la pêche ! » Il avait laissé un mot."),
+    ((1376.0, 1438.5), "Étendoir de Tante Simone", "#ff9ec4", "Un torchon rose pâle… passé à l'eau de Javel, c'est du blanc. Propriétaire : Tante Simone, qui jure n'avoir jamais porté de rose.", False,
+     "Innocente ! Le torchon était blanc, la Cindy s'est un peu emballée.", "Tante Simone se vexe : « Du rose, moi ? Jamais ! » Le torchon était blanc."),
+    ((1380.3, 1460.8), "Étendoir du voisin d'en bas", "#7fb3e8", "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Propriétaire : le voisin d'en bas.", False,
+     "Innocent ! Le coupable est son chien, qui se sent déjà très mal.", "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."),
+]
+TANCARVILLES_M20 = [   # petits étendoirs pliants (mêmes champs) : près des maisons du centre, à quelques mètres de la boucle ; le coupable est une mamie, Mémé Odette
+    ((1423.4, 1448.0), "Tancarville de Mémé Josette", "#ff9ec4", "Un petit étendoir pliant : chaussettes, mouchoirs en tissu, une serviette rose… à pois, trop petite pour être un soutien-gorge. Propriétaire : Mémé Josette.", False,
+     "Innocente ! Une serviette de poupée, rien de plus.", "Josette s'indigne : « Un soutif, moi ? Ma serviette est pour la poupée ! »"),
+    ((1427.6, 1467.1), "Tancarville du boulanger", "#e8a33c", "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.", False,
+     "Innocent ! Le sucre, c'est son travail, pas un crime.", "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"),
+    ((1449.6, 1436.0), "Tancarville de Mémé Odette", "#ff5c93", "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.", True,
+     "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.", "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."),
+]
+ETENDOIR_VIDE_M20 = (1452.0, 1452.0)
 add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="cindy",
-    summary="Un soutien-gorge rose flotte sur le fil à linge du lavoir. Personne ne le réclame. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige ; tout le village joue la comédie, et personne n'est touché ni humilié.",
-    roles=["enquêtrice", "assistant"], spawn=at("comite_fetes", 14, 10), max_mistakes=5,
+    summary="Un soutien-gorge rose a disparu d'un étendoir du village. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige de jardin en jardin : cinq étendoirs et trois petits tancarvilles à fouiller, deux témoins à interroger, un chien de garde à éviter, puis la révélation devant le seul étendoir où il manque le rose. Tout le village joue la comédie, et personne n'est touché ni humilié.",
+    roles=["enquêtrice", "assistant"], spawn=at("eglise", 6, 10), max_mistakes=5,
+    decor=[{"kind": "etendoir", "at": at_xy(ETENDOIR_VIDE_M20), "yaw": 90.0, "vide": True}],
     stages=[
-        collect("indices", "Interrogez les habitants et examinez les indices (six au total)", [
-            {"at": at("comite_fetes", -4, 6), "label": "Le fil à linge du lavoir", "k": "item", "shape": "fil_soutif", "col": "#ff8fb1", "act": "Le fil à linge du lavoir : un soutien-gorge rose, et une pince à linge qui manque. La vérité est ailleurs."},
-            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "act": "Gégé : « Un soutif rose ? À mon âge, je ne porte que des bretelles. Demandez plutôt aux dames, Cindy. »"},
-            {"at": at("eglise", -8, 8), "label": "Une botte de paille", "k": "item", "shape": "botte", "col": "#e8c547", "act": "Une botte de paille. « La vérité est ailleurs. » La Cindy enlève ses lunettes au ralenti."},
-            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "act": "Kévin : « J'étais en train de réparer ma Fusée. Avec un fer à repasser. »"},
-            {"at": at("mairie", 8, 8), "label": "Mémé Josette", "k": "npc", "shape": "mamie", "col": "#a05a8c", "act": "Josette : « J'ai vu quelque chose de rose. Et fier. »"},
-            {"at": at("supermarche", -8, -4), "label": "Ticket de caisse", "k": "item", "shape": "ticket", "col": "#ffffff", "act": "Un ticket de caisse : trois pinces à linge. Acheté par… une inconnue."}], 360, verb="Examiner", inspect=True,
-            log="Zoom sur les indices, lunettes de soleil. La vérité est ailleurs."),
-        goto("lavoir", "Rendez-vous à la mairie pour la révélation", [at("mairie", 0, 10, "La révélation")], 90),
-        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at("mairie", 0, 10), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
+        collect("indices", "Fouillez les étendoirs et les tancarvilles (examiner, puis coupable ou innocent) et interrogez les témoins", [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": "etendoir", "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in ETENDOIRS_M20] + [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": "tancarville", "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in TANCARVILLES_M20] + [
+            {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "bark": "temoin_gege", "act": "Gégé parle vite, en charabia, mais le sous-titre dit tout : écoutez-le."},
+            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "bark": "temoin_kevin", "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."}], 180, verb="Fouiller", inspect=True, verdict=True,
+            pests=[pest("Chien de garde", at("cave_gege", 8, 14), speed=2.4, every=22, mx=1, col="#8d6e63", hit_text="Le chien de garde vous mordille le bas de jupe : la Cindy perd son sang-froid.", repel_text="Le chien renifle la loupe, puis s'en va, déçu.")],
+            log="Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l\u2019étendoir (E), puis tranchez : coupable ou innocent ?"),
+        goto("vers_odette", "Rendez-vous à l'étendoir de Mémé Odette, près de la mairie", [at_xy((1452.0, 1455.5), "L'étendoir de Mémé Odette")], 60),
+        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at_xy((1452.0, 1455.5)), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
     ],
-    intro=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire."),
-           ("comite_fetes", (12, 5, 14), (0, 2, 0), "Ginette", "Cindy, ce n'est qu'un soutien-gorge."), ("comite_fetes", (-8, 5, 12), (0, 2, 0), "La Cindy", "C'est ce qu'ils veulent nous faire croire.")],
-    done=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'affaire est classée. Le soutif appartenait à… un spectacle de mémé. Ça restera entre nous."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Mais chut.")],
-    failed=[("comite_fetes", (-14, 6, 18), (0, 2, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("comite_fetes", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
-    lines={"intro": [("La Cindy", "Un soutien-gorge rose, un fil à linge, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
-           "indices": [("La Cindy", "Interrogez tout le monde. Même les bottes de paille.")], "lavoir": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
+    intro=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "Le soutien-gorge rose a disparu d'un étendoir. Et personne qui avoue. Ça sent l'affaire."),
+           ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "Cindy, ce n'est qu'un soutien-gorge."), ("eglise", (-8, 5, 12), (0, 3, 0), "La Cindy", "C'est ce qu'ils veulent nous faire croire.")],
+    done=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'affaire est classée. L'étendoir était celui de… un spectacle de mémé. Ça restera entre nous."), ("eglise", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Il s'est envolé. Mais chut.")],
+    failed=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
+    lines={"intro": [("La Cindy", "Un soutien-gorge rose volatilisé, des étendoirs, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
+           "temoin_gege": [("Gégé", "Un soutif rose ? À mon âge, que des bretelles ! Gustave, c'est ses poules, pas un crime, et Raymond pêche jusqu'à dix-huit heures."), ("Gégé", "Le voisin d'en bas jure que c'est son chien, et le chien a de petites dents. Cherchez plutôt du côté des mamies, Cindy.")],
+           "temoin_kevin": [("Kévin", "Moi, je répare ma Fusée. Le boulanger a les doigts sucrés par métier, Josette ne lave que la serviette de sa poupée, Simone n'a que du blanc."), ("Kévin", "Mais Mémé Odette, près de la mairie, a un petit étendoir qui sent la lavande, et un fil rose traîne jusqu'à son grand étendoir.")],
+           "indices": [("La Cindy", "Fouillez chaque étendoir. Même les tout petits.")], "vers_odette": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
            "oups": [("La Cindy", "Hm.")], "repel": [("La Cindy", "Pas maintenant.")], "item": [("La Cindy", "Un indice. La vérité est ailleurs.")], "catch": [("La Cindy", "Intéressant.")], "hit": [("La Cindy", "Intéressant.")],
            "done": [("La Cindy", "Affaire classée. Il était à Odette. Chut.")], "failed": [("La Cindy", "L'enquête continue. Les lunettes aussi.")]})
 
