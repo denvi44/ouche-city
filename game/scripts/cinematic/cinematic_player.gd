@@ -431,10 +431,10 @@ func _spawn_actors(shot: Dictionary) -> void:
 		var dn := to_cam.normalized() if to_cam.length() > 0.01 else Vector2(0, 1)
 		var lat := Vector2(-dn.y, dn.x)
 		var sgn := 1.0 if _shot % 2 == 0 else -1.0
-		var lp := Vector3(p.x + lat.x * 0.9 * sgn - dn.x * 0.35, p.y, p.z + lat.y * 0.9 * sgn - dn.y * 0.35)
+		var lp := _listener_spot(p, dn, lat, sgn)
 		var listener := make_actor(listener_who)
 		host.add_child(listener)
-		listener.global_position = _free_spot(lp)
+		listener.global_position = lp
 		listener.rotation.y = atan2(-(p.x - listener.global_position.x), -(p.z - listener.global_position.z))
 		_actors.append(listener)
 		var to_l := Vector2(listener.global_position.x - p.x, listener.global_position.z - p.z)
@@ -445,9 +445,34 @@ func _spawn_actors(shot: Dictionary) -> void:
 	_last_spot = p
 
 
+## Place de l'interlocuteur : côte à côte avec l'orateur (écart LISTENER_GAP_MIN..LISTENER_GAP_MAX), côté préféré puis côté opposé, puis plus loin, puis un peu
+## plus en retrait. Jamais sur l'orateur ni dans un décor ; s'il n'y a vraiment pas de place, le moins mauvais emplacement libre à distance correcte.
+const LISTENER_GAP_MIN := 0.85
+const LISTENER_GAP_MAX := 2.2
+
+
+func _listener_spot(p: Vector3, dn: Vector2, lat: Vector2, sgn: float) -> Vector3:
+	var best := Vector3.INF
+	var best_d := INF
+	for back in [0.35, 0.0, 0.7]:
+		for gap in [0.95, 1.15, 1.4, 1.8]:
+			for side in [sgn, -sgn]:
+				var c := Vector3(p.x + lat.x * gap * side - dn.x * back, p.y, p.z + lat.y * gap * side - dn.y * back)
+				var f := _free_spot(c, p, LISTENER_GAP_MIN, 0.6 * 3.0)
+				var d := Vector2(f.x - p.x, f.z - p.z).length()
+				if d >= LISTENER_GAP_MIN and d <= LISTENER_GAP_MAX and Vector2(f.x - c.x, f.z - c.z).length() < 0.35:
+					return f          # tombé à peu près là où on le voulait
+				if d >= LISTENER_GAP_MIN and absf(d - gap) < best_d:
+					best_d = absf(d - gap)
+					best = f
+	if best != Vector3.INF:
+		return best
+	return _free_spot(Vector3(p.x + lat.x * 1.2 * sgn, p.y, p.z + lat.y * 1.2 * sgn), p, LISTENER_GAP_MIN)
+
+
 ## Emplacement libre le plus proche de `want` (spirale de 0,6 m) : un orateur ne se tient jamais DANS une camionnette, une barrière, un stand ou un mur (les objets
 ## et bâtiments solides comptent ; les joueurs, masqués pendant la scène, non).
-func _free_spot(want: Vector3) -> Vector3:
+func _free_spot(want: Vector3, avoid := Vector3.INF, avoid_dist := 0.0, max_radius := 4.8) -> Vector3:
 	var host := get_parent()
 	if host == null or not host.has_method("find_free_spawn") or host.get("builder") == null:
 		return want
@@ -459,11 +484,13 @@ func _free_spot(want: Vector3) -> Vector3:
 	q.shape = cap
 	q.collision_mask = 0xFFFFF
 	q.exclude = _player_rids()
-	for ring in range(0, 9):
+	for ring in range(0, int(max_radius / 0.6) + 1):
 		var count := maxi(1, ring * 8)
 		for k in count:
 			var ang := TAU * float(k) / float(count)
 			var c := Vector3(want.x + cos(ang) * float(ring) * 0.6, 0.0, want.z + sin(ang) * float(ring) * 0.6)
+			if avoid != Vector3.INF and Vector2(c.x - avoid.x, c.z - avoid.z).length() < avoid_dist:
+				continue          # trop près de l'autre personnage : les deux se chevaucheraient
 			c.y = maxf(float(host.builder.height_at(c.x, c.z)), want.y - 0.6)
 			c.y = maxf(c.y, _socle_y(space, c))          # terrain de foot, place du méchoui… : le sol surélevé, pas le terrain dessous (orateur enterré jusqu'au buste)
 			q.transform = Transform3D(Basis(), c + Vector3(0, 1.15, 0))
