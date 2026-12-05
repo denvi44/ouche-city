@@ -736,7 +736,7 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
     roles=["porteur du drapeau", "guetteur"], spawn=at("mairie", -8, -4), max_mistakes=6,
     stages=[
         goto("drapeau", "Récupérez le drapeau rouge au Café des Sports, sur la place", [at("commerce_18113", 0.5, 4.0, "Café des Sports")], 90, log="Titine est lâchée ! Le drapeau rouge est au café."),
-        goto("course", "Brandissez le drapeau ({wave}) près de Titine pour qu'elle vous suive, et ramenez-la jusque dans l'enclos d'Odette", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Rue du pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
+        goto("course", "Brandissez le drapeau ({wave}) près de Titine pour qu'elle vous suive, et ramenez-la jusque dans l'enclos d'Odette", [at("place_fete", 0, 0, "Place"), at("supermarche", -6, 8, "Le pré"), at("enclos_odette", 0, 8, "Enclos d'Odette")], 150,
              pests=[pest("Titine", at("eglise", 6, 10), speed=6.0, every=2, mx=1, col="#6d4c41", total=1, repel=False, touch=1.8, shape="vache", lure=True, hit_text="Titine vous a rattrapé : bousculade ! Elle s'ébroue, puis repart : fuyez !")],
              log="Drapeau en main ! Titine broute près de l'église : approchez-vous et brandissez-le ({wave}). Elle fonce sur le rouge : menez-la jusque dans l'enclos d'Odette, en sprintant pour garder de l'avance."),
     ],
@@ -812,14 +812,14 @@ def fronde(sid, text, station, etal, path, targets, need, reserve, time, log=Non
 
 
 add(key="m22", slug="pasteque_en_pique", title="Pastèque en piqué", sub="la Cindy contre-attaque", hero="cindy", script="mission_m22",
-    summary="La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la rue des Fontaines, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
+    summary="La Cindy transforme le soutien-gorge de l'enquête en poche d'une fronde géante tendue entre deux tilleuls, sur la terrasse du jardin de la mairie. Munitions : des pastèques. Cible : la voiture de Dylan, qui frime en allers-retours sur la route, trente mètres plus bas, devant le barnum de son rassemblement tuning. Aucun blessé : seul son pare-brise prend un coup de jus.",
     roles=["tireur", "chargeur"], spawn=at("mairie", 26.0, 16.0), max_mistakes=5,
     stages=[
         collect("pasteques", "Chargez la fronde : trois pastèques de l'étal du primeur", ring(_ETAL22["poi"], 3, 1.6, "Pastèque n°{}", col="#2ecc71", cx=_ETAL22["off"][0], cz=_ETAL22["off"][1]), 90,
                 deliver={"at": _FRONDE22, "label": "La fronde géante", "what": "Pastèque", "shape": "fronde"}, verb="Prendre"),
         fronde("tir", "Saisissez la poche (E), reculez pour tendre, visez, lâchez (E) : trois pastèques sur la voiture de Dylan", _FRONDE22, _ETAL22, _RUE22, _BARNUM22,
                need=3, reserve=5, time=180,
-               log="Dylan frime en bas, rue des Fontaines. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
+               log="Dylan frime en bas, sur la route. Reculez avec la poche pour tendre le soutif, décalez-vous pour viser, et prévoyez de l'avance : la pastèque met trois secondes à descendre."),
     ],
     intro=[("mairie", (-16, 8, 18), (0, 2, 0), "La Cindy", "Mon soutien-gorge a un excellent élastique. Il va servir à quelque chose."),
            ("mairie", (14, 6, 16), (0, 2, 0), "Paulo", "Une fronde géante, des pastèques et une voiture qui frime. Je commente."),
@@ -874,12 +874,12 @@ add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub=
 CAISSE_SAVON = at("spawn_rue_sainte_foy", 452, 115.4)          # la caisse à savon de Kévin, nez vers la pente, juste devant le pousseur
 
 add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="plouf garanti", hero="kevin",
-    summary="La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la rue des Fontaines, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
+    summary="La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la pente, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
     roles=["pilote", "pousseur"], spawn=at("spawn_rue_sainte_foy", 446, 117), max_mistakes=5,
     vehicle={"kind": "caisse_savon", "at": CAISSE_SAVON, "yaw": cap(CAISSE_SAVON, at("spawn_rue_sainte_foy", 480, 110)), "label": "Caisse à savon de Kévin", "article": "la caisse à savon", "auto_board": True},
     stages=[
         rhythm("poussee", "Poussez la caisse au départ, en rythme (E)", 8, 0.6, at("spawn_rue_sainte_foy", 449, 116), need_frac=0.6, verb="Pousser !"),
-        goto("descente", "Dévalez la rue des Fontaines en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
+        goto("descente", "Dévalez la pente en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
              [at("spawn_rue_sainte_foy", 480, 110, "Virage 1"), at("spawn_rue_sainte_foy", 520, 100, "Virage 2"), at("spawn_rue_sainte_foy", 560, 88, "Dernier virage"), at("spawn_rue_sainte_foy", 595, 80, "Étang des Bains")], 50, radius=4.5, drive=True,
              log="La caisse est lancée : la pente fait le reste. Braquez dans les virages, freinez si ça part trop vite."),
     ],
@@ -889,7 +889,7 @@ add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="p
     done=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "Quelle éclaboussure ! Dix sur dix pour le style."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Plouf. Je n'ai jamais été aussi propre.")],
     failed=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "La caisse s'est arrêtée. À mi-pente."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Au moins, j'ai séché sur place.")],
     lines={"intro": [("Kévin", "Caisse à savon. Je pousse, je descends, je plonge."), ("Mémé Odette", "Style, vitesse, éclaboussure. Dans cet ordre.")],
-           "poussee": [("Paulo", "Poussée de départ ! Au tempo, les amis !")], "descente": [("Paulo", "Vous dévalez la rue des Fontaines. Virage à gauche, puis à droite.")],
+           "poussee": [("Paulo", "Poussée de départ ! Au tempo, les amis !")], "descente": [("Paulo", "Vous dévalez la pente. Virage à gauche, puis à droite.")],
            "oups": [("Kévin", "Aïe.")], "repel": [("Kévin", "Pas le temps.")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Josette", "Quelle éclaboussure. Dix sur dix.")], "failed": [("Josette", "La caisse s'est arrêtée à mi-pente.")]})
 

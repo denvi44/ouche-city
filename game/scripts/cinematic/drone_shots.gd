@@ -16,7 +16,7 @@ static func shots(lieux: Dictionary, centre: Vector2) -> Array:
 	out.append({"nom": "Le clocher", "kind": "orbit", "centre": church, "rayon": 90.0, "h0": 55.0, "h1": 62.0, "a0": -0.6, "a1": 0.55, "regard": 18.0, "fov": 55.0, "duree": 12.0})
 	if lieux.has("spawn_rue_sainte_foy"):
 		var s: Vector2 = lieux.spawn_rue_sainte_foy
-		out.append({"nom": "La rue Sainte-Foy", "kind": "fly", "de": s + Vector2(-12, 110), "vers": s + Vector2(8, -150), "h0": 34.0, "h1": 30.0, "regard": 4.0, "fov": 62.0, "duree": 13.0})
+		out.append({"nom": "Le bourg", "kind": "fly", "de": s + Vector2(-12, 110), "vers": s + Vector2(8, -150), "h0": 34.0, "h1": 30.0, "regard": 4.0, "fov": 62.0, "duree": 13.0})
 	if lieux.has("mairie"):
 		out.append({"nom": "La mairie", "kind": "crane", "centre": lieux.mairie, "rayon": 62.0, "h0": 16.0, "h1": 70.0, "a0": 2.4, "a1": 3.2, "regard": 10.0, "fov": 58.0, "duree": 11.0})
 	if lieux.has("usine_calva"):

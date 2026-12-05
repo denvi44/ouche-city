@@ -57,7 +57,7 @@ TEXTES = {
     "m23": ("L'aire de repos est libérée. Les sangliers ont gardé le pique-nique. Les cars sont repartis plus vite qu'ils sont venus.",
             "Samedi de rush au supermarché : Judith tient la caisse et la sécurité. Deux casquettes, un seul gilet."),
     "m24": ("Caisse 3 fermée, rien volé, tout le monde a ri. Les gendarmes veulent décorer Judith. Elle préfère une prime.",
-            "Descente de caisses à savon : la rampe du comité, la rue des Fontaines… et l'arrivée dans l'étang. Prévoyez une serviette."),
+            "Descente de caisses à savon : la rampe du comité, la grande descente… et l'arrivée dans l'étang. Prévoyez une serviette."),
     "m25": ("Savonnette les Bains : dix sur dix pour l'éclaboussure ! Kévin n'a jamais été aussi propre.",
             "L'été arrive, et les Parisiens envahissent la plage du lac. Tonton Gégé a son avis sur la question. Et sur leurs serviettes."),
     "m26": ("La plage du lac est redevenue calme. Les serviettes ont toutes disparu. Personne ne sait où, et Gégé sifflote.",

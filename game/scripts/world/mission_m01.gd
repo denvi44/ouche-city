@@ -271,7 +271,7 @@ func interact(peer: int, allowed: Array = []) -> void:
 			_log("Caisse chargée : %d bouteilles à bord." % cargo)
 			if _all_loaded() and step == "crates":
 				step = "road"
-				_log("Tout est chargé. Cap sur le barrage de l'avenue du Bosc-Tenney !")
+				_log("Tout est chargé. Cap sur le barrage !")
 				_radio("chargement", "Tout est à bord ? Alors roulez doux : chaque cahot coûte une bouteille.")
 		"enter":
 			van.driver = peer
@@ -890,7 +890,7 @@ func _open_barrier() -> void:
 	barrier_open = true
 	step = "fair"
 	checkpoint_left = 0.0
-	_radio("foire", "La voie est libre ! Le stand du Comité est juste après le barrage, sur la même avenue : je vous vois d'ici.")
+	_radio("foire", "La voie est libre ! Le stand du Comité est juste après le barrage, sur la même route : je vous vois d'ici.")
 	_mark()
 
 
@@ -1251,15 +1251,15 @@ func objective() -> String:
 			return "Récupérez les %d caisses (cave, grange, poulailler, fumier) et chargez-les dans la camionnette. Reste : %d." % [crates.size(), left]
 		"road":
 			if gate_idx < gates.size():
-				return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Suivez les chevrons jaunes : les checkpoints dans l'ordre (%d/%d passés), puis le barrage du Bosc-Tenney ; le stand du Comité est juste derrière." % [gate_idx, gates.size()]
-			return "Dernier checkpoint passé : le barrage de l'avenue du Bosc-Tenney est droit devant. Doucement !"
+				return "Conduisez avec douceur : nids-de-poule, tracteur et vaches font casser ! Klaxon [H]. Suivez les chevrons jaunes : les checkpoints dans l'ordre (%d/%d passés), puis le barrage ; le stand du Comité est juste derrière." % [gate_idx, gates.size()]
+			return "Dernier checkpoint passé : le barrage est droit devant. Doucement !"
 		"opening":
 			return "Le barrage : on discute avec le gendarme…"
 		"checkpoint":
 			var opts := "[1] Bluffer (Ginette)  ·  [2] Contourner (+%d s)  ·  [3] Diversion (Kévin)%s" % [int(DETOUR_COST), "  — diversion ratée" if "diversion" in failed_options else ""]
 			return "Barrage de gendarmes ! %s. Décision dans %d s, sinon Ginette s'en charge." % [opts, int(ceil(checkpoint_left))]
 		"fair":
-			return "Le barrage est ouvert. Le stand du Comité des fêtes est juste après, sur la même avenue : déchargez les bouteilles."
+			return "Le barrage est ouvert. Le stand du Comité des fêtes est juste après, sur la même route : déchargez les bouteilles."
 		"done":
 			return "Mission accomplie."
 		"failed":
@@ -1293,7 +1293,7 @@ func hud_markers() -> Array:
 				var gp: Vector2 = gates[gate_idx]
 				out.append(marker(Vector3(gp.x, van.global_position.y, gp.y), "Checkpoint %d/%d" % [gate_idx + 1, gates.size()], C_GOAL))
 			elif zones.has("barrage"):
-				out.append(marker(zones.barrage, "Barrage du Bosc-Tenney", C_DANGER))
+				out.append(marker(zones.barrage, "Barrage", C_DANGER))
 			if van:
 				for pp in potholes:       # un nid-de-poule annoncé à moins de 60 m : on freine avant de le percuter
 					if Vector2(van.global_position.x, van.global_position.z).distance_to(pp) < 60.0:
