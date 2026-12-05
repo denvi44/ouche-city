@@ -90,6 +90,7 @@ test-godot:
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/movement_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/vehicle_slope_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/vehicle_slope_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/focus_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/focus_audit.gd
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/poi_orphans_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/solidity_audit.gd -- --mission=m01 --no-companions
 	$(GODOT) --headless --path game -s ../qa/integration/controls_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd

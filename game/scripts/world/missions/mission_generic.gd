@@ -2666,6 +2666,14 @@ func _markers() -> Array:
 	return out
 
 
+## Une balise du moment (boussole, minicarte) se trouve-t-elle sur ce point (à 4 m près) ?
+static func _is_focus(xz: Vector2, focus: Array) -> bool:
+	for m in focus:
+		if Vector2(m.pos.x, m.pos.z).distance_to(xz) < 4.0:
+			return true
+	return false
+
+
 func _goal_marker(label: String) -> Dictionary:
 	return marker(Vector3(float(data.goal[0]), ground_y(Vector3(float(data.goal[0]), 0, float(data.goal[1]))), float(data.goal[1])), label, C_GOAL)
 
@@ -2714,6 +2722,7 @@ func _refresh_visuals(delta: float) -> void:
 	if _ents_root == null or data.is_empty():
 		return
 	var seen := {}
+	var focus := focus_markers()
 	for e in data.ents:
 		var id := int(e.id)
 		seen[id] = true
@@ -2731,6 +2740,16 @@ func _refresh_visuals(delta: float) -> void:
 			elif str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
 				SoloSolids.attach_capsule(n)          # en solo, un PNJ ne se traverse pas
 		n.visible = str(e.st) in ["on", "hurt", "posed"]
+		if str(e.k) == "next" and str(step) in ["done", "failed"]:
+			n.visible = false          # course finie : le repère esquissé ne reste pas planté
+		if str(e.k) == "goal":
+			# La bande du but ne se montre que si c'est bien le but du moment (la boussole le désigne) : avant, elle restait plantée
+			# pendant toute l'étape, bien avant qu'on ait ramassé quoi que ce soit.
+			var on_goal := not (str(step) in ["done", "failed"]) and _is_focus(Vector2(float(e.x), float(e.z)), focus)
+			for part in ["Faisceau", "Anneau"]:
+				var bp := n.get_node_or_null(part) as Node3D
+				if bp != null:
+					bp.visible = on_goal
 		var sb := n.get_node_or_null("Solide") as CollisionObject3D
 		if sb != null:
 			sb.collision_layer = SoloSolids.LAYER if n.visible else 0
@@ -2838,13 +2857,15 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			cyl.height = 12.0
 			mi.mesh = cyl
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(col.r, col.g, col.b, 0.22)
+			mat.albedo_color = Color(col.r, col.g, col.b, PoiBeacon.BAND_ALPHA)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			mi.material_override = mat
 			mi.position.y = 6.0
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.name = "Faisceau"
+			PoiBeacon.style(mi)
 			root.add_child(mi)
 			var ring := TorusMesh.new()           # anneau au sol : on roule ou on marche à travers (aucune collision)
 			ring.inner_radius = 2.6
@@ -2861,6 +2882,8 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			ri.scale = Vector3(1.0, 0.12, 1.0)
 			ri.position.y = 0.12
 			ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ri.name = "Anneau"
+			PoiBeacon.style(ri)
 			root.add_child(ri)
 			return root
 		"next":
@@ -2878,6 +2901,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			nm.material_override = nmat
 			nm.position.y = 4.5
 			nm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			PoiBeacon.style(nm)
 			root.add_child(nm)
 			return root
 		"item":

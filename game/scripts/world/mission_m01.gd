@@ -628,6 +628,7 @@ func _make_gate(i: int) -> Node3D:
 	ri.scale = Vector3(1.0, 0.12, 0.35)
 	ri.position.y = 0.12
 	ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PoiBeacon.style(ri)
 	n.add_child(ri)
 	var l := Label3D.new()
 	l.text = "CHECKPOINT %d" % (i + 1)
@@ -652,7 +653,8 @@ func _update_gates() -> void:
 		if not is_instance_valid(n):
 			continue
 		var current := i == gate_idx
-		n.visible = current or i == gate_idx + 1
+		# Les portiques ne servent que sur la route (étapes road / checkpoint) : avant, ils restaient plantés dès la tournée des caisses.
+		n.visible = (current or i == gate_idx + 1) and step in ["road", "checkpoint"] and not CinematicPlayer.active
 		if not n.visible:
 			continue
 		var ri := n.get_node_or_null("Anneau") as Node3D
@@ -661,7 +663,7 @@ func _update_gates() -> void:
 			ri.scale = Vector3(1.0 + 0.05 * pulse, 0.12, 0.35 + 0.03 * pulse)
 		var l := n.get_node_or_null("Libelle") as Node3D
 		if l:
-			l.visible = current
+			l.visible = false          # seule la bande (l'anneau) se voit
 
 
 ## Nid-de-poule : cuvette sombre cernée d'un bourrelet d'enrobé en relief et de deux cônes orange, bien visibles de loin.

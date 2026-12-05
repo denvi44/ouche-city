@@ -2327,7 +2327,7 @@ func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 		beam.top_radius = 0.8; beam.bottom_radius = 0.8; beam.height = 80.0; beam.radial_segments = 12
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bm.albedo_color = Color(color, 0.45)
+		bm.albedo_color = Color(color, PoiBeacon.BAND_ALPHA)
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		beam.material = bm
@@ -2335,6 +2335,7 @@ func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 		bi.mesh = beam
 		bi.position.y = 40.0
 		bi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		PoiBeacon.style(bi)          # bande translucide, visible à 100 m seulement, jamais en cinématique
 		n.add_child(bi)
 		var label := Label3D.new()
 		label.text = str(p.label)
@@ -2349,6 +2350,7 @@ func build_mission_markers(pois: Array, mission_id := "") -> Node3D:
 		label.outline_modulate = Color(0.12, 0.09, 0.08)
 		label.no_depth_test = true
 		label.position.y = 8.0
+		label.visible = false          # pas de libellé en l'air : seule la bande se voit (le nom est sur la boussole et la carte)
 		n.add_child(label)
 		root.add_child(n)
 	return root

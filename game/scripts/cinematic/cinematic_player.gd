@@ -233,6 +233,7 @@ func start(definition: Dictionary, anchor_map: Dictionary) -> void:
 	_cam = Camera3D.new()
 	_cam.name = "CameraCinematique"
 	host.add_child(_cam)
+	PoiBeacon.hide_from_camera(_cam)          # aucune balise de mission dans une cinématique
 	_cam.make_current()
 	for c in host.get_children():
 		if c is CanvasLayer and c != self and (c as CanvasLayer).visible:
