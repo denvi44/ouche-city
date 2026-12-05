@@ -764,7 +764,7 @@ func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	beam.radial_segments = 14
 	var bm := StandardMaterial3D.new()
 	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bm.albedo_color = Color(color, 0.32)
+	bm.albedo_color = Color(color, PoiBeacon.BAND_ALPHA)
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	beam.material = bm
@@ -772,6 +772,7 @@ func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	mi.mesh = beam
 	mi.position.y = 12.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PoiBeacon.style(mi)
 	n.add_child(mi)
 	var ring := TorusMesh.new()           # anneau couché au sol, qui pulse sur le contrôle en cours
 	ring.inner_radius = 3.3
@@ -788,6 +789,7 @@ func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	ri.scale = Vector3(1.0, 0.15, 1.0)
 	ri.position.y = 0.15
 	ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PoiBeacon.style(ri)
 	n.add_child(ri)
 	var label := Label3D.new()
 	label.text = text
@@ -798,6 +800,7 @@ func _beacon(w: Node, p: Vector2, color: Color, text: String) -> Node3D:
 	label.modulate = color.lightened(0.5)
 	label.no_depth_test = true
 	label.position.y = 6.0
+	label.visible = false          # seule la bande se voit
 	n.add_child(label)
 	n.set_meta("beam", bm)
 	n.set_meta("ring", ri)
@@ -817,7 +820,7 @@ func _update_td_nodes() -> void:
 		if not is_instance_valid(n):
 			continue
 		var current := i == cp_index
-		n.visible = on and (current or i == cp_index + 1)
+		n.visible = on and (current or i == cp_index + 1) and not CinematicPlayer.active
 		if not n.visible:
 			continue
 		var c: Color = n.get_meta("color")
@@ -826,7 +829,6 @@ func _update_td_nodes() -> void:
 		ri.visible = current
 		var sc := 1.0 + 0.08 * pulse
 		ri.scale = Vector3(sc, 0.15, sc)
-		(n.get_meta("label") as Label3D).visible = current
 
 
 ## Radar fixe de bord de route : socle béton, poteau, boîtier gris rayé de jaune, objectif et flash tournés vers les voitures qui arrivent,

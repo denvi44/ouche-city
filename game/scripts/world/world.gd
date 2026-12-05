@@ -315,7 +315,7 @@ func _update_place_focus() -> void:
 	for lieu in places.get_children():
 		var on: bool = shown.has(lieu.get_instance_id())
 		for c in lieu.get_children():
-			if c is Label3D or (c is MeshInstance3D and (c as MeshInstance3D).mesh is CylinderMesh):
+			if c is MeshInstance3D and (c as MeshInstance3D).mesh is CylinderMesh:
 				(c as Node3D).visible = on
 
 

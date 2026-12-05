@@ -345,7 +345,7 @@ func _build_beam() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(MissionBase.C_GOAL, 0.5)
+	mat.albedo_color = Color(MissionBase.C_GOAL, PoiBeacon.BAND_ALPHA)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var col := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
@@ -356,6 +356,7 @@ func _build_beam() -> void:
 	col.material_override = mat
 	col.position.y = 40.0
 	col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PoiBeacon.style(col)
 	_beam.add_child(col)
 	var ring := MeshInstance3D.new()
 	var tor := TorusMesh.new()
@@ -367,6 +368,7 @@ func _build_beam() -> void:
 	ring.material_override = rmat
 	ring.position.y = 0.3
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PoiBeacon.style(ring)
 	_beam.add_child(ring)
 	var lbl := Label3D.new()
 	lbl.text = next_title()
@@ -376,6 +378,7 @@ func _build_beam() -> void:
 	lbl.outline_size = 10
 	lbl.modulate = Color(1, 0.97, 0.88)
 	lbl.position.y = 6.0
+	lbl.visible = false          # seule la bande se voit
 	_beam.add_child(lbl)
 	_beam.position = rdv
 	add_child(_beam)
