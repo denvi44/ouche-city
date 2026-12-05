@@ -1827,16 +1827,23 @@ func _add_prop(root: Node3D, prop: String) -> void:
 		"pyre":
 			root.add_child(PropKit.pyre().build())
 		"pen":
-			root.add_child(PropKit.pen(6.0).build())
+			# La clôture épouse la pente : hauteur du sol relevée à chaque poteau (repère local du prop), collisions par tronçon inclinés.
+			var pen_xf := Transform3D(Basis(Vector3.UP, root.rotation.y), root.position)
+			var pen_y0 := root.position.y
+			var pen_ground := func(lx: float, lz: float) -> float:
+				var wp := pen_xf * Vector3(lx, 0, lz)
+				return height_at(wp.x, wp.z) - pen_y0
+			root.add_child(PropKit.pen(6.0, pen_ground).build())
 			var fb := StaticBody3D.new()        # la clôture arrête aussi le joueur (l'entrée de 4,4 m reste libre)
 			fb.name = "Collision"
-			for cs in [[Vector3(12.2, 1.2, 0.3), Vector3(0, 0.6, -6.0)], [Vector3(0.3, 1.2, 12.2), Vector3(-6.0, 0.6, 0)], [Vector3(0.3, 1.2, 12.2), Vector3(6.0, 0.6, 0)],
-					[Vector3(3.8, 1.2, 0.3), Vector3(-4.1, 0.6, 6.0)], [Vector3(3.8, 1.2, 0.3), Vector3(4.1, 0.6, 6.0)]]:
+			for rl in PropKit.pen_rails(6.0):
+				var seg: Array = PropKit.pen_rail(rl[0], rl[1], pen_ground, 0.0)[0]
 				var fs := CollisionShape3D.new()
 				var fx := BoxShape3D.new()
-				fx.size = cs[0]
+				fx.size = Vector3(seg[0].x + 0.3, 1.2, 0.3)
 				fs.shape = fx
-				fs.position = cs[1]
+				fs.position = seg[1] + Vector3(0, 0.6, 0)
+				fs.basis = Basis.from_euler(seg[2])
 				fb.add_child(fs)
 			root.add_child(fb)
 		"pressoir":

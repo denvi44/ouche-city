@@ -813,6 +813,13 @@ func _run() -> void:
 	check(wav.data.size() == eng.size() * 2 and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.mix_rate == 22050, "flux WAV 16 bits mono, bouclé")
 	var Amb = load("res://scripts/audio/ambiance.gd")
 	check(Amb.strikes_for(3) == 3 and Amb.strikes_for(15) == 3 and Amb.strikes_for(12) == 4 and Amb.strikes_for(0) == 4, "cloches : un coup par heure, plafonné à 4")
+	# Clôture du clos d'Odette sur une pente : les lisses suivent le terrain (inclinées entre poteaux), le fond de pente ne change pas le sol plat.
+	var slope := func(x: float, _z: float) -> float: return 0.3 * x
+	var rl: Array = PK.pen_rail(Vector2(0, 0), Vector2(2, 0), slope, 0.45)[0]
+	check(absf(rl[1].y - (0.3 + 0.45)) < 0.001 and rl[0].x > 2.0, "lisse de clôture inclinée suivant la pente (milieu à la hauteur du sol)")
+	var rflat: Array = PK.pen_rail(Vector2(0, 0), Vector2(2, 0), Callable(), 0.45)[0]
+	check(absf(rflat[0].x - 2.0) < 0.001 and absf(rflat[1].y - 0.45) < 0.001, "lisse de clôture horizontale sur sol plat")
+	check(PK.pen_rails(6.0).size() == 3 * 6 + 4, "clôture : 18 tronçons autour + 4 devant, entrée libre")
 	check(Amb.place_of("m26") == "plage" and Amb.place_of("m05") == "ferme" and Amb.place_of("m01") == "", "ambiance de lieu par mission")
 	for place in Amb.PLACES.values():
 		check(ResourceLoader.exists("res://assets/audio/amb_%s.ogg" % place), "ambiance de lieu livrée : %s" % place)
