@@ -262,6 +262,13 @@ func _ent(id: int) -> Dictionary:
 	return {}
 
 
+func _first_ent(kind: String) -> Dictionary:
+	for e in data.ents:
+		if str(e.k) == kind:
+			return e
+	return {}
+
+
 func _remove_ent(id: int) -> void:
 	for i in (data.ents as Array).size():
 		if int(data.ents[i].id) == id:
@@ -2100,6 +2107,13 @@ func _on_interact(peer: int) -> void:
 			pass
 		_log(str(sp.get("repel_text", "%s repoussé !" % str(pe.lab))))
 		data["tail_t"] = float(data.used)           # Marguerite lève la queue
+		if bool(st.get("cow", false)) and data.has("cow"):
+			# Le jet part vers le voleur visé (pas vers le côté du garage) : on retient sa position, et Marguerite pivote croupe vers lui.
+			data["tail_to"] = [float(pe.x), float(pe.z)]
+			var cw: Array = data.cow
+			var cow_e := _first_ent("cow")
+			if not cow_e.is_empty():
+				cow_e["f"] = atan2(float(pe.x) - float(cw[0]), float(pe.z) - float(cw[1])) + PI
 		bark("%s_repel" % dialogue_prefix(), 8.0)
 		if bool(st.get("cow", false)):
 			# Le voleur gazé vire au vert et file se réfugier chez Dylan en se bouchant le nez.
@@ -2571,7 +2585,11 @@ func _refresh_visuals(delta: float) -> void:
 			if tt > -50.0 and float(n.get_meta("tail_seen", -99.0)) != tt:
 				n.set_meta("tail_seen", tt)
 				var rear := n.global_transform * Vector3(0, 2.2, -2.4)
-				FartFx.jet(n, rear, n.global_transform.basis * Vector3(0, 0.22, -1.0))          # jet de diarrhée côté croupe, qui retombe en arc sur la route
+				if data.has("tail_to"):
+					var tto: Array = data.tail_to
+					FartFx.jet_to(n, rear, Vector3(float(tto[0]), ground_y(Vector3(float(tto[0]), 0.0, float(tto[1]))) + 0.9, float(tto[1])))          # jet de diarrhée visé sur le voleur
+				else:
+					FartFx.jet(n, rear, n.global_transform.basis * Vector3(0, 0.22, -1.0))          # salve finale : droit derrière la croupe
 				var sfx := get_node_or_null("/root/Sfx")
 				if sfx:
 					sfx.play_at("cow_jet_%d" % (1 + int(absf(tt) * 7.0) % 2), rear)          # un des deux enregistrements, au hasard (même choix chez tous les pairs)
@@ -2822,12 +2840,21 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 func _splash_stains(root: Node3D) -> void:
 	var k := PropKit.new()
 	var brown := Color(0.36, 0.25, 0.1)
-	var wet := Color(0.45, 0.33, 0.13)
-	k.add_sphere(0.2, Vector3(0.0, 1.15, 0.21), brown, Vector3(1.6, 1.5, 0.35), 7)
-	k.add_sphere(0.13, Vector3(0.22, 1.0, 0.2), wet, Vector3(1.2, 1.0, 0.35), 6)
-	k.add_sphere(0.12, Vector3(-0.2, 1.3, 0.17), wet, Vector3(1.2, 1.0, 0.35), 6)
-	k.add_sphere(0.16, Vector3(0.08, 0.6, 0.15), brown, Vector3(1.3, 1.6, 0.35), 6)
-	k.add_sphere(0.11, Vector3(-0.1, 0.35, 0.13), wet, Vector3(1.0, 1.6, 0.35), 6)
+	var wet := Color(0.46, 0.33, 0.12)
+	var dark := Color(0.27, 0.18, 0.07)
+	# Enduit de la tête aux pieds : devant, dos, flancs, jambes, bras, cheveux/couvre-chef ; seul le visage reste dégagé.
+	for sgn in [1.0, -1.0]:
+		k.add_sphere(0.26, Vector3(0.0, 1.15, 0.12 * sgn), brown, Vector3(1.5, 1.5, 0.7), 8)          # torse, devant et dos
+		k.add_sphere(0.15, Vector3(0.0, 1.38, 0.1 * sgn), dark, Vector3(1.7, 0.9, 0.6), 6)          # épaules
+		k.add_sphere(0.12, Vector3(0.2 * sgn, 1.0, 0.0), wet, Vector3(0.7, 1.6, 1.2), 6)          # flancs
+		k.add_sphere(0.14, Vector3(0.12 * sgn, 0.55, 0.05), brown, Vector3(1.0, 2.6, 1.0), 6)          # jambes
+		k.add_sphere(0.1, Vector3(0.3 * sgn, 1.15, 0.0), dark, Vector3(0.8, 2.2, 0.9), 6)          # bras
+		k.add_sphere(0.1, Vector3(0.12 * sgn, 0.12, 0.08), dark, Vector3(1.2, 0.8, 1.6), 6)          # chaussures
+	k.add_sphere(0.17, Vector3(0.0, 1.78, -0.05), brown, Vector3(1.3, 0.7, 1.2), 7)          # le dessus de la tête
+	k.add_sphere(0.07, Vector3(0.1, 1.62, 0.2), wet, Vector3(1.4, 1.0, 0.5), 6)          # un paquet sur la joue
+	k.add_sphere(0.05, Vector3(-0.12, 1.52, 0.21), dark, Vector3(1.0, 2.2, 0.5), 5)          # une coulure sur le menton
+	k.add_sphere(0.05, Vector3(0.15, 0.85, 0.24), dark, Vector3(1.0, 2.4, 0.5), 5)          # coulures sur le ventre
+	k.add_sphere(0.05, Vector3(-0.1, 0.75, 0.24), dark, Vector3(1.0, 2.4, 0.5), 5)
 	root.add_child(k.build())
 
 
