@@ -22,7 +22,7 @@ def _lieux_de_jeu(mission):
     return set(re.findall(r'"poi": "([a-z0-9_]+)"', f.read_text(encoding="utf-8")))
 # Lieux montrés en cinématique sans être un lieu de jeu : m16, l'intro montre Dylan seul dans sa cour (lieu de m15) avant la course au garage.
 DECOR_D_INTRO = {("m16", "intro", "cour_dylan")}
-DYNAMIQUES = {"bretons"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
+DYNAMIQUES = {"bretons", "dylan"}       # ancres calculées par la mission au moment de la lecture (mission 9 : le groupe de Bretons)
 STUDIO = set(re.findall(r'"(studio_[a-z_]+)": \{"pos"', (ROOT / "game/scripts/cinematic/radio_studio.gd").read_text(encoding="utf-8")))      # ancres du studio de Radio Pommiers (scènes « studio »)
 
 
