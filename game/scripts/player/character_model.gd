@@ -1537,13 +1537,13 @@ func animate(delta: float, speed: float) -> void:
 		_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 1.0, 0.8)
 		_arm_l.rotation.z = -0.3
 		_arm_r.rotation.z = 0.3
-	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, une main sur la hanche, lunettes relevées
-		_arm_r.rotation.x = -1.7
-		_arm_r.rotation.z = 0.15
-		_elbow_r.rotation.x = 1.4
-		_arm_l.rotation.x = -0.3
-		_arm_l.rotation.z = -0.4
-		_elbow_l.rotation.x = 1.3
+	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, l'autre bras le long du corps, lunettes relevées
+		_arm_r.rotation.x = 1.0                 # (+ = vers l'avant) : le bras droit monte devant le buste, l'avant-bras plié amène la loupe devant l'œil
+		_arm_r.rotation.z = 0.0
+		_elbow_r.rotation.x = 1.45
+		_arm_l.rotation.x = 0.12                # le bras gauche reste collé au corps, le coude à peine plié
+		_arm_l.rotation.z = -0.05
+		_elbow_l.rotation.x = 0.5
 	if _loupe != null:
 		_loupe.visible = mood == "inspect"
 	if _shades != null:
