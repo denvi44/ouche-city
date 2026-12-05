@@ -93,6 +93,7 @@ test-godot:
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/solidity_audit.gd -- --mission=m01 --no-companions
 	$(GODOT) --headless --path game -s ../qa/integration/controls_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_audit.gd
+	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/cinematic_overlap_audit.gd
 	$(GODOT) --headless --path game -s ../qa/integration/menu_save_audit.gd -- --save=/tmp/frouch_menu_test.json
 	$(GODOT) --headless --path game -s ../qa/integration/landmarks_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/guide_mode.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/guide_mode.gd

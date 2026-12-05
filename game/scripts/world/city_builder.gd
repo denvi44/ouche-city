@@ -1483,6 +1483,7 @@ func build_stadium(pois: Array) -> Node3D:
 			cs.shape = bs
 			cs.position = spec[1]
 			body.add_child(cs)
+		body.set_meta("no_mantle", true)          # comptoir, tribune, cabines : on ne les escalade pas (Gégé sert derrière le bar, jamais dessus)
 		n.add_child(body)
 		_seat_on_slope(n, 70.0, Color(0.38, 0.58, 0.28))        # socle de la couleur de l'herbe : le stade se fond dans le pré
 		root.add_child(n)

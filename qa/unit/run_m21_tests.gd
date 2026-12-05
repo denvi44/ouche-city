@@ -15,8 +15,8 @@ func check(cond: bool, label: String) -> void:
 func _initialize() -> void:
 	var M = load("res://scripts/world/missions/mission_m21.gd")
 	check(M.is_win(5, 4) and not M.is_win(4, 4) and not M.is_win(3, 9), "victoire : strictement plus de supporters servis que le Breton (égalité = chouchen)")
-	check(M.medal_for(15, 6) == "gold", "médaille : or (14 servis et 6 de mieux)")
-	check(M.medal_for(14, 9) == "silver", "médaille : argent à 11 servis ou plus sans l'écart")
+	check(M.medal_for(17, 6) == "gold" and M.medal_for(15, 6) == "silver", "médaille : or (16 servis et 10 de mieux)")
+	check(M.medal_for(16, 9) == "silver", "médaille : argent à 11 servis ou plus sans l'écart")
 	check(M.medal_for(8, 6) == "bronze" and M.medal_for(6, 8) == "", "médaille : bronze pour une victoire simple, rien pour une défaite")
 	var slots := [{"id": 1}, {}, {"id": 3}]
 	check(M.breton_target(slots) == 2, "le Breton vise le client le plus à droite (son côté)")

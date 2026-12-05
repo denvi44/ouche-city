@@ -54,7 +54,7 @@ func setup() -> void:
 			var blue: bool = side < 0.0
 			var shirt := Color(0.18, 0.4, 0.8) if blue else Color(0.8, 0.15, 0.15)
 			var shorts := Color(0.95, 0.95, 0.95) if blue else Color(0.12, 0.12, 0.14)
-			var m := CharacterModel.make(shirt, shorts, shirt, {"hair": Color(0.2 + 0.1 * float(i % 3), 0.15, 0.1), "shoes": Color(0.1, 0.1, 0.12), "headgear": "none"})
+			var m := CharacterModel.make(shirt, shorts, shirt, {"hair": Color(0.2 + 0.1 * float(i % 3), 0.15, 0.1), "shoes": Color(0.1, 0.1, 0.12), "headgear": "none", "shorts": shorts, "socks": shirt})
 			m.name = "%s_%d" % ["ASF" if blue else "PIC", i + 1]
 			add_child(m)
 			m.position = Vector3(pts[i].x, 0.0, pts[i].y)

@@ -370,6 +370,10 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	thigh.radial_segments = _seg(8)
 	thigh.rings = _seg(2)
 	_mesh(hip, thigh, color, Vector3(0, -THIGH * 0.5, 0))
+	if _style.get("shorts") is Color:
+		var sh_col: Color = _style.get("shorts")
+		_d(hip, "cyl", Vector3(0.158, THIGH * 0.66, 0.158), sh_col, Vector3(0, -THIGH * 0.3, 0), Vector3.ZERO, true)      # short de foot, mi-cuisse
+		_d(hip, "cyl", Vector3(0.16, 0.03, 0.16), sh_col.lightened(0.35), Vector3(0, -THIGH * 0.62, 0))                   # liseré au bas du short
 	var knee := Node3D.new()
 	knee.position = Vector3(0, -THIGH, 0)
 	hip.add_child(knee)
@@ -389,6 +393,8 @@ func _leg(parent: Node3D, pivot: Vector3, color: Color, shoe: Color, cuff: Color
 	if str(_style.get("footwear", "")) == "tongs":
 		_tongs(ankle, shoe)
 		return [hip, knee, ankle]
+	if _style.get("shorts") is Color:
+		_d(ankle, "cyl", Vector3(0.132, 0.2, 0.132), cuff, Vector3(0, 0.2, 0), Vector3.ZERO, true)                      # chaussette montante aux couleurs de l'équipe
 	_d(ankle, "cyl", Vector3(0.14, 0.09, 0.17), cuff, Vector3(0, 0.08, 0), Vector3.ZERO, true)
 	var foot := SphereMesh.new()
 	foot.radius = 0.14
@@ -470,9 +476,10 @@ func _build(shirt: Color, trousers: Color, hat: Color) -> void:
 	var shoes: Color = _style.get("shoes", Color(0.18, 0.12, 0.1))
 	var swim = _style.get("swimsuit")
 	var swimming := swim is Color          # maillot une pièce : bras et jambes nus, la peau remplace chemise et pantalon
-	var limb := skin if swimming else trousers
-	var ll := _leg(_hips, Vector3(-0.15, 0.0, 0), limb, shoes, skin if swimming else trousers.darkened(0.2))
-	var lr := _leg(_hips, Vector3(0.15, 0.0, 0), limb, shoes, skin if swimming else trousers.darkened(0.2))
+	var footy := _style.get("shorts") is Color     # short de foot (style `shorts` : couleur) : jambes nues, short sur le haut de la cuisse, chaussettes montantes
+	var limb := skin if (swimming or footy) else trousers
+	var ll := _leg(_hips, Vector3(-0.15, 0.0, 0), limb, shoes, skin if swimming else (trousers.darkened(0.2) if not footy else (_style.get("socks", hat) as Color)))
+	var lr := _leg(_hips, Vector3(0.15, 0.0, 0), limb, shoes, skin if swimming else (trousers.darkened(0.2) if not footy else (_style.get("socks", hat) as Color)))
 	_leg_l = ll[0]
 	_knee_l = ll[1]
 	_ankle_l = ll[2]
@@ -1537,13 +1544,13 @@ func animate(delta: float, speed: float) -> void:
 		_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 1.0, 0.8)
 		_arm_l.rotation.z = -0.3
 		_arm_r.rotation.z = 0.3
-	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, une main sur la hanche, lunettes relevées
-		_arm_r.rotation.x = -1.7
-		_arm_r.rotation.z = 0.15
-		_elbow_r.rotation.x = 1.4
-		_arm_l.rotation.x = -0.3
-		_arm_l.rotation.z = -0.4
-		_elbow_l.rotation.x = 1.3
+	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, l'autre bras le long du corps, lunettes relevées
+		_arm_r.rotation.x = 1.0                 # (+ = vers l'avant) : le bras droit monte devant le buste, l'avant-bras plié amène la loupe devant l'œil
+		_arm_r.rotation.z = 0.0
+		_elbow_r.rotation.x = 1.45
+		_arm_l.rotation.x = 0.12                # le bras gauche reste collé au corps, le coude à peine plié
+		_arm_l.rotation.z = -0.05
+		_elbow_l.rotation.x = 0.5
 	if _loupe != null:
 		_loupe.visible = mood == "inspect"
 	if _shades != null:

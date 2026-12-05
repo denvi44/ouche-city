@@ -1,16 +1,26 @@
 // C'est pas mon soutif ! — dialogues de la mission 20 (générés par tools/gen_bonus_missions.py).
 title: m20_intro
 ---
-La Cindy: Un soutien-gorge rose, un fil à linge, un village muet. J'enquête. #line:m20_intro_01
+La Cindy: Un soutien-gorge rose volatilisé, des étendoirs, un village muet. J'enquête. #line:m20_intro_01
 Ginette: Elle a mis ses lunettes de soleil. C'est sérieux. #line:m20_intro_02
+===
+title: m20_temoin_gege
+---
+Gégé: Un soutif rose ? À mon âge, que des bretelles ! Gustave, c'est ses poules, pas un crime, et Raymond pêche jusqu'à dix-huit heures. #line:m20_temoin_gege_01
+Gégé: Le voisin d'en bas jure que c'est son chien, et le chien a de petites dents. Cherchez plutôt du côté des mamies, Cindy. #line:m20_temoin_gege_02
+===
+title: m20_temoin_kevin
+---
+Kévin: Moi, je répare ma Fusée. Le boulanger a les doigts sucrés par métier, Josette ne lave que la serviette de sa poupée, Simone n'a que du blanc. #line:m20_temoin_kevin_01
+Kévin: Mais Mémé Odette, près de la mairie, a un petit étendoir qui sent la lavande, et un fil rose traîne jusqu'à son grand étendoir. #line:m20_temoin_kevin_02
 ===
 title: m20_indices
 ---
-La Cindy: Interrogez tout le monde. Même les bottes de paille. #line:m20_indices_01
+La Cindy: Fouillez chaque étendoir. Même les tout petits. #line:m20_indices_01
 ===
-title: m20_lavoir
+title: m20_vers_odette
 ---
-La Cindy: Retournons sur les lieux du crime. Au ralenti. #line:m20_lavoir_01
+La Cindy: Retournons sur les lieux du crime. Au ralenti. #line:m20_vers_odette_01
 ===
 title: m20_revelation
 ---

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1.0,
+  "schemaVersion": 1,
   "id": "m20_intro",
   "mission": "m20",
   "when": "intro",
@@ -9,46 +9,46 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          16.0,
+          -9.9,
           9.0,
-          -2.0
+          28.3
         ]
       },
       "look": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          0.0,
-          2.0,
-          -2.0
+          6.0,
+          3,
+          10.4
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "La Cindy",
-        "text": "Un soutien-gorge rose sur le fil du lavoir. Et personne qui le réclame. Ça sent l'affaire."
+        "text": "Le soutien-gorge rose a disparu d'un étendoir. Et personne qui avoue. Ça sent l'affaire."
       }
     },
     {
       "dur": 6.0,
       "cam": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          18.1,
-          9.0,
-          -5.4
+          23.4,
+          26.0,
+          16.5
         ]
       },
       "look": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          0.0,
-          2.0,
-          -2.0
+          6.0,
+          2,
+          10.4
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "Ginette",
         "text": "Cindy, ce n'est qu'un soutien-gorge."
@@ -57,22 +57,22 @@
     {
       "dur": 6.0,
       "cam": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          16.0,
+          -2.9,
           9.0,
-          -2.0
+          23.7
         ]
       },
       "look": {
-        "at": "comite_fetes",
+        "at": "eglise",
         "off": [
-          0.0,
-          2.0,
-          -2.0
+          6.0,
+          3,
+          10.4
         ]
       },
-      "fov": 55.0,
+      "fov": 55,
       "caption": {
         "who": "La Cindy",
         "text": "C'est ce qu'ils veulent nous faire croire."

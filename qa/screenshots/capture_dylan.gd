@@ -89,14 +89,34 @@ func _m16(hour: float) -> void:
 	if me:
 		me.global_position = cp + side * 2.6 + Vector3(0, 0.3, 0)
 		me.velocity = Vector3.ZERO
+	var lateral := str(OS.get_cmdline_user_args()).contains("--lateral")          # voleur sur le côté (côté garage), pas dans l'axe de la route
 	var tx := cp - fwd * 9.0 + side * 1.0
+	if lateral:
+		tx = cp - fwd * 2.5 + side * 7.0
 	var e: Dictionary = m._add_ent("pest", Vector2(tx.x, tx.z), "Voleur de Dylan", "#8e44ad", {"spec": 0})
 	e["f"] = atan2(fwd.x, fwd.z)
 	m._mark()
 	await frames(20)
-	cam.look_at_from_position(cp + side * 4.0 + fwd * 2.0 + Vector3(0, 11.0, 0), cp - fwd * 4.0, Vector3.UP)
+	var top := cp + (side * 4.0 + fwd * 2.0 + Vector3(0, 11.0, 0)) * (1.8 if lateral else 1.0)
+	cam.look_at_from_position(top, cp - fwd * 3.0 + side * (3.0 if lateral else 0.0), Vector3.UP)
 	await shot("m16_voleur_arrive")
 	m._on_interact(1)
+	if lateral:
+		# Vue de profil sur la ligne vache -> voleur : le jet doit aller droit sur lui.
+		var mid := (cp + tx) * 0.5 + Vector3(0, 1.6, 0)
+		var dirv := (tx - cp).normalized()
+		var perp := Vector3(dirv.z, 0.0, -dirv.x)
+		cam.look_at_from_position(mid + perp * 11.0 + Vector3(0, 3.0, 0), mid, Vector3.UP)
+		await frames(4)
+		await shot("m16_jet_profil_1")
+		await frames(8)
+		await shot("m16_jet_profil_2")
+		await frames(10)
+		await shot("m16_jet_profil_3")
+		cam.look_at_from_position(cp + Vector3(0, 28.0, 0) + dirv * 0.1, cp + dirv * 3.0, Vector3.UP)
+		await shot("m16_jet_dessus")
+		await frames(50)
+		await shot("m16_jet_profil_4")
 	await frames(10)
 	await shot("m16_jet")
 	await frames(10)
