@@ -62,20 +62,32 @@ static func _md_box(bg: Color, radius: int, margin_v := 10, margin_h := 24, bord
 	return b
 
 
-const BAR_FONT := "res://assets/fonts/BebasNeue-Regular.ttf"      # Bebas Neue, SIL OFL 1.1 (voir LICENSES/ATTRIBUTIONS.md)
+const BAR_FONT := "res://assets/fonts/LilitaOne-Regular.ttf"      # Lilita One, SIL OFL 1.1 : texte courant, lisible en petit (voir LICENSES/ATTRIBUTIONS.md)
+const TITLE_FONT := "res://assets/fonts/Bangers-Regular.ttf"      # Bangers, SIL OFL 1.1 : titres, boutons, onomatopées
 const BAR_BLACK := Color(0.05, 0.045, 0.055, 0.78)             # barre de menu : noir translucide, on devine le village derrière
 const BAR_LIGHT := Color(0.97, 0.94, 0.85, 0.96)               # barre sélectionnée : crème
 
 
-## Une barre de menu : rectangle plein (angles vifs), noir translucide ; crème quand elle est survolée ou sélectionnée.
-static func _bar_box(bg: Color, margin_v := 8, margin_h := 18, border := Color(0, 0, 0, 0), border_w := 0) -> StyleBoxFlat:
-	var b := _md_box(bg, 0, margin_v, margin_h, border, border_w, 0)
-	b.skew = Vector2(-0.06, 0.0)            # léger penché, comme des étiquettes collées à la main
-	return b
+## Une barre de menu (style BD pop-art, variante B) : choisie d'après la couleur demandée.
+## Sombre (BAR_BLACK) → violet à trame cyan, blanc ; clair (BAR_LIGHT) → jaune à trame blanche ; rouge pomme (APPLE) → rose à trame blanche.
+static func _bar_box(bg: Color, margin_v := 8, margin_h := 18, border := Color(0, 0, 0, 0), border_w := 0) -> StyleBox:
+	margin_v = maxi(margin_v - 8, 0)          # le contour et l'ombre dure ajoutent déjà ~10 px de hauteur : on compense pour que les menus tiennent à l'écran
+	var focus_ring := border_w > 0 and border.is_equal_approx(APPLE)          # focus clavier / manette : contour de couleur, pas seulement la teinte
+	if bg.a < 0.5:
+		return PopStyle.dark(margin_v, margin_h, 0.6)
+	if bg.is_equal_approx(APPLE):
+		return PopStyle.pink(margin_v, margin_h)
+	if bg.r > 0.9 and bg.g > 0.85:
+		if bg.b >= 0.95:
+			return PopStyle.paper(margin_v, margin_h)
+		return PopStyle.box(PopStyle.YELLOW, PopStyle.NO_DOTS, margin_v, margin_h, PopStyle.PINK) if focus_ring else PopStyle.yellow(margin_v, margin_h)
+	if border_w > 0:
+		return PopStyle.box(Color(PopStyle.VIOLET, bg.a), PopStyle.NO_DOTS, margin_v, margin_h, PopStyle.YELLOW if focus_ring else Color(1, 1, 1))
+	return PopStyle.dark(margin_v, margin_h)
 
 
 ## Barre du HUD : même forme que les barres du menu principal (rectangle penché, noir translucide ou crème), publique pour la carte de mission.
-static func hud_bar(bg := BAR_BLACK, margin_v := 6, margin_h := 14, border := Color(0, 0, 0, 0), border_w := 0) -> StyleBoxFlat:
+static func hud_bar(bg := BAR_BLACK, margin_v := 6, margin_h := 14, border := Color(0, 0, 0, 0), border_w := 0) -> StyleBox:
 	return _bar_box(bg, margin_v, margin_h, border, border_w)
 
 
@@ -100,7 +112,10 @@ static func make_material_theme() -> Theme:
 	var s := Settings.text_scale
 	if ResourceLoader.exists(BAR_FONT):
 		t.default_font = load(BAR_FONT)
-	t.default_font_size = int(32 * s)          # Bebas Neue est petite à corps égal : on grossit
+	t.default_font_size = int(28 * s)          # Lilita One : lisible en petit, corps un peu plus petit que l'ancien Bebas Neue
+	if ResourceLoader.exists(TITLE_FONT):
+		t.set_font("font", "Button", load(TITLE_FONT))          # boutons et titres en Bangers
+		t.set_font_size("font_size", "Button", int(29 * s))
 	# Textes posés directement sur le village : crème cerclé d'encre (lisible sur ciel clair comme sur briques).
 	t.set_color("font_color", "Label", Color(1, 0.98, 0.92))
 	t.set_color("font_outline_color", "Label", INK)
@@ -109,10 +124,10 @@ static func make_material_theme() -> Theme:
 	t.set_type_variation("Card", "PanelContainer")
 	t.set_stylebox("panel", "Card", _md_box(Color(0, 0, 0, 0), 0, 8, 8))
 	t.set_type_variation("MenuPanel", "PanelContainer")
-	t.set_stylebox("panel", "MenuPanel", _md_box(Color(0.04, 0.035, 0.045, 0.62), 0, 22, 26))
+	t.set_stylebox("panel", "MenuPanel", PopStyle.panel(12, 22))
 	# Puce d'information (légende de plan, crédits) : petite étiquette sombre translucide.
 	t.set_type_variation("Chip", "PanelContainer")
-	t.set_stylebox("panel", "Chip", _md_box(Color(0.08, 0.07, 0.08, 0.62), 0, 6, 16))
+	t.set_stylebox("panel", "Chip", PopStyle.dark(5, 14, 0.9))
 	t.set_type_variation("ChipLabel", "Label")
 	t.set_color("font_color", "ChipLabel", Color(1, 1, 1, 0.95))
 	t.set_constant("outline_size", "ChipLabel", 0)
@@ -122,7 +137,7 @@ static func make_material_theme() -> Theme:
 	# Boutons : toutes les variantes sont des barres ; « Filled » (action principale) reste crème, les autres noires.
 	_md_button(t, "FilledButton", BAR_LIGHT, INK, 0)
 	t.set_color("font_hover_color", "FilledButton", INK)
-	t.set_stylebox("hover", "FilledButton", _bar_box(Color(1, 1, 1, 1)))
+	t.set_stylebox("hover", "FilledButton", PopStyle.paper(8, 18))
 	_md_button(t, "TonalButton", BAR_BLACK, Color(1, 0.98, 0.92), 0)
 	_md_button(t, "TextButton", Color(0.05, 0.045, 0.055, 0.5), Color(1, 0.98, 0.92), 0)
 	# Bouton par défaut = barre noire.

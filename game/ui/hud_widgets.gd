@@ -4,7 +4,7 @@ extends RefCounted
 ## Les calculs (couleurs, projections, bords) sont des fonctions statiques pures, testées sans scène.
 
 const INK := Color(0.12, 0.09, 0.08)
-const BAR_FONT_PATH := "res://assets/fonts/BebasNeue-Regular.ttf"      # même police que le menu principal
+const BAR_FONT_PATH := "res://assets/fonts/LilitaOne-Regular.ttf"      # même police que les menus (Lilita One)
 const TRACK_COLOR := Color(0.05, 0.045, 0.055, 0.78)                     # même noir translucide que les barres du menu
 const CREAM := Color(0.97, 0.93, 0.82)
 const OK := Color(0.4, 0.75, 0.4)
@@ -103,13 +103,17 @@ class GaugeBar:
 		var y0 := size.y - bar_h - 2.0
 		var jitter := Vector2(sin(_t * 70.0) * 1.5, 0) if spec.get("shake", false) else Vector2.ZERO
 		# Libellé et valeur.
+		draw_string_outline(font, Vector2(2, y0 - 6) + jitter, str(spec.label), HORIZONTAL_ALIGNMENT_LEFT, w * 0.62, fs, 7, INK)
 		draw_string(font, Vector2(2, y0 - 6) + jitter, str(spec.label), HORIZONTAL_ALIGNMENT_LEFT, w * 0.62, fs, CREAM)
 		var txt := str(spec.get("text", ""))
 		if txt != "":
+			draw_string_outline(font, Vector2(w * 0.38, y0 - 6) + jitter, txt, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.62, fs, 7, INK)
 			draw_string(font, Vector2(w * 0.38, y0 - 6) + jitter, txt, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.62, fs, CREAM)
 		# Piste.
 		var track := Rect2(Vector2(0, y0) + jitter, Vector2(w, bar_h))
-		draw_rect(track, TRACK_COLOR)                     # piste : même noir translucide que les barres du menu, sans cadre épais
+		draw_rect(Rect2(track.position + Vector2(4, 4), track.size + Vector2(6, 6)), INK)          # ombre portée dure (style BD pop-art)
+		draw_rect(track.grow(3.0), INK)                     # contour d'encre épais
+		draw_rect(track, PopStyle.VIOLET)                   # piste sombre
 		# Plage à viser (verte) ou à éviter (rouge si « danger »).
 		if spec.has("zone"):
 			var zs := HudWidgets.zone_span(spec.zone, w)
@@ -132,7 +136,9 @@ class GaugeBar:
 			if spec.get("low_is_bad", false) and v < 0.2:
 				col = col.lightened(0.25 * (0.5 + 0.5 * sin(_t * 8.0)))
 			draw_rect(Rect2(track.position, Vector2(w * v, bar_h)), col)
-			draw_rect(Rect2(track.position, Vector2(w * v, bar_h * 0.35)), col.lightened(0.25))
+			draw_rect(Rect2(track.position, Vector2(w * v, bar_h * 0.3)), Color(1, 1, 1, 0.35))
+			if v > 0.0 and v < 1.0:
+				draw_rect(Rect2(track.position + Vector2(w * v - 2.0, 0), Vector2(2, bar_h)), INK)          # trait d'encre au bout du remplissage
 		if spec.has("marker"):
 			var mx := float(spec.marker) * w
 			draw_rect(Rect2(track.position + Vector2(mx - 2, -4), Vector2(4, bar_h + 8)), BAD)
@@ -217,8 +223,10 @@ class Minimap:
 		var c := size * 0.5
 		var r := minf(size.x, size.y) * 0.5 - 4.0
 		var k := r / RADIUS_M
-		draw_circle(c, r + 4.0, HudWidgets.INK)
-		draw_circle(c, r, Color(0.2, 0.24, 0.33))          # fond ardoise : jamais de vert sous les routes
+		draw_circle(c + Vector2(6, 6), r + 5.0, HudWidgets.INK)          # ombre portée dure
+		draw_circle(c, r + 5.0, HudWidgets.INK)
+		draw_circle(c, r + 1.0, Color(1, 1, 1))                           # liseré blanc
+		draw_circle(c, r - 3.0, Color(0.2, 0.24, 0.33))          # fond ardoise : jamais de vert sous les routes
 		_draw_land(c, r, k)
 		load_roads()
 		# Disque de découpe : les routes sont coupées proprement au bord, jamais abandonnées parce qu'un sommet est loin.
@@ -253,7 +261,7 @@ class Minimap:
 		var s := Vector2(1.0, 0.0)
 		draw_colored_polygon(PackedVector2Array([c + f * 11.0, c - f * 7.0 + s * 7.0, c - f * 3.0, c - f * 7.0 - s * 7.0]), HudWidgets.INK)
 		draw_colored_polygon(PackedVector2Array([c + f * 8.0, c - f * 5.0 + s * 5.0, c - f * 2.0, c - f * 5.0 - s * 5.0]), Color(0.3, 0.55, 0.95))
-		draw_arc(c, r, 0.0, TAU, 48, HudWidgets.INK, 3.0)
+		draw_arc(c, r - 3.0, 0.0, TAU, 48, HudWidgets.INK, 3.0)
 		# Nord : pastille sur le pourtour, qui tourne avec la carte ; la lettre reste droite.
 		var np := north_point(c, r, player_yaw)
 		draw_circle(np, 10.0, HudWidgets.INK)
@@ -455,7 +463,8 @@ class BigMap:
 		if not mission_mode:
 			_draw_legend(frame, font)
 		_draw_compass(frame, font, rot)
-		draw_rect(frame, HudWidgets.INK, false, 4.0)
+		draw_rect(frame.grow(5.0), HudWidgets.INK, false, 10.0)
+		draw_rect(frame, PopStyle.YELLOW, false, 4.0)
 		draw_string(font, frame.position + Vector2(14, 28), "Frouch — lieux de la mission" if mission_mode else "Frouch — la ville", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudWidgets.CREAM)
 		draw_string(font, Vector2(frame.position.x + 14, frame.end.y - 12), "%s : fermer   ·   molette ou + / − : zoom   ·   glisser : déplacer   ·   la carte tourne avec vous" % key_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HudWidgets.CREAM)
 

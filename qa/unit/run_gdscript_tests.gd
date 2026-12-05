@@ -694,7 +694,7 @@ func _run() -> void:
 	var ol := OnomaLayer.new()
 	root.add_child(ol)
 	var bub := ol.spawn("BOUM !", Vector3.ZERO, "loud")
-	check(bub != null and bub.get_child_count() == 3 and ol.shown == 1, "bulle d'onomatopée : fond, étoile et texte")
+	check(bub != null and bub.get_child_count() == 2 and ol.shown == 1, "onomatopée typographique : ombre et mot, sans cadre")
 	for k in 9:
 		ol.spawn("TOC !", Vector3.ZERO, "soft")
 	check(ol._bubbles.size() <= OnomaLayer.MAX_BUBBLES, "onomatopées : au plus %d bulles à l'écran" % OnomaLayer.MAX_BUBBLES)

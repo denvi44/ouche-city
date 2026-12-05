@@ -119,6 +119,7 @@ func _build_card(focus_season := 0) -> void:
 		var title := Label.new()
 		title.text = "FROUCH CITY"
 		title.add_theme_font_size_override("font_size", int(120 * Settings.text_scale))
+		title.add_theme_font_override("font", PopStyle.font(PopStyle.FONT_TITLE))
 		title.add_theme_color_override("font_color", Color(1, 0.98, 0.92))
 		title.add_theme_color_override("font_outline_color", ThemeUtil.INK)
 		title.add_theme_constant_override("outline_size", 18)

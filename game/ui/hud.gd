@@ -103,7 +103,8 @@ func _build_mission(root: Control) -> void:
 	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(tag)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", int(32 * ts))
+	_title.add_theme_font_size_override("font_size", int(36 * ts))
+	_title.add_theme_font_override("font", PopStyle.font(PopStyle.FONT_TITLE))
 	_title.add_theme_color_override("font_color", Color(1, 1, 1))
 	_title.add_theme_constant_override("outline_size", 0)
 	tag.add_child(_title)
