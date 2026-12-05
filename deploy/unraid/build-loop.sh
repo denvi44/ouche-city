@@ -56,7 +56,7 @@ while true; do
       make packs
       if [ -n "$(ls -A game/assets/packs_privees 2>/dev/null)" ]; then echo present > "$D/PACKS"; echo "packs : présents"
       else echo absent > "$D/PACKS"; echo "AVERTISSEMENT : packs privés absents, build sans leurs décors (vérifier PACKS_GIT_URL et les droits du jeton sur ouche-city-packs)"; fi
-      xvfb-run -a make test && \
+      xvfb-run -a make test NET=0 && \
       { godot --headless --path game --import || true; } && \
       godot --headless --path game --export-release "Windows Desktop" && \
       godot --headless --path game --export-release "macOS" && \
