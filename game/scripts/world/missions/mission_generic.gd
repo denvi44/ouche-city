@@ -2409,6 +2409,24 @@ func _verdict(peer: int, guilty: bool) -> void:
 		return
 	if Vector2(a.global_position.x, a.global_position.z).distance_to(_ent_xz(e)) > REACH + 4.0:
 		return                                   # trop loin de l'étendoir : le verdict attend
+	var st := _stage()
+	if guilty and bool(e.get("guilty", false)) and st.has("solve"):
+		# Enquête (m20) : accuser la bonne coupable règle l'affaire, à condition d'avoir réuni assez d'indices ; sinon, on le dit, sans erreur, et l'on poursuit l'enquête.
+		var need_clues: int = int((st.solve as Dictionary).get("min", 0))
+		var have: int = int(data.count)
+		if have < need_clues:
+			var left := need_clues - have
+			_log(str((st.solve as Dictionary).get("short_text", "Pas assez de preuves : encore {n} indice(s) à examiner avant d'accuser.")).replace("{n}", str(left)))
+			data.erase("judge")
+			_mark()
+			return
+		data.erase("judge")
+		_log(str(e.get("ok", "")))
+		bark("%s_item" % dialogue_prefix(), 6.0)
+		_remove_ent(int(e.id))
+		data.count = int(data.need)                # la coupable est démasquée : l'enquête est bouclée, les indices restants n'ont plus d'importance
+		_mark()
+		return
 	data.erase("judge")
 	if guilty == bool(e.get("guilty", false)):
 		data.count = int(data.count) + 1
