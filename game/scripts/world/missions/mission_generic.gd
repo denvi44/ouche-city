@@ -410,7 +410,7 @@ func _enter_stage(i: int) -> void:
 			for it in items:
 				var xz := _xz(place_pos(it.at))
 				var ne := _add_ent(str(it.get("k", "item")), xz, str(it.get("label", "")), str(it.get("col", "#e8a33c")), {"act": str(it.get("act", "")), "shp": str(it.get("shape", "")), "pose": str(it.get("pose", "")), "look": it.get("look", {}), "f": deg_to_rad(float(it.get("yaw", 0.0))),
-				"guilty": bool(it.get("coupable", false)), "ok": str(it.get("ok", "")), "ko": str(it.get("ko", ""))})
+				"guilty": bool(it.get("coupable", false)), "ok": str(it.get("ok", "")), "ko": str(it.get("ko", "")), "bark": str(it.get("bark", ""))})
 				if st.kind == "stealth" and st.has("victims") and str(ne.k) == "npc":
 					_victim_radar(ne, it, st.victims)
 			data.need = int(st.get("need", items.size()))
@@ -2241,7 +2241,7 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 				_log(str((st.victims as Dictionary).get("front_text", "{nom} vous voit venir : passez par derrière !")).replace("{nom}", str(e.lab)))
 				_mark()
 				return
-		if bool(st.get("verdict", false)) and str(e.get("shp", "")) == "etendoir":
+		if bool(st.get("verdict", false)) and str(e.get("shp", "")) in ["etendoir", "tancarville"]:
 			# Enquête (m20) : on examine l'étendoir, puis on tranche avec deux touches (coupable / innocent) avant de passer à la suite.
 			data["judge"] = {"id": int(e.id), "p": peer}
 			_log(str(e.get("act", "")))
@@ -2251,7 +2251,7 @@ func _interact_collect(peer: int, pos: Vector3, st: Dictionary) -> void:
 			return
 		data.count = int(data.count) + 1
 		_log(str(e.get("act", "")) if str(e.get("act", "")) != "" else "%s : fait (%d/%d)." % [str(e.lab), int(data.count), int(data.need)])
-		bark("%s_item" % dialogue_prefix(), 6.0)
+		bark("%s_%s" % [dialogue_prefix(), str(e.get("bark", "")) if str(e.get("bark", "")) != "" else "item"], 6.0)
 		if bool(st.get("inspect", false)):
 			# Enquête (m20) : l'enquêtrice se penche, loupe à l'œil, et un gros plan accompagne l'examen.
 			_set_insp(peer, e)
@@ -2867,6 +2867,8 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				scale_item = 1.0
 			elif str(e.get("shp", "")) in ["etendoir", "etendoir_vide"]:
 				k = _etendoir_kit(str(e.get("shp", "")) == "etendoir_vide", col)
+			elif str(e.get("shp", "")) == "tancarville":
+				k = _tancarville_kit(col)
 			elif str(e.get("shp", "")) in PropKit.CAR_PARTS:
 				k = PropKit.car_part(str(e.get("shp", "")), col)          # pièce de la Sapristi GT de Dylan (m15) : aileron, pot, néons, jantes… chacune reconnaissable
 				scale_item = 1.7
@@ -2890,7 +2892,7 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			var kn := k.build()
 			kn.scale = Vector3.ONE * scale_item
 			root.add_child(kn)
-			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide"] else (1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
+			_add_label(root, str(e.lab), (2.6 if str(e.get("shp", "")) in ["fil_soutif", "ticket", "botte", "etendoir", "etendoir_vide"] else (1.8 if str(e.get("shp", "")) == "tancarville" else 1.5 if str(e.get("shp", "")) in ["fut", "camembert"] else 1.2)) + (1.2 if scale_item > 1.0 else 0.0), col if not (str(e.get("shp", "")) in PropKit.CAR_PARTS) else Color(0.97, 0.95, 0.85))
 		"drop":
 			var kd := PropKit.new()
 			kd.add_sphere(0.2, Vector3.ZERO, Color(0.66, 0.84, 0.03), Vector3(0.8, 1.2, 0.8), 6)
@@ -3295,6 +3297,22 @@ func _etendoir_kit(vide: bool, col: Color) -> PropKit:
 		k.add_box(Vector3(0.3, 0.32 if i % 2 == 0 else 0.22, 0.02), Vector3(lx, 1.62 if i % 2 == 0 else 1.67, 0), linge[i])
 	if not vide:
 		k.add_sphere(0.1, Vector3(0.9, 1.25, 0), col, Vector3(1.0, 0.7, 0.4), 6)             # serviette ou chaussette de couleur : fausse piste
+	return k
+
+
+## « Tancarville » (m20) : petit étendoir pliant en accordéon, deux pieds en X et trois barres, quelques pièces de linge menu et une pièce de couleur (fausse piste).
+func _tancarville_kit(col: Color) -> PropKit:
+	var k := PropKit.new()
+	for sz in [-0.3, 0.3]:
+		for sx in [-0.4, 0.4]:
+			k.add_box(Vector3(0.03, 1.0, 0.03), Vector3(sx, 0.5, sz), Color(0.62, 0.5, 0.32), Vector3(0, 0, 0.0))
+	for by in [0.95, 0.7, 0.45]:
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, 0.3), Color(0.7, 0.58, 0.38))
+		k.add_box(Vector3(0.9, 0.025, 0.025), Vector3(0, by, -0.3), Color(0.7, 0.58, 0.38))
+	k.add_box(Vector3(0.25, 0.3, 0.02), Vector3(-0.25, 0.82, 0.3), Color(0.96, 0.96, 0.92))
+	k.add_box(Vector3(0.2, 0.2, 0.02), Vector3(0.1, 0.6, 0.3), Color(0.5, 0.7, 0.9))
+	k.add_box(Vector3(0.15, 0.12, 0.02), Vector3(-0.2, 0.55, -0.3), Color(0.9, 0.8, 0.3))
+	k.add_sphere(0.08, Vector3(0.3, 0.8, -0.3), col, Vector3(1.0, 0.7, 0.4), 6)
 	return k
 
 
