@@ -209,24 +209,6 @@
           },
           {
             "at": {
-              "poi": "mairie",
-              "off": [
-                -8.1,
-                4.5
-              ],
-              "label": "Tancarville de Mémé Odette"
-            },
-            "label": "Tancarville de Mémé Odette",
-            "k": "item",
-            "shape": "tancarville",
-            "col": "#ff5c93",
-            "act": "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
-            "coupable": true,
-            "ok": "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.",
-            "ko": "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."
-          },
-          {
-            "at": {
               "poi": "cave_gege",
               "off": [
                 6.0,
@@ -254,11 +236,33 @@
             "col": "#2c3e50",
             "bark": "temoin_kevin",
             "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."
+          },
+          {
+            "at": {
+              "poi": "camp_pommiers",
+              "off": [
+                -3.3,
+                65.6
+              ],
+              "label": "Tancarville de Mémé Odette"
+            },
+            "label": "Tancarville de Mémé Odette",
+            "k": "item",
+            "shape": "tancarville",
+            "col": "#ff5c93",
+            "act": "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
+            "coupable": true,
+            "ok": "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.",
+            "ko": "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."
           }
         ],
         "time": 180,
         "verb": "Fouiller",
         "verdict": true,
+        "solve": {
+          "min": 5,
+          "short_text": "Pas assez de preuves pour accuser : encore {n} indice(s) à examiner avant de démasquer la coupable."
+        },
         "inspect": true,
         "pests": [
           {
@@ -282,19 +286,19 @@
             "repel_text": "Le chien renifle la loupe, puis s'en va, déçu."
           }
         ],
-        "intro_log": "Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l’étendoir (E), puis tranchez : coupable ou innocent ?"
+        "intro_log": "Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l’étendoir (E), puis tranchez : coupable ou innocent ? Réunissez au moins cinq indices avant d’accuser."
       },
       {
         "id": "vers_odette",
         "kind": "goto",
-        "text": "Rendez-vous à l'étendoir de Mémé Odette, près de la mairie",
+        "text": "Rendez-vous à l'étendoir de Mémé Odette, à l'est du village",
         "points": [
           {
             "at": {
-              "poi": "commerce_18584",
+              "poi": "camp_pommiers",
               "off": [
-                17.3,
-                -8.4
+                11.7,
+                80.6
               ],
               "label": "L'étendoir de Mémé Odette"
             },
@@ -313,10 +317,10 @@
         "window": 0.45,
         "need_frac": 0.5,
         "at": {
-          "poi": "commerce_18584",
+          "poi": "camp_pommiers",
           "off": [
-            17.3,
-            -8.4
+            11.7,
+            80.6
           ]
         },
         "verb": "Enlever les lunettes"
@@ -327,10 +331,10 @@
       {
         "kind": "etendoir",
         "at": {
-          "poi": "commerce_18584",
+          "poi": "camp_pommiers",
           "off": [
-            17.3,
-            -11.9
+            11.7,
+            80.6
           ]
         },
         "yaw": 90.0,

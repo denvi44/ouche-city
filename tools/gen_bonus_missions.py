@@ -287,10 +287,12 @@ def pest(label, frm, to="player", speed=2.0, every=10.0, mx=2, effect="mistake",
     return d
 
 
-def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False, verdict=False):
+def collect(sid, text, items, time, deliver=None, verb="Prendre", need=None, pests=None, log=None, done_log=None, photo=False, inspect=False, verdict=False, solve=None):
     s = {"id": sid, "kind": "collect", "text": text, "items": items, "time": time, "verb": verb}
     if verdict:
         s["verdict"] = True        # après l'examen d'un étendoir, deux touches : coupable / innocent (m20)
+    if solve:
+        s["solve"] = solve         # accuser la bonne coupable (coupable: true) termine l'étape si assez d'indices sont réunis (m20)
     if photo:
         s["photo"] = True          # les PNJ « photographiés » posent et reçoivent un flash (m18)
     if inspect:
@@ -770,10 +772,13 @@ TANCARVILLES_M20 = [   # petits étendoirs pliants (mêmes champs) : près des m
      "Innocente ! Une serviette de poupée, rien de plus.", "Josette s'indigne : « Un soutif, moi ? Ma serviette est pour la poupée ! »"),
     ((1427.6, 1467.1), "Tancarville du boulanger", "#e8a33c", "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.", False,
      "Innocent ! Le sucre, c'est son travail, pas un crime.", "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"),
-    ((1449.6, 1436.0), "Tancarville de Mémé Odette", "#ff5c93", "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.", True,
+]
+ODETTE_M20 = (1545.0, 1440.0)       # à l'est du village, ~130 m de l'église : le dernier indice est le plus loin du départ
+TANCARVILLE_ODETTE_M20 = [   # le petit étendoir de la coupable, en dernier dans la liste : le plus loin du départ
+    (ODETTE_M20, "Tancarville de Mémé Odette", "#ff5c93", "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.", True,
      "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.", "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."),
 ]
-ETENDOIR_VIDE_M20 = (1452.0, 1452.0)
+ETENDOIR_VIDE_M20 = (1560.0, 1455.0)
 add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="cindy",
     summary="Un soutien-gorge rose a disparu d'un étendoir du village. La Cindy décide de mener l'enquête, lunettes de soleil sur le nez, parodie assumée des séries policières. Le joueur la dirige de jardin en jardin : cinq étendoirs et trois petits tancarvilles à fouiller, deux témoins à interroger, un chien de garde à éviter, puis la révélation devant le seul étendoir où il manque le rose. Tout le village joue la comédie, et personne n'est touché ni humilié.",
     roles=["enquêtrice", "assistant"], spawn=at("eglise", 6, 10), max_mistakes=5,
@@ -783,11 +788,13 @@ add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="
             {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": "etendoir", "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in ETENDOIRS_M20] + [
             {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": "tancarville", "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in TANCARVILLES_M20] + [
             {"at": at("cave_gege", 6, -6), "label": "Gégé (suspect n°1)", "k": "npc", "shape": "gege", "col": "#8b5a2b", "bark": "temoin_gege", "act": "Gégé parle vite, en charabia, mais le sous-titre dit tout : écoutez-le."},
-            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "bark": "temoin_kevin", "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."}], 180, verb="Fouiller", inspect=True, verdict=True,
+            {"at": at("garage_kevin", -6, 10), "label": "Kévin (suspect n°2)", "k": "npc", "shape": "kevin", "col": "#2c3e50", "bark": "temoin_kevin", "act": "Kévin marmonne un renseignement en charabia : le sous-titre dit tout."}] + [
+            {"at": at_xy(q, lab), "label": lab, "k": "item", "shape": "tancarville", "col": col, "act": act, "coupable": coupable, "ok": ok, "ko": ko} for q, lab, col, act, coupable, ok, ko in TANCARVILLE_ODETTE_M20], 180, verb="Fouiller", inspect=True, verdict=True,
+            solve={"min": 5, "short_text": "Pas assez de preuves pour accuser : encore {n} indice(s) à examiner avant de démasquer la coupable."},
             pests=[pest("Chien de garde", at("cave_gege", 8, 14), speed=2.4, every=22, mx=1, col="#8d6e63", hit_text="Le chien de garde vous mordille le bas de jupe : la Cindy perd son sang-froid.", repel_text="Le chien renifle la loupe, puis s'en va, déçu.")],
-            log="Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l\u2019étendoir (E), puis tranchez : coupable ou innocent ?"),
-        goto("vers_odette", "Rendez-vous à l'étendoir de Mémé Odette, près de la mairie", [at_xy((1452.0, 1455.5), "L'étendoir de Mémé Odette")], 60),
-        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at_xy((1452.0, 1455.5)), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
+            log="Cinq étendoirs, trois tancarvilles, deux témoins. Examinez l\u2019étendoir (E), puis tranchez : coupable ou innocent ? Réunissez au moins cinq indices avant d\u2019accuser."),
+        goto("vers_odette", "Rendez-vous à l'étendoir de Mémé Odette, à l'est du village", [at_xy((1560.0, 1455.0), "L'étendoir de Mémé Odette")], 60),
+        rhythm("revelation", "Révélation : lunettes au ralenti, tempo dramatique (E)", 8, 1.0, at_xy((1560.0, 1455.0)), window=0.45, need_frac=0.5, verb="Enlever les lunettes"),
     ],
     intro=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "Le soutien-gorge rose a disparu d'un étendoir. Et personne qui avoue. Ça sent l'affaire."),
            ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "Cindy, ce n'est qu'un soutien-gorge."), ("eglise", (-8, 5, 12), (0, 3, 0), "La Cindy", "C'est ce qu'ils veulent nous faire croire.")],
