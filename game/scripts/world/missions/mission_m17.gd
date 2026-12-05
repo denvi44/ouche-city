@@ -207,7 +207,7 @@ func _refresh_visuals() -> void:
 			var team: String = s.team
 			var shirt: Color = {"pic": Color(0.8, 0.15, 0.15), "asf": Color(0.18, 0.4, 0.8), "ref": Color(0.1, 0.1, 0.12), "medic": Color(0.9, 0.9, 0.95)}[team]
 			var shorts: Color = {"pic": Color(0.12, 0.12, 0.14), "asf": Color(0.95, 0.95, 0.95), "ref": Color(0.1, 0.1, 0.12), "medic": Color(0.9, 0.9, 0.95)}[team]
-			var m := CharacterModel.make(shirt, shorts, shirt, {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)})
+			var m := CharacterModel.make(shirt, shorts, shirt, {"headgear": "none", "hair": Color(0.25, 0.18, 0.12), "shorts": shorts, "socks": shirt})
 			m.position = slot_local(i)
 			m.rotation.y = PI
 			_stade.add_child(m)
