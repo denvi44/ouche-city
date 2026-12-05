@@ -112,10 +112,10 @@
             "k": "item",
             "shape": "etendoir",
             "col": "#e8a33c",
-            "act": "Du linge complet, mais des bottes pleines de boue, un œuf cassé dans la poche d'un tablier et des plumes sur la corde. Propriétaire : le père Gustave.",
-            "coupable": true,
-            "ok": "Coupable ! Le poulailler du voisin a été visité. Il rendra les œufs.",
-            "ko": "Le père Gustave croise les bras : « Preuves ? » Il y avait pourtant des plumes."
+            "act": "Des bottes pleines de boue, un œuf cassé dans la poche d'un tablier, des plumes sur la corde : il soigne ses poules. Aucun soutien-gorge, aucune pince en moins. Propriétaire : le père Gustave.",
+            "coupable": false,
+            "ok": "Innocent ! Les plumes sont celles de ses poules, l'œuf est un accident.",
+            "ko": "Le père Gustave croise les bras : « Mes poules, c'est pas un crime ! »"
           },
           {
             "at": {
@@ -166,10 +166,10 @@
             "k": "item",
             "shape": "etendoir",
             "col": "#7fb3e8",
-            "act": "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde et une assiette vide au pied. Propriétaire : le voisin d'en bas.",
-            "coupable": true,
-            "ok": "Coupable ! La tarte du voisin a été goûtée. Il ne s'en cache même pas.",
-            "ko": "Le voisin s'étonne : « La tarte ? Quelle tarte ? » Il y avait pourtant des miettes."
+            "act": "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Propriétaire : le voisin d'en bas.",
+            "coupable": false,
+            "ok": "Innocent ! Le coupable est son chien, qui se sent déjà très mal.",
+            "ko": "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."
           },
           {
             "at": {
@@ -178,9 +178,9 @@
                 -11.3,
                 -15.9
               ],
-              "label": "Tancarville de Mme Josette"
+              "label": "Tancarville de Mémé Josette"
             },
-            "label": "Tancarville de Mme Josette",
+            "label": "Tancarville de Mémé Josette",
             "k": "item",
             "shape": "tancarville",
             "col": "#ff9ec4",
@@ -202,10 +202,10 @@
             "k": "item",
             "shape": "tancarville",
             "col": "#e8a33c",
-            "act": "Un petit étendoir couvert de torchons farinés et d'un tablier à la place d'un soutien-gorge. Des traces de doigts sucrés sur la barre du haut. Propriétaire : le boulanger.",
-            "coupable": true,
-            "ok": "Coupable ! Il a goûté la pâte à crêpes du voisin, doigts dans le sucre.",
-            "ko": "Le boulanger s'essuie les mains : « Moi, sucré ? » Il y avait pourtant du sucre sur la barre."
+            "act": "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.",
+            "coupable": false,
+            "ok": "Innocent ! Le sucre, c'est son travail, pas un crime.",
+            "ko": "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"
           },
           {
             "at": {
@@ -214,16 +214,16 @@
                 -8.1,
                 4.5
               ],
-              "label": "Tancarville de Ginette"
+              "label": "Tancarville de Mémé Odette"
             },
-            "label": "Tancarville de Ginette",
+            "label": "Tancarville de Mémé Odette",
             "k": "item",
             "shape": "tancarville",
-            "col": "#8fd18f",
-            "act": "Un petit étendoir près de la mairie : des chaussons, un bonnet, une pince qui manque… remplacée par un trombone. Propriétaire : Ginette, qui n'a jamais rien perdu.",
-            "coupable": false,
-            "ok": "Innocente ! Un trombone, c'est la débrouille de Ginette.",
-            "ko": "Ginette lève un sourcil : « Mon étendoir est en règle, Cindy. Au trombone près. »"
+            "col": "#ff5c93",
+            "act": "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.",
+            "coupable": true,
+            "ok": "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.",
+            "ko": "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."
           },
           {
             "at": {

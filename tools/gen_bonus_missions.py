@@ -756,22 +756,22 @@ add(key="m19", slug="top_a_la_vachette", title="Top à la vachette", sub="sauve 
 ETENDOIRS_M20 = [      # (position, étiquette, couleur de la fausse piste, indice, coupable ?, réplique si juste, réplique si faux)
     ((1424.5, 1337.7), "Étendoir de Mme Hubert", "#ff8fb1", "Une serviette rose avec un canard, six pinces, toutes d'origine. Rien ne manque. Propriétaire : Mme Hubert.", False,
      "Innocente ! Elle n'a rien à cacher, pas même son canard.", "Mme Hubert proteste : « Moi ? J'ai un alibi : la messe de neuf heures. »"),
-    ((1374.8, 1390.0), "Étendoir du père Gustave", "#e8a33c", "Du linge complet, mais des bottes pleines de boue, un œuf cassé dans la poche d'un tablier et des plumes sur la corde. Propriétaire : le père Gustave.", True,
-     "Coupable ! Le poulailler du voisin a été visité. Il rendra les œufs.", "Le père Gustave croise les bras : « Preuves ? » Il y avait pourtant des plumes."),
+    ((1374.8, 1390.0), "Étendoir du père Gustave", "#e8a33c", "Des bottes pleines de boue, un œuf cassé dans la poche d'un tablier, des plumes sur la corde : il soigne ses poules. Aucun soutien-gorge, aucune pince en moins. Propriétaire : le père Gustave.", False,
+     "Innocent ! Les plumes sont celles de ses poules, l'œuf est un accident.", "Le père Gustave croise les bras : « Mes poules, c'est pas un crime ! »"),
     ((1379.0, 1412.5), "Étendoir du cousin Raymond", "#8fd18f", "Linge de bébé, bretelles, pinces numérotées, et un mot : « Parti à la pêche, retour 18 h ». Alibi en béton. Propriétaire : le cousin Raymond.", False,
      "Innocent ! Il pêchait. Même s'il n'a rien pris.", "Raymond, au loin, agite sa canne : « J'étais à la pêche ! » Il avait laissé un mot."),
     ((1376.0, 1438.5), "Étendoir de Tante Simone", "#ff9ec4", "Un torchon rose pâle… passé à l'eau de Javel, c'est du blanc. Propriétaire : Tante Simone, qui jure n'avoir jamais porté de rose.", False,
      "Innocente ! Le torchon était blanc, la Cindy s'est un peu emballée.", "Tante Simone se vexe : « Du rose, moi ? Jamais ! » Le torchon était blanc."),
-    ((1380.3, 1460.8), "Étendoir du voisin d'en bas", "#7fb3e8", "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde et une assiette vide au pied. Propriétaire : le voisin d'en bas.", True,
-     "Coupable ! La tarte du voisin a été goûtée. Il ne s'en cache même pas.", "Le voisin s'étonne : « La tarte ? Quelle tarte ? » Il y avait pourtant des miettes."),
+    ((1380.3, 1460.8), "Étendoir du voisin d'en bas", "#7fb3e8", "Une pince cassée avec des traces de dents, des miettes de tarte aux pommes sur la corde : c'est son chien, qui a aussi mangé la tarte. Propriétaire : le voisin d'en bas.", False,
+     "Innocent ! Le coupable est son chien, qui se sent déjà très mal.", "Le voisin s'étonne : « Moi ? C'est le chien ! » Les traces de dents étaient petites."),
 ]
-TANCARVILLES_M20 = [   # petits étendoirs pliants (mêmes champs) : près des maisons du centre, à quelques mètres de la boucle
-    ((1423.4, 1448.0), "Tancarville de Mme Josette", "#ff9ec4", "Un petit étendoir pliant : chaussettes, mouchoirs en tissu, une serviette rose… à pois, trop petite pour être un soutien-gorge. Propriétaire : Mémé Josette.", False,
+TANCARVILLES_M20 = [   # petits étendoirs pliants (mêmes champs) : près des maisons du centre, à quelques mètres de la boucle ; le coupable est une mamie, Mémé Odette
+    ((1423.4, 1448.0), "Tancarville de Mémé Josette", "#ff9ec4", "Un petit étendoir pliant : chaussettes, mouchoirs en tissu, une serviette rose… à pois, trop petite pour être un soutien-gorge. Propriétaire : Mémé Josette.", False,
      "Innocente ! Une serviette de poupée, rien de plus.", "Josette s'indigne : « Un soutif, moi ? Ma serviette est pour la poupée ! »"),
-    ((1427.6, 1467.1), "Tancarville du boulanger", "#e8a33c", "Un petit étendoir couvert de torchons farinés et d'un tablier à la place d'un soutien-gorge. Des traces de doigts sucrés sur la barre du haut. Propriétaire : le boulanger.", True,
-     "Coupable ! Il a goûté la pâte à crêpes du voisin, doigts dans le sucre.", "Le boulanger s'essuie les mains : « Moi, sucré ? » Il y avait pourtant du sucre sur la barre."),
-    ((1449.6, 1436.0), "Tancarville de Ginette", "#8fd18f", "Un petit étendoir près de la mairie : des chaussons, un bonnet, une pince qui manque… remplacée par un trombone. Propriétaire : Ginette, qui n'a jamais rien perdu.", False,
-     "Innocente ! Un trombone, c'est la débrouille de Ginette.", "Ginette lève un sourcil : « Mon étendoir est en règle, Cindy. Au trombone près. »"),
+    ((1427.6, 1467.1), "Tancarville du boulanger", "#e8a33c", "Un petit étendoir couvert de torchons farinés et d'un tablier. Des traces de doigts sucrés, mais c'est son métier. Propriétaire : le boulanger.", False,
+     "Innocent ! Le sucre, c'est son travail, pas un crime.", "Le boulanger s'essuie les mains : « Moi, un voleur ? Je fais le pain ! »"),
+    ((1449.6, 1436.0), "Tancarville de Mémé Odette", "#ff5c93", "Un petit étendoir pliant de mamie : chaussettes de laine, et une pince accrochée à un fil rose qui file vers le grand étendoir. Des traces de pantoufles jusque-là. Propriétaire : Mémé Odette.", True,
+     "Coupable ! Mémé Odette a fait disparaître le soutien-gorge rose. Elle s'en servait pour son spectacle de mémé.", "Mémé Odette se fige, un fil rose entre les doigts : « Moi ? Qu'est-ce que vous allez imaginer ! » Le fil rose la trahit pourtant."),
 ]
 ETENDOIR_VIDE_M20 = (1452.0, 1452.0)
 add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="Les Experts de Frouch", hero="cindy",
@@ -794,8 +794,8 @@ add(key="m20", slug="cest_pas_mon_soutif", title="C'est pas mon soutif !", sub="
     done=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'affaire est classée. L'étendoir était celui de… un spectacle de mémé. Ça restera entre nous."), ("eglise", (12, 5, 14), (0, 2, 0), "Mémé Odette", "Il était à moi. Il s'est envolé. Mais chut.")],
     failed=[("eglise", (-16, 8, 18), (0, 3, 0), "La Cindy", "L'enquête est au point mort. Les lunettes me glissent du nez."), ("eglise", (12, 5, 14), (0, 2, 0), "Ginette", "La vérité est ailleurs, Cindy. Vraiment ailleurs.")],
     lines={"intro": [("La Cindy", "Un soutien-gorge rose volatilisé, des étendoirs, un village muet. J'enquête."), ("Ginette", "Elle a mis ses lunettes de soleil. C'est sérieux.")],
-           "temoin_gege": [("Gégé", "Un soutif rose ? À mon âge, que des bretelles ! Mais Gustave a des plumes plein les bottes depuis ce matin."), ("Gégé", "Raymond pêche jusqu'à dix-huit heures, et la tarte du voisin d'en bas a disparu hier soir.")],
-           "temoin_kevin": [("Kévin", "Moi, je répare ma Fusée. Mais le boulanger a les doigts sucrés, et Josette ne lave que la serviette de sa poupée."), ("Kévin", "Simone n'a que du blanc, Ginette que des trombones. Et chez Mémé Odette, près de la mairie, il manque quelque chose.")],
+           "temoin_gege": [("Gégé", "Un soutif rose ? À mon âge, que des bretelles ! Gustave, c'est ses poules, pas un crime, et Raymond pêche jusqu'à dix-huit heures."), ("Gégé", "Le voisin d'en bas jure que c'est son chien, et le chien a de petites dents. Cherchez plutôt du côté des mamies, Cindy.")],
+           "temoin_kevin": [("Kévin", "Moi, je répare ma Fusée. Le boulanger a les doigts sucrés par métier, Josette ne lave que la serviette de sa poupée, Simone n'a que du blanc."), ("Kévin", "Mais Mémé Odette, près de la mairie, a un petit étendoir qui sent la lavande, et un fil rose traîne jusqu'à son grand étendoir.")],
            "indices": [("La Cindy", "Fouillez chaque étendoir. Même les tout petits.")], "vers_odette": [("La Cindy", "Retournons sur les lieux du crime. Au ralenti.")], "revelation": [("Paulo", "Musique de générique. Lunettes au ralenti. Au rythme !")],
            "oups": [("La Cindy", "Hm.")], "repel": [("La Cindy", "Pas maintenant.")], "item": [("La Cindy", "Un indice. La vérité est ailleurs.")], "catch": [("La Cindy", "Intéressant.")], "hit": [("La Cindy", "Intéressant.")],
            "done": [("La Cindy", "Affaire classée. Il était à Odette. Chut.")], "failed": [("La Cindy", "L'enquête continue. Les lunettes aussi.")]})
