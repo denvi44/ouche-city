@@ -685,6 +685,49 @@ static func belly_z(x: float, y: float) -> float:
 	return BELLY_C.z - BELLY_R.z * sqrt(t)
 
 
+## T-shirt qui fait le tour du corps (devant : tronc + ventre via `z_fn`, côtés et dos : tronc), de y0 à y1, 1,8 cm au-dessus de la peau.
+## Sans lui, la pièce de devant s'arrêtait net sur les côtés et ressemblait à une serviette posée sur la veste.
+func _tshirt_wrap(z_fn: Callable, y0: float, y1: float, color: Color) -> void:
+	var out := 0.024            # au-dessus de la pièce de devant (0,018) : pas de z-fighting
+	var na := _seg(24)
+	var ny := _seg(8)
+	var pts := []
+	for j in ny + 1:
+		var y := lerpf(y0, y1, float(j) / float(ny))
+		var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
+		var hwy: float = maxf(maxf(0.15, xb), body_half_width(y)) + out
+		var row := []
+		for i in na:
+			var a := TAU * float(i) / float(na)
+			var x := hwy * sin(a)
+			var z: float
+			if cos(a) < 0.0:
+				z = float(z_fn.call(clampf(x, -hwy, hwy), y)) - out
+			else:
+				z = -body_z(clampf(x, -hwy, hwy), y) + out
+			row.append(Vector3(x, y, z))
+		pts.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in ny:
+		for i in na:
+			var i2 := (i + 1) % na
+			var a: Vector3 = pts[j][i]
+			var b: Vector3 = pts[j][i2]
+			var c: Vector3 = pts[j + 1][i]
+			var d: Vector3 = pts[j + 1][i2]
+			for v in [a, c, b, b, c, d]:
+				st.set_normal(Vector3(v.x, 0.0, v.z).normalized())
+				st.add_vertex(v)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, _mat(color, true))
+	var mi := MeshInstance3D.new()
+	mi.name = "TshirtTour"
+	mi.mesh = mesh
+	_torso.add_child(mi)
+	detail_parts += 1
+
+
 ## Pièce de tissu qui épouse le devant du corps : une peau mince tendue sur la surface `z_fn(x, y)` (le tronc, ou le tronc et le ventre),
 ## à `out` mètres au-dessus, bordée d'un liseré sombre (le contour inversé ne marche pas sur une surface ouverte).
 ## `hw_fn(y)` donne la demi-largeur à la hauteur y ; la pièce va de y0 (bas) à y1 (haut). Renvoie le nœud de la pièce.
@@ -787,6 +830,7 @@ func _dress(shirt: Color, trousers: Color) -> void:
 			var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
 			return minf(maxf(0.15, 1.0 * xb), 1.02 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 1.0 * xb)
 		_front_patch(zf, 0.15, 0.68, hw, 0.018, tsh)
+		_tshirt_wrap(zf, 0.15, 0.6, tsh)
 		var nav_z: float = belly_z(0.0, 0.0)
 		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, nav_z - 0.003))          # nombril
 		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres
