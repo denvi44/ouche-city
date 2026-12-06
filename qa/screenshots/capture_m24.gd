@@ -9,6 +9,7 @@ var cam: Camera3D
 var out_dir := ""
 var origin := Vector2.ZERO
 var facing := 0.0
+var cam_yaw := 0.0
 
 
 func _initialize() -> void:
@@ -94,63 +95,57 @@ func _run() -> void:
 	cam.fov = 60.0
 	cam.far = 800.0
 	root.add_child(cam)
-	# Étape du scan : la file derrière la caisse 3, vue du côté caissière.
-	await shot("01_scan_file_a_la_caisse", Vector2(3.0, 7.6), 2.0, Vector2(2.5, 3.8), 1.0, 12)
-	mission._stage_done()
-	await frames(20)
+	player.bot_input = func(_d): return {"move": Vector2.ZERO, "yaw": cam_yaw, "jump": false, "sprint": false}
 	player.global_position = Vector3(w(3.0, 7.2).x, mission.ground_y(Vector3(w(3.0, 7.2).x, 0, w(3.0, 7.2).y)) + 0.4, w(3.0, 7.2).y)
-	await frames(10)
-	root.get_texture().get_image().save_png(out_dir.path_join("01b_consigne_etape_vol.png"))
-	print("[m24] 01b_consigne_etape_vol")
-	# Le magasin plein, du dessus puis de biais.
+	await frames(30)
+	# Départ : la consigne à l'écran, et le magasin plein.
+	root.get_texture().get_image().save_png(out_dir.path_join("01_consigne_au_depart.png"))
+	print("[m24] 01_consigne_au_depart")
 	await shot("02_magasin_plein_dessus", Vector2(0.0, 1.0), 21.0, Vector2(0.0, 1.2), 0.0, 10)
 	await shot("03_magasin_plein_biais", Vector2(-3.0, -15.5), 11.0, Vector2(1.0, 2.5), 0.5, 10)
 	await shot("04_file_et_caisses", Vector2(-4.0, 1.5), 4.2, Vector2(5.0, 5.2), 0.9, 10)
-	# Les clients repartent de la caisse par le côté client et ne passent jamais derrière les comptoirs : vue du dessus de la zone des caisses.
 	await advance(func(): return _any_paid(), 1500)
-	await shot("04b_sortie_cote_client_dessus", Vector2(5.0, 5.5), 13.0, Vector2(5.0, 5.6), 0.0, 6)
-	await shot("04c_sortie_cote_client_biais", Vector2(-3.0, 1.0), 6.5, Vector2(4.0, 6.0), 0.5, 6)
-	# Un voleur arrive à son rayon et empoche : le fromage dépasse de sa manche.
+	await shot("05_sortie_cote_client_dessus", Vector2(5.0, 5.5), 13.0, Vector2(5.0, 5.6), 0.0, 6)
+	# Un voleur empoche un camembert : bien visible entre les pans du manteau.
 	var got := await advance(func(): return not find_thief(true).is_empty(), 1500)
 	print("[m24] voleur qui a empoché : ", got)
 	var th := find_thief(true)
 	if not th.is_empty():
-		player.camera_rig.camera.make_current()
-		player.global_position = ent_pos(th) + Vector3(2.4, 0.5, 2.4)
-		await frames(40)
-		root.get_texture().get_image().save_png(out_dir.path_join("05a_consigne_et_balise_voleur.png"))
-		print("[m24] 05a_consigne_et_balise_voleur")
 		var p := ent_pos(th)
 		var back := Vector3(sin(float(th.f)), 0, cos(float(th.f)))
-		await shot_at("05_voleur_empoche_fromage", p + back * 2.6 + Vector3(0, 1.5, 0) + Vector3(back.z, 0, -back.x) * 0.6, p + Vector3(0, 1.1, 0), 6)
-		await shot("06_voleur_vu_du_dessus", Vector2(0.0, 2.0), 20.0, Vector2(0.0, 2.2), 0.0, 4)
-		# Il file vers la sortie sans passer en caisse : on le suit d'en haut.
-		await advance(func(): return find_thief(true).is_empty() or Vector2(float(find_thief(true).x), float(find_thief(true).z)).distance_to(w(-10.6, 3.0)) < 3.0, 900)
-		th = find_thief(true)
-		if not th.is_empty():
-			var q := ent_pos(th)
-			await shot_at("07_voleur_file_vers_la_sortie", q + Vector3(3.0, 8.0, 4.0), q + Vector3(0, 0.6, 0), 6)
-	# Fausse alerte : un client honnête à la caisse, on appuie sur E : erreur.
+		await shot_at("06_camembert_sous_le_manteau", p + back * 2.4 + Vector3(0, 1.4, 0) + Vector3(back.z, 0, -back.x) * 0.5, p + Vector3(0, 1.15, 0), 6)
+		await shot("07_voleur_vu_du_dessus", Vector2(0.0, 2.0), 20.0, Vector2(0.0, 2.2), 0.0, 4)
+	# On le vise de près : la jauge de flair monte (vue du joueur, HUD).
+	th = find_thief(true)
+	if not th.is_empty():
+		var tp := ent_pos(th)
+		player.global_position = tp + Vector3(2.6, 0.5, 0.0)
+		cam_yaw = atan2(-(tp.x - player.global_position.x), -(tp.z - player.global_position.z))
+		player.camera_rig.yaw = cam_yaw
+		player.camera_rig.camera.make_current()
+		await advance(func(): return float(mission.data.get("flair", 0.0)) > 0.55 or find_thief(true).is_empty(), 300)
+		Engine.time_scale = 1.0
+		await frames(3)
+		root.get_texture().get_image().save_png(out_dir.path_join("08_jauge_de_flair_en_visant.png"))
+		print("[m24] 08_jauge_de_flair_en_visant ", snappedf(float(mission.data.get("flair", 0.0)), 0.01))
+		var h0 := int(mission.data.hits)
+		await advance(func(): return int(mission.data.hits) > h0, 300)
+		await frames(20)
+		root.get_texture().get_image().save_png(out_dir.path_join("09_voleur_demasque.png"))
+		print("[m24] 09_voleur_demasque")
+	# Un client honnête devant soi : pas de jauge, pas d'erreur.
 	var honest := {}
 	for e in mission.data.ents:
-		if str(e.k) == "pest" and str(e.get("role", "")) == "honest" and e.has("qid"):
+		if str(e.k) == "pest" and str(e.get("role", "")) == "honest":
 			honest = e
 			break
 	if not honest.is_empty():
 		var hp := ent_pos(honest)
-		player.global_position = hp + Vector3(0.9, 0.5, 0.0)
-		await frames(10)
-		mission.interact(1)
-		await shot("08_fausse_alerte_client_honnete", Vector2(1.6, 3.3), 2.3, Vector2(4.4, 4.6), 1.0, 30)
-	# Voleur alerté à temps : on attend qu'il soit seul dans le couloir.
-	await advance(func(): return not find_thief(true).is_empty(), 1500)
-	await advance(func(): return find_thief(true).is_empty() or Vector2(float(find_thief(true).x), float(find_thief(true).z)).distance_to(w(-10.6, 1.0)) < 2.0, 900)
-	th = find_thief(true)
-	if not th.is_empty():
-		var tp := ent_pos(th)
-		player.global_position = tp + Vector3(0.8, 0.5, 0.0)
-		await frames(10)
-		mission.interact(1)
-		await shot_at("09_voleur_alerte", tp + Vector3(2.5, 3.5, 3.0), tp + Vector3(0, 1.0, 0), 25)
+		player.global_position = hp + Vector3(2.6, 0.5, 0.0)
+		cam_yaw = atan2(-(hp.x - player.global_position.x), -(hp.z - player.global_position.z))
+		player.camera_rig.yaw = cam_yaw
+		await frames(70)
+		root.get_texture().get_image().save_png(out_dir.path_join("10_client_honnete_aucune_jauge.png"))
+		print("[m24] 10_client_honnete_aucune_jauge")
 	net.leave()
 	quit(0)

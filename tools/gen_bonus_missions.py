@@ -357,12 +357,14 @@ def rhythm(sid, text, beats, period, at_place, window=0.32, need_frac=0.6, verb=
     return s
 
 
-def defend(sid, text, target, pests, need, time, max_leaks=4, verb="Repousser", reach=None, log=None, cow=False):
+def defend(sid, text, target, pests, need, time, max_leaks=4, verb="Repousser", reach=None, log=None, cow=False, flair=None):
     s = {"id": sid, "kind": "defend", "text": text, "target": {"label": target[1], **target[0]}, "pests": pests, "need": need, "time": time, "max_leaks": max_leaks, "repel_label": verb}
     if reach:
         s["repel_reach"] = reach
     if cow:
         s["cow"] = True
+    if flair:
+        s["flair"] = flair          # pas d'alerte à la main : on vise le voleur de près, sa jauge de flair se remplit, la gendarmerie l'arrête (m24)
     if log:
         s["intro_log"] = log
     return s
@@ -913,45 +915,45 @@ VERS_CAISSE = [shop(COULOIR_G, 3.4)]
 
 def client(label, depart, rayon, couloir_z, caisse, **kw):
     """Client honnête : va à son rayon, s'y attarde, rejoint la caisse par le couloir de gauche, fait la queue, paie, sort par les caisses puis la porte."""
-    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.5, every=kw.pop("every", 9.0), mx=kw.pop("mx", 3), effect="leak", col="#6f8fb5", total=kw.pop("total", 60), repel=kw.pop("repel", True),
+    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.5, every=kw.pop("every", 9.0), mx=kw.pop("mx", 3), effect="leak", col="#6f8fb5", total=kw.pop("total", 60), repel=False,
                 shape="client", role="honest", route=[rayon], via=[shop(COULOIR_G, couloir_z)] + VERS_CAISSE, queue="A", slots=caisse,
                 counter=shop(4.5, 6.4), pay=2.0, browse=2.4, leave=SORTIE_CAISSES, first=kw.pop("first", 1.0),
-                wrong_text="Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !", early_text="Il n'a encore rien pris : on n'accuse pas sur une mine.", **kw)
+                **kw)
 
 
 def voleur(label, depart, rayon, couloir_z, **kw):
-    """Voleur : va à son rayon, empoche (un fromage dépasse de sa manche), puis file à la sortie par le couloir sans passer en caisse."""
-    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.8, every=kw.pop("every", 24.0), mx=1, effect="leak", col="#6f8fb5", total=kw.pop("total", 3), repel=True,
+    """Voleur : va à son rayon, empoche (un camembert dépasse de son manteau), puis file à la sortie par le couloir sans passer en caisse."""
+    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.8, every=kw.pop("every", 24.0), mx=1, effect="leak", col="#6f8fb5", total=kw.pop("total", 3), repel=False,
                 shape="client", role="thief", route=[rayon], browse=3.5, leave=[shop(COULOIR_G, couloir_z), shop(COULOIR_G, 6.8), shop(-4.0, 7.7)], first=kw.pop("first", 10.0),
-                loot_hint="Ce client vient d'empocher un fromage et file vers la porte sans passer en caisse : approchez-vous (moins de 3 m) et appuyez sur E !",
-                leak_text="Un client est sorti sans payer : le fromage est parti dans sa manche !", repel_text="Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »", **kw)
+                loot_hint="Un client vient d'empocher un camembert sous son manteau : visez-le de près (moins de 6 m), la jauge de flair se remplit et la gendarmerie l'arrête !",
+                leak_text="Un voleur est sorti avec son camembert sous le manteau !", repel_text="Flair infaillible ! Le gendarme arrive : « Rangez ça, jeune homme. »", **kw)
 
 
-def foule(repel):
+def foule():
     """La foule du magasin : trois flux de clients honnêtes, tous vers la caisse 3 (la 4 est fermée). Pendant le scan, on ne leur répond pas (E sert au rythme)."""
-    return [client("Client", shop(-8.5, -3.0), shop(-2.0, -3.0), -3.0, FILE_A, repel=repel, prefill={"route": 2, "queue": 1}),
-            client("Cliente", shop(8.0, 0.25), shop(0.5, 0.25), 0.25, FILE_A, repel=repel, every=9.0, prefill={"route": 2, "queue": 1}),
-            client("Client pressé", shop(-8.0, -6.2), shop(2.0, -6.2), -6.2, FILE_A, repel=repel, every=9.0, prefill={"route": 3, "queue": 2})]
+    return [client("Client", shop(-8.5, -3.0), shop(-2.0, -3.0), -3.0, FILE_A, prefill={"route": 2, "queue": 1}),
+            client("Cliente", shop(8.0, 0.25), shop(0.5, 0.25), 0.25, FILE_A, every=9.0, prefill={"route": 2, "queue": 1}),
+            client("Client pressé", shop(-8.0, -6.2), shop(2.0, -6.2), -6.2, FILE_A, every=9.0, prefill={"route": 3, "queue": 2})]
 
 
 add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub="Judith est à la caisse, Judith voit tout", hero="ginette",
-    summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, le magasin est plein : presque tout le monde passe en caisse et paie, mais quelques clients empochent un fromage et filent vers la sortie sans payer. Judith doit scanner, puis repérer ceux qui ne passent pas à la caisse et alerter la gendarmerie : jamais un client qui a payé. Personne n'est blessé.",
+    summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, le magasin est plein : presque tout le monde passe en caisse et paie, mais quelques clients glissent un camembert sous leur manteau et filent vers la sortie sans payer. Judith les repère au camembert et à son flair : elle les vise de près, la jauge de flair se remplit, la gendarmerie arrive. Aucune erreur possible sur les clients honnêtes. Personne n'est blessé.",
     roles=["caissière", "vigie"], spawn=shop(3.0, 7.2), max_mistakes=5,
     stages=[
-        rhythm("caisse", "Caisse 3 : appuyez sur E au rythme du bip pour scanner les articles", 12, 1.0, shop(4.5, 7.0), window=0.4, need_frac=0.5, verb="Scanner", log="Vous tenez la caisse 3. Appuyez sur E au rythme du bip pour scanner les articles : pas besoin d'être parfait.", pests=foule(False)),
-        # Le magasin est plein : les clients honnêtes font la queue et paient ; les voleurs empochent au rayon puis filent à la porte sans passer en caisse.
-        defend("vol", "Laissez payer les clients. Arrêtez seulement ceux qui sortent sans payer : approchez-vous et appuyez sur E", (shop(0.5, 14.0), "Sortie du magasin"),
-               foule(True) + [voleur("Client suspect", shop(8.0, 0.25), shop(-3.0, 0.25), 0.25, first=10.0), voleur("Cliente suspecte", shop(-8.5, -3.0), shop(-4.0, -3.0), -3.0, first=22.0)],
-               need=4, time=150, max_leaks=2, verb="Alerter la gendarmerie", reach=3.2,
-               log="Les clients passent en caisse et paient : laissez-les tranquilles. Mais si quelqu'un glisse un fromage dans sa manche et file vers la porte sans payer, approchez-vous de lui et appuyez sur E pour alerter la gendarmerie. Une fausse alerte compte comme une erreur."),
+        # Le magasin est plein : les clients honnêtes font la queue et paient (rien à faire avec eux) ; les voleurs empochent un camembert au rayon puis filent à la porte sans passer en caisse.
+        # On les démasque au flair : on les vise de près, la jauge se remplit, la gendarmerie arrive. Aucune erreur possible sur un client honnête.
+        defend("vol", "Un camembert dépasse du manteau d'un client ? Visez-le de près : la jauge de flair le démasque", (shop(0.5, 14.0), "Sortie du magasin"),
+               foule() + [voleur("Client suspect", shop(8.0, 0.25), shop(-3.0, 0.25), 0.25, first=10.0), voleur("Cliente suspecte", shop(-8.5, -3.0), shop(-4.0, -3.0), -3.0, first=22.0)],
+               need=4, time=150, max_leaks=2, verb="Flair", flair={"range": 6.0, "cone": 40, "time": 1.6, "label": "Flair à camembert"},
+               log="Les clients paient en caisse : rien à faire avec eux. Mais certains glissent un camembert sous leur manteau et filent vers la porte sans payer. Repérez le camembert, visez le voleur de près (moins de 6 m) : la jauge de flair se remplit, puis la gendarmerie l'arrête. Aucune erreur possible sur un client honnête."),
     ],
     intro=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."),
-           ("supermarche", (12, 5, 14), (0, 2, 0), "Paulo", "Une file interminable, et dedans un ou deux resquilleurs. Judith voit tout."),
+           ("supermarche", (12, 5, 14), (0, 2, 0), "Paulo", "Une file interminable, et dedans quelques voleurs de camembert. Judith a du flair."),
            ("supermarche", (-8, 5, 12), (0, 2, 0), "Judith", "Je scanne, j'ensache, j'encaisse, j'alerte. Ça me fait quatre mains.")],
     done=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Caisse 3 fermée. Rien volé, tout le monde a ri."), ("supermarche", (12, 5, 14), (0, 2, 0), "Le gendarme", "Judith, vous nous faites gagner un temps fou.")],
     failed=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Trop de voleurs. Pas assez de mains."), ("supermarche", (12, 5, 14), (0, 2, 0), "Le gendarme", "On fera une enquête. Sans lunettes.")],
-    lines={"intro": [("Judith", "Un samedi de rush. J'aime ça comme on aime un orage."), ("Paulo", "Judith, tout le monde paie en caisse. Sauf deux ou trois resquilleurs.")],
-           "caisse": [("Judith", "Scanner, ensacher, encaisser. Tout est dans le rythme.")], "vol": [("Judith", "Celui qui file sans payer, c'est lui que j'alerte. Les autres, ils paient.")],
+    lines={"intro": [("Judith", "Un samedi de rush. J'aime ça comme on aime un orage."), ("Paulo", "Judith, les voleurs cachent un camembert sous le manteau. Visez-les, votre flair fera le reste.")],
+           "vol": [("Judith", "Un camembert sous le manteau ! Mon flair ne me trompe jamais.")],
            "oups": [("Judith", "Raté.")], "repel": [("Gendarme", "Rangez ça, jeune homme.")], "item": [("Judith", "Voilà.")], "catch": [("Judith", "Voilà.")], "hit": [("Judith", "Voilà.")],
            "done": [("Judith", "Rien volé. Tout le monde a ri.")], "failed": [("Judith", "Trop de voleurs, pas assez de mains.")]})
 

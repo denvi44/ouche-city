@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 		simulate(inp, delta)
 		if server:
 			_ack = _seq
+			on_input_consumed(inp)          # le joueur de l'hôte aussi : le serveur connaît son cap (m24 : visée du flair)
 		else:
 			_pending.append(inp)
 			if _pending.size() > MAX_PENDING:

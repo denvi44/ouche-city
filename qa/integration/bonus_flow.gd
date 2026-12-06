@@ -11,6 +11,7 @@ var key := ""
 var _tick := 0
 var wall_hits := 0            # PNJ trouvés dans un bâtiment pendant la mission
 var wall_samples := 0
+var aim_yaw := 0.0            # cap de la caméra du joueur testeur (étape à flair, m24)
 
 
 func _initialize() -> void:
@@ -42,6 +43,8 @@ func boot() -> bool:
 	await frames(90)
 	mission = world.mission
 	player = world.players_root.get_node_or_null("1")
+	if player != null and key == "m24":          # seule la mission à flair a besoin d'un cap de caméra
+		player.bot_input = func(_d): return {"move": Vector2.ZERO, "yaw": aim_yaw, "jump": false, "sprint": false}
 	return mission != null and str(mission.get_script().resource_path).ends_with("mission_generic.gd") and player != null
 
 
@@ -197,12 +200,16 @@ func act() -> void:
 				return
 			var targets := []
 			for pe in pests:
-				if str(pe.get("role", "thief")) == "thief" and bool(pe.get("loot", true)):          # m24 : seul un voleur qui a empoché se fait alerter, jamais un client
+				if str(pe.get("role", "thief")) == "thief" and bool(pe.get("loot", true)):          # m24 : seul un voleur qui a empoché se démasque
 					targets.append(pe)
 			if not targets.is_empty():
 				var p: Dictionary = targets[0]
-				place(float(p.x) + 0.8, float(p.z))
-				mission.interact(1)
+				if st.has("flair"):
+					place(float(p.x) + 2.5, float(p.z))          # on le vise de près : la jauge de flair se remplit
+					aim_yaw = atan2(-(float(p.x) - player.global_position.x), -(float(p.z) - player.global_position.z))
+				else:
+					place(float(p.x) + 0.8, float(p.z))
+					mission.interact(1)
 			elif not pests.is_empty():
 				place(float(mission.data.goal[0]) + 3.0, float(mission.data.goal[1]))
 			elif (mission.data.goal as Array).size() == 2:

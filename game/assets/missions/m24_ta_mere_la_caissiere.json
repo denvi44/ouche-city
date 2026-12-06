@@ -9,7 +9,7 @@
     "min": 1,
     "max": 4
   },
-  "summary": "Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, le magasin est plein : presque tout le monde passe en caisse et paie, mais quelques clients empochent un fromage et filent vers la sortie sans payer. Judith doit scanner, puis repérer ceux qui ne passent pas à la caisse et alerter la gendarmerie : jamais un client qui a payé. Personne n'est blessé.",
+  "summary": "Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, le magasin est plein : presque tout le monde passe en caisse et paie, mais quelques clients glissent un camembert sous leur manteau et filent vers la sortie sans payer. Judith les repère au camembert et à son flair : elle les vise de près, la jauge de flair se remplit, la gendarmerie arrive. Aucune erreur possible sur les clients honnêtes. Personne n'est blessé.",
   "roles": [
     "caissiere",
     "vigie"
@@ -23,13 +23,6 @@
       "id": "intro",
       "type": "cutscene",
       "skip": "majority_vote"
-    },
-    {
-      "id": "caisse",
-      "type": "rhythm_battle",
-      "events": [
-        "rhythm_fait"
-      ]
     },
     {
       "id": "vol",
@@ -72,371 +65,9 @@
     },
     "stages": [
       {
-        "id": "caisse",
-        "kind": "rhythm",
-        "text": "Caisse 3 : appuyez sur E au rythme du bip pour scanner les articles",
-        "beats": 12,
-        "period": 1.0,
-        "window": 0.4,
-        "need_frac": 0.5,
-        "at": {
-          "poi": "supermarche",
-          "off": [
-            -2.8,
-            7.8
-          ]
-        },
-        "verb": "Scanner",
-        "pests": [
-          {
-            "label": "Client",
-            "from": {
-              "poi": "supermarche",
-              "off": [
-                -2.8,
-                -8.6
-              ]
-            },
-            "to": {
-              "poi": "supermarche",
-              "off": [
-                -10.8,
-                8.9
-              ]
-            },
-            "speed": 1.5,
-            "every": 9.0,
-            "max": 3,
-            "effect": "leak",
-            "col": "#6f8fb5",
-            "total": 60,
-            "repel": false,
-            "shape": "client",
-            "role": "honest",
-            "route": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  1.2,
-                  -3.4
-                ]
-              }
-            ],
-            "via": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -4.0,
-                  -10.3
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -9.1,
-                  -6.4
-                ]
-              }
-            ],
-            "queue": "A",
-            "slots": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.9,
-                  6.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.3,
-                  5.9
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  0.3,
-                  5.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.1,
-                  4.8
-                ]
-              }
-            ],
-            "counter": {
-              "poi": "supermarche",
-              "off": [
-                -2.4,
-                7.5
-              ]
-            },
-            "pay": 2.0,
-            "browse": 2.4,
-            "leave": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -2.5,
-                  5.0
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -4.8,
-                  5.2
-                ]
-              }
-            ],
-            "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
-            "prefill": {
-              "route": 2,
-              "queue": 1
-            }
-          },
-          {
-            "label": "Cliente",
-            "from": {
-              "poi": "supermarche",
-              "off": [
-                4.6,
-                6.5
-              ]
-            },
-            "to": {
-              "poi": "supermarche",
-              "off": [
-                -10.8,
-                8.9
-              ]
-            },
-            "speed": 1.5,
-            "every": 9.0,
-            "max": 3,
-            "effect": "leak",
-            "col": "#6f8fb5",
-            "total": 60,
-            "repel": false,
-            "shape": "client",
-            "role": "honest",
-            "route": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  0.1,
-                  0.5
-                ]
-              }
-            ],
-            "via": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -6.6,
-                  -8.3
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -9.1,
-                  -6.4
-                ]
-              }
-            ],
-            "queue": "A",
-            "slots": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.9,
-                  6.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.3,
-                  5.9
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  0.3,
-                  5.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.1,
-                  4.8
-                ]
-              }
-            ],
-            "counter": {
-              "poi": "supermarche",
-              "off": [
-                -2.4,
-                7.5
-              ]
-            },
-            "pay": 2.0,
-            "browse": 2.4,
-            "leave": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -2.5,
-                  5.0
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -4.8,
-                  5.2
-                ]
-              }
-            ],
-            "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
-            "prefill": {
-              "route": 2,
-              "queue": 1
-            }
-          },
-          {
-            "label": "Client pressé",
-            "from": {
-              "poi": "supermarche",
-              "off": [
-                0.1,
-                -10.1
-              ]
-            },
-            "to": {
-              "poi": "supermarche",
-              "off": [
-                -10.8,
-                8.9
-              ]
-            },
-            "speed": 1.5,
-            "every": 9.0,
-            "max": 3,
-            "effect": "leak",
-            "col": "#6f8fb5",
-            "total": 60,
-            "repel": false,
-            "shape": "client",
-            "role": "honest",
-            "route": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  6.1,
-                  -2.2
-                ]
-              }
-            ],
-            "via": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -1.5,
-                  -12.2
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -9.1,
-                  -6.4
-                ]
-              }
-            ],
-            "queue": "A",
-            "slots": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.9,
-                  6.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.3,
-                  5.9
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  0.3,
-                  5.4
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -0.1,
-                  4.8
-                ]
-              }
-            ],
-            "counter": {
-              "poi": "supermarche",
-              "off": [
-                -2.4,
-                7.5
-              ]
-            },
-            "pay": 2.0,
-            "browse": 2.4,
-            "leave": [
-              {
-                "poi": "supermarche",
-                "off": [
-                  -2.5,
-                  5.0
-                ]
-              },
-              {
-                "poi": "supermarche",
-                "off": [
-                  -4.8,
-                  5.2
-                ]
-              }
-            ],
-            "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
-            "prefill": {
-              "route": 3,
-              "queue": 2
-            }
-          }
-        ],
-        "intro_log": "Vous tenez la caisse 3. Appuyez sur E au rythme du bip pour scanner les articles : pas besoin d'être parfait."
-      },
-      {
         "id": "vol",
         "kind": "defend",
-        "text": "Laissez payer les clients. Arrêtez seulement ceux qui sortent sans payer : approchez-vous et appuyez sur E",
+        "text": "Un camembert dépasse du manteau d'un client ? Visez-le de près : la jauge de flair le démasque",
         "target": {
           "label": "Sortie du magasin",
           "poi": "supermarche",
@@ -468,7 +99,7 @@
             "effect": "leak",
             "col": "#6f8fb5",
             "total": 60,
-            "repel": true,
+            "repel": false,
             "shape": "client",
             "role": "honest",
             "route": [
@@ -553,8 +184,6 @@
               }
             ],
             "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
             "prefill": {
               "route": 2,
               "queue": 1
@@ -582,7 +211,7 @@
             "effect": "leak",
             "col": "#6f8fb5",
             "total": 60,
-            "repel": true,
+            "repel": false,
             "shape": "client",
             "role": "honest",
             "route": [
@@ -667,8 +296,6 @@
               }
             ],
             "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
             "prefill": {
               "route": 2,
               "queue": 1
@@ -696,7 +323,7 @@
             "effect": "leak",
             "col": "#6f8fb5",
             "total": 60,
-            "repel": true,
+            "repel": false,
             "shape": "client",
             "role": "honest",
             "route": [
@@ -781,8 +408,6 @@
               }
             ],
             "first": 1.0,
-            "wrong_text": "Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !",
-            "early_text": "Il n'a encore rien pris : on n'accuse pas sur une mine.",
             "prefill": {
               "route": 3,
               "queue": 2
@@ -810,7 +435,7 @@
             "effect": "leak",
             "col": "#6f8fb5",
             "total": 3,
-            "repel": true,
+            "repel": false,
             "shape": "client",
             "role": "thief",
             "route": [
@@ -847,9 +472,9 @@
               }
             ],
             "first": 10.0,
-            "loot_hint": "Ce client vient d'empocher un fromage et file vers la porte sans passer en caisse : approchez-vous (moins de 3 m) et appuyez sur E !",
-            "leak_text": "Un client est sorti sans payer : le fromage est parti dans sa manche !",
-            "repel_text": "Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
+            "loot_hint": "Un client vient d'empocher un camembert sous son manteau : visez-le de près (moins de 6 m), la jauge de flair se remplit et la gendarmerie l'arrête !",
+            "leak_text": "Un voleur est sorti avec son camembert sous le manteau !",
+            "repel_text": "Flair infaillible ! Le gendarme arrive : « Rangez ça, jeune homme. »"
           },
           {
             "label": "Cliente suspecte",
@@ -873,7 +498,7 @@
             "effect": "leak",
             "col": "#6f8fb5",
             "total": 3,
-            "repel": true,
+            "repel": false,
             "shape": "client",
             "role": "thief",
             "route": [
@@ -910,17 +535,22 @@
               }
             ],
             "first": 22.0,
-            "loot_hint": "Ce client vient d'empocher un fromage et file vers la porte sans passer en caisse : approchez-vous (moins de 3 m) et appuyez sur E !",
-            "leak_text": "Un client est sorti sans payer : le fromage est parti dans sa manche !",
-            "repel_text": "Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
+            "loot_hint": "Un client vient d'empocher un camembert sous son manteau : visez-le de près (moins de 6 m), la jauge de flair se remplit et la gendarmerie l'arrête !",
+            "leak_text": "Un voleur est sorti avec son camembert sous le manteau !",
+            "repel_text": "Flair infaillible ! Le gendarme arrive : « Rangez ça, jeune homme. »"
           }
         ],
         "need": 4,
         "time": 150,
         "max_leaks": 2,
-        "repel_label": "Alerter la gendarmerie",
-        "repel_reach": 3.2,
-        "intro_log": "Les clients passent en caisse et paient : laissez-les tranquilles. Mais si quelqu'un glisse un fromage dans sa manche et file vers la porte sans payer, approchez-vous de lui et appuyez sur E pour alerter la gendarmerie. Une fausse alerte compte comme une erreur."
+        "repel_label": "Flair",
+        "flair": {
+          "range": 6.0,
+          "cone": 40,
+          "time": 1.6,
+          "label": "Flair à camembert"
+        },
+        "intro_log": "Les clients paient en caisse : rien à faire avec eux. Mais certains glissent un camembert sous leur manteau et filent vers la porte sans payer. Repérez le camembert, visez le voleur de près (moins de 6 m) : la jauge de flair se remplit, puis la gendarmerie l'arrête. Aucune erreur possible sur un client honnête."
       }
     ],
     "max_mistakes": 5,

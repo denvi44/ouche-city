@@ -620,6 +620,8 @@ func _server_tick(delta: float) -> void:
 			_tick_rhythm(st, delta)
 		"defend":
 			_tick_defend(st)
+			if st.has("flair"):
+				_tick_flair(st, delta)
 		"chase":
 			_tick_chase(st, delta)
 		"shoot":
@@ -830,24 +832,78 @@ func _tick_shoot(st: Dictionary, delta: float) -> void:
 		finish(false)
 
 
+# --- Flair (m24) ----------------------------------------------------------------------------------------------------------------------------------
+## Étape « defend » avec `flair` : {range, time, cone, label}. Plus d'alerte à la main : on repère un voleur qui a empoché (le camembert dépasse de son manteau),
+## on le VISE (il est à moins de `range` m et devant la caméra, à `cone` degrés près), et sa jauge de flair se remplit en `time` s ; pleine, la gendarmerie l'arrête.
+## Le flair retombe vite dès qu'on ne le vise plus. Les clients honnêtes n'ont pas de jauge : aucune erreur possible sur eux.
+## Un compagnon IA (identifiant négatif) n'a pas de caméra : il n'a besoin que de la portée.
+
+const FLAIR_DECAY := 0.9            # par seconde, quand le voleur n'est plus visé
+
+
+## Le point `target` est-il visé depuis `from` par une caméra de cap `yaw` (avant = (−sin yaw, −cos yaw)) : à moins de `rng` m et à `cone_deg` degrés près ?
+static func aims_at(from: Vector2, yaw: float, target: Vector2, rng: float, cone_deg: float) -> bool:
+	var d := target - from
+	if d.length() > rng:
+		return false
+	if d.length() < 0.6:
+		return true
+	var fwd := Vector2(-sin(yaw), -cos(yaw))
+	return rad_to_deg(absf(fwd.angle_to(d))) <= cone_deg
+
+
+## Nouvelle valeur d'une jauge de flair après `dt` s : monte de dt/time si le voleur est visé, retombe sinon.
+static func flair_step(value: float, aimed: bool, dt: float, time: float) -> float:
+	if aimed:
+		return minf(value + dt / maxf(time, 0.1), 1.0)
+	return maxf(value - FLAIR_DECAY * dt, 0.0)
+
+
+func _tick_flair(st: Dictionary, delta: float) -> void:
+	var fl: Dictionary = st.flair
+	var rng := float(fl.get("range", 6.0))
+	var cone := float(fl.get("cone", 40.0))
+	var time := float(fl.get("time", 1.6))
+	var best := 0.0
+	var caught := []
+	for e in data.ents:
+		if str(e.k) != "pest" or str(e.get("role", "")) != "thief" or not bool(e.get("loot", false)):
+			continue
+		var aimed := false
+		for pl in _players():
+			var pid := int((pl as Player).peer_id)
+			var pos := Vector2(pl.global_position.x, pl.global_position.z)
+			var yaw := float((pl as Player)._last_yaw)
+			if aims_at(pos, yaw, _ent_xz(e), rng, cone if pid > 0 else 360.0):
+				aimed = true
+		var v := flair_step(float(e.get("flair", 0.0)), aimed, delta, time)
+		e["flair"] = v
+		best = maxf(best, v)
+		if v >= 1.0:
+			caught.append(int(e.id))
+	data["flair"] = best
+	for id in caught:
+		var pe := _ent(id)
+		if pe.is_empty():
+			continue
+		var sp: Dictionary = st.pests[int(pe.spec)]
+		data.hits = int(data.hits) + 1
+		_log(str(sp.get("repel_text", "%s est démasqué !" % str(pe.lab))))
+		bark("%s_repel" % dialogue_prefix(), 8.0)
+		_remove_ent(id)
+		_mark()
+
+
 # --- Foule d'un magasin (m24) -------------------------------------------------------------------------------------------------------------------
 ## Un PNJ gênant qui porte une `route` est un client : il fait ses courses (chemin `route`, jusqu'au rayon où il s'attarde `browse` s), puis
 ##   - role « honest » : passe par `via`, fait la queue à la caisse (`slots` : la place 0 est au comptoir, `queue` : le nom de la file), paie `pay` s,
 ##     puis sort par `leave` et `to` sans que rien ne se passe ;
 ##   - role « thief » : empoche (`loot` = vrai) au rayon, puis file à la sortie sans passer en caisse : arrivé à `to`, c'est un passage (effet du PNJ).
-## Seul un voleur qui a empoché se fait alerter : alerter un client honnête, ou un futur voleur qui n'a encore rien pris, est une erreur.
+## Les clients honnêtes ne sont pas interactifs (ni alerte, ni erreur) ; seul un voleur qui a empoché se démasque au flair (voir `_tick_flair`).
 
 const SHOP_BROWSE := 2.4
 const SHOP_PAY := 2.6
 const SHOP_ARRIVE := 0.7
-const SCOLD_PAUSE := 3.0
-
-
-## Verdict d'une alerte sur un client : « thief » (il a empoché), « early » (voleur qui n'a encore rien pris), « honest » (client ordinaire).
-static func shopper_verdict(role: String, loot: bool) -> String:
-	if role != "thief":
-		return "honest"
-	return "thief" if loot else "early"
 
 
 ## Rang dans la file d'un client dont le numéro d'arrivée est `qid`, parmi les clients qui attendent (`waiting` : leurs numéros) : 0 = au comptoir.
@@ -2312,15 +2368,6 @@ func _on_interact(peer: int) -> void:
 	if pid >= 0:
 		var pe := _ent(pid)
 		var sp: Dictionary = st.pests[int(pe.spec)]
-		if sp.has("route"):
-			var verdict := shopper_verdict(str(pe.get("role", "honest")), bool(pe.get("loot", false)))
-			if verdict != "thief":
-				# Un client qui a payé (ou qui n'a encore rien pris) : fausse alerte, une erreur, puis il est tranquille un moment.
-				if float(data.used) - float(pe.get("scold_t", -99.0)) >= SCOLD_PAUSE:
-					pe["scold_t"] = float(data.used)
-					_mistake(str(sp.get("wrong_text", "Ce client a payé !")) if verdict == "honest" else str(sp.get("early_text", "Il n'a encore rien pris !")))
-					_mark()
-				return
 		data.hits = int(data.hits) + 1
 		if str(st.kind) != "defend":
 			pass
@@ -2826,6 +2873,9 @@ func _gauges() -> Array:
 		out.append(gauge("alerte", "Alerte", float(data.alert) / 100.0, C_DANGER, "%d %%" % int(data.alert), {"danger": true}))
 	if str(st.kind) == "rhythm":
 		out.append(gauge("rythme", "Tempo", beat_phase(), C_OK, "TOP !" if beat_phase() > 0.85 else ""))
+	if str(st.kind) == "defend" and st.has("flair") and float(data.get("flair", 0.0)) > 0.0:
+		var fv := float(data.flair)
+		out.append(gauge("flair", str(st.flair.get("label", "Flair")), fv, Color(0.95, 0.8, 0.3), "ça sent le camembert !" if fv > 0.6 else ""))
 	if str(st.kind) == "defend":
 		out.append(gauge("passages", "Passages", float(data.leaks) / float(maxi(int(st.get("max_leaks", 5)), 1)), C_DANGER, "%d / %d" % [int(data.leaks), int(st.get("max_leaks", 5))], {"danger": true}))
 	if str(st.kind) == "bombing":
@@ -2877,9 +2927,6 @@ func _markers() -> Array:
 			elif goal_ok:
 				out.append(_goal_marker("Repère : lâchez ici"))
 		"goto", "defend", "rhythm", "takeoff", "bombing":
-			for e in data.ents:
-				if str(e.k) == "pest" and str(e.get("role", "")) == "thief" and bool(e.get("loot", false)):
-					out.append(marker(Vector3(float(e.x), ground_y(Vector3(float(e.x), 0, float(e.z))) + 2.2, float(e.z)), "Part sans payer !", C_DANGER))          # le voleur qui file avec son butin : balise au-dessus de sa tête
 			if goal_ok:
 				var lbl := ""
 				for e in data.ents:
@@ -3304,8 +3351,10 @@ func _make_client(e: Dictionary, root: Node3D) -> Node3D:
 	gn.visible = false
 	root.add_child(gn)
 	var loot := PropKit.new()
-	loot.add_sphere(0.19, Vector3(0, 1.15, 0.2), shirt.darkened(0.15), Vector3(1.4, 1.0, 0.8), 8)          # la veste qui bombe
-	loot.add_cyl(0.17, 0.17, 0.12, Vector3(0.3, 1.0, 0.12), Color(0.98, 0.82, 0.2), Vector3(0.5, 0, 0.9), 10)          # la meule de fromage qui dépasse de la manche
+	loot.add_sphere(0.2, Vector3(0, 1.1, 0.17), shirt.darkened(0.15), Vector3(1.5, 1.1, 0.8), 8)          # le manteau qui bombe
+	loot.add_cyl(0.22, 0.22, 0.1, Vector3(0, 1.22, 0.33), Color(0.62, 0.42, 0.22), Vector3(1.45, 0, 0), 14)          # la boîte en bois du camembert, bien visible entre les pans du manteau
+	loot.add_cyl(0.19, 0.19, 0.06, Vector3(0, 1.22, 0.37), Color(0.98, 0.95, 0.82), Vector3(1.45, 0, 0), 14)          # le fromage, crème
+	loot.add_cyl(0.08, 0.08, 0.02, Vector3(0, 1.22, 0.405), Color(0.85, 0.2, 0.2), Vector3(1.45, 0, 0), 10)          # l'étiquette rouge
 	var ln := loot.build()
 	ln.name = "Butin"
 	ln.visible = false
