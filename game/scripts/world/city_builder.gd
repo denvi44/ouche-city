@@ -49,6 +49,7 @@ var clear_paths: Array = []             # [Rect2, PackedVector2Array (boucle), r
 var clear_circles: Array = []           # Vector3(x, z, rayon) : aucun arbre ni sous-bois (stade communal)                 # couloirs sans arbres (piste de drag) : [début, fin] en Vector2
 ## Contours des bâtiments (PackedVector2Array) : la vie ambiante n'y place personne.
 var building_rings: Array = []
+var building_ring_ids: Array = []          # identifiant du bâtiment de chaque contour de `building_rings`
 ## Index spatial des bâtiments (cellules de 12 m -> contours) : sert aux trottoirs « jusqu'au mur ».
 var _ring_grid := {}
 
@@ -1505,35 +1506,51 @@ func build_landmarks(pois: Array) -> Node3D:
 			_add_carriere(q)
 			root.add_child(q)
 			continue
-		if not p.has("facility") or not p.has("rect"):
+		var kind := str(p.get("facility", p.get("detail", "")))
+		if kind == "" or not p.has("rect"):
 			continue
-		var x := float(p.position[0])
-		var z := float(p.position[1])
+		var at: Array = p.get("center", p.position)
+		var x := float(at[0])
+		var z := float(at[1])
 		var w := float(p.rect[0])
 		var d := float(p.rect[1])
-		var m := Landmarks.build(str(p.facility), w, d, str(p.label))
+		var m := Landmarks.build(kind, w, d, str(p.label))
 		var n: Node3D = Node3D.new()
 		n.name = "Edifice_" + str(p.id)
-		# Posé au point le plus bas de l'emprise (le soubassement masque la pente).
+		# Posé au point le plus bas de l'emprise (le soubassement masque la pente) ; au plus haut pour un local à dalle (garage : le terrain ne perce pas le sol),
+		# au niveau du terre-plein aplani pour l'hôpital.
 		var gy := height_at(x, z)
 		var f := float(p.get("facing", 0.0))
 		var bas := Basis(Vector3.UP, f)
 		for c: Vector2 in [Vector2(-w / 2, -d / 2), Vector2(w / 2, -d / 2), Vector2(w / 2, d / 2), Vector2(-w / 2, d / 2)]:
 			var q: Vector3 = bas * Vector3(c.x, 0, c.y)
-			gy = minf(gy, height_at(x + q.x, z + q.z))
+			gy = maxf(gy, height_at(x + q.x, z + q.z)) if kind == "garage" else minf(gy, height_at(x + q.x, z + q.z))
+		if site_levels.has(str(p.id)):
+			gy = float(site_levels[str(p.id)])
 		n.position = Vector3(x, gy, z)
 		n.rotation.y = f
 		n.add_child(m.node)
 		var body := StaticBody3D.new()
 		body.name = "Collision"
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		var sz: Vector3 = m.size
-		bs.size = sz
-		cs.shape = bs
-		cs.position = Vector3(0, sz.y / 2.0, 0)
-		body.add_child(cs)
+		if m.has("colliders"):
+			for col in m.colliders:
+				var ccs := CollisionShape3D.new()
+				var cbs := BoxShape3D.new()
+				cbs.size = col[0]
+				ccs.shape = cbs
+				ccs.position = col[1]
+				body.add_child(ccs)
+		else:
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			var sz: Vector3 = m.size
+			bs.size = sz
+			cs.shape = bs
+			cs.position = Vector3(0, sz.y / 2.0, 0)
+			body.add_child(cs)
 		n.add_child(body)
+		if kind == "garage":
+			n.add_child(_threshold_ramp(n, d / 2.0, float(m.get("door_w", 3.6)) + 0.4))
 		root.add_child(n)
 	return root
 
@@ -2377,6 +2394,275 @@ static func prof(label: String) -> void:
 	_prof_t = now
 
 
+# --- Abords des équipements publics : terre-plein aplani, parking goudronné, route d'accès raccordée au réseau ------------------------------------
+
+var site_plans: Array = []             # {id, c, yaw, platform?, lots: [...]} : voir make_site_plans
+var site_levels := {}                  # id du POI -> altitude du terre-plein aplani (l'édifice y est posé)
+const LANE_HALF := 3.6                 # m : demi-largeur de l'allée centrale d'un parking
+const BAY_W := 2.8                     # m : largeur d'une place
+const ACCESS_WIDTH := 5.0
+
+
+## Repère d'un site : origine au centre du POI, +Z devant, tourné de `yaw` (comme les édifices).
+static func site_to_world(c: Vector2, yaw: float, l: Vector2) -> Vector2:
+	var b := Basis(Vector3.UP, yaw) * Vector3(l.x, 0.0, l.y)
+	return c + Vector2(b.x, b.z)
+
+
+static func world_to_site(c: Vector2, yaw: float, w: Vector2) -> Vector2:
+	var b := Basis(Vector3.UP, yaw).inverse() * Vector3(w.x - c.x, 0.0, w.y - c.y)
+	return Vector2(b.x, b.z)
+
+
+## Plans des abords : l'hôpital (terre-plein, aire des urgences, parking en épi) et le stade communal (parking le long de la route qui s'arrêtait en rase campagne).
+## Chaque parking (`lots`) : centre `c` dans le repère du site, `yaw_add` (l'allée suit le Z du parking), `half` = (demi-largeur travers, demi-longueur de l'allée), `bays` (places marquées).
+func make_site_plans(pois: Array) -> Array:
+	var out := []
+	for p in pois:
+		var c := Vector2(float(p.position[0]), float(p.position[1]))
+		var f := float(p.get("facing", 0.0))
+		if str(p.get("facility", "")) == "hopital" and p.has("rect"):
+			var sz := Landmarks.hopital_size(float(p.rect[0]), float(p.rect[1]))
+			var w := sz.x
+			var d := sz.y
+			var lots := [
+				{"c": Vector2(-1.5, d / 2.0 + 14.0), "yaw_add": PI / 2.0, "half": Vector2(8.8, 9.6), "bays": true},
+				{"c": Vector2(-w / 2.0 - 3.0, d / 2.0 - 0.25), "yaw_add": 0.0, "half": Vector2(3.0, 5.25), "bays": false},          # aire des urgences (ambulances)
+			]
+			out.append({"id": str(p.id), "c": c, "yaw": f, "lots": _finish_lots(c, f, lots),
+				"platform": Rect2(Vector2(-w / 2.0 - 9.0, -d / 2.0 - 3.0), Vector2(w + 13.0, d + 30.0)), "access_lot": 0})
+		elif str(p.get("prop", "")) == "stade":
+			var lots := [{"c": Vector2(97.0, -17.0), "yaw_add": 0.0, "half": Vector2(9.0, 35.0), "bays": true}]
+			out.append({"id": str(p.id), "c": c, "yaw": f, "lots": _finish_lots(c, f, lots), "access_lot": 0})
+	return out
+
+
+func _finish_lots(c: Vector2, yaw: float, lots: Array) -> Array:
+	for l in lots:
+		l["world"] = site_to_world(c, yaw, l.c)
+		l["yaw"] = yaw + float(l.yaw_add)
+	return lots
+
+
+## Aplanit le relief sous le rectangle `r` (repère du site) : niveau moyen au centre, raccord en pente douce sur 8 m. Renvoie le niveau. À appeler avant la construction des tuiles.
+func flatten_platform(c: Vector2, yaw: float, r: Rect2, blend := 8.0) -> float:
+	var sum := 0.0
+	var n := 0
+	for i in 9:
+		for j in 13:
+			var wp := site_to_world(c, yaw, r.position + Vector2(r.size.x * float(i) / 8.0, r.size.y * float(j) / 12.0))
+			sum += height_at(wp.x, wp.y)
+			n += 1
+	var level := sum / float(n)
+	var reach := (r.size / 2.0).length() + blend + 6.0
+	var rc := site_to_world(c, yaw, r.get_center())
+	for key in grids:
+		var g: Dictionary = grids[key]
+		var res: int = g.res
+		var step: float = float(g.size) / float(res - 1)
+		var o: Vector2 = g.origin
+		if o.x > rc.x + reach or o.y > rc.y + reach or o.x + float(g.size) < rc.x - reach or o.y + float(g.size) < rc.y - reach:
+			continue
+		var hs: Array = g.heights
+		for j in res:
+			for i in res:
+				var q := Vector2(o.x + float(i) * step, o.y + float(j) * step)
+				if q.distance_to(rc) > reach:
+					continue
+				var l := world_to_site(c, yaw, q)
+				var dx := maxf(maxf(r.position.x - l.x, l.x - r.end.x), 0.0)
+				var dz := maxf(maxf(r.position.y - l.y, l.y - r.end.y), 0.0)
+				var dist := Vector2(dx, dz).length()
+				if dist >= blend:
+					continue
+				var t := dist / blend
+				t = t * t * (3.0 - 2.0 * t)
+				hs[j * res + i] = lerpf(level, float(hs[j * res + i]), t)
+	return level
+
+
+## Point du réseau routier (hors sentiers et routes d'accès déjà ajoutées) le plus proche de `p` : {"pt": Vector2, "d": m} ; d = INF s'il n'y en a pas.
+func nearest_road_point(p: Vector2) -> Dictionary:
+	var best := {"pt": p, "d": INF}
+	for r in road_lines:
+		if str(r.kind) in ["footway", "track", "pedestrian", "steps", "path"] or r.get("access", false):
+			continue
+		var pts: PackedVector2Array = r.pts
+		for i in range(pts.size() - 1):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1])
+			if q.distance_to(p) < float(best.d):
+				best = {"pt": q, "d": q.distance_to(p)}
+	return best
+
+
+func _lot_height(x: float, z: float) -> float:
+	return maxf(height_at(x, z), mesh_height_at(x, z)) + 0.06
+
+
+## Parkings et routes d'accès : chaussée à la hauteur du terrain (drapée), places marquées en blanc, lampadaires, et un ruban raccordé au réseau.
+func build_accesses(plans: Array, rings: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Acces"
+	_tools.clear()
+	var white_st := SurfaceTool.new()
+	white_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lamps: Array = []
+	var any := false
+	for sp in plans:
+		# Route d'accès : du réseau jusqu'à l'allée du parking principal.
+		var lot0: Dictionary = sp.lots[int(sp.get("access_lot", 0))]
+		var rp := nearest_road_point(lot0.world)
+		var road_pts := PackedVector2Array()
+		if float(rp.d) < 160.0:
+			var loc := world_to_site(lot0.world, lot0.yaw, rp.pt)
+			var hw: float = lot0.half.x
+			var hl: float = lot0.half.y
+			var entry := Vector2(clampf(loc.x, -hw, hw), clampf(loc.y, -hl, hl))
+			var inner := Vector2.ZERO
+			if absf(entry.y) >= hl - 0.01:                              # on entre par un bout de l'allée
+				entry.x = clampf(loc.x, -hw * 0.3, hw * 0.3)
+				inner = Vector2(0.0, entry.y - signf(entry.y) * 6.0)
+			else:                                                        # on entre par le travers : on rejoint l'axe de l'allée
+				inner = Vector2(0.0, entry.y)
+			road_pts.append(rp.pt)
+			road_pts.append(site_to_world(lot0.world, lot0.yaw, entry))
+			road_pts.append(site_to_world(lot0.world, lot0.yaw, inner))
+			var ln := 0.0
+			for k in range(road_pts.size() - 1):
+				ln += road_pts[k].distance_to(road_pts[k + 1])
+			_bank_self = ""
+			add_ribbon(road_pts, ACCESS_WIDTH, Y_ROUTE + 0.01, "route")
+			road_lines.append({"pts": road_pts, "width": ACCESS_WIDTH, "kind": "residential", "len": ln, "sw": 0.0, "access": true})
+			for k in range(road_pts.size() - 1):
+				clear_lanes.append([road_pts[k], road_pts[k + 1]])
+			sp["road"] = road_pts
+			any = true
+		for lot in sp.lots:
+			_add_lot(lot, white_st, lamps, road_pts)
+			any = true
+	if not any:
+		return root
+	var mesh := _commit()
+	if mesh.get_surface_count() > 0:
+		var mi := MeshInstance3D.new()
+		mi.name = "Chaussee"
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	white_st.generate_normals()
+	var wm := white_st.commit()
+	if wm.get_surface_count() > 0:
+		var wi := MeshInstance3D.new()
+		wi.name = "Marquages"
+		wi.mesh = wm
+		wi.material_override = _toon(Color(0.93, 0.93, 0.9))
+		wi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(wi)
+	var lamp_xfs: Array = []
+	for l in lamps:
+		var lp := PropKit.lamp().build()
+		lp.position = Vector3(l.x, height_at(l.x, l.y), l.y)
+		lp.rotation.y = float(l.z)
+		root.add_child(lp)
+		lamp_xfs.append(Transform3D(Basis(Vector3.UP, float(l.z)), lp.position))
+		StreetFurniture.lamp_heads.append(lamp_xfs[-1] * Vector3(0, 3.7, 0.82))           # la lumière de nuit y accroche une ampoule
+	StreetFurniture._collisions(root, lamp_xfs, Vector3(0, 1.6, 0), null, Vector2(0.2, 3.2))          # mâts solides pour les piétons, comme les autres lampadaires
+	return root
+
+
+## Un parking : enrobé drapé sur le relief (grille de 2,5 m), places en épi des deux côtés d'une allée de 7,2 m (traits blancs tous les 2,8 m, sauf près de la route d'accès).
+func _add_lot(lot: Dictionary, white: SurfaceTool, lamps: Array, road: PackedVector2Array) -> void:
+	var c: Vector2 = lot.world
+	var yaw: float = lot.yaw
+	var hw: float = lot.half.x
+	var hl: float = lot.half.y
+	var basis := Basis(Vector3.UP, yaw)
+	var tw := func(lx: float, lz: float) -> Vector2:
+		var b: Vector3 = basis * Vector3(lx, 0.0, lz)
+		return c + Vector2(b.x, b.z)
+	var nx := maxi(int(ceil(hw * 2.0 / 2.5)), 1)
+	var nz := maxi(int(ceil(hl * 2.0 / 2.5)), 1)
+	var st := _tool("route")
+	_cur_color = Color(0.0, 0.0, 0.0, 1.0)             # largeur 0 : aucun marquage de chaussée (les places sont tracées à part)
+	for i in nx:
+		for j in nz:
+			var p00: Vector2 = tw.call(-hw + 2.0 * hw * float(i) / float(nx), -hl + 2.0 * hl * float(j) / float(nz))
+			var p10: Vector2 = tw.call(-hw + 2.0 * hw * float(i + 1) / float(nx), -hl + 2.0 * hl * float(j) / float(nz))
+			var p11: Vector2 = tw.call(-hw + 2.0 * hw * float(i + 1) / float(nx), -hl + 2.0 * hl * float(j + 1) / float(nz))
+			var p01: Vector2 = tw.call(-hw + 2.0 * hw * float(i) / float(nx), -hl + 2.0 * hl * float(j + 1) / float(nz))
+			_quad(st, Vector3(p00.x, _lot_height(p00.x, p00.y), p00.y), Vector3(p10.x, _lot_height(p10.x, p10.y), p10.y),
+				Vector3(p11.x, _lot_height(p11.x, p11.y), p11.y), Vector3(p01.x, _lot_height(p01.x, p01.y), p01.y), Vector3.UP, p00, p10, p11, p01)
+	_cur_color = Color.WHITE
+	if not lot.bays:
+		return
+	var depth := hw - LANE_HALF
+	var nb := int(floor(hl * 2.0 / BAY_W))
+	var z0 := -float(nb) * BAY_W / 2.0
+	for side in [-1.0, 1.0]:
+		for k in nb + 1:
+			var lz := z0 + float(k) * BAY_W
+			var mid: Vector2 = tw.call(side * (LANE_HALF + depth / 2.0), lz)
+			var near_road := false
+			for r in range(road.size() - 1):
+				if Geometry2D.get_closest_point_to_segment(mid, road[r], road[r + 1]).distance_to(mid) < ACCESS_WIDTH / 2.0 + 1.5:
+					near_road = true
+			if near_road:
+				continue
+			_lot_line(white, tw.call(side * LANE_HALF, lz), tw.call(side * (LANE_HALF + depth - 0.2), lz), 0.12)
+	# Trait de bordure le long de l'allée et lampadaires aux angles.
+	for side in [-1.0, 1.0]:
+		_lot_line(white, tw.call(side * LANE_HALF, z0), tw.call(side * LANE_HALF, -z0), 0.1)
+		for end in [-1.0, 1.0]:
+			var lp: Vector2 = tw.call(side * (hw + 0.8), end * (hl - 1.0))
+			var to_c: Vector2 = (c - lp).normalized()
+			lamps.append(Vector3(lp.x, lp.y, atan2(to_c.x, to_c.y)))
+
+
+func _lot_line(st: SurfaceTool, a: Vector2, b: Vector2, width: float) -> void:
+	var dir := (b - a)
+	var len := dir.length()
+	var perp := Vector2(-dir.y, dir.x).normalized() * width * 0.5
+	var steps := maxi(int(ceil(len / 2.5)), 1)
+	for i in steps:
+		var u0 := a + dir * float(i) / float(steps)
+		var u1 := a + dir * float(i + 1) / float(steps)
+		var v := [u0 + perp, u0 - perp, u1 - perp, u1 + perp]
+		var pts: Array = v.map(func(q: Vector2) -> Vector3: return Vector3(q.x, _lot_height(q.x, q.y) + 0.035, q.y))
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(pts[idx])
+
+
+## Rampe de béton devant la porte d'un local à dalle surélevée : du seuil jusqu'au trottoir (pente < 15°), pleine (on la monte à pied et en voiture).
+func _threshold_ramp(n: Node3D, half_depth: float, width: float) -> Node3D:
+	var floor_y := 0.05
+	var run := 1.8
+	var toe_w: Vector3 = n.transform * Vector3(0.0, 0.0, half_depth + run)
+	var toe_y := height_at(toe_w.x, toe_w.z) + Y_TROTTOIR - n.position.y
+	toe_y = minf(toe_y, floor_y)
+	var hw := width / 2.0
+	var pts := PackedVector3Array([
+		Vector3(-hw, floor_y, half_depth), Vector3(hw, floor_y, half_depth), Vector3(hw, toe_y, half_depth + run), Vector3(-hw, toe_y, half_depth + run),
+		Vector3(-hw, toe_y - 0.4, half_depth), Vector3(hw, toe_y - 0.4, half_depth), Vector3(hw, toe_y - 0.4, half_depth + run), Vector3(-hw, toe_y - 0.4, half_depth + run)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for quad in [[0, 3, 2, 1], [0, 1, 5, 4], [1, 2, 6, 5], [3, 0, 4, 7]]:
+		for idx in [quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]]:
+			st.add_vertex(pts[idx])
+	st.generate_normals()
+	st.set_material(_toon(Color(0.62, 0.62, 0.6)))
+	var mi := MeshInstance3D.new()
+	mi.name = "Rampe"
+	mi.mesh = st.commit()
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	return mi
+
+
 func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 	prof("(départ)")
 	var root := Node3D.new()
@@ -2393,6 +2679,8 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		for p in poi0.get("pois", []):
 			if str(p.get("prop", "")) == "stade":
 				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), 100.0))
+			if str(p.get("facility", "")) == "hopital":          # parking et aire des urgences : pas d'arbre ni de décor de bourg
+				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), 50.0))
 			if str(p.get("prop", "")) == "colline":          # sommet de colline (belvédère de m13) : pas d'arbre qui bouche la vue
 				clear_circles.append(Vector3(float(p.position[0]), float(p.position[1]), float(p.get("radius", 40.0)) * 0.6))
 		var lane := {}
@@ -2406,7 +2694,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 			for i in range(trk.size() - 1):
 				clear_lanes.append([trk[i], trk[i + 1]])
 		for p in poi0.get("pois", []):
-			if p.has("facility") and p.has("building"):
+			if (p.has("facility") or p.has("detail")) and p.has("building"):
 				landmark_buildings[str(p.building)] = p
 			if p.has("trade") and p.has("building"):
 				shop_trades[str(p.building)] = str(p.trade)
@@ -2438,6 +2726,12 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 			if str(p.get("prop", "")) == "colline":
 				hills.append({"c": Vector2(float(p.position[0]), float(p.position[1])), "r": float(p.get("radius", 40.0)), "h": float(p.get("height", 12.0))})
 		raise_hills(hills)
+		site_plans = make_site_plans(poi0.get("pois", []))
+		for sp in site_plans:
+			if sp.has("platform"):
+				site_levels[str(sp.id)] = flatten_platform(sp.c, sp.yaw, sp.platform)
+			for lot in sp.lots:
+				clear_circles.append(Vector3(lot.world.x, lot.world.y, maxf(lot.half.x, lot.half.y) + 8.0))
 	prof("aplanissement des plans d'eau")
 	_index_rings(tiles)
 	_index_bank_roads(tiles)
@@ -2461,6 +2755,7 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 					rg.append(Vector2(float(v[0]), float(v[1])))
 				all_rings.append(rg)
 				building_rings.append(rg)
+				building_ring_ids.append(str(bd.id))
 				ring_by_id[str(bd.id)] = rg
 			for rd in data.roads:
 				if str(rd.kind) in ["footway", "track"]:
@@ -2481,6 +2776,8 @@ func build_city(dir: String = CITY_DIR, mission_id := "") -> Node3D:
 		prof("stade")
 		root.add_child(build_landmarks(poi.get("pois", [])))
 		prof("monuments")
+		root.add_child(build_accesses(site_plans, all_rings))
+		prof("routes d'accès et parkings")
 		root.add_child(StreetFurniture.build_shops(poi.get("pois", []), height_at, all_rings, all_roads))
 		prof("mobilier des commerces")
 		if not HomeDressing.disabled():

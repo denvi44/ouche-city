@@ -35,6 +35,8 @@ static func build(facility: String, w: float, d: float, label := "") -> Dictiona
 			return _hopital(w, d, label)
 		"usine":
 			return _usine(w, d, label)
+		"garage":
+			return _garage(w, d)
 	return {"node": Node3D.new(), "size": Vector3(w, 6.0, d)}
 
 
@@ -350,9 +352,15 @@ static func _ecole(w_in: float, d_in: float, label: String) -> Dictionary:
 
 # --- Hôpital : bloc de quatre niveaux, entrée à auvent, croix verte, héliport, ambulance, parking ----------------------------------------
 
+## Dimensions (largeur X, profondeur Z) que prend le modèle de l'hôpital pour une emprise donnée : CityBuilder en déduit le terre-plein, le parking et la route d'accès.
+static func hopital_size(w_in: float, d_in: float) -> Vector2:
+	return Vector2(clampf(w_in, 14.0, 26.0), clampf(d_in, 18.0, 40.0))
+
+
 static func _hopital(w_in: float, d_in: float, label: String) -> Dictionary:
-	var w := clampf(w_in, 14.0, 26.0)
-	var d := clampf(d_in, 18.0, 40.0)
+	var sz0 := hopital_size(w_in, d_in)
+	var w := sz0.x
+	var d := sz0.y
 	var k := PropKit.new()
 	var floors := 4
 	var fh := 3.5
@@ -407,10 +415,10 @@ static func _hopital(w_in: float, d_in: float, label: String) -> Dictionary:
 	for sx in [-0.9, 0.9]:
 		for sz in [-1.5, 1.8]:
 			k.add_cyl(0.38, 0.38, 0.25, Vector3(ax + sx, 0.38, az + sz), IRON, Vector3(0, 0, PI / 2.0), 10)
-	# Parking : dalle et places marquées ; mât à drapeau.
-	k.add_box(Vector3(w, 0.05, 14.0), Vector3(0, 0.03, d / 2.0 + 12.0), Color(0.34, 0.35, 0.38))
-	for i in 8:
-		k.add_box(Vector3(0.1, 0.02, 4.2), Vector3(-w / 2.0 + 1.5 + float(i) * (w - 3.0) / 7.0, 0.07, d / 2.0 + 14.0), WHITE)
+	# Le parking, l'aire des urgences et la route d'accès sont posés par CityBuilder (`build_accesses`) sur le terre-plein aplani sous l'hôpital.
+	# Rampe d'accès des ambulances et bornes jaunes devant le sas des urgences.
+	for sx in [-w / 2.0 - 5.7, -w / 2.0 - 0.3]:
+		k.add_cyl(0.1, 0.1, 0.9, Vector3(sx, 0.45, d / 2.0 + 0.9), Color(0.95, 0.8, 0.15), Vector3.ZERO, 8)
 	_flag(k, w / 2.0 + 2.0, 0.0, d / 2.0 + 2.0, 7.0)
 	var root := Node3D.new()
 	root.add_child(k.build())
@@ -501,3 +509,105 @@ static func _usine(w_in: float, d_in: float, label: String) -> Dictionary:
 	_sign(root, "DISTILLERIE POMMIER & FILS", Vector3(0, 5.2, d / 2.0 + 0.3), 0.0, 0.0105, Color(0.98, 0.93, 0.78))
 	_sign(root, "CALVA DU PAYS DE FROUCH", Vector3(0, 3.0, d / 2.0 + 0.3), 0.0, 0.0075, Color(0.98, 0.93, 0.78))
 	return {"node": root, "size": Vector3(w, h + 2.0, d)}
+
+
+# --- Garage de quartier : atelier à porte basculante, établi, râtelier de pneus -------------------------------------------------------------
+
+## Garage de Kévin : un vrai local d'un seul volume (dalle, murs, toit-terrasse de zinc), la porte basculante relevée à l'horizontale (un auvent devant, un panneau
+## sous le plafond) pour qu'on puisse entrer. L'intérieur est simple : établi et étau, panneau d'outils, servante rouge, pneus, fûts, baladeuse.
+## Aucune enseigne (c'est un lieu privé). Repère comme les autres édifices : +Z = devant (porte), origine au centre, dessus de la dalle à y = 0,05.
+## Renvoie aussi `colliders` ([taille, centre]) : les murs et le mobilier lourd, l'ouverture reste libre ; `door_w` : largeur de l'ouverture.
+static func _garage(w_in: float, d_in: float) -> Dictionary:
+	var w := clampf(w_in, 4.6, 7.0)
+	var d := clampf(d_in, 6.0, 11.0)
+	var h := 3.5
+	var t := 0.3
+	var dw := minf(3.6, w - 1.6)
+	var dh := 2.55
+	var pl := (w - dw) / 2.0
+	var wall := Color(0.82, 0.79, 0.7)
+	var foot := Color(0.5, 0.5, 0.48)
+	var zinc := Color(0.55, 0.58, 0.6)
+	var rust := Color(0.62, 0.2, 0.16)
+	var steel := Color(0.62, 0.64, 0.68)
+	var k := PropKit.new()
+	k.set_masonry(wall, Vector2(1.0, 0.45), 0.16, 0.05)
+	var colliders: Array = []
+	# Dalle et fondation (elle descend sous le terrain : le local reste d'aplomb sur une pente).
+	k.add_box(Vector3(w + 0.2, 1.6, d + 0.2), Vector3(0, -0.75, 0), foot)
+	colliders.append([Vector3(w + 0.2, 1.6, d + 0.2), Vector3(0, -0.75, 0)])
+	k.add_box(Vector3(w - 0.8, 0.02, d - 0.8), Vector3(0, 0.06, 0), Color(0.4, 0.4, 0.42))
+	k.add_cyl(0.75, 0.75, 0.01, Vector3(-0.3, 0.075, -0.4), Color(0.16, 0.15, 0.16), Vector3.ZERO, 10)          # tache d'huile
+	# Murs : fond, deux côtés, deux piliers de façade et linteau au-dessus de l'ouverture.
+	k.add_box(Vector3(w, h, t), Vector3(0, h / 2.0, -d / 2.0 + t / 2.0), wall)
+	colliders.append([Vector3(w, h, t), Vector3(0, h / 2.0, -d / 2.0 + t / 2.0)])
+	for s in [-1.0, 1.0]:
+		k.add_box(Vector3(t, h, d), Vector3(s * (w / 2.0 - t / 2.0), h / 2.0, 0), wall)
+		colliders.append([Vector3(t, h, d), Vector3(s * (w / 2.0 - t / 2.0), h / 2.0, 0)])
+		var px: float = s * (dw / 2.0 + pl / 2.0)
+		k.add_box(Vector3(pl, h, t), Vector3(px, h / 2.0, d / 2.0 - t / 2.0), wall)
+		colliders.append([Vector3(pl, h, t), Vector3(px, h / 2.0, d / 2.0 - t / 2.0)])
+		k.add_box(Vector3(pl + 0.04, 0.65, t + 0.04), Vector3(px, 0.33, d / 2.0 - t / 2.0), Color(0.44, 0.44, 0.42))       # soubassement sali
+		k.add_cyl(0.1, 0.1, 0.95, Vector3(s * (dw / 2.0 + 0.2), 0.48, d / 2.0 + 0.35), Color(0.95, 0.8, 0.15), Vector3.ZERO, 8)  # bornes jaunes
+	k.add_box(Vector3(dw, h - dh, t), Vector3(0, dh + (h - dh) / 2.0, d / 2.0 - t / 2.0), wall)
+	colliders.append([Vector3(dw, h - dh, t), Vector3(0, dh + (h - dh) / 2.0, d / 2.0 - t / 2.0)])
+	k.add_box(Vector3(dw + 0.3, 0.14, 0.12), Vector3(0, dh + 0.05, d / 2.0 + 0.05), Color(0.45, 0.45, 0.47))                    # linteau métallique
+	# Toit-terrasse de zinc, rive de façade, évent.
+	k.add_box(Vector3(w + 0.5, 0.22, d + 0.5), Vector3(0, h + 0.11, 0), zinc)
+	colliders.append([Vector3(w + 0.5, 0.3, d + 0.5), Vector3(0, h + 0.15, 0)])
+	k.add_box(Vector3(w + 0.5, 0.16, 0.1), Vector3(0, h + 0.3, d / 2.0 + 0.2), Color(0.38, 0.4, 0.43))
+	k.add_cyl(0.09, 0.09, 0.8, Vector3(1.1, h + 0.62, -d / 4.0), steel, Vector3.ZERO, 8)
+	k.add_cyl(0.22, 0.0, 0.2, Vector3(1.1, h + 1.1, -d / 4.0), steel, Vector3.ZERO, 8)
+	# Porte basculante relevée : panneau sous le plafond, rainures, bras latéraux, poignée.
+	var pz := d / 2.0 + 0.2
+	k.add_box(Vector3(dw - 0.1, 0.07, dh - 0.05), Vector3(0, dh - 0.07, pz), rust)
+	for i in 5:
+		k.add_box(Vector3(dw - 0.14, 0.03, 0.05), Vector3(0, dh - 0.07 + 0.04, pz - 1.0 + 0.5 * float(i)), Color(0.4, 0.12, 0.1))
+	for s in [-1.0, 1.0]:
+		k.add_box(Vector3(0.05, 0.06, 2.7), Vector3(s * (dw / 2.0 - 0.04), dh - 0.2, pz - 0.1), steel)
+	k.add_box(Vector3(0.5, 0.05, 0.1), Vector3(0, dh - 0.14, pz + 1.15), Color(0.15, 0.15, 0.16))
+	# Fenêtre grillagée et lanterne dans les piliers de façade.
+	k.add_box(Vector3(0.6, 0.6, 0.05), Vector3(-(dw / 2.0 + pl / 2.0), 2.0, d / 2.0 + 0.02), Color(0.3, 0.3, 0.33))
+	k.add_box(Vector3(0.5, 0.5, 0.06), Vector3(-(dw / 2.0 + pl / 2.0), 2.0, d / 2.0 + 0.04), GLASS)
+	k.add_box(Vector3(0.22, 0.3, 0.2), Vector3(dw / 2.0 + pl / 2.0, 2.8, d / 2.0 + 0.12), Color(1.0, 0.82, 0.45), Vector3.ZERO, true)
+	# Intérieur : panneau d'outils au fond, établi et étau à droite, étagère de bidons, servante, pneus et fûts à gauche.
+	k.add_box(Vector3(w - 1.0, 1.5, 0.05), Vector3(0, 1.75, -d / 2.0 + t + 0.03), Color(0.55, 0.42, 0.28))
+	var tool_cols := [Color(0.8, 0.15, 0.12), steel, Color(0.95, 0.8, 0.15), steel, Color(0.2, 0.4, 0.75), steel, Color(0.8, 0.15, 0.12)]
+	for i in 7:
+		var tx := -w / 2.0 + 0.9 + float(i) * (w - 1.8) / 6.0
+		k.add_box(Vector3(0.07, 0.3 + 0.07 * float(i % 3), 0.04), Vector3(tx, 1.9 - 0.05 * float(i % 2), -d / 2.0 + t + 0.08), tool_cols[i])
+	var bx := w / 2.0 - t - 0.37
+	var bz := -d / 2.0 + t + 1.6
+	k.add_box(Vector3(0.7, 0.88, 2.6), Vector3(bx, 0.44, bz), Color(0.2, 0.3, 0.45))
+	colliders.append([Vector3(0.7, 0.9, 2.6), Vector3(bx, 0.45, bz)])
+	k.add_box(Vector3(0.74, 0.07, 2.64), Vector3(bx, 0.92, bz), WOOD)
+	k.add_box(Vector3(0.2, 0.2, 0.26), Vector3(bx, 1.06, bz - 0.8), steel)                                                      # étau
+	k.add_box(Vector3(0.3, 0.04, 2.4), Vector3(bx + 0.1, 1.85, bz), WOOD)
+	for i in 4:
+		k.add_cyl(0.07, 0.07, 0.2, Vector3(bx + 0.1, 1.97, bz - 0.9 + 0.6 * float(i)), Color(0.85, 0.3, 0.2) if i % 2 == 0 else Color(0.3, 0.55, 0.75), Vector3.ZERO, 8)
+	k.add_box(Vector3(0.8, 0.95, 0.5), Vector3(-0.9, 0.48, -d / 2.0 + t + 0.3), Color(0.75, 0.14, 0.12))                         # servante
+	colliders.append([Vector3(0.8, 0.95, 0.5), Vector3(-0.9, 0.48, -d / 2.0 + t + 0.3)])
+	for i in 3:
+		k.add_box(Vector3(0.74, 0.02, 0.02), Vector3(-0.9, 0.3 + 0.25 * float(i), -d / 2.0 + t + 0.56), Color(0.3, 0.05, 0.05))
+	var lx := -w / 2.0 + t + 0.42
+	for i in 5:
+		k.add_cyl(0.32, 0.32, 0.2, Vector3(lx, 0.16 + 0.2 * float(i), -d / 2.0 + t + 1.6), Color(0.1, 0.1, 0.11), Vector3.ZERO, 10)
+	colliders.append([Vector3(0.7, 1.1, 0.7), Vector3(lx, 0.55, -d / 2.0 + t + 1.6)])
+	k.add_cyl(0.3, 0.3, 0.9, Vector3(lx, 0.5, -d / 2.0 + t + 0.5), Color(0.2, 0.36, 0.62), Vector3.ZERO, 10)                        # fûts d'huile
+	k.add_cyl(0.3, 0.3, 0.9, Vector3(lx + 0.65, 0.5, -d / 2.0 + t + 0.4), Color(0.7, 0.2, 0.15), Vector3.ZERO, 10)
+	colliders.append([Vector3(1.3, 0.9, 0.7), Vector3(lx + 0.3, 0.5, -d / 2.0 + t + 0.45)])
+	k.add_box(Vector3(0.5, 0.08, 0.95), Vector3(0.5, 0.1, d / 2.0 - 2.4), Color(0.3, 0.3, 0.33))                                 # chariot de visite
+	# Baladeuse au plafond (ampoule allumée).
+	k.add_cyl(0.015, 0.015, 0.5, Vector3(0, h - 0.25, 0), Color(0.1, 0.1, 0.1), Vector3.ZERO, 4)
+	k.add_box(Vector3(0.2, 0.2, 0.2), Vector3(0, h - 0.6, 0), Color(1.0, 0.85, 0.5), Vector3.ZERO, true)
+	var root := Node3D.new()
+	root.add_child(k.build())
+	var lamp := OmniLight3D.new()
+	lamp.name = "Baladeuse"
+	lamp.position = Vector3(0, h - 0.7, 0)
+	lamp.light_color = Color(1.0, 0.86, 0.6)
+	lamp.light_energy = 1.4
+	lamp.omni_range = 7.0
+	lamp.shadow_enabled = false
+	root.add_child(lamp)
+	return {"node": root, "size": Vector3(w, h + 0.3, d), "colliders": colliders, "door_w": dw}

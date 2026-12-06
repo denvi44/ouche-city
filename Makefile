@@ -104,6 +104,7 @@ test-godot:
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/guide_mode.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/guide_mode.gd
 	$(GODOT) --headless --path game -s ../qa/integration/props_audit.gd
 	$(GODOT) --headless --path game -s ../qa/integration/parking_audit.gd
+	$(GODOT) --headless --path game -s ../qa/integration/site_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/ambient_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/ambient_audit.gd
 	$(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hero_audit.gd || $(GODOT) --headless --fixed-fps 60 --path game -s ../qa/integration/hero_audit.gd
 	$(GODOT) --headless --path game -s ../qa/integration/roads_cover_audit.gd

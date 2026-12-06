@@ -178,3 +178,13 @@ def test_decors_de_mission_hors_des_murs_et_de_la_chaussee():
             mauvais.append(p["id"])
     assert nb >= 9
     assert not mauvais, f"décors qui mordent sur un mur ou la chaussée : {mauvais}"
+
+
+def test_garage_de_kevin_est_un_local_detaille():
+    """Le garage de Kévin remplace son annexe par un vrai local : rectangle et centre de l'emprise, porte du côté de la rue."""
+    g = POIS["garage_kevin"]
+    assert g["detail"] == "garage" and not g.get("facility")
+    poly = Polygon(BATIMENTS[g["building"]]["footprint"])
+    assert poly.centroid.distance(Point(g["center"])) < 0.1
+    assert 4.5 < g["rect"][0] < 7.5 and 6.0 < g["rect"][1] < 12.0
+    assert abs(g["rect"][0] * g["rect"][1] - poly.area) < 0.15 * poly.area

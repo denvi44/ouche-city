@@ -406,6 +406,21 @@ def lieu_stade(taille: float) -> list:
              "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": 85.0, "source": "design", "missions": ["m17_picogny_fc"], "facing": 0.0, "prop": "stade"}]
 
 
+def _detail_garage(footprint, facing: float) -> dict:
+    """Le garage de Kévin remplace son annexe par un vrai local (Landmarks `garage`) : centre de l'emprise et rectangle (largeur de façade, profondeur) dans le sens de la porte."""
+    poly = Polygon(footprint)
+    c = poly.centroid
+    fx, fz = math.sin(facing), math.cos(facing)
+    pts = list(poly.minimum_rotated_rectangle.exterior.coords)[:4]
+    deep, wide = [], []
+    for i in range(4):
+        a, b = pts[i], pts[(i + 1) % 4]
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        along = abs((b[0] - a[0]) / ln * fx + (b[1] - a[1]) / ln * fz)
+        (deep if along > 0.7 else wide).append(ln)
+    return {"detail": "garage", "rect": [_r(max(wide)), _r(max(deep))], "center": [_r(c.x), _r(c.y)]}
+
+
 def _poi2(pid, kind, label, x, z, facing, taille, step, prop=None, building=None, radius=5.0):
     p = {"id": pid, "kind": kind, "label": label, "position": [_r(x), _r(z)],
          "tile": f"{int(x // taille)}_{int(z // taille)}", "radius": radius, "source": "design",
@@ -515,6 +530,7 @@ def lieux_mission02(tuiles: dict, taille: float, normaliser, spawn, utilises: se
     if garage:
         (x, z), f = emplacement_enseigne(garage["footprint"], routes)
         out.append(_poi2("garage_kevin", "hideout", LABELS_M02["garage_kevin"], x, z, f, taille, "assembly", prop="garage", building=garage["id"]))
+        out[-1].update(_detail_garage(garage["footprint"], f))
         (rx, rz), rf = _dir_route(routes, Point(x, z))
         # La voiture est garée sur la chaussée, nez dans le sens de la rue, décalée de 2 m du centre.
         out.append(_poi2("voiture_kevin", "spawn", LABELS_M02["voiture_kevin"], rx + math.cos(rf) * 2.2, rz - math.sin(rf) * 2.2, rf, taille, "test_drive", prop="car"))
