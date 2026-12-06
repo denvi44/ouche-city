@@ -85,6 +85,21 @@ func _run() -> void:
 		if e.has("qid"):
 			queued += 1
 	check(queued >= 2, "des clients font déjà la queue à la caisse (%d)" % queued)
+	await frames(30)
+	var sunk := 0
+	var checked := 0
+	var space = world.get_world_3d().direct_space_state
+	for id in mission._ent_nodes:
+		var n: Node3D = mission._ent_nodes[id]
+		if not n.visible or n.get_node_or_null("Panier") == null:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(n.global_position + Vector3(0, 1.0, 0), n.global_position - Vector3(0, 2.0, 0), 1)
+		var h = space.intersect_ray(q)
+		checked += 1
+		if not h.is_empty() and h.position.y > n.global_position.y + 0.06:
+			sunk += 1
+			printerr("  client enfoncé de ", snappedf(h.position.y - n.global_position.y, 0.01), " m")
+	check(checked >= 6 and sunk == 0, "les clients marchent sur le plancher, pas dedans (%d vérifiés, %d enfoncés)" % [checked, sunk])
 	# --- Cas 2 : fausses alertes -----------------------------------------------------------------------------------------------------
 	var victim: Dictionary = crowd[0]
 	place(float(victim.x) + 0.8, float(victim.z))

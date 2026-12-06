@@ -2944,6 +2944,8 @@ func _refresh_visuals(delta: float) -> void:
 		seen[id] = true
 		var n: Node3D = _ent_nodes.get(id)
 		var gy := float(e.y) if str(e.k) == "drop" else ground_y(Vector3(float(e.x), 0.0, float(e.z)))
+		if str(e.k) == "pest" and str(e.get("shp", "")) == "client":
+			gy = _floor_under(Vector3(float(e.x), gy, float(e.z)))
 		var target := Vector3(float(e.x), gy, float(e.z))
 		if n == null:
 			n = _make_ent_node(e)
@@ -3244,6 +3246,17 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
 	return root
+
+
+## Sol réel sous un client : le plancher du magasin est relevé au-dessus du terrain (jusqu'à 50 cm, plus que `ground_y`), sinon les clients s'enfoncent dedans.
+## Rayon court depuis 80 cm au-dessus du terrain, sur le décor seulement (couche 1) : ni les gondoles, ni les autres PNJ.
+func _floor_under(p: Vector3) -> float:
+	var w := get_parent() as Node3D
+	if w == null or not w.is_inside_tree():
+		return p.y
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 0.8, p.z), Vector3(p.x, p.y - 0.3, p.z), 1)
+	var hit := w.get_world_3d().direct_space_state.intersect_ray(q)
+	return maxf(p.y, float(hit.position.y)) if not hit.is_empty() else p.y
 
 
 const CLIENT_SHIRTS := [Color(0.25, 0.5, 0.75), Color(0.35, 0.65, 0.4), Color(0.8, 0.45, 0.25), Color(0.6, 0.4, 0.7), Color(0.42, 0.34, 0.62), Color(0.3, 0.6, 0.65), Color(0.75, 0.3, 0.35), Color(0.55, 0.55, 0.62)]
