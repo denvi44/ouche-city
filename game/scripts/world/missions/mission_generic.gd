@@ -2638,10 +2638,16 @@ func _objective_text() -> String:
 			if not (data.rivals as Array).is_empty():
 				base += " · %s place sur %d" % ["1re" if _race_place() == 1 else "%de" % _race_place(), (data.rivals as Array).size() + 1]
 		"rhythm":
-			if bool((data.beat as Dictionary).get("w", false)):
-				base = base if base.contains("balise") else "Rendez-vous sur place (balise jaune) : " + base
+			var rb: Dictionary = data.beat
+			if bool(rb.get("w", false)):
+				if st.has("wait_text"):
+					base = key_text(str(st.wait_text))
+				else:
+					base = base if base.contains("balise") else "Rendez-vous sur place (balise jaune) : " + base
+			elif st.has("lead_text") and float(rb.get("t", 0.0)) < 0.0:
+				base = key_text(str(st.lead_text)).replace("{n}", str(int(ceil(-float(rb.t)))))        # décompte de départ expliqué (« Départ dans 3… »)
 			else:
-				base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
+				base += " (%d/%d)" % [int(rb.get("hits", 0)), int(data.need)]
 		"defend", "shoot", "bombing":
 			base += " (%d/%d)" % [int(data.hits), int(data.need)]
 	return base
@@ -2652,7 +2658,7 @@ func _gauges() -> Array:
 		return []
 	var st := _stage()
 	var out := []
-	if float(data.t_total) > 0.0:
+	if float(data.t_total) > 0.0 and not (str(st.kind) == "rhythm" and not st.has("time")):        # un rythme sans chrono a une durée fixe : pas de jauge « Temps » qui se vide sans raison
 		out.append(gauge("temps", "Temps", float(data.t_left) / float(data.t_total), C_GOAL, format_time(float(data.t_left)), {"low_is_bad": true}))
 	if str(st.kind) == "stealth":
 		out.append(gauge("alerte", "Alerte", float(data.alert) / 100.0, C_DANGER, "%d %%" % int(data.alert), {"danger": true}))

@@ -74,7 +74,7 @@
       {
         "id": "poussee",
         "kind": "rhythm",
-        "text": "Poussez la caisse au départ, en rythme (E)",
+        "text": "Poussez la caisse de Kévin : appuyez sur E à chaque TOP de la jauge Tempo (5 bonnes poussées sur 8)",
         "beats": 8,
         "period": 0.6,
         "window": 0.32,
@@ -86,12 +86,16 @@
             116.0
           ]
         },
-        "verb": "Pousser !"
+        "verb": "Pousser !",
+        "wait_text": "Rejoignez la caisse à savon (balise jaune) : la course commence par une poussée de départ",
+        "lead_text": "Prêt ? Départ dans {n}… puis appuyez sur E à chaque TOP de la jauge Tempo",
+        "start_log": "Top départ : appuyez sur E à chaque TOP pour lancer la caisse. Plus vous poussez en rythme, plus elle part vite.",
+        "lead": 5.0
       },
       {
         "id": "descente",
         "kind": "goto",
-        "text": "Dévalez la pente en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
+        "text": "Course ! Dévalez la pente jusqu'à l'étang des Bains en passant les 4 portes jaunes avant la fin du chrono (avant : pousser avec les pieds, arrière : freiner)",
         "points": [
           {
             "at": {
@@ -141,7 +145,7 @@
         "time": 50,
         "radius": 4.5,
         "drive": true,
-        "intro_log": "La caisse est lancée : la pente fait le reste. Braquez dans les virages, freinez si ça part trop vite."
+        "intro_log": "Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail, braquez dans les virages, freinez si ça part trop vite."
       }
     ],
     "max_mistakes": 5,

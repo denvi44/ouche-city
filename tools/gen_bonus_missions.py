@@ -338,7 +338,7 @@ def stealth(sid, text, items, guards, time, goal=None, deliver=None, verb="Prend
     return s
 
 
-def rhythm(sid, text, beats, period, at_place, window=0.32, need_frac=0.6, verb="Au rythme !", time=None, pests=None, log=None):
+def rhythm(sid, text, beats, period, at_place, window=0.32, need_frac=0.6, verb="Au rythme !", time=None, pests=None, log=None, wait_text=None, lead_text=None, start_log=None, lead=None):
     s = {"id": sid, "kind": "rhythm", "text": text, "beats": beats, "period": period, "window": window, "need_frac": need_frac, "at": at_place, "verb": verb}
     if time:
         s["time"] = time
@@ -346,6 +346,14 @@ def rhythm(sid, text, beats, period, at_place, window=0.32, need_frac=0.6, verb=
         s["pests"] = pests
     if log:
         s["intro_log"] = log
+    if lead:
+        s["lead"] = lead                # secondes de décompte avant le premier temps (2,5 par défaut)
+    if wait_text:
+        s["wait_text"] = wait_text      # consigne tant qu'on n'est pas arrivé sur place
+    if lead_text:
+        s["lead_text"] = lead_text      # consigne pendant le décompte de départ ({n} = secondes restantes)
+    if start_log:
+        s["start_log"] = start_log      # message au top départ
     return s
 
 
@@ -914,10 +922,11 @@ add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="p
     roles=["pilote", "pousseur"], spawn=at("spawn_rue_sainte_foy", 446, 117), max_mistakes=5,
     vehicle={"kind": "caisse_savon", "at": CAISSE_SAVON, "yaw": cap(CAISSE_SAVON, at("spawn_rue_sainte_foy", 480, 110)), "label": "Caisse à savon de Kévin", "article": "la caisse à savon", "auto_board": True},
     stages=[
-        rhythm("poussee", "Poussez la caisse au départ, en rythme (E)", 8, 0.6, at("spawn_rue_sainte_foy", 449, 116), need_frac=0.6, verb="Pousser !"),
-        goto("descente", "Dévalez la pente en caisse à savon jusqu'à l'étang (avant pour pousser avec les pieds, arrière pour freiner)",
+        rhythm("poussee", "Poussez la caisse de Kévin : appuyez sur E à chaque TOP de la jauge Tempo (5 bonnes poussées sur 8)", 8, 0.6, at("spawn_rue_sainte_foy", 449, 116), need_frac=0.6, verb="Pousser !", lead=5.0,
+               wait_text="Rejoignez la caisse à savon (balise jaune) : la course commence par une poussée de départ", lead_text="Prêt ? Départ dans {n}… puis appuyez sur E à chaque TOP de la jauge Tempo", start_log="Top départ : appuyez sur E à chaque TOP pour lancer la caisse. Plus vous poussez en rythme, plus elle part vite."),
+        goto("descente", "Course ! Dévalez la pente jusqu'à l'étang des Bains en passant les 4 portes jaunes avant la fin du chrono (avant : pousser avec les pieds, arrière : freiner)",
              [at("spawn_rue_sainte_foy", 480, 110, "Virage 1"), at("spawn_rue_sainte_foy", 520, 100, "Virage 2"), at("spawn_rue_sainte_foy", 560, 88, "Dernier virage"), at("spawn_rue_sainte_foy", 595, 80, "Étang des Bains")], 50, radius=4.5, drive=True,
-             log="La caisse est lancée : la pente fait le reste. Braquez dans les virages, freinez si ça part trop vite."),
+             log="Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail, braquez dans les virages, freinez si ça part trop vite."),
     ],
     intro=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains."),
            ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt."),
@@ -925,7 +934,7 @@ add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="p
     done=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "Quelle éclaboussure ! Dix sur dix pour le style."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Plouf. Je n'ai jamais été aussi propre.")],
     failed=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "La caisse s'est arrêtée. À mi-pente."), ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Au moins, j'ai séché sur place.")],
     lines={"intro": [("Kévin", "Caisse à savon. Je pousse, je descends, je plonge."), ("Mémé Odette", "Style, vitesse, éclaboussure. Dans cet ordre.")],
-           "poussee": [("Paulo", "Poussée de départ ! Au tempo, les amis !")], "descente": [("Paulo", "Vous dévalez la pente. Virage à gauche, puis à droite.")],
+           "poussee": [("Paulo", "Poussée de départ ! Au tempo, les amis !"), ("Paulo", "Appuyez sur E à chaque TOP, puis la caisse dévale la pente jusqu'à l'étang.")], "descente": [("Paulo", "Vous dévalez la pente. Virage à gauche, puis à droite."), ("Paulo", "Cinquante secondes au chrono pour atteindre l'étang : passez les portes jaunes !")],
            "oups": [("Kévin", "Aïe.")], "repel": [("Kévin", "Pas le temps.")], "item": [("Kévin", "Voilà.")], "catch": [("Kévin", "Voilà.")], "hit": [("Kévin", "Voilà.")],
            "done": [("Josette", "Quelle éclaboussure. Dix sur dix.")], "failed": [("Josette", "La caisse s'est arrêtée à mi-pente.")]})
 
