@@ -918,6 +918,9 @@ func _tick_shopper(e: Dictionary, sp: Dictionary, delta: float) -> String:
 			if float(rt.t) <= 0.0:
 				if role == "thief":
 					e["loot"] = true          # il glisse l'article dans sa manche : on peut l'alerter
+					if sp.has("loot_hint") and not _rt.has("hint_done"):
+						_rt["hint_done"] = true
+						_log(str(sp.loot_hint))          # la première fois, on dit clairement quoi faire
 					rt["st"] = "exit"
 				else:
 					rt["st"] = "via"
@@ -2874,6 +2877,9 @@ func _markers() -> Array:
 			elif goal_ok:
 				out.append(_goal_marker("Repère : lâchez ici"))
 		"goto", "defend", "rhythm", "takeoff", "bombing":
+			for e in data.ents:
+				if str(e.k) == "pest" and str(e.get("role", "")) == "thief" and bool(e.get("loot", false)):
+					out.append(marker(Vector3(float(e.x), ground_y(Vector3(float(e.x), 0, float(e.z))) + 2.2, float(e.z)), "Part sans payer !", C_DANGER))          # le voleur qui file avec son butin : balise au-dessus de sa tête
 			if goal_ok:
 				var lbl := ""
 				for e in data.ents:

@@ -74,11 +74,11 @@
       {
         "id": "caisse",
         "kind": "rhythm",
-        "text": "Caisse 3 : scannez les articles au rythme (E)",
-        "beats": 16,
-        "period": 0.8,
-        "window": 0.32,
-        "need_frac": 0.55,
+        "text": "Caisse 3 : appuyez sur E au rythme du bip pour scanner les articles",
+        "beats": 12,
+        "period": 1.0,
+        "window": 0.4,
+        "need_frac": 0.5,
         "at": {
           "poi": "supermarche",
           "off": [
@@ -445,12 +445,12 @@
             }
           }
         ],
-        "intro_log": "Samedi de rush. Un article toutes les huit secondes… non, toutes les 0,8."
+        "intro_log": "Vous tenez la caisse 3. Appuyez sur E au rythme du bip pour scanner les articles : pas besoin d'être parfait."
       },
       {
         "id": "vol",
         "kind": "defend",
-        "text": "Repérez ceux qui partent sans payer et alertez la gendarmerie (E) : les clients qui passent en caisse sont innocents",
+        "text": "Laissez payer les clients. Arrêtez seulement ceux qui sortent sans payer : approchez-vous et appuyez sur E",
         "target": {
           "label": "Sortie du magasin",
           "poi": "supermarche",
@@ -832,12 +832,12 @@
                 8.9
               ]
             },
-            "speed": 2.2,
-            "every": 9.0,
-            "max": 2,
+            "speed": 1.8,
+            "every": 24.0,
+            "max": 1,
             "effect": "leak",
             "col": "#6f8fb5",
-            "total": 4,
+            "total": 3,
             "repel": true,
             "shape": "client",
             "role": "thief",
@@ -850,7 +850,7 @@
                 ]
               }
             ],
-            "browse": 1.8,
+            "browse": 3.5,
             "leave": [
               {
                 "poi": "supermarche",
@@ -874,7 +874,8 @@
                 ]
               }
             ],
-            "first": 6.0,
+            "first": 10.0,
+            "loot_hint": "Ce client vient d'empocher un fromage et file vers la porte sans passer en caisse : approchez-vous (moins de 3 m) et appuyez sur E !",
             "leak_text": "Un client est sorti sans payer : le fromage est parti dans sa manche !",
             "repel_text": "Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
           },
@@ -894,12 +895,12 @@
                 8.9
               ]
             },
-            "speed": 2.2,
-            "every": 9.0,
-            "max": 2,
+            "speed": 1.8,
+            "every": 24.0,
+            "max": 1,
             "effect": "leak",
             "col": "#6f8fb5",
-            "total": 4,
+            "total": 3,
             "repel": true,
             "shape": "client",
             "role": "thief",
@@ -912,7 +913,7 @@
                 ]
               }
             ],
-            "browse": 1.8,
+            "browse": 3.5,
             "leave": [
               {
                 "poi": "supermarche",
@@ -936,17 +937,18 @@
                 ]
               }
             ],
-            "first": 12.0,
+            "first": 22.0,
+            "loot_hint": "Ce client vient d'empocher un fromage et file vers la porte sans passer en caisse : approchez-vous (moins de 3 m) et appuyez sur E !",
             "leak_text": "Un client est sorti sans payer : le fromage est parti dans sa manche !",
             "repel_text": "Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »"
           }
         ],
-        "need": 6,
-        "time": 130,
+        "need": 4,
+        "time": 150,
         "max_leaks": 2,
         "repel_label": "Alerter la gendarmerie",
         "repel_reach": 3.2,
-        "intro_log": "Le magasin est plein. Regardez qui va en caisse. Celui qui empoche un fromage et file vers la sortie, c'est lui qu'on alerte."
+        "intro_log": "Les clients passent en caisse et paient : laissez-les tranquilles. Mais si quelqu'un glisse un fromage dans sa manche et file vers la porte sans payer, approchez-vous de lui et appuyez sur E pour alerter la gendarmerie. Une fausse alerte compte comme une erreur."
       }
     ],
     "max_mistakes": 5,

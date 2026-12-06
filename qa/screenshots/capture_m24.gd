@@ -92,6 +92,9 @@ func _run() -> void:
 	mission._stage_done()
 	await frames(20)
 	player.global_position = Vector3(w(3.0, 7.2).x, mission.ground_y(Vector3(w(3.0, 7.2).x, 0, w(3.0, 7.2).y)) + 0.4, w(3.0, 7.2).y)
+	await frames(10)
+	root.get_texture().get_image().save_png(out_dir.path_join("01b_consigne_etape_vol.png"))
+	print("[m24] 01b_consigne_etape_vol")
 	# Le magasin plein, du dessus puis de biais.
 	await shot("02_magasin_plein_dessus", Vector2(0.0, 1.0), 21.0, Vector2(0.0, 1.2), 0.0, 10)
 	await shot("03_magasin_plein_biais", Vector2(-3.0, -15.5), 11.0, Vector2(1.0, 2.5), 0.5, 10)
@@ -101,6 +104,11 @@ func _run() -> void:
 	print("[m24] voleur qui a empoché : ", got)
 	var th := find_thief(true)
 	if not th.is_empty():
+		player.camera_rig.camera.make_current()
+		player.global_position = ent_pos(th) + Vector3(2.4, 0.5, 2.4)
+		await frames(40)
+		root.get_texture().get_image().save_png(out_dir.path_join("05a_consigne_et_balise_voleur.png"))
+		print("[m24] 05a_consigne_et_balise_voleur")
 		var p := ent_pos(th)
 		var back := Vector3(sin(float(th.f)), 0, cos(float(th.f)))
 		await shot_at("05_voleur_empoche_fromage", p + back * 2.6 + Vector3(0, 1.5, 0) + Vector3(back.z, 0, -back.x) * 0.6, p + Vector3(0, 1.1, 0), 6)

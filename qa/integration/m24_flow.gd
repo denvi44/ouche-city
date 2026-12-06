@@ -121,7 +121,9 @@ func _run() -> void:
 	var thief_ids := {}
 	var guard := 0
 	var early_leak := false
-	while mission.step == "vol" and guard < 9000:
+	var max_thieves := 0
+	var marked := false
+	while mission.step == "vol" and guard < 14000:
 		guard += 1
 		place(mission.spawn_hint().x, mission.spawn_hint().z)          # au fond, derrière la caisse : personne n'est alerté
 		for e in mission.data.ents:
@@ -134,6 +136,12 @@ func _run() -> void:
 			if str(e.get("role", "")) == "thief":
 				thief_ids[int(e.id)] = true
 		if guard % 6 == 0:
+			var alive := pests("thief").size()
+			max_thieves = maxi(max_thieves, alive)
+			if not looted.is_empty() and not marked:
+				for m in mission.hud_markers():
+					if str(m.label) == "Part sans payer !":
+						marked = true
 			mission.hud_lines()
 			mission.hud_gauges()
 			mission.hud_markers()
@@ -143,13 +151,16 @@ func _run() -> void:
 	check(mission.step == "failed" and int(mission.data.leaks) > 2, "sans aucune alerte : trop de passages, mission ratée (%d passages)" % int(mission.data.leaks))
 	check(int(mission.data.leaks) <= thief_ids.size(), "seuls les voleurs comptent comme passages (%d passages, %d voleurs)" % [int(mission.data.leaks), thief_ids.size()])
 	check(int(mission.data.mist) == 0, "aucune erreur sans aucune alerte")
+	check(max_thieves <= 2, "jamais plus de deux voleurs en même temps (%d)" % max_thieves)
+	check(marked, "un voleur qui a empoché est signalé par une balise « Part sans payer ! »")
+	check(str(mission.gp.stages[1].intro_log).contains("appuyez sur E"), "la consigne dit quoi faire (E) dès le début de l'étape")
 	world.queue_free()
 	await frames(5)
 	# --- Cas 4 : le joueur alerte chaque voleur qui a empoché ---------------------------------------------------------------------
 	check(await boot(), "troisième monde")
 	await to_vol()
 	guard = 0
-	while mission.step == "vol" and guard < 9000:
+	while mission.step == "vol" and guard < 14000:
 		guard += 1
 		var target := {}
 		for e in pests("thief"):
