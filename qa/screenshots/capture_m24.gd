@@ -53,6 +53,13 @@ func advance(cond: Callable, max_frames := 900) -> bool:
 	return cond.call()
 
 
+func _any_paid() -> bool:
+	for e in mission.data.ents:
+		if str(e.k) == "pest" and bool(e.get("paid", false)):
+			return true
+	return false
+
+
 func find_thief(loot: bool) -> Dictionary:
 	for e in mission.data.ents:
 		if str(e.k) == "pest" and str(e.get("role", "")) == "thief" and bool(e.get("loot", false)) == loot:
@@ -99,6 +106,10 @@ func _run() -> void:
 	await shot("02_magasin_plein_dessus", Vector2(0.0, 1.0), 21.0, Vector2(0.0, 1.2), 0.0, 10)
 	await shot("03_magasin_plein_biais", Vector2(-3.0, -15.5), 11.0, Vector2(1.0, 2.5), 0.5, 10)
 	await shot("04_file_et_caisses", Vector2(-4.0, 1.5), 4.2, Vector2(5.0, 5.2), 0.9, 10)
+	# Les clients repartent de la caisse par le côté client et ne passent jamais derrière les comptoirs : vue du dessus de la zone des caisses.
+	await advance(func(): return _any_paid(), 1500)
+	await shot("04b_sortie_cote_client_dessus", Vector2(5.0, 5.5), 13.0, Vector2(5.0, 5.6), 0.0, 6)
+	await shot("04c_sortie_cote_client_biais", Vector2(-3.0, 1.0), 6.5, Vector2(4.0, 6.0), 0.5, 6)
 	# Un voleur arrive à son rayon et empoche : le fromage dépasse de sa manche.
 	var got := await advance(func(): return not find_thief(true).is_empty(), 1500)
 	print("[m24] voleur qui a empoché : ", got)

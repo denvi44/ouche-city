@@ -121,6 +121,10 @@ func _run() -> void:
 	var thief_ids := {}
 	var guard := 0
 	var early_leak := false
+	var behind := 0
+	var poi: Dictionary = mission.poi("supermarche")
+	var orig := Vector2(float(poi.position[0]), float(poi.position[1]))
+	var fac := float(poi.get("facing", 0.0))
 	var max_thieves := 0
 	var marked := false
 	while mission.step == "vol" and guard < 14000:
@@ -129,6 +133,9 @@ func _run() -> void:
 		for e in mission.data.ents:
 			if str(e.k) != "pest":
 				continue
+			var lv := Basis(Vector3.UP, -fac) * Vector3(float(e.x) - orig.x, 0, float(e.z) - orig.y)
+			if lv.x > 3.0 and lv.x < 10.2 and lv.z > 6.3 and lv.z < 8.4:          # côté caissière, derrière les deux comptoirs
+				behind += 1
 			if bool(e.get("paid", false)):
 				paid[int(e.id)] = true
 			if bool(e.get("loot", false)):
@@ -150,6 +157,7 @@ func _run() -> void:
 	check(thief_ids.size() >= 3 and looted.size() == thief_ids.size(), "tous les voleurs empochent avant de filer (%d / %d)" % [looted.size(), thief_ids.size()])
 	check(mission.step == "failed" and int(mission.data.leaks) > 2, "sans aucune alerte : trop de passages, mission ratée (%d passages)" % int(mission.data.leaks))
 	check(int(mission.data.leaks) <= thief_ids.size(), "seuls les voleurs comptent comme passages (%d passages, %d voleurs)" % [int(mission.data.leaks), thief_ids.size()])
+	check(behind == 0, "aucun client ne passe derrière les caisses (%d relevés derrière les comptoirs)" % behind)
 	check(int(mission.data.mist) == 0, "aucune erreur sans aucune alerte")
 	check(max_thieves <= 2, "jamais plus de deux voleurs en même temps (%d)" % max_thieves)
 	check(marked, "un voleur qui a empoché est signalé par une balise « Part sans payer ! »")

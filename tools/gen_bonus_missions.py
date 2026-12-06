@@ -905,18 +905,17 @@ def shop(lx, lz):
 
 
 COULOIR_G = -10.6                                                       # couloir libre au bout des gondoles, côté gauche
-FILE_A = [shop(4.5, 4.6), shop(3.2, 4.6), shop(2.0, 4.6), shop(0.8, 4.6)]           # file de la caisse 3 (celle du joueur) : la place 0 est au comptoir
-FILE_B = [shop(8.5, 4.6), shop(8.5, 3.6), shop(8.5, 2.8)]
-SORTIE_CAISSES = [shop(6.5, 4.9), shop(6.5, 7.0), shop(1.5, 7.6)]                    # on sort de la caisse par le passage entre les deux comptoirs, puis vers la porte
+FILE_A = [shop(4.5, 4.6), shop(4.5, 3.8), shop(4.5, 3.0), shop(3.7, 3.0)]            # file de la caisse 3 (celle du joueur) : la place 0 est au comptoir ; la caisse 4 est fermée
+SORTIE_CAISSES = [shop(2.5, 5.0), shop(1.2, 7.0)]                                     # on repart de la caisse par le côté client (à gauche du comptoir), jamais derrière les caisses, puis vers la porte
 SORTIE_MAGASIN = shop(0.5, 14.0)                                                      # le trottoir, devant la porte automatique
 VERS_CAISSE = [shop(COULOIR_G, 3.4)]
 
 
 def client(label, depart, rayon, couloir_z, caisse, **kw):
     """Client honnête : va à son rayon, s'y attarde, rejoint la caisse par le couloir de gauche, fait la queue, paie, sort par les caisses puis la porte."""
-    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.5, every=kw.pop("every", 6.0), mx=kw.pop("mx", 3), effect="leak", col="#6f8fb5", total=kw.pop("total", 60), repel=kw.pop("repel", True),
-                shape="client", role="honest", route=[rayon], via=[shop(COULOIR_G, couloir_z)] + VERS_CAISSE, queue="A" if caisse is FILE_A else "B", slots=caisse,
-                counter=shop(4.5 if caisse is FILE_A else 8.5, 6.4), pay=2.6, browse=2.4, leave=SORTIE_CAISSES, first=kw.pop("first", 1.0),
+    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.5, every=kw.pop("every", 9.0), mx=kw.pop("mx", 3), effect="leak", col="#6f8fb5", total=kw.pop("total", 60), repel=kw.pop("repel", True),
+                shape="client", role="honest", route=[rayon], via=[shop(COULOIR_G, couloir_z)] + VERS_CAISSE, queue="A", slots=caisse,
+                counter=shop(4.5, 6.4), pay=2.0, browse=2.4, leave=SORTIE_CAISSES, first=kw.pop("first", 1.0),
                 wrong_text="Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !", early_text="Il n'a encore rien pris : on n'accuse pas sur une mine.", **kw)
 
 
@@ -929,10 +928,10 @@ def voleur(label, depart, rayon, couloir_z, **kw):
 
 
 def foule(repel):
-    """La foule du magasin : trois files de clients honnêtes (deux vers la caisse 3, une vers la caisse 4). Pendant le scan, on ne leur répond pas (E sert au rythme)."""
+    """La foule du magasin : trois flux de clients honnêtes, tous vers la caisse 3 (la 4 est fermée). Pendant le scan, on ne leur répond pas (E sert au rythme)."""
     return [client("Client", shop(-8.5, -3.0), shop(-2.0, -3.0), -3.0, FILE_A, repel=repel, prefill={"route": 2, "queue": 1}),
-            client("Cliente", shop(8.0, 0.25), shop(0.5, 0.25), 0.25, FILE_A, repel=repel, every=7.0, prefill={"route": 2, "queue": 1}),
-            client("Client pressé", shop(-8.0, -6.2), shop(2.0, -6.2), -6.2, FILE_B, repel=repel, every=7.0, prefill={"route": 3, "queue": 2})]
+            client("Cliente", shop(8.0, 0.25), shop(0.5, 0.25), 0.25, FILE_A, repel=repel, every=9.0, prefill={"route": 2, "queue": 1}),
+            client("Client pressé", shop(-8.0, -6.2), shop(2.0, -6.2), -6.2, FILE_A, repel=repel, every=9.0, prefill={"route": 3, "queue": 2})]
 
 
 add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub="Judith est à la caisse, Judith voit tout", hero="ginette",
