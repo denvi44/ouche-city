@@ -67,4 +67,39 @@ func _run() -> void:
 	mission._stage_done()
 	await frames(90)
 	await shot(out_dir, prefix, "4_descente")
+	# 5. En pleine descente : la caisse suit la piste de paille (le pilote vise la ligne médiane).
+	var piste: Node = world.get_node_or_null("BonusDecor/PistePaille")
+	var v = mission.van
+	if piste != null and v != null:
+		var axe: PackedVector2Array = piste.get_meta("axe")
+		var t := 0.0
+		var snapped_virage := false
+		while t < 12.0 and mission.step == "descente":
+			var p := Vector2(v.global_position.x, v.global_position.z)
+			var bi := 0
+			var bd := INF
+			for i in axe.size():
+				if axe[i].distance_to(p) < bd:
+					bd = axe[i].distance_to(p)
+					bi = i
+			var tgt := axe[mini(bi + 14, axe.size() - 1)]
+			var f: Vector3 = v.forward()
+			var ang := Vector2(f.x, f.z).angle_to(tgt - p)
+			v.forced_input = {"move": Vector2(clampf(ang * 2.5, -1.0, 1.0), -1.0), "jump": false}
+			await frames(3)
+			t += 3.0 / 60.0
+			if not snapped_virage and int(mission.data.points_done) >= 2:
+				snapped_virage = true
+				await shot(out_dir, prefix, "5_virage")
+		# 6. Vue du ciel de la piste.
+		if piste != null:
+			var mid: Vector2 = axe[axe.size() / 2]
+			var cam := Camera3D.new()
+			cam.fov = 60.0
+			cam.far = 900.0
+			world.add_child(cam)
+			cam.make_current()
+			var gy: float = mission.ground_y(Vector3(mid.x, 0, mid.y))
+			cam.look_at_from_position(Vector3(mid.x - 20.0, gy + 95.0, mid.y + 40.0), Vector3(mid.x, gy, mid.y), Vector3.UP)
+			await shot(out_dir, prefix, "6_piste_vue_du_ciel")
 	quit(0)

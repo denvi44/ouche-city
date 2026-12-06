@@ -75,5 +75,17 @@ func _run() -> void:
 	check(mission.step == "descente" and o.contains("étang") and o.contains("portes") and o.contains("chrono"), "descente : but (étang), portes jaunes et chrono expliqués")
 	check(has_gauge("temps"), "descente : la jauge Temps est bien là (chrono réel)")
 	check(float(mission.data.t_total) == 50.0, "descente : 50 s")
+	# 5. Piste de paille : bottes de chaque côté, et S freine sans jamais faire marche arrière.
+	var piste: Node = world.get_node_or_null("BonusDecor/PistePaille")
+	check(piste != null and int(piste.get_meta("bales", 0)) > 150, "piste de paille posée (%d bottes)" % (int(piste.get_meta("bales", 0)) if piste else 0))
+	var v = mission.van
+	mission._eject_driver()
+	v.speed = 6.0
+	for i in 20:
+		v.simulate({"move": Vector2(0, 1), "jump": false}, 1.0 / 60.0)
+	check(v.speed < 6.0 and v.speed >= 0.0, "S freine (%.1f m/s)" % v.speed)
+	for i in 240:
+		v.simulate({"move": Vector2(0, 1), "jump": false}, 1.0 / 60.0)
+	check(v.speed >= 0.0, "S maintenu à l'arrêt : pas de marche arrière (%.2f m/s)" % v.speed)
 	print("--- m25 consigne : %s" % ("OK" if fails == 0 else "%d ÉCHEC(S)" % fails))
 	quit(0 if fails == 0 else 1)

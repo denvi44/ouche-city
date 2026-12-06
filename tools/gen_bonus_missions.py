@@ -915,18 +915,20 @@ add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub=
            "oups": [("Judith", "Raté.")], "repel": [("Gendarme", "Rangez ça, jeune homme.")], "item": [("Judith", "Voilà.")], "catch": [("Judith", "Voilà.")], "hit": [("Judith", "Voilà.")],
            "done": [("Judith", "Rien volé. Tout le monde a ri.")], "failed": [("Judith", "Trop de voleurs, pas assez de mains.")]})
 
-CAISSE_SAVON = at("spawn_rue_sainte_foy", 452, 115.4)          # la caisse à savon de Kévin, nez vers la pente, juste devant le pousseur
+CAISSE_SAVON = at("spawn_rue_sainte_foy", 470, 113.6)          # la caisse à savon de Kévin, nez vers la pente, juste devant le pousseur
 
 add(key="m25", slug="savonnette_les_bains", title="Savonnette les Bains", sub="plouf garanti", hero="kevin",
     summary="La descente de caisses à savon de la fête du village : on pousse depuis la rampe du comité, on dévale la pente, et l'arrivée se fait dans l'eau de l'étang. Course d'arcade, drôle et sans danger : on tombe, on rit, on sèche.",
-    roles=["pilote", "pousseur"], spawn=at("spawn_rue_sainte_foy", 446, 117), max_mistakes=5,
-    vehicle={"kind": "caisse_savon", "at": CAISSE_SAVON, "yaw": cap(CAISSE_SAVON, at("spawn_rue_sainte_foy", 480, 110)), "label": "Caisse à savon de Kévin", "article": "la caisse à savon", "auto_board": True},
+    roles=["pilote", "pousseur"], spawn=at("spawn_rue_sainte_foy", 458, 113.5), max_mistakes=5,
+    decor=[{"kind": "paille", "at": {"poi": "spawn_rue_sainte_foy", "off": [446.0, 117.0]}, "half": 3.0,
+            "path": [[20.0, -3.6], [38.0, -3.0], [58.0, -10.3], [78.0, -21.3], [98.0, -16.0], [116.0, -29.4], [132.0, -27.2], [148.0, -36.0]]}],     # piste balisée de bottes de paille (virages en S), la caisse rebondit sur les bottes
+    vehicle={"kind": "caisse_savon", "at": CAISSE_SAVON, "yaw": cap(CAISSE_SAVON, at("spawn_rue_sainte_foy", 484, 114)), "label": "Caisse à savon de Kévin", "article": "la caisse à savon", "auto_board": True},
     stages=[
-        rhythm("poussee", "Poussez la caisse de Kévin : appuyez sur E à chaque TOP de la jauge Tempo (5 bonnes poussées sur 8)", 8, 0.6, at("spawn_rue_sainte_foy", 449, 116), need_frac=0.6, verb="Pousser !", lead=5.0,
+        rhythm("poussee", "Poussez la caisse de Kévin : appuyez sur E à chaque TOP de la jauge Tempo (5 bonnes poussées sur 8)", 8, 0.6, at("spawn_rue_sainte_foy", 467, 113.2), need_frac=0.6, verb="Pousser !", lead=5.0,
                wait_text="Rejoignez la caisse à savon (balise jaune) : la course commence par une poussée de départ", lead_text="Prêt ? Départ dans {n}… puis appuyez sur E à chaque TOP de la jauge Tempo", start_log="Top départ : appuyez sur E à chaque TOP pour lancer la caisse. Plus vous poussez en rythme, plus elle part vite."),
-        goto("descente", "Course ! Dévalez la pente jusqu'à l'étang des Bains en passant les 4 portes jaunes avant la fin du chrono (avant : pousser avec les pieds, arrière : freiner)",
-             [at("spawn_rue_sainte_foy", 480, 110, "Virage 1"), at("spawn_rue_sainte_foy", 520, 100, "Virage 2"), at("spawn_rue_sainte_foy", 560, 88, "Dernier virage"), at("spawn_rue_sainte_foy", 595, 80, "Étang des Bains")], 50, radius=4.5, drive=True,
-             log="Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail, braquez dans les virages, freinez si ça part trop vite."),
+        goto("descente", "Course balisée ! Suivez la piste de bottes de paille jusqu'à l'étang des Bains en passant toutes les portes jaunes avant la fin du chrono (W : pousser avec les pieds, S : freiner, A/D : braquer)",
+             [at("spawn_rue_sainte_foy", 504, 106.7, "Virage 1"), at("spawn_rue_sainte_foy", 524, 95.7, "Virage 2"), at("spawn_rue_sainte_foy", 544, 101.0, "Virage 3"), at("spawn_rue_sainte_foy", 562, 87.6, "Virage 4"), at("spawn_rue_sainte_foy", 578, 89.8, "Dernier virage"), at("spawn_rue_sainte_foy", 595, 80, "Étang des Bains")], 50, radius=4.5, drive=True,
+             log="Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail : braquez dans les virages de la piste de paille, freinez avec S si ça part trop vite (S ne fait jamais marche arrière)."),
     ],
     intro=[("spawn_rue_sainte_foy", (-14, 6, 18), (0, 2, 0), "Josette", "Descente de caisses à savon : départ à la rampe du comité, arrivée à l'étang des Bains."),
            ("spawn_rue_sainte_foy", (12, 5, 14), (0, 2, 0), "Kévin", "Ma caisse a des roues de brouette et un volant de tracteur. Je me sens prêt."),

@@ -66,8 +66,8 @@
     "spawn": {
       "poi": "spawn_rue_sainte_foy",
       "off": [
-        446.0,
-        117.0
+        458.0,
+        113.5
       ]
     },
     "stages": [
@@ -82,8 +82,8 @@
         "at": {
           "poi": "spawn_rue_sainte_foy",
           "off": [
-            449.0,
-            116.0
+            467.0,
+            113.2
           ]
         },
         "verb": "Pousser !",
@@ -95,14 +95,14 @@
       {
         "id": "descente",
         "kind": "goto",
-        "text": "Course ! Dévalez la pente jusqu'à l'étang des Bains en passant les 4 portes jaunes avant la fin du chrono (avant : pousser avec les pieds, arrière : freiner)",
+        "text": "Course balisée ! Suivez la piste de bottes de paille jusqu'à l'étang des Bains en passant toutes les portes jaunes avant la fin du chrono (W : pousser avec les pieds, S : freiner, A/D : braquer)",
         "points": [
           {
             "at": {
               "poi": "spawn_rue_sainte_foy",
               "off": [
-                480.0,
-                110.0
+                504.0,
+                106.7
               ],
               "label": "Virage 1"
             },
@@ -112,8 +112,8 @@
             "at": {
               "poi": "spawn_rue_sainte_foy",
               "off": [
-                520.0,
-                100.0
+                524.0,
+                95.7
               ],
               "label": "Virage 2"
             },
@@ -123,8 +123,30 @@
             "at": {
               "poi": "spawn_rue_sainte_foy",
               "off": [
-                560.0,
-                88.0
+                544.0,
+                101.0
+              ],
+              "label": "Virage 3"
+            },
+            "label": "Virage 3"
+          },
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                562.0,
+                87.6
+              ],
+              "label": "Virage 4"
+            },
+            "label": "Virage 4"
+          },
+          {
+            "at": {
+              "poi": "spawn_rue_sainte_foy",
+              "off": [
+                578.0,
+                89.8
               ],
               "label": "Dernier virage"
             },
@@ -145,7 +167,7 @@
         "time": 50,
         "radius": 4.5,
         "drive": true,
-        "intro_log": "Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail, braquez dans les virages, freinez si ça part trop vite."
+        "intro_log": "Le chrono tourne : 50 secondes pour atteindre l'étang des Bains. La pente fait le gros du travail : braquez dans les virages de la piste de paille, freinez avec S si ça part trop vite (S ne fait jamais marche arrière)."
       }
     ],
     "max_mistakes": 5,
@@ -154,11 +176,11 @@
       "at": {
         "poi": "spawn_rue_sainte_foy",
         "off": [
-          452.0,
-          115.4
+          470.0,
+          113.6
         ]
       },
-      "yaw": -79.1,
+      "yaw": -91.6,
       "label": "Caisse à savon de Kévin",
       "article": "la caisse à savon",
       "auto_board": true
@@ -169,6 +191,53 @@
       "span": 600.0
     },
     "done_text": "Mission accomplie : Savonnette les Bains.",
-    "failed_text": "Mission ratée : Savonnette les Bains."
+    "failed_text": "Mission ratée : Savonnette les Bains.",
+    "decor": [
+      {
+        "kind": "paille",
+        "at": {
+          "poi": "spawn_rue_sainte_foy",
+          "off": [
+            446.0,
+            117.0
+          ]
+        },
+        "path": [
+          [
+            20.0,
+            -3.6
+          ],
+          [
+            38.0,
+            -3.0
+          ],
+          [
+            58.0,
+            -10.3
+          ],
+          [
+            78.0,
+            -21.3
+          ],
+          [
+            98.0,
+            -16.0
+          ],
+          [
+            116.0,
+            -29.4
+          ],
+          [
+            132.0,
+            -27.2
+          ],
+          [
+            148.0,
+            -36.0
+          ]
+        ],
+        "half": 3.0
+      }
+    ]
   }
 }
