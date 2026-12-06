@@ -25,6 +25,8 @@ func Net_online() -> bool:
 func _run() -> void:
 	var prog = root.get_node("Progress")
 	var Menu = load("res://ui/main_menu.gd")
+	for s in [1, 2, 3]:                              # restes d'une exécution précédente (builder : /tmp persistant) : le test part d'une table rase
+		DirAccess.remove_absolute(prog.path_for(s))
 	prog.reset()
 	check(Menu.next_mission_key() == "m01", "sans sauvegarde : on commence à la mission 1")
 	check(prog.season_open(1) and not prog.season_open(2) and not prog.season_open(3), "sans sauvegarde : seule la saison 1 est ouverte")

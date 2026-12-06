@@ -685,6 +685,49 @@ static func belly_z(x: float, y: float) -> float:
 	return BELLY_C.z - BELLY_R.z * sqrt(t)
 
 
+## Coque qui fait le tour du corps (devant : tronc + ventre via `z_fn`, côtés et dos : tronc), de y0 à y1, à `out` mètres de la peau.
+## `gap` > 0 : coque ouverte devant, sur une largeur de ±gap (la veste ouverte, qui laisse voir le T-shirt dessous).
+## Ordre des couches (de l'intérieur) : corps, T-shirt (0,018), veste ouverte (0,034).
+func _wrap_shell(z_fn: Callable, y0: float, y1: float, mat: Material, out: float, gap: float, shell_name: String) -> void:
+	var na := _seg(32)
+	var ny := _seg(8)
+	var pts := []
+	for j in ny + 1:
+		var y := lerpf(y0, y1, float(j) / float(ny))
+		var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
+		var hwy: float = maxf(maxf(0.15, xb), body_half_width(y)) + out
+		var ga := asin(clampf(gap / hwy, 0.0, 0.99)) if gap > 0.0 else 0.0
+		var row := []
+		for i in na + 1:
+			var a := PI + ga + (TAU - 2.0 * ga) * float(i) / float(na)       # de l'arête gauche de l'ouverture à l'arête droite, par le dos
+			var x := hwy * sin(a)
+			var z: float
+			if cos(a) < 0.0:
+				z = float(z_fn.call(clampf(x, -hwy, hwy), y)) - out
+			else:
+				z = -body_z(clampf(x, -hwy, hwy), y) + out
+			row.append(Vector3(x, y, z))
+		pts.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in ny:
+		for i in na:
+			var v00: Vector3 = pts[j][i]
+			var v10: Vector3 = pts[j][i + 1]
+			var v01: Vector3 = pts[j + 1][i]
+			var v11: Vector3 = pts[j + 1][i + 1]
+			for v in [v00, v01, v10, v10, v01, v11]:
+				st.set_normal(Vector3(v.x, 0.0, v.z).normalized())
+				st.add_vertex(v)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.name = shell_name
+	mi.mesh = mesh
+	_torso.add_child(mi)
+	detail_parts += 1
+
+
 ## Pièce de tissu qui épouse le devant du corps : une peau mince tendue sur la surface `z_fn(x, y)` (le tronc, ou le tronc et le ventre),
 ## à `out` mètres au-dessus, bordée d'un liseré sombre (le contour inversé ne marche pas sur une surface ouverte).
 ## `hw_fn(y)` donne la demi-largeur à la hauteur y ; la pièce va de y0 (bas) à y1 (haut). Renvoie le nœud de la pièce.
@@ -785,8 +828,12 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		var zf := func(x: float, y: float) -> float: return minf(body_z(x, y), belly_z(x, y))
 		var hw := func(y: float) -> float:
 			var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
-			return minf(maxf(0.15, 0.93 * xb), 0.93 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 0.93 * xb)
+			return minf(maxf(0.15, 0.9999 * xb), 1.02 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 0.9999 * xb)
 		_front_patch(zf, 0.15, 0.68, hw, 0.018, tsh)
+		_wrap_shell(zf, 0.15, 0.6, _mat(tsh, true), 0.018, 0.0, "TshirtTour")
+		var plaid_c = _style.get("plaid")
+		var jmat: Material = _plaid_mat(shirt, plaid_c) if plaid_c is Color else _mat(shirt, true)
+		_wrap_shell(zf, 0.13, 0.64, jmat, 0.034, 0.11, "VesteOuverte")      # dernière couche : la veste, ouverte devant sur le T-shirt
 		var nav_z: float = belly_z(0.0, 0.0)
 		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, nav_z - 0.003))          # nombril
 		for sx in [-1.0, 1.0]:      # quelques poils, en touches sombres

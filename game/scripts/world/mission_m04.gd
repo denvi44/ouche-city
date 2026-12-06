@@ -278,7 +278,10 @@ func spot(name: String) -> Vector3:
 		return base
 	var w := get_parent()
 	if w and w.has_method("find_free_spawn"):
-		base = w.find_free_spawn(base)
+		# Comme pour les tables : on part du dessus du socle (la place est surélevée de ~2 m), pas du terrain en dessous. Sinon la capsule
+		# mord le socle et le poste est repoussé à 9 m du foyer : Kévin gardait trop loin et laissait voler les gigots.
+		base.y = _surface(base.x, base.z)
+		base = w.find_free_spawn(base + Vector3(0, 1.0, 0))
 	_spots[name] = base
 	return base
 

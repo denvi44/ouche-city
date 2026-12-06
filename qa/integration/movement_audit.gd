@@ -138,11 +138,8 @@ func _run() -> void:
 	inp.move = Vector2(0, -1)
 	inp.yaw = -PI / 2.0
 	await frames(150)
-	check(player.global_position.x < -3.8, "marche de 60 cm : bloque à pied (x = %.2f)" % player.global_position.x)
-	inp.jump = true
-	await frames(150)
-	check(player.global_position.x > -3.0, "…et se franchit en sautant (x = %.2f)" % player.global_position.x)
-	inp.jump = false
+	# Depuis l'escalade des murs bas (04/12, Player._try_mantle) une marche de 60 cm ne bloque plus : on se hisse dessus.
+	check(player.global_position.x > -3.8 and player.global_position.y > base.y + 0.5, "marche de 60 cm : escaladée à pied, on se retrouve dessus (x = %.2f, y = +%.2f)" % [player.global_position.x, player.global_position.y - base.y])
 	# --- Obstacle de 2 m : infranchissable en sautant ---
 	place(base + Vector3(-10, 0.1, 20))
 	block(Vector3(1, 2.0, 8), base + Vector3(-4, 1.0, 20))
@@ -187,6 +184,7 @@ func _run() -> void:
 	inp.yaw = 0.0
 	inp.sprint = false
 	await frames(120)
-	check(player.global_position.z > 20.8, "jardinière : le joueur ne la traverse pas (z = %.2f)" % player.global_position.z)
+	# Une jardinière basse s'escalade (04/12) : le joueur la franchit sans rester coincé dedans ni passer sous le sol.
+	check(player.global_position.z < 23.0 and absf(player.global_position.y - base.y) < 1.0, "jardinière : escaladée, le joueur n'est ni coincé ni sous le sol (z = %.2f, y = %+.2f)" % [player.global_position.z, player.global_position.y - base.y])
 	print("--- movement_audit : ", "OK" if fails == 0 else "%d échec(s)" % fails)
 	quit(1 if fails > 0 else 0)

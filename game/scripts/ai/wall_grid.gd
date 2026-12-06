@@ -95,7 +95,8 @@ func blocked_map(p: Vector2) -> bool:
 
 ## Itinéraire de a à b par une grille locale de 1 m (A*, bâtiments seulement), dans le rectangle qui les contient plus `margin` m de chaque côté ; vide si aucun chemin.
 ## Sert quand le détour par les rues est absurde (cul-de-sac contre un grand bâtiment) : un point sur trois est gardé.
-func grid_path(a: Vector2, b: Vector2, margin := 30.0) -> PackedVector2Array:
+## `physical` : compte aussi les obstacles de la sonde physique (clôtures, décor sans contour) : lent, réservé aux PNJ coincés.
+func grid_path(a: Vector2, b: Vector2, margin := 30.0, physical := false) -> PackedVector2Array:
 	var lo := Vector2(minf(a.x, b.x) - margin, minf(a.y, b.y) - margin).floor()
 	var hi := Vector2(maxf(a.x, b.x) + margin, maxf(a.y, b.y) + margin).ceil()
 	var grid := AStarGrid2D.new()
@@ -108,7 +109,7 @@ func grid_path(a: Vector2, b: Vector2, margin := 30.0) -> PackedVector2Array:
 	grid.update()
 	for x in range(int(lo.x), int(hi.x)):
 		for z in range(int(lo.y), int(hi.y)):
-			if blocked_map(Vector2(x + 0.5, z + 0.5)):
+			if (blocked(Vector2(x + 0.5, z + 0.5)) if physical else blocked_map(Vector2(x + 0.5, z + 0.5))):
 				grid.set_point_solid(Vector2i(x, z), true)
 	var ca := Vector2i(a.floor())
 	var cb := Vector2i(b.floor())
@@ -117,6 +118,6 @@ func grid_path(a: Vector2, b: Vector2, margin := 30.0) -> PackedVector2Array:
 	var ids := grid.get_point_path(ca, cb)
 	var out := PackedVector2Array()
 	for i in ids.size():
-		if i % 3 == 0 or i == ids.size() - 1:
+		if physical or i % 3 == 0 or i == ids.size() - 1:      # avec la sonde physique on garde tous les points : couper un coin de clôture bloquerait le PNJ
 			out.append(ids[i])
 	return out
