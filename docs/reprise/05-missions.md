@@ -50,7 +50,7 @@ Déblocage : 10 après 9, puis chacune après la précédente ; 17 après 9 ; 18
 | 21 | Kenavo again ! | `buvette` (defend) | gege | 150 s | 5 |
 | 22 | Pastèque en piqué | `pasteques` (collect) → `tir` (shoot) | paulo | 320 s | 5 |
 | 23 | Les sangliers contre-attaquent | `pique_nique` (chase) | gege | 150 s | 5 |
-| 24 | Ta mère la caissière | `caisse` (rhythm) → `vol` (defend) | ginette | 110 s | 5 |
+| 24 | Ta mère la caissière | `caisse` (rhythm) → `vol` (defend, foule de clients : voir ci-dessous) | ginette | 130 s | 5 |
 | 25 | Savonnette les Bains | `poussee` (rhythm) → `descente` (goto) | kevin | 90 s | 5 |
 | 26 | Frouch Beach | `serviettes` (stealth) | gege | 300 s | 4 |
 | 27 | DJ Musette | `mix` (rhythm) → `feu` (rhythm) | paulo | 0 s | 6 |
@@ -96,3 +96,7 @@ D'abord les **toilettes publiques** (flèche, objectif et cinématique d'introdu
 L'histoire se joue uniquement en solo : voitures et passants de décor (`AmbientLife`) et PNJ de mission (`MissionGeneric` : guard, pest, runner, npc, ally) ont un corps `AnimatableBody3D` sur la couche 8 (`game/scripts/core/solo_solids.gd`), vue par les joueurs humains et les véhicules (`SoloSolids.extra()`) uniquement quand `Net.mode == SOLO`. Hors solo rien ne change. Les compagnons IA restent non bloquants (couche 4). Les audits de mur (masque 1) ne voient pas cette couche. `qa/integration/solidity_audit.gd` vérifie murs, objets et figurants.
 
 - **Compagnons** : par défaut (option « compagnons qui aident » désactivée) ils ne suivent jamais le joueur : chacun naît et reste à son poste de mission (`CompanionBrain.post_name`, `_stay_at_post`) ; en solo ils sont solides (couche 8). `qa/screenshots/capture_cinematiques_toutes.gd` rejoue toutes les cinématiques et enregistre un plan par image (`--only=m01,m05`, `--scale=6`).
+
+### m24 : foule de clients (06/12)
+
+Les `pests` d'une étape peuvent être des **clients** (`route` + `shape: "client"`, code `_tick_shopper` de `mission_generic.gd`). Un client honnête (`role: honest`) va à son rayon, rejoint la caisse par `via`, fait la queue (`slots`, file `queue`), paie, sort par `leave` puis `to` ; il n'y a aucun effet. Un voleur (`role: thief`) empoche (`loot`, un fromage dépasse de sa manche) puis file vers `to` sans passer en caisse : arrivé, c'est un « passage » (`max_leaks`). `E` n'alerte que sur un voleur qui a empoché ; sur un client honnête ou un futur voleur, c'est une erreur (une seule par pause de 3 s). `prefill` met une foule en place dès le début de l'étape. Les coordonnées sont écrites en repère du magasin par `shop(lx, lz)` dans `tools/gen_bonus_missions.py`. Tests : `qa/integration/m24_flow.gd` ; captures : `qa/screenshots/capture_m24.gd`.
