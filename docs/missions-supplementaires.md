@@ -542,6 +542,8 @@ Une **mission en inversion** (comme la mission 8, où l'on joue l'oie) : le joue
 Le joueur **est Judith** : une mission de **multitâche comique** (façon « caisse sous pression » mêlée à de la surveillance), où les voleurs sont maladroits, très mal cachés, et presque tous des habitués du village (Kévin, Dylan, la Cindy, un touriste, un
 enfant avec un goûter, Mémé Odette avec un bonbon). Personne n'est blessé : on **alerte**, la gendarmerie arrive, un petit mot et un « rangez ça » suffisent.
 
+> **Mise à jour 06/12 :** le magasin est désormais plein de clients. Presque tous passent en caisse et paient ; seuls les voleurs (qui empochent un fromage puis filent vers la porte sans passer en caisse) sont à alerter. Alerter un client honnête est une erreur. Voir `docs/reprise/05-missions.md`.
+
 **Principe (deux activités en simultané).**
 1. *Encaisser* — la file avance : on **scanne** les articles (appui sur E à chaque article), on **ensache**, on **rend la monnaie** (mini-jeu de comptage rapide) ; chaque client a une **patience** (visage, soupir, tapotement de pied) ; un client oublié part en râlant.
 2. *Surveiller* — l'écran de surveillance (en haut à gauche) montre 4 caméras (rayon charcuterie, rayon boissons, allée centrale, sortie) ; le **miroir convexe** du magasin révèle les angles morts ; on repère un voleur **en le gardant dans le champ** quelques secondes.

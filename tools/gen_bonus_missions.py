@@ -886,16 +886,56 @@ add(key="m23", slug="sangliers_contre_attaquent", title="Les sangliers contre-at
            "oups": [("Paulo", "Raté.")], "repel": [("Paulo", "Ouste.")], "item": [("Paulo", "Hop.")], "catch": [("Un Parisien", "Au secours ! Mon sandwich !")], "hit": [("Paulo", "Boum.")],
            "done": [("Paulo", "Aire dévastée. Les cars repartent sur les jantes.")], "failed": [("Une Parisienne", "On reste déjeuner. L'ambiance est conviviale.")]})
 
+# --- m24 : le magasin plein de clients (repère local du supermarché : +Z vers la porte, rayons z = -4,5 / -1,5 / 2, caisses en x = 4,5 et 8,5, z = 5,8) ---
+SUPER_FACING = POIS["supermarche"].get("facing", 0.0)
+
+
+def shop(lx, lz):
+    """Point du supermarché en repère local (x le long de la façade, z vers la porte), converti en lieu {poi, off} du monde (le magasin est tourné)."""
+    c, sn = math.cos(SUPER_FACING), math.sin(SUPER_FACING)
+    return {"poi": "supermarche", "off": [round(lx * c + lz * sn, 1), round(-lx * sn + lz * c, 1)]}
+
+
+COULOIR_G = -10.6                                                       # couloir libre au bout des gondoles, côté gauche
+FILE_A = [shop(4.5, 4.6), shop(3.2, 4.6), shop(2.0, 4.6), shop(0.8, 4.6)]           # file de la caisse 3 (celle du joueur) : la place 0 est au comptoir
+FILE_B = [shop(8.5, 4.6), shop(8.5, 3.6), shop(8.5, 2.8)]
+SORTIE_CAISSES = [shop(6.5, 4.9), shop(6.5, 7.0), shop(1.5, 7.6)]                    # on sort de la caisse par le passage entre les deux comptoirs, puis vers la porte
+SORTIE_MAGASIN = shop(0.5, 14.0)                                                      # le trottoir, devant la porte automatique
+VERS_CAISSE = [shop(COULOIR_G, 3.4)]
+
+
+def client(label, depart, rayon, couloir_z, caisse, **kw):
+    """Client honnête : va à son rayon, s'y attarde, rejoint la caisse par le couloir de gauche, fait la queue, paie, sort par les caisses puis la porte."""
+    return pest(label, depart, to=SORTIE_MAGASIN, speed=1.5, every=kw.pop("every", 6.0), mx=kw.pop("mx", 3), effect="leak", col="#6f8fb5", total=kw.pop("total", 60), repel=kw.pop("repel", True),
+                shape="client", role="honest", route=[rayon], via=[shop(COULOIR_G, couloir_z)] + VERS_CAISSE, queue="A" if caisse is FILE_A else "B", slots=caisse,
+                counter=shop(4.5 if caisse is FILE_A else 8.5, 6.4), pay=2.6, browse=2.4, leave=SORTIE_CAISSES, first=kw.pop("first", 1.0),
+                wrong_text="Ce client a payé : on n'alerte pas la gendarmerie pour un paquet de biscuits !", early_text="Il n'a encore rien pris : on n'accuse pas sur une mine.", **kw)
+
+
+def voleur(label, depart, rayon, couloir_z, **kw):
+    """Voleur : va à son rayon, empoche (un fromage dépasse de sa manche), puis file à la sortie par le couloir sans passer en caisse."""
+    return pest(label, depart, to=SORTIE_MAGASIN, speed=2.2, every=kw.pop("every", 9.0), mx=2, effect="leak", col="#6f8fb5", total=kw.pop("total", 4), repel=True,
+                shape="client", role="thief", route=[rayon], browse=1.8, leave=[shop(COULOIR_G, couloir_z), shop(COULOIR_G, 6.8), shop(-4.0, 7.7)], first=kw.pop("first", 5.0),
+                leak_text="Un client est sorti sans payer : le fromage est parti dans sa manche !", repel_text="Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »", **kw)
+
+
+def foule(repel):
+    """La foule du magasin : trois files de clients honnêtes (deux vers la caisse 3, une vers la caisse 4). Pendant le scan, on ne leur répond pas (E sert au rythme)."""
+    return [client("Client", shop(-8.5, -3.0), shop(-2.0, -3.0), -3.0, FILE_A, repel=repel, prefill={"route": 2, "queue": 1}),
+            client("Cliente", shop(8.0, 0.25), shop(0.5, 0.25), 0.25, FILE_A, repel=repel, every=7.0, prefill={"route": 2, "queue": 1}),
+            client("Client pressé", shop(-8.0, -6.2), shop(2.0, -6.2), -6.2, FILE_B, repel=repel, every=7.0, prefill={"route": 3, "queue": 2})]
+
+
 add(key="m24", slug="ta_mere_la_caissiere", title="Ta mère la caissière", sub="Judith est à la caisse, Judith voit tout", hero="ginette",
-    summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, elle doit scanner, ensacher, encaisser, et alerter la gendarmerie dès qu'elle voit un vol. Les voleurs sont maladroits, mal cachés, et presque tous des habitués du village. Personne n'est blessé.",
-    roles=["caissière", "vigie"], spawn=at("supermarche", 0, 8), max_mistakes=5,
+    summary="Judith est caissière et agent de sécurité du supermarché : deux casquettes, un seul gilet. Un samedi de rush, le magasin est plein : presque tout le monde passe en caisse et paie, mais quelques clients empochent un fromage et filent vers la sortie sans payer. Judith doit scanner, puis repérer ceux qui ne passent pas à la caisse et alerter la gendarmerie : jamais un client qui a payé. Personne n'est blessé.",
+    roles=["caissière", "vigie"], spawn=shop(3.0, 7.2), max_mistakes=5,
     stages=[
-        rhythm("caisse", "Caisse 3 : scannez les articles au rythme (E)", 16, 0.8, at("supermarche", 0, 4), need_frac=0.55, verb="Scanner", log="Samedi de rush. Un article toutes les huit secondes… non, toutes les 0,8."),
-        # Repère monde (le supermarché est tourné de -0,92 rad) : du rayon du fond vers la porte automatique, puis le parking.
-        defend("vol", "Repérez les voleurs et alertez la gendarmerie avant qu'ils ne sortent", (at("supermarche", -10.8, 8.9), "Sortie du magasin"),
-               [pest("Voleur maladroit", at("supermarche", -4.6, 1.0), to=at("supermarche", -10.8, 8.9), speed=1.6, every=8, mx=3, effect="leak", total=9, col="#8e44ad",
-                     leak_text="Un voleur est sorti avec un fromage dans la manche !", repel_text="Alerte ! Le gendarme arrive : « Rangez ça, jeune homme. »")],
-               need=6, time=110, max_leaks=3, verb="Alerter la gendarmerie", reach=4.2),
+        rhythm("caisse", "Caisse 3 : scannez les articles au rythme (E)", 16, 0.8, shop(4.5, 7.0), need_frac=0.55, verb="Scanner", log="Samedi de rush. Un article toutes les huit secondes… non, toutes les 0,8.", pests=foule(False)),
+        # Le magasin est plein : les clients honnêtes font la queue et paient ; les voleurs empochent au rayon puis filent à la porte sans passer en caisse.
+        defend("vol", "Repérez ceux qui partent sans payer et alertez la gendarmerie (E) : les clients qui passent en caisse sont innocents", (shop(0.5, 14.0), "Sortie du magasin"),
+               foule(True) + [voleur("Client suspect", shop(8.0, 0.25), shop(-3.0, 0.25), 0.25, first=6.0), voleur("Cliente suspecte", shop(-8.5, -3.0), shop(-4.0, -3.0), -3.0, first=12.0)],
+               need=6, time=130, max_leaks=2, verb="Alerter la gendarmerie", reach=3.2,
+               log="Le magasin est plein. Regardez qui va en caisse. Celui qui empoche un fromage et file vers la sortie, c'est lui qu'on alerte."),
     ],
     intro=[("supermarche", (-16, 8, 18), (0, 2, 0), "Judith", "Caisse 3, samedi de rush, une casquette de caissière et une de sécurité."),
            ("supermarche", (12, 5, 14), (0, 2, 0), "Paulo", "Une file interminable, un voleur par allée. Judith voit tout."),

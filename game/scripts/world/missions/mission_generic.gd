@@ -509,6 +509,8 @@ func _enter_stage(i: int) -> void:
 	if st.has("pests"):
 		for j in (st.pests as Array).size():
 			_spawn_t[j] = float((st.pests[j] as Dictionary).get("first", (st.pests[j] as Dictionary).get("every", 10.0) * 0.5))
+			if (st.pests[j] as Dictionary).has("prefill"):
+				_prefill_crowd(j, st.pests[j])
 	if st.has("intro_log"):
 		_log(key_text(str(st.intro_log)))
 	bark("%s_%s" % [dialogue_prefix(), str(st.id)])
@@ -828,6 +830,149 @@ func _tick_shoot(st: Dictionary, delta: float) -> void:
 		finish(false)
 
 
+# --- Foule d'un magasin (m24) -------------------------------------------------------------------------------------------------------------------
+## Un PNJ gênant qui porte une `route` est un client : il fait ses courses (chemin `route`, jusqu'au rayon où il s'attarde `browse` s), puis
+##   - role « honest » : passe par `via`, fait la queue à la caisse (`slots` : la place 0 est au comptoir, `queue` : le nom de la file), paie `pay` s,
+##     puis sort par `leave` et `to` sans que rien ne se passe ;
+##   - role « thief » : empoche (`loot` = vrai) au rayon, puis file à la sortie sans passer en caisse : arrivé à `to`, c'est un passage (effet du PNJ).
+## Seul un voleur qui a empoché se fait alerter : alerter un client honnête, ou un futur voleur qui n'a encore rien pris, est une erreur.
+
+const SHOP_BROWSE := 2.4
+const SHOP_PAY := 2.6
+const SHOP_ARRIVE := 0.7
+const SCOLD_PAUSE := 3.0
+
+
+## Verdict d'une alerte sur un client : « thief » (il a empoché), « early » (voleur qui n'a encore rien pris), « honest » (client ordinaire).
+static func shopper_verdict(role: String, loot: bool) -> String:
+	if role != "thief":
+		return "honest"
+	return "thief" if loot else "early"
+
+
+## Rang dans la file d'un client dont le numéro d'arrivée est `qid`, parmi les clients qui attendent (`waiting` : leurs numéros) : 0 = au comptoir.
+static func queue_pos(waiting: Array, qid: int) -> int:
+	var n := 0
+	for w in waiting:
+		if int(w) < qid:
+			n += 1
+	return n
+
+
+func _spawn_pest(j: int, sp: Dictionary, at: Vector2) -> Dictionary:
+	var e := _add_ent("pest", at, str(sp.get("label", "")), str(sp.get("col", "#e8c820")), {"spec": j, "shp": str(sp.get("shape", ""))})
+	if sp.has("route"):
+		e["role"] = str(sp.get("role", "honest"))
+		e["loot"] = false
+		e["paid"] = false
+	_rt[int(e.id)] = {"spawn": at, "spec": j}
+	_rt["spawned_%d" % j] = _pest_spawned(j) + 1
+	return e
+
+
+## La foule déjà là quand l'étape commence : `prefill` = {"route": n} clients à mi-parcours, {"queue": n} clients déjà en file à la caisse.
+func _prefill_crowd(j: int, sp: Dictionary) -> void:
+	var pre: Dictionary = sp.prefill
+	var route: Array = sp.get("route", [])
+	for k in int(pre.get("route", 0)):
+		var i := k % maxi(route.size(), 1)
+		var e := _spawn_pest(j, sp, _place_xz(route[i]))
+		_rt[int(e.id)]["ri"] = i
+	var slots: Array = sp.get("slots", [])
+	for k in int(pre.get("queue", 0)):
+		var e2 := _spawn_pest(j, sp, _place_xz(slots[mini(k, slots.size() - 1)]))
+		_enter_queue(e2)
+
+
+func _enter_queue(e: Dictionary) -> void:
+	_rt["qn"] = int(_rt.get("qn", 0)) + 1
+	e["qid"] = int(_rt.qn)
+	var rt: Dictionary = _rt[int(e.id)]
+	rt["st"] = "queue"
+	rt["pay"] = 0.0
+
+
+## Un pas d'un client. Rend « leak » (un voleur sort avec son butin), « gone » (un client honnête est sorti) ou « » (il est toujours là).
+func _tick_shopper(e: Dictionary, sp: Dictionary, delta: float) -> String:
+	var id := int(e.id)
+	var rt: Dictionary = _rt.get(id, {})
+	_rt[id] = rt
+	var role := str(sp.get("role", "honest"))
+	var speed := float(sp.get("speed", 1.5))
+	var p := _ent_xz(e)
+	match str(rt.get("st", "route")):
+		"route":
+			var route: Array = sp.route
+			var i := mini(int(rt.get("ri", 0)), route.size() - 1)
+			var goal := _place_xz(route[i])
+			if p.distance_to(goal) <= SHOP_ARRIVE:
+				if i + 1 < route.size():
+					rt["ri"] = i + 1
+				else:
+					rt["st"] = "browse"
+					rt["t"] = float(sp.get("browse", SHOP_BROWSE))
+			else:
+				_walk(e, goal, speed, delta)
+		"browse":
+			rt["t"] = float(rt.t) - delta
+			if float(rt.t) <= 0.0:
+				if role == "thief":
+					e["loot"] = true          # il glisse l'article dans sa manche : on peut l'alerter
+					rt["st"] = "exit"
+				else:
+					rt["st"] = "via"
+					rt["vi"] = 0
+		"via":
+			var via: Array = sp.get("via", [])
+			var vi := int(rt.get("vi", 0))
+			if vi >= via.size():
+				_enter_queue(e)
+			else:
+				var vg := _place_xz(via[vi])
+				if p.distance_to(vg) <= SHOP_ARRIVE:
+					rt["vi"] = vi + 1
+				else:
+					_walk(e, vg, speed, delta)
+		"queue":
+			var waiting := []
+			for o in data.ents:
+				if str(o.k) == "pest" and o.has("qid") and not bool(o.get("paid", false)) and str((_pest_spec(o)).get("queue", "")) == str(sp.get("queue", "")):
+					waiting.append(int(o.qid))
+			var idx := queue_pos(waiting, int(e.qid))
+			var slots: Array = sp.slots
+			var spot := _place_xz(slots[mini(idx, slots.size() - 1)])
+			if p.distance_to(spot) > 0.3:
+				_walk(e, spot, speed, delta)
+			elif idx == 0:
+				e["f"] = atan2(_place_xz(sp.get("counter", slots[0])).x - p.x, _place_xz(sp.get("counter", slots[0])).y - p.y)
+				rt["pay"] = float(rt.get("pay", 0.0)) + delta
+				if float(rt.pay) >= float(sp.get("pay", SHOP_PAY)):
+					e["paid"] = true          # le sac remplace le panier
+					rt["st"] = "exit"
+					rt["li"] = 0
+		"exit":
+			var leave: Array = sp.get("leave", [])
+			var li := int(rt.get("li", 0))
+			if li < leave.size():
+				var lg := _place_xz(leave[li])
+				if p.distance_to(lg) <= SHOP_ARRIVE:
+					rt["li"] = li + 1
+				else:
+					_walk(e, lg, speed, delta)
+				return ""
+			var out := _place_xz(sp.to)
+			if p.distance_to(out) <= float(sp.get("touch", 1.4)):
+				return "leak" if role == "thief" else "gone"
+			_walk(e, out, speed, delta)
+	return ""
+
+
+func _pest_spec(e: Dictionary) -> Dictionary:
+	var specs: Array = _stage().get("pests", [])
+	var j := int(e.get("spec", -1))
+	return specs[j] if j >= 0 and j < specs.size() else {}
+
+
 # --- PNJ gênants --------------------------------------------------------------------------------------------------------------------------------
 
 func _tick_pests(st: Dictionary, delta: float) -> void:
@@ -841,10 +986,7 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 				alive += 1
 		if float(_spawn_t[j]) <= 0.0 and alive < int(sp.get("max", 2)) and _pest_spawned(j) < int(sp.get("total", 999)):
 			_spawn_t[j] = float(sp.get("every", 10.0))
-			var at: Vector2 = _xz(place_pos(sp.from, false))
-			var e := _add_ent("pest", at, str(sp.get("label", "")), str(sp.get("col", "#e8c820")), {"spec": j, "shp": str(sp.get("shape", ""))})
-			_rt[int(e.id)] = {"spawn": at, "spec": j}
-			_rt["spawned_%d" % j] = _pest_spawned(j) + 1
+			_spawn_pest(j, sp, _xz(place_pos(sp.from, false)))
 	var gone := []
 	for e in data.ents:
 		if str(e.k) != "pest":
@@ -852,6 +994,14 @@ func _tick_pests(st: Dictionary, delta: float) -> void:
 		var sp2: Dictionary = specs[int(e.spec)]
 		if bool(sp2.get("lure", false)):
 			_tick_lure(e, sp2, delta)
+			continue
+		if sp2.has("route"):
+			var verdict := _tick_shopper(e, sp2, delta)
+			if verdict == "leak":
+				gone.append(int(e.id))
+				_pest_effect(sp2, e)
+			elif verdict == "gone":
+				gone.append(int(e.id))
 			continue
 		var p := _ent_xz(e)
 		var goal: Vector2
@@ -2159,6 +2309,15 @@ func _on_interact(peer: int) -> void:
 	if pid >= 0:
 		var pe := _ent(pid)
 		var sp: Dictionary = st.pests[int(pe.spec)]
+		if sp.has("route"):
+			var verdict := shopper_verdict(str(pe.get("role", "honest")), bool(pe.get("loot", false)))
+			if verdict != "thief":
+				# Un client qui a payé (ou qui n'a encore rien pris) : fausse alerte, une erreur, puis il est tranquille un moment.
+				if float(data.used) - float(pe.get("scold_t", -99.0)) >= SCOLD_PAUSE:
+					pe["scold_t"] = float(data.used)
+					_mistake(str(sp.get("wrong_text", "Ce client a payé !")) if verdict == "honest" else str(sp.get("early_text", "Il n'a encore rien pris !")))
+					_mark()
+				return
 		data.hits = int(data.hits) + 1
 		if str(st.kind) != "defend":
 			pass
@@ -2785,6 +2944,8 @@ func _refresh_visuals(delta: float) -> void:
 		seen[id] = true
 		var n: Node3D = _ent_nodes.get(id)
 		var gy := float(e.y) if str(e.k) == "drop" else ground_y(Vector3(float(e.x), 0.0, float(e.z)))
+		if str(e.k) == "pest" and str(e.get("shp", "")) == "client":
+			gy = _floor_under(Vector3(float(e.x), gy, float(e.z)))
 		var target := Vector3(float(e.x), gy, float(e.z))
 		if n == null:
 			n = _make_ent_node(e)
@@ -2797,6 +2958,8 @@ func _refresh_visuals(delta: float) -> void:
 			elif str(e.k) in ["guard", "pest", "runner", "npc", "ally"]:
 				SoloSolids.attach_capsule(n)          # en solo, un PNJ ne se traverse pas
 		n.visible = str(e.st) in ["on", "hurt", "posed"]
+		if str(e.k) == "pest" and str(e.get("shp", "")) == "client":
+			_refresh_client(n, e)
 		if str(e.k) == "next" and str(step) in ["done", "failed"]:
 			n.visible = false          # course finie : le repère esquissé ne reste pas planté
 		if str(e.k) == "goal":
@@ -3059,6 +3222,8 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 				root.add_child(kv)
 				_add_label(root, str(e.lab), 2.6, Color(0.96, 0.94, 0.9))
 				return root
+			if str(e.get("shp", "")) == "client":
+				return _make_client(e, root)
 			var style := {"headgear": "none", "hair": Color(0.25, 0.18, 0.12)}
 			var known := {"gege": -1, "kevin": -4}
 			if known.has(str(e.get("shp", ""))):          # un personnage connu : sa propre tenue
@@ -3081,6 +3246,75 @@ func _make_ent_node(e: Dictionary) -> Node3D:
 			if str(e.k) == "guard":
 				root.add_child(_cone_mesh(float(e.range), float(e.cone)))
 	return root
+
+
+## Sol réel sous un client : le plancher du magasin est relevé au-dessus du terrain (jusqu'à 50 cm, plus que `ground_y`), sinon les clients s'enfoncent dedans.
+## Rayon court depuis 80 cm au-dessus du terrain, sur le décor seulement (couche 1) : ni les gondoles, ni les autres PNJ.
+func _floor_under(p: Vector3) -> float:
+	var w := get_parent() as Node3D
+	if w == null or not w.is_inside_tree():
+		return p.y
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 0.8, p.z), Vector3(p.x, p.y - 0.3, p.z), 1)
+	var hit := w.get_world_3d().direct_space_state.intersect_ray(q)
+	return maxf(p.y, float(hit.position.y)) if not hit.is_empty() else p.y
+
+
+const CLIENT_SHIRTS := [Color(0.25, 0.5, 0.75), Color(0.35, 0.65, 0.4), Color(0.8, 0.45, 0.25), Color(0.6, 0.4, 0.7), Color(0.42, 0.34, 0.62), Color(0.3, 0.6, 0.65), Color(0.75, 0.3, 0.35), Color(0.55, 0.55, 0.62)]
+const CLIENT_TROUSERS := [Color(0.2, 0.22, 0.3), Color(0.38, 0.32, 0.25), Color(0.25, 0.3, 0.42)]
+const CLIENT_HAIRS := [Color(0.25, 0.18, 0.12), Color(0.55, 0.38, 0.2), Color(0.12, 0.1, 0.1), Color(0.82, 0.82, 0.86), Color(0.7, 0.45, 0.2)]
+
+
+## Un client du magasin (m24) : tenue variée d'après son numéro (voleurs et honnêtes se ressemblent), panier à la main ; le panier devient un sac une fois payé,
+## et un voleur qui a empoché laisse dépasser un fromage de sa manche (`Butin`). Visibilité mise à jour par `_refresh_client`.
+func _make_client(e: Dictionary, root: Node3D) -> Node3D:
+	var id := int(e.id)
+	var style := {"headgear": "cap" if id % 5 == 0 else "none", "hair": CLIENT_HAIRS[id % CLIENT_HAIRS.size()], "glasses": id % 4 == 1}
+	if id % 3 == 2:
+		style["hair_style"] = "bun"
+	var shirt: Color = CLIENT_SHIRTS[id % CLIENT_SHIRTS.size()]
+	var m := CharacterModel.make(shirt, CLIENT_TROUSERS[(id / 2) % CLIENT_TROUSERS.size()], shirt.darkened(0.3), style)
+	root.set_meta("model", m)
+	m.rotation.y = PI
+	root.add_child(m)
+	var basket := PropKit.new()
+	basket.add_box(Vector3(0.36, 0.2, 0.26), Vector3.ZERO, Color(0.85, 0.2, 0.2))
+	basket.add_box(Vector3(0.3, 0.05, 0.2), Vector3(0, 0.12, 0), Color(0.95, 0.85, 0.5))
+	var bn := basket.build()
+	bn.name = "Panier"
+	bn.position = Vector3(0.33, 0.78, 0.22)
+	root.add_child(bn)
+	var bag := PropKit.new()
+	bag.add_box(Vector3(0.3, 0.38, 0.2), Vector3(0, 0.0, 0), Color(0.72, 0.55, 0.34))
+	bag.add_cyl(0.05, 0.05, 0.5, Vector3(0.06, 0.38, 0), Color(0.88, 0.7, 0.35), Vector3(0.0, 0, 0.3), 6)
+	var gn := bag.build()
+	gn.name = "Sac"
+	gn.position = Vector3(0.33, 0.85, 0.2)
+	gn.visible = false
+	root.add_child(gn)
+	var loot := PropKit.new()
+	loot.add_sphere(0.19, Vector3(0, 1.15, 0.2), shirt.darkened(0.15), Vector3(1.4, 1.0, 0.8), 8)          # la veste qui bombe
+	loot.add_cyl(0.17, 0.17, 0.12, Vector3(0.3, 1.0, 0.12), Color(0.98, 0.82, 0.2), Vector3(0.5, 0, 0.9), 10)          # la meule de fromage qui dépasse de la manche
+	var ln := loot.build()
+	ln.name = "Butin"
+	ln.visible = false
+	root.add_child(ln)
+	return root
+
+
+## Panier, sac et butin d'un client selon ce qu'il porte (même état chez tous les pairs : `role`, `paid`, `loot` sont dans les données répliquées).
+func _refresh_client(n: Node3D, e: Dictionary) -> void:
+	var thief := str(e.get("role", "honest")) == "thief"
+	var paid := bool(e.get("paid", false))
+	var loot := bool(e.get("loot", false))
+	var basket := n.get_node_or_null("Panier") as Node3D
+	var bag := n.get_node_or_null("Sac") as Node3D
+	var swag := n.get_node_or_null("Butin") as Node3D
+	if basket != null:
+		basket.visible = (not thief and not paid) or (thief and not loot)
+	if bag != null:
+		bag.visible = not thief and paid
+	if swag != null:
+		swag.visible = thief and loot
 
 
 ## Taches brunes sur le devant d'un voleur touché par le jet de Marguerite (m16) : torse, jambes, une coulure ; ni visage ni peau teintés.

@@ -181,10 +181,16 @@ func act() -> void:
 				if mission._pest_near(cp, mission._pest_reach()) >= 0:
 					mission.interact(1)
 				return
-			if not pests.is_empty():
-				var p: Dictionary = pests[0]
+			var targets := []
+			for pe in pests:
+				if str(pe.get("role", "thief")) == "thief" and bool(pe.get("loot", true)):          # m24 : seul un voleur qui a empoché se fait alerter, jamais un client
+					targets.append(pe)
+			if not targets.is_empty():
+				var p: Dictionary = targets[0]
 				place(float(p.x) + 0.8, float(p.z))
 				mission.interact(1)
+			elif not pests.is_empty():
+				place(float(mission.data.goal[0]) + 3.0, float(mission.data.goal[1]))
 			elif (mission.data.goal as Array).size() == 2:
 				place(float(mission.data.goal[0]) + 3.0, float(mission.data.goal[1]))
 		"chase":
