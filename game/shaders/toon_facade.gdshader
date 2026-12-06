@@ -48,8 +48,23 @@ vec3 mur_nu(vec3 base, vec2 m, float seed) {
 	} else {
 		float n = mur_noise(m * vec2(0.9, 0.9) + seed * 11.0) * 0.6 + mur_noise(m * 3.1 + seed) * 0.4;
 		c *= 0.94 + 0.1 * floor(n * 3.0) / 3.0;                                 // enduit : plages de teinte
+		// Enduit abîmé : coulures sous les rebords, éclats laissant voir la brique, fissures.
+		float cou = step(0.78, mur_noise(vec2(m.x * 6.0, 3.0) + seed * 5.0)) * (1.0 - smoothstep(0.0, 2.2, fract(m.y * 0.42 + seed) * 2.2));
+		c *= 1.0 - 0.1 * cou;
+		float ec = mur_noise(m * 2.2 + seed * 13.0);
+		if (ec > 0.8 && m.y < 1.6) c = mix(c, vec3(0.72, 0.4, 0.3), 0.85);
+		if (fract(m.y / 0.075) < 0.1 && ec > 0.8 && m.y < 1.6) c = mix(c, vec3(0.88, 0.8, 0.66), 0.7);
 	}
 	// Salissure en pied de mur : trois bandes nettes, de plus en plus sombres vers le sol.
+	// Soubassement en pierre : bandeau de moellons sur le premier mètre (enduit seulement).
+	if (motif_mur == 0 && m.y < 0.7) {
+		float r = floor(m.y / 0.23);
+		float off = mod(r, 2.0) * 0.3;
+		vec2 b = vec2(floor((m.x + off) / 0.6), r);
+		c = base * (0.74 + 0.16 * floor(mur_h(b + seed * 5.0) * 3.0) / 3.0);
+		if (fract(m.y / 0.23) < 0.1 || fract((m.x + off) / 0.6) < 0.05) c *= 0.7;
+		if (m.y > 0.66) c = base * 0.66;                                      // chaperon : arête sombre
+	}
 	float pied = 1.0 - smoothstep(0.0, 1.0, m.y);
 	c *= 1.0 - 0.2 * floor(pied * 3.0 + 0.5) / 3.0;
 	return c;

@@ -98,6 +98,23 @@ void fragment() {
 		c *= 1.0 - 0.09 * trame * tissu;
 		// Dessous des formes (bas des manches, du buste, des jambes de pantalon) : un ton plus sombre, en palier franc.
 		c *= 1.0 - 0.15 * tissu * step(0.4, -normalize(wnrm).y);
+		// Plis : bandes sombres franches en arcs irréguliers (une tous les ~10 cm), plus un second réseau de plis plus fins en travers.
+		float pli_y = lpos.y / 0.10 + sin(lpos.x * 23.0 + lpos.z * 17.0) * 0.45;
+		float pli = step(0.8, fract(pli_y)) * step(0.35, fract(sin(floor(pli_y) * 12.9898) * 43758.5453));
+		float aap = 1.0 - smoothstep(0.35, 0.85, fwidth(pli_y) * 2.0);
+		c *= 1.0 - 0.34 * pli * tissu * aap;
+		// Reflet de pli : liseré clair juste au-dessus de chaque pli sombre.
+		float lis = step(0.7, fract(pli_y)) * (1.0 - step(0.8, fract(pli_y))) * step(0.35, fract(sin(floor(pli_y) * 12.9898) * 43758.5453));
+		c = mix(c, c * 1.18 + 0.02, lis * tissu * aap);
+		// Côtes verticales (tricot, velours) : fines bandes régulières de 1,6 cm.
+		float cote = step(0.5, fract(atan(lpos.x, lpos.z) * 40.0 / 6.2831853));
+		c *= 1.0 - 0.07 * cote * tissu * (1.0 - smoothstep(0.3, 0.7, fwidth(atan(lpos.x, lpos.z)) * 6.0));
+		// Surpiqûres : pointillé clair marqué, tous les 24 cm.
+		float couture = step(0.9, fract(lpos.y / 0.24)) * step(0.5, fract((lpos.x + lpos.z) * 45.0));
+		c = mix(c, c * 1.35 + 0.04, couture * tissu * (1.0 - smoothstep(0.3, 0.7, fwidth(lpos.y / 0.24) * 4.0)));
+		// Usure : plages plus claires aux endroits frottés, par paliers nets.
+		float us = floor(fract(sin(dot(floor(lpos.xy * 9.0), vec2(12.9, 78.2))) * 43758.5) * 6.0) / 6.0;
+		c *= 1.0 + 0.08 * step(0.83, us) * tissu;
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
