@@ -98,6 +98,13 @@ void fragment() {
 		c *= 1.0 - 0.09 * trame * tissu;
 		// Dessous des formes (bas des manches, du buste, des jambes de pantalon) : un ton plus sombre, en palier franc.
 		c *= 1.0 - 0.15 * tissu * step(0.4, -normalize(wnrm).y);
+		// Plis : traits sombres francs, en arcs irréguliers (une ligne tous les ~14 cm, décalée par un bruit cousu dans la forme).
+		float pli_y = lpos.y / 0.14 + sin(lpos.x * 23.0 + lpos.z * 17.0) * 0.35;
+		float pli = step(0.9, fract(pli_y)) * step(0.45, fract(sin(floor(pli_y) * 12.9898) * 43758.5453));
+		c *= 1.0 - 0.26 * pli * tissu * (1.0 - smoothstep(0.35, 0.8, fwidth(pli_y) * 2.0));
+		// Surpiqûres : fin pointillé clair (5 mm) à intervalles réguliers de 28 cm, comme une couture de veste.
+		float couture = step(0.93, fract(lpos.y / 0.28)) * step(0.5, fract((lpos.x + lpos.z) * 55.0));
+		c = mix(c, c * 1.22 + 0.02, couture * tissu * 1.0 * (1.0 - smoothstep(0.35, 0.8, fwidth(lpos.y / 0.28) * 4.0)));
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

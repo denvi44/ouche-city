@@ -62,29 +62,54 @@ float poster(float v, float n) {
 vec3 asphalte(vec3 base, vec2 uv) {
 	vec2 q = wp.xz;
 	float g = vnoise(q * 0.8) * 0.6 + vnoise(q * 3.3) * 0.4;
-	vec3 c = base * (0.9 + 0.2 * poster(g, 4.0));                       // plages de teinte (usure, goudron frais)
-	// Pièces de réfection : rectangles plus sombres, bord net.
+	vec3 c = base * (0.92 + 0.16 * poster(g, 4.0));                     // plages de teinte (usure, goudron frais)
+	float lat = largeur > 0.1 ? clamp(uv.x / largeur, 0.0, 1.0) : 0.5;
+	// Ornières : deux bandes lisses et plus claires là où passent les roues (posterisées, bord net).
+	float orn = max(step(abs(lat - 0.27), 0.07), step(abs(lat - 0.73), 0.07));
+	if (largeur > 3.0) c = mix(c, c * 1.07 + 0.008, orn * step(0.35, vnoise(vec2(uv.y * 0.35, lat * 4.0))));
+	// Grain de gravillons : points peints clairs et sombres (≈ 12 cm), contraste net.
+	vec2 gr = floor(q * 8.0);
+	float hg = h21(gr + 5.0);
+	if (hg > 0.955) c = c * 1.14 + 0.01;
+	else if (hg < 0.045) c *= 0.84;
+	// Taches d'huile : ellipses sombres au centre des voies.
+	vec2 oc = floor(q / 6.0);
+	if (h21(oc + 9.1) > 0.82) {
+		vec2 o = vec2(h21(oc + 2.0), h21(oc + 4.0)) * 4.0 + 1.0;
+		vec2 d = (mod(q, 6.0) - o) / vec2(0.9 + 0.5 * h21(oc + 7.0), 0.5);
+		if (dot(d, d) < 1.0) c *= 0.8;
+	}
+	// Pièces de réfection : rectangles plus sombres, bord net, traits de scie.
 	vec2 pc = floor(q / 9.0);
 	float hp = h21(pc + 3.7);
-	if (hp > 0.8) {
+	if (hp > 0.84) {
 		vec2 o = vec2(h21(pc + 1.1), h21(pc + 2.2)) * 5.0;
 		vec2 s = vec2(1.6 + 3.0 * h21(pc + 5.5), 1.0 + 2.0 * h21(pc + 6.6));
 		vec2 l = abs(mod(q, 9.0) - o - s * 0.5);
 		if (l.x < s.x * 0.5 && l.y < s.y * 0.5) {
-			c *= 0.86;
-			if (l.x > s.x * 0.5 - 0.05 || l.y > s.y * 0.5 - 0.05) c *= 0.8;
+			c *= 0.9;
+			if (l.x > s.x * 0.5 - 0.06 || l.y > s.y * 0.5 - 0.06) c *= 0.78;
 		}
 	}
-	// Fissures fines et rares.
+	// Fissures : plus nombreuses, traits francs, avec un second réseau fin.
 	float f = fissure(q * 0.55);
-	if (f < 0.014 && h21(floor(q * 0.55)) > 0.9) c *= 0.74;
-	// Marquages : ligne centrale pointillée et lignes de rive, sur les routes assez larges.
+	if (f < 0.022 && h21(floor(q * 0.55)) > 0.78) c *= 0.6;
+	float f2 = fissure(q * 1.9 + 7.0);
+	if (f2 < 0.03 && h21(floor(q * 1.9 + 7.0)) > 0.93) c *= 0.62;
+	// Caniveau : bande plus sombre le long des deux bords, avec un liseré clair de bordure.
+	if (largeur > 3.0) {
+		float e = min(lat, 1.0 - lat) * largeur;
+		if (e < 0.55) c *= 0.84;
+		if (e < 0.12) c = c * 0.7;
+		if (e > 0.55 && e < 0.66) c = c * 1.12 + 0.01;
+	}
+	// Marquages : ligne centrale pointillée et lignes de rive, usés par plaques.
 	if (largeur > 4.4) {
-		float lat = uv.x / largeur;
 		float dash = step(0.45, fract(uv.y / 7.0));
 		float eps = 0.012 + 0.03 / largeur;
-		if (abs(lat - 0.5) < eps && dash < 0.5) c = mix(c, vec3(0.95, 0.88, 0.62), 0.92);
-		if (largeur > 5.6 && (lat < 0.035 || lat > 0.965)) c = mix(c, vec3(0.9, 0.88, 0.8), 0.7);
+		float usure = step(0.22, vnoise(q * 2.4));                         // peinture écaillée par endroits
+		if (abs(lat - 0.5) < eps && dash < 0.5) c = mix(c, vec3(0.95, 0.88, 0.62), 0.92 * usure);
+		if (largeur > 5.6 && (lat < 0.035 || lat > 0.965)) c = mix(c, vec3(0.9, 0.88, 0.8), 0.7 * usure);
 	}
 	return c;
 }
@@ -97,6 +122,10 @@ vec3 trottoir(vec3 base, vec2 uv) {
 	vec2 f = fract(q / vec2(1.0, 0.6));
 	float joint = min(min(f.x, 1.0 - f.x) * 1.0, min(f.y, 1.0 - f.y) * 0.6);
 	if (joint < 0.025) c *= 0.8;
+	if (joint < 0.06 && h21(cell + 13.0) > 0.7) c = mix(c, c * vec3(0.7, 0.86, 0.6), 0.7);       // mousse dans les joints
+	if (h21(floor(q * 5.0) + 3.0) > 0.94) c *= 0.86;                                                 // gravillons et taches
+	float tache = vnoise(q * 0.9 + 4.0);
+	c *= 0.93 + 0.07 * floor(tache * 3.0) / 2.0;                                                       // dalles salies par plages
 	// Bordure de trottoir : liseré clair au bord de la chaussée.
 	return c;
 }
@@ -111,6 +140,26 @@ vec3 herbe(vec3 base) {
 	float h = h21(cell);
 	if (h > 0.86 && abs(f.x + (h - 0.9) * 2.0) < 0.05 && abs(f.y) < 0.2) c *= 0.7;
 	if (h < 0.1 && abs(f.x) < 0.05 && abs(f.y + 0.05) < 0.17) c = c * 1.18 + 0.03;
+	// Touffes : petites étoiles de trois brins plus foncés, rares, avec un trait clair au centre.
+	vec2 tc = floor(q / 1.7);
+	if (h21(tc + 21.0) > 0.55) {
+		vec2 o = vec2(h21(tc + 3.0), h21(tc + 4.0)) * 1.3 + 0.2;
+		vec2 d = mod(q, 1.7) - o;
+		float a = abs(d.x) * 0.9 + abs(d.y) * 0.5;
+		if (abs(d.x) < 0.045 + 0.35 * max(d.y, 0.0) * 0.12 && d.y > 0.0 && d.y < 0.3) c *= 0.62;
+		if (abs(d.x - 0.09) < 0.03 && d.y > 0.0 && d.y < 0.22) c *= 0.7;
+		if (abs(d.x + 0.09) < 0.03 && d.y > 0.0 && d.y < 0.2) c = c * 1.25 + 0.03;
+	}
+	// Fleurs des champs : points blancs, jaunes ou rosés (pâquerettes, boutons-d'or) sur ~1 % du sol.
+	vec2 fc = floor(q / 0.9);
+	float hf = h21(fc + 71.0);
+	if (hf > 0.965) {
+		vec2 d = mod(q, 0.9) - vec2(h21(fc + 1.0), h21(fc + 2.0)) * 0.6 - 0.15;
+		if (dot(d, d) < 0.0016) {
+			vec3 fl = hf > 0.985 ? vec3(0.98, 0.95, 0.88) : (hf > 0.975 ? vec3(0.96, 0.82, 0.2) : vec3(0.92, 0.55, 0.62));
+			c = fl;
+		}
+	}
 	return c;
 }
 
