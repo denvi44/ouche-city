@@ -43,9 +43,16 @@ func current_accel() -> float:
 
 
 func simulate(inp: Dictionary, delta: float) -> void:
+	# Comme la voiture, mais « arrière » (S) ne fait que FREINER : pas de marche arrière. Une fois arrêtée, la caisse reste arrêtée.
+	if not hold and (inp.move as Vector2).y > 0.05 and speed <= 0.2:
+		inp = inp.duplicate()
+		inp.move = Vector2((inp.move as Vector2).x, 0.0)
+		speed = maxf(speed, 0.0)
 	if is_on_floor() and not hold:
 		speed += SLOPE_G * get_floor_normal().dot(forward()) * delta        # en descente, la normale penche vers l'avant : on prend de la vitesse
 	super.simulate(inp, delta)
+	if speed < 0.0:
+		speed = 0.0                              # jamais de marche arrière (rebond contre une botte compris)
 
 
 ## Silence : ni moteur, ni klaxon. On entend juste le vent (et Kévin).

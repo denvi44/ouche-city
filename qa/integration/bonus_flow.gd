@@ -66,6 +66,20 @@ func drive_to_goal() -> void:
 	var v = mission.van
 	var g := Vector2(float(mission.data.goal[0]), float(mission.data.goal[1]))
 	var p := Vector2(v.global_position.x, v.global_position.z)
+	var piste: Node = world.get_node_or_null("BonusDecor/PistePaille")
+	if piste != null:
+		# Piste de paille (m25) : le pilote suit la ligne médiane (visée 7 m devant le point le plus proche), comme un joueur qui prend les virages.
+		var axe: PackedVector2Array = piste.get_meta("axe")
+		var bi := 0
+		var bd := INF
+		for i in axe.size():
+			if axe[i].distance_to(p) < bd:
+				bd = axe[i].distance_to(p)
+				bi = i
+		var tgt := axe[mini(bi + 14, axe.size() - 1)]
+		if bi + 14 >= axe.size():
+			tgt = g
+		g = tgt
 	var f: Vector3 = v.forward()
 	var ang := Vector2(f.x, f.z).angle_to(g - p)
 	v.forced_input = {"move": Vector2(clampf(ang * 2.5, -1.0, 1.0), -1.0), "jump": false}

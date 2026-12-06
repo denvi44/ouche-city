@@ -2797,10 +2797,16 @@ func _objective_text() -> String:
 			if not (data.rivals as Array).is_empty():
 				base += " · %s place sur %d" % ["1re" if _race_place() == 1 else "%de" % _race_place(), (data.rivals as Array).size() + 1]
 		"rhythm":
-			if bool((data.beat as Dictionary).get("w", false)):
-				base = base if base.contains("balise") else "Rendez-vous sur place (balise jaune) : " + base
+			var rb: Dictionary = data.beat
+			if bool(rb.get("w", false)):
+				if st.has("wait_text"):
+					base = key_text(str(st.wait_text))
+				else:
+					base = base if base.contains("balise") else "Rendez-vous sur place (balise jaune) : " + base
+			elif st.has("lead_text") and float(rb.get("t", 0.0)) < 0.0:
+				base = key_text(str(st.lead_text)).replace("{n}", str(int(ceil(-float(rb.t)))))        # décompte de départ expliqué (« Départ dans 3… »)
 			else:
-				base += " (%d/%d)" % [int((data.beat as Dictionary).get("hits", 0)), int(data.need)]
+				base += " (%d/%d)" % [int(rb.get("hits", 0)), int(data.need)]
 		"defend", "shoot", "bombing":
 			base += " (%d/%d)" % [int(data.hits), int(data.need)]
 	return base
@@ -2811,7 +2817,7 @@ func _gauges() -> Array:
 		return []
 	var st := _stage()
 	var out := []
-	if float(data.t_total) > 0.0:
+	if float(data.t_total) > 0.0 and not (str(st.kind) == "rhythm" and not st.has("time")):        # un rythme sans chrono a une durée fixe : pas de jauge « Temps » qui se vide sans raison
 		out.append(gauge("temps", "Temps", float(data.t_left) / float(data.t_total), C_GOAL, format_time(float(data.t_left)), {"low_is_bad": true}))
 	if str(st.kind) == "stealth":
 		out.append(gauge("alerte", "Alerte", float(data.alert) / 100.0, C_DANGER, "%d %%" % int(data.alert), {"danger": true}))
@@ -3726,7 +3732,95 @@ func _make_decor(d: Dictionary) -> Node3D:
 			return _make_pnj(d)
 		"plage":
 			return _make_plage(d)
+		"paille":
+			return _make_paille(d)
 	return null
+
+
+## Piste balisée de bottes de paille (descente de caisses à savon, m25) : une rangée continue de chaque côté d'une ligne médiane lissée (spline de Catmull-Rom
+## passant par `path`, décalages en mètres depuis `at`), `half` = demi-largeur roulable. Les bottes sont solides (calque 1, pas d'escalade) : la caisse rebondit dessus
+## au lieu de quitter la piste. Les écarts `gaps` ([s0, s1] en m le long de la piste) ménagent des ouvertures.
+func _make_paille(d: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "PistePaille"
+	var c := place_pos(d.at, false)
+	var ctrl: Array[Vector2] = []
+	for q in d.get("path", []):
+		ctrl.append(Vector2(float(q[0]), float(q[1])))
+	var half := float(d.get("half", 3.0))
+	var line: Array[Vector2] = []
+	for i in ctrl.size() - 1:
+		var p0 := ctrl[maxi(i - 1, 0)]
+		var p1 := ctrl[i]
+		var p2 := ctrl[i + 1]
+		var p3 := ctrl[mini(i + 2, ctrl.size() - 1)]
+		var n := maxi(int(p1.distance_to(p2) / 0.5), 2)
+		for k in n:
+			var t := float(k) / float(n)
+			line.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t))
+	if not ctrl.is_empty():
+		line.append(ctrl[ctrl.size() - 1])
+	var xfs: Array[Transform3D] = []
+	var gaps: Array = d.get("gaps", [])
+	for side in [-1.0, 1.0]:
+		var last := Vector2(INF, INF)
+		var s_acc := 0.0
+		for i in line.size():
+			if i > 0:
+				s_acc += line[i].distance_to(line[i - 1])
+			var dir: Vector2 = (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+			var pos: Vector2 = line[i] + Vector2(-dir.y, dir.x) * side * (half + 0.7)
+			if last.x != INF and pos.distance_to(last) < 1.3:
+				continue
+			var open := false
+			for g in gaps:
+				open = open or (s_acc >= float(g[0]) and s_acc <= float(g[1]))
+			last = pos
+			if open:
+				continue
+			var ax := Vector3(dir.x, 0, dir.y)
+			var basis := Basis(ax, Vector3.UP, ax.cross(Vector3.UP))
+			var y := ground_y(Vector3(c.x + pos.x, 0, c.z + pos.y)) - c.y - 0.06
+			xfs.append(Transform3D(basis, Vector3(pos.x, y, pos.y)))
+	var kit := PropKit.hay_bale()
+	var mm_body := MultiMesh.new()
+	mm_body.transform_format = MultiMesh.TRANSFORM_3D
+	mm_body.mesh = kit.mesh()
+	mm_body.instance_count = xfs.size()
+	var mm_line := MultiMesh.new()
+	mm_line.transform_format = MultiMesh.TRANSFORM_3D
+	mm_line.mesh = kit.outline_mesh()
+	mm_line.instance_count = xfs.size()
+	for i in xfs.size():
+		mm_body.set_instance_transform(i, xfs[i])
+		mm_line.set_instance_transform(i, xfs[i])
+	var a := MultiMeshInstance3D.new()
+	a.name = "BottesDePaille"
+	a.multimesh = mm_body
+	root.add_child(a)
+	var b := MultiMeshInstance3D.new()
+	b.name = "BottesContour"
+	b.multimesh = mm_line
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(b)
+	var walls := StaticBody3D.new()
+	walls.name = "Bottes"
+	walls.set_meta("no_mantle", true)
+	walls.collision_layer = 1
+	root.add_child(walls)
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.25, 1.4, 1.36)
+	for xf in xfs:
+		var cs := CollisionShape3D.new()
+		cs.shape = box
+		cs.transform = Transform3D(xf.basis, xf.origin + Vector3(0, 0.7, 0))
+		walls.add_child(cs)
+	root.set_meta("bales", xfs.size())
+	var wl := PackedVector2Array()
+	for q in line:
+		wl.append(Vector2(c.x + q.x, c.z + q.y))
+	root.set_meta("axe", wl)          # ligne médiane en coordonnées du monde (les testeurs et les compagnons IA la suivent)
+	return root
 
 
 ## Plage autour de la mare (Frouch Beach) : une couronne de sable plaquée sur le relief (du bord de l'eau à `r` m, bord irrégulier) et quelques parasols,

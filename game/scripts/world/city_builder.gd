@@ -1417,6 +1417,25 @@ func _mission_circuits(mission_id: String) -> Array:
 	var m = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not (m is Dictionary):
 		return out
+	# Piste de bottes de paille (m25) : aucun arbre sur l'axe ni le long des bottes (les troncs barreraient la piste).
+	for d in (m as Dictionary).get("gameplay", {}).get("decor", []):
+		if str(d.get("kind", "")) != "paille" or not (d.get("at", {}) is Dictionary):
+			continue
+		var base = _poi_xz(str(d.at.get("poi", "")))
+		if base == null:
+			continue
+		var o0: Array = d.at.get("off", [0, 0])
+		var start := (base as Vector2) + Vector2(float(o0[0]), float(o0[1]))
+		var line := PackedVector2Array()
+		for q in d.get("path", []):
+			line.append(start + Vector2(float(q[0]), float(q[1])))
+		if line.size() < 2:
+			continue
+		var rp := float(d.get("half", 3.0)) + 4.0
+		var boxp := Rect2(line[0], Vector2.ZERO)
+		for q in line:
+			boxp = boxp.expand(q)
+		out.append([boxp.grow(rp), line, rp])
 	for st in (m as Dictionary).get("gameplay", {}).get("stages", []):
 		# Lanternes des champs (m13) : depuis le sommet de la colline, on doit les voir. Couloir de 9 m sans arbre de la colline à chacune.
 		for it in st.get("items", []):
