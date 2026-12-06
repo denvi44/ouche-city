@@ -785,7 +785,7 @@ func _dress(shirt: Color, trousers: Color) -> void:
 		var zf := func(x: float, y: float) -> float: return minf(body_z(x, y), belly_z(x, y))
 		var hw := func(y: float) -> float:
 			var xb: float = BELLY_R.x * sqrt(maxf(1.0 - pow((y - BELLY_C.y) / BELLY_R.y, 2.0), 0.0))
-			return minf(maxf(0.15, 0.93 * xb), 0.93 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 0.93 * xb)
+			return minf(maxf(0.15, 1.0 * xb), 1.02 * body_half_width(y)) if y >= 0.3 else maxf(0.15, 1.0 * xb)
 		_front_patch(zf, 0.15, 0.68, hw, 0.018, tsh)
 		var nav_z: float = belly_z(0.0, 0.0)
 		_d(_torso, "sphere", Vector3(0.014, 0.018, 0.01), skin_c.darkened(0.35), Vector3(0, 0.0, nav_z - 0.003))          # nombril
