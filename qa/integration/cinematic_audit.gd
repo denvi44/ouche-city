@@ -31,7 +31,13 @@ func _run() -> void:
 	for n in range(10, 31):
 		if n != 17:
 			all_m.append("m%d" % n)
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7)
 	for m in all_m:
+		if only != "" and m != only:
+			continue
 		# Un monde par mission : les décors de mission (supermarché, scène, enclos…) ne sont construits que pour la mission active.
 		if world:
 			world.queue_free()
@@ -45,7 +51,7 @@ func _run() -> void:
 		anchors = CinematicPlayer.anchors_from_pois(poi.pois, CinematicPlayer.world_ground(world))
 		if world.mission.has_method("cinematic_anchors"):
 			world.mission.step = "launch"          # ancres vivantes de la mission 9 (groupe de Bretons) : on les vérifie à la fin du tir
-			world.mission.launch_t = 4.0
+			world.mission.set("launch_t", 4.0)           # absent des autres missions à ancres vivantes (m22)
 			anchors.merge(world.mission.cinematic_anchors(), true)
 			world.mission.step = "defend"
 		space = world.get_world_3d().direct_space_state
