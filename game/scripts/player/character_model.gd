@@ -62,6 +62,13 @@ var _ankle_r: Node3D
 var _elbow_l: Node3D
 var _elbow_r: Node3D
 var _eyes: Array[Node3D] = []
+## Expression du visage (cinématiques, bande-annonce) : "", "joie", "panique", "haine", "surprise", "degout".
+var expression := ""                    # expression effective (calculée à chaque image)
+var expression_manual := ""            # expression demandée par le jeu (missions, cinématiques) ; vide = automatique d'après l'humeur
+var _brows: Array[Node3D] = []         # sourcils (méta « sx » : côté, « q » : orientation de base, « p » : position de base)
+var _mouth_parts: Array[Node3D] = []   # bouche de base (cachée quand la bouche d'expression est ouverte)
+var _mouth_open: Node3D                # bouche ouverte (sombre)
+var _teeth: Node3D                     # rangée de dents (joie, haine)
 var _blink_t := 3.0
 var _was_air := false
 var _land_t := 0.0
@@ -567,6 +574,10 @@ func _face(skin: Color) -> void:
 	var hair: Color = _style.get("hair", Color(0.32, 0.22, 0.14))
 	var hs: String = str(_style.get("hair_style", "short"))
 	var iris: Color = _style.get("eyes", Color(0.36, 0.25, 0.15))
+	_mouth_open = _fd("box", Vector3(0.06, 0.03, 0.012), Color(0.3, 0.05, 0.09), 0.0, -0.09, 0.009)
+	_mouth_open.visible = false
+	_teeth = _fd("box", Vector3(0.056, 0.011, 0.012), Color(0.98, 0.98, 0.94), 0.0, -0.078, 0.011)
+	_teeth.visible = false
 	for sx in [-1.0, 1.0]:
 		# Œil : blanc, iris coloré, pupille, et un reflet blanc décalé vers le haut et l'extérieur (le regard paraît vivant).
 		# Tous suivent le clignement (`_eyes`). Posés sur le crâne : le blanc ne dépasse que de 7 mm, l'iris et la pupille s'empilent devant.
@@ -576,11 +587,15 @@ func _face(skin: Color) -> void:
 		_eyes.append(_fd("sphere", Vector3(0.0055, 0.0055, 0.004), Color(1.0, 1.0, 0.98), sx * 0.082, 0.043, 0.008, 0.0, 0.5))
 		# Joues : touche rosée, aplatie contre la joue (elle épouse la courbe au lieu de dépasser vers l'oreille).
 		_fd("sphere", Vector3(0.042, 0.026, 0.012), skin.lerp(Color(0.92, 0.45, 0.42), 0.32), sx * 0.112, -0.035, -0.009)
-		_fd("box", Vector3(0.08, 0.016, 0.012), hair.darkened(0.15), sx * 0.075, 0.095, 0.004, sx * -0.12)        # sourcil
+		var brow := _fd("box", Vector3(0.08, 0.016, 0.012), hair.darkened(0.15), sx * 0.075, 0.095, 0.004, sx * -0.12)        # sourcil
+		brow.set_meta("sx", sx)
+		brow.set_meta("q", brow.quaternion)
+		brow.set_meta("p", brow.position)
+		_brows.append(brow)
 		_d(_head, "sphere", Vector3(0.035, 0.05, 0.02), skin.darkened(0.06), Vector3(sx * 0.195, 0.0, 0.0))          # oreille
 	if not _style.has("lips"):
-		_fd("box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), 0.0, -0.085, 0.003)                            # bouche
-		_fd("sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), 0.0, -0.1, 0.0)        # lèvre inférieure
+		_mouth_parts.append(_fd("box", Vector3(0.07, 0.014, 0.012), Color(0.62, 0.3, 0.3), 0.0, -0.085, 0.003))                            # bouche
+		_mouth_parts.append(_fd("sphere", Vector3(0.028, 0.011, 0.01), skin.lerp(Color(0.75, 0.38, 0.36), 0.45), 0.0, -0.1, 0.0))        # lèvre inférieure
 	if hs != "bald":
 		# Calotte de cheveux : une demi-sphère concentrique au crâne, de même découpe, basculée vers l'arrière (front dégagé,
 		# nuque couverte). L'ancienne sphère décalée coupait le front en dents de scie.
@@ -1066,6 +1081,11 @@ func _process(delta: float) -> void:
 	airborne = pose_override.get("airborne", airborne)
 	mood = pose_override.get("mood", mood)
 	tremble = pose_override.get("tremble", tremble)
+	expression = str(pose_override.get("expression", ""))
+	if expression == "":
+		expression = expression_manual
+	if expression == "":
+		expression = _auto_expression()
 	var yaw := global_transform.basis.get_euler().y
 	_turn_rate = lerpf(_turn_rate, wrapf(yaw - _last_yaw_body, -PI, PI) / maxf(delta, 0.0001), clampf(10.0 * delta, 0.0, 1.0))
 	_last_yaw_body = yaw
@@ -1074,6 +1094,50 @@ func _process(delta: float) -> void:
 		_apply_seated()
 	if pose != "":
 		_apply_pose()
+
+
+## Visage automatique d'après l'humeur : on fuit en hurlant, on se pince les fesses… sans que la mission ait à s'en occuper.
+func _auto_expression() -> String:
+	if mood == "panic" or (tremble > 0.5 and mood != "clench"):
+		return "panique"
+	if mood == "clench":
+		return "degout"
+	return ""
+
+
+## Expression du visage : sourcils (haut/bas, inclinés), bouche ouverte ou serrée, dents. Appelée à chaque image après `animate`.
+func _apply_expression() -> void:
+	var up := 0.0
+	var tilt := 0.0
+	var open := Vector2.ZERO        # échelle de la bouche ouverte (0 : cachée)
+	var teeth := false
+	var shake := 0.0
+	match expression:
+		"joie": up = 0.016; tilt = -0.18; open = Vector2(1.55, 1.1); teeth = true
+		"panique": up = 0.03; tilt = -0.3; open = Vector2(0.95, 3.4); shake = 1.0
+		"haine": up = -0.016; tilt = 0.8; open = Vector2(1.3, 0.8); teeth = true; shake = 0.7
+		"surprise": up = 0.035; tilt = -0.2; open = Vector2(0.7, 2.6)
+		"degout": up = -0.004; tilt = 0.3; open = Vector2(1.0, 0.8)
+		"grincheux": up = -0.014; tilt = 0.5; open = Vector2(0.9, 0.3)
+		"dragueur": up = 0.0; tilt = -0.1; open = Vector2(1.2, 0.5); teeth = true
+	for b in _brows:
+		var sx: float = float(b.get_meta("sx"))
+		b.position = (b.get_meta("p") as Vector3) + Vector3(0, up, 0)
+		b.quaternion = (b.get_meta("q") as Quaternion) * Quaternion(Vector3.BACK, sx * tilt)
+		b.scale = Vector3(1.25, 2.1, 1.0) if expression != "" else Vector3.ONE
+		if expression == "dragueur":          # un sourcil levé, l'autre baissé : le clin d'œil de séducteur
+			b.position += Vector3(0, 0.03 if sx < 0.0 else -0.012, 0)
+	for p in _mouth_parts:
+		p.visible = open == Vector2.ZERO
+	if _mouth_open:
+		_mouth_open.visible = open != Vector2.ZERO
+		_mouth_open.scale = Vector3(open.x, maxf(open.y, 0.01), 1.0)
+		if _teeth:
+			_teeth.visible = teeth and open != Vector2.ZERO
+			_teeth.scale = Vector3(open.x, 1.0, 1.0)
+	if shake > 0.0:
+		_head.rotation.z += shake * 0.07 * sin(_t * 38.0)
+		_head.rotation.x += shake * 0.04 * sin(_t * 29.0 + 1.0)
 
 
 ## Pose assise : écrase les jambes et le bassin calculés par `animate`, avant-bras posés devant soi.
@@ -1591,6 +1655,13 @@ func animate(delta: float, speed: float) -> void:
 		_elbow_r.rotation.x = lerpf(_elbow_r.rotation.x, 1.0, 0.8)
 		_arm_l.rotation.z = -0.3
 		_arm_r.rotation.z = 0.3
+	if mood == "pull":                         # tire à deux mains sur une corde / un élastique devant soi (fronde de m22)
+		_arm_l.rotation.x = 1.1
+		_arm_r.rotation.x = 1.1
+		_arm_l.rotation.z = -0.12
+		_arm_r.rotation.z = 0.12
+		_elbow_l.rotation.x = 0.25
+		_elbow_r.rotation.x = 0.25
 	if mood == "inspect":                      # l'enquêtrice se penche, la loupe devant l'œil, l'autre bras le long du corps, lunettes relevées
 		_arm_r.rotation.x = 1.0                 # (+ = vers l'avant) : le bras droit monte devant le buste, l'avant-bras plié amène la loupe devant l'œil
 		_arm_r.rotation.z = 0.0
@@ -1642,10 +1713,22 @@ func animate(delta: float, speed: float) -> void:
 	_apply_wedgie(delta)
 	_apply_fart(delta)
 	_blink_t -= delta
-	var closed := _blink_t < 0.0
+	var closed := _blink_t < 0.0 and expression == ""
+	var eye_k := 1.0
+	var eye_w := 1.0
+	match expression:
+		"panique", "surprise": eye_k = 1.45; eye_w = 1.3
+		"haine": eye_k = 0.55
+		"joie": eye_k = 0.4
+		"degout": eye_k = 0.6
+		"grincheux": eye_k = 0.6
+		"dragueur": eye_k = 0.5
 	for e in _eyes:
 		if not e.has_meta("sy"):
 			e.set_meta("sy", e.scale.y)
-		e.scale.y = float(e.get_meta("sy")) * (0.12 if closed else 1.0)
+			e.set_meta("sx", e.scale.x)
+		e.scale.y = float(e.get_meta("sy")) * (0.12 if closed else eye_k)
+		e.scale.x = float(e.get_meta("sx")) * eye_w
+	_apply_expression()
 	if _blink_t < -0.13:
 		_blink_t = randf_range(2.5, 5.5)

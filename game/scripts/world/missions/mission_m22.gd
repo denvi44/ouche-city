@@ -982,6 +982,7 @@ func _refresh_fronde() -> void:
 	var target := rest
 	var h := int(data.get("sl_holder", 0))
 	var holder := actor(h) if h != 0 else null
+	_pull_face(holder)
 	if holder != null:
 		var hp := holder.global_position
 		var to_f := Vector3(rest.x - hp.x, 0, rest.z - hp.z)
@@ -1023,6 +1024,22 @@ func _refresh_fronde() -> void:
 
 
 ## Quand le joueur local saisit la poche : la caméra se tourne vers la vallée, un peu plongeante.
+## Le tireur tend les bras sur la poche et grimace d'effort ; relâché, il retrouve son visage et sa pose normale.
+var _pull_cm: CharacterModel = null
+
+func _pull_face(holder: Node3D) -> void:
+	var cm: CharacterModel = null
+	if holder != null and holder.get("model") is CharacterModel:
+		cm = holder.get("model") as CharacterModel
+	if _pull_cm != null and _pull_cm != cm and is_instance_valid(_pull_cm):
+		_pull_cm.mood = "normal"
+		_pull_cm.expression_manual = ""
+	_pull_cm = cm
+	if cm != null:
+		cm.mood = "pull"
+		cm.expression_manual = "haine"
+
+
 func _snap_camera(holder: Node3D) -> void:
 	_cam_snapped = true
 	var rig = holder.get("camera_rig")

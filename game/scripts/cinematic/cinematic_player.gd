@@ -415,6 +415,10 @@ func _spawn_actors(shot: Dictionary) -> void:
 	speaker.talk = 1.0
 	if shot.has("pose"):
 		speaker.pose_override["mood"] = str(shot.pose)       # « stamp » : l'inspectrice tamponne son carnet
+	var cap_s: Dictionary = shot.get("caption", {})
+	var expr := ExpressionCues.for_line(who, str(cap_s.get("text", "")), "%s#%d" % [str(def.get("id", "")), _shot])
+	if expr != "":
+		speaker.expression_manual = expr          # visage de la réplique (joie, haine, dégoût…) : voir ExpressionCues
 	host.add_child(speaker)
 	speaker.global_position = p
 	speaker.rotation.y = atan2(-to_cam.x, -to_cam.y)

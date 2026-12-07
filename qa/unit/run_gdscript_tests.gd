@@ -31,6 +31,21 @@ func _run() -> void:
 	check(NetScript.check_admission(NetScript.PROTOCOL_VERSION, 1, false) != "", "refus solo fermé")
 	check(NetScript.check_admission(NetScript.PROTOCOL_VERSION, 16, true) != "", "refus partie pleine")
 
+	# --- Expressions de visage ---
+	var Cues = load("res://scripts/cinematic/expression_cues.gd")
+	check(Cues.for_line("Dylan", "Au secours, la vache !") == "panique", "expression : panique")
+	check(Cues.for_line("Gégé", "Bonjour mesdames, vous êtes ravissantes") == "dragueur", "expression : dragueur (Gégé)")
+	check(Cues.for_line("Paulo", "Bonjour mesdames") == "", "expression : pas de dragueur hors Gégé")
+	check(Cues.for_line("Paulo", "Bravo, mission accomplie !") == "joie", "expression : joie")
+	check(Cues.for_line("Jingle", "Bravo") == "", "expression : le jingle n'a pas de visage")
+	check(Cues.for_line("Dylan", "texte neutre", "m16_intro#2") == "haine", "expression : exception par plan")
+	var cmx = load("res://scripts/player/character_model.gd").make(Color.RED, Color.BLUE, Color.GREEN, {})
+	cmx.mood = "panic"
+	check(cmx._auto_expression() == "panique", "expression automatique : panique en fuite")
+	cmx.mood = "clench"
+	check(cmx._auto_expression() == "degout", "expression automatique : dégoût")
+	cmx.free()
+
 	# --- Saisons : un jeu par saison (1-9, 10-19, 20-30) ---
 	var Sea = load("res://scripts/core/seasons.gd")
 	var After = load("res://scripts/world/after_mission.gd")
