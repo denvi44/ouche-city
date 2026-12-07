@@ -511,6 +511,8 @@ func _carry_tick(me: Player, delta: float) -> void:
 	_last_vel = v
 	_last_pos = Vector3.INF if driving else me.global_position
 	nausea = nausea_step(nausea, delta, s)
+	if me.model is CharacterModel:
+		(me.model as CharacterModel).expression_manual = "degout" if nausea >= 55.0 else ""          # le teint verdit, la mine aussi
 	if _stink:
 		var at := _pos(me) + Vector3(0, 1.0 if driving else 2.1, 0)          # à pied : au-dessus du fromage tenu à bout de bras
 		_stink.global_position = at

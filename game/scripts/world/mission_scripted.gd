@@ -143,8 +143,26 @@ func finish(win: bool, medal_name := "") -> void:
 	if win:
 		get_node("/root/Progress").complete(mission_id, medal if medal != "" else "bronze", rewards.get("reputation", {}), rewards.get("unlocks", []), [])
 	_on_step(step)
+	_react_faces(win)
 	_mark()
 	_push_state()
+
+
+## Fin de mission : visages des joueurs et compagnons (joie si gagné, grincheux si raté).
+func _react_faces(win: bool) -> void:
+	if _players_root == null:
+		return
+	for p in _players_root.get_children():
+		var m = p.get("model")
+		if m is CharacterModel:
+			(m as CharacterModel).expression_manual = "joie" if win else "grincheux"
+	var root := _players_root
+	get_tree().create_timer(7.0).timeout.connect(func() -> void:          # le sourire retombe
+		if is_instance_valid(root):
+			for p in root.get_children():
+				var m = p.get("model")
+				if m is CharacterModel:
+					(m as CharacterModel).expression_manual = "")
 
 
 func _log(text: String) -> void:
