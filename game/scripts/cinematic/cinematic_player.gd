@@ -745,8 +745,7 @@ func _build_card(idx: int, paths: Array) -> void:
 	center.add_child(box)
 	var m := str(def.get("mission", ""))
 	if idx == 0 and str(def.get("when", "")) == "intro" and m.length() == 3:
-		var num := _label(box, 34, Color(1.0, 0.85, 0.4))
-		num.text = "MISSION %d" % int(m.substr(1))
+		box.add_child(MissionNumber.make(int(m.substr(1)), get_node("/root/Settings").text_scale))
 	for i in paths.size():
 		var tex := load(paths[i]) as Texture2D
 		var tr := TextureRect.new()
