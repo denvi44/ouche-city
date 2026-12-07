@@ -1117,6 +1117,7 @@ func _tick_lure(e: Dictionary, sp: Dictionary, delta: float) -> void:
 	if target != null and Vector2(target.global_position.x, target.global_position.z).distance_to(p) > LURE_LOSE:
 		target = null
 		_log("Titine a perdu le drapeau de vue : brandissez-le de nouveau, plus près d'elle.")
+	_lure_face(rt, target)
 	if target == null:
 		# Pas (ou plus) attirée : elle reste où elle est et broute sur place, à petits pas autour de ce point. Pas de retour au départ.
 		e["lock"] = 0
@@ -1196,6 +1197,16 @@ func has_lure() -> bool:
 		if bool(sp.get("lure", false)):
 			return true
 	return false
+
+
+## Gégé (ou qui brandit le drapeau) a Titine aux trousses : visage de panique tant qu'elle le suit, retour à la normale quand elle le perd.
+func _lure_face(rt: Dictionary, target: Node3D) -> void:
+	var prev = rt.get("scared_node")
+	if prev != null and prev != target and is_instance_valid(prev) and prev.get("model") is CharacterModel:
+		(prev.get("model") as CharacterModel).expression_manual = ""
+	rt["scared_node"] = target
+	if target != null and target.get("model") is CharacterModel:
+		(target.get("model") as CharacterModel).expression_manual = "panique"
 
 
 func _wave(peer: int) -> void:
