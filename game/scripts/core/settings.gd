@@ -13,6 +13,8 @@ var subtitles: bool = true
 var voices: bool = true
 ## Onomatopées en bulles (POUET !, BOUM !…) au-dessus des sons : équivalent visuel des bruitages (accessibilité).
 var onomatopees: bool = true
+## Lignes de vitesse (façon BD) à l'écran quand on roule vite en véhicule ; désactivables (confort, mouvement).
+var speed_lines: bool = true
 ## Volumes (0 à 1) : général, effets, musique (radio), ambiance.
 var volume_master: float = 0.9
 var volume_sfx: float = 1.0
@@ -48,6 +50,7 @@ func load_settings() -> void:
 	subtitles = cfg.get_value("accessibilite", "sous_titres", subtitles)
 	voices = cfg.get_value("accessibilite", "voix", voices)
 	onomatopees = cfg.get_value("accessibilite", "onomatopees", onomatopees)
+	speed_lines = cfg.get_value("accessibilite", "lignes_vitesse", speed_lines)
 	volume_master = clampf(cfg.get_value("audio", "general", volume_master), 0.0, 1.0)
 	volume_sfx = clampf(cfg.get_value("audio", "effets", volume_sfx), 0.0, 1.0)
 	volume_music = clampf(cfg.get_value("audio", "musique", volume_music), 0.0, 1.0)
@@ -69,6 +72,7 @@ func save_settings() -> void:
 	cfg.set_value("accessibilite", "sous_titres", subtitles)
 	cfg.set_value("accessibilite", "voix", voices)
 	cfg.set_value("accessibilite", "onomatopees", onomatopees)
+	cfg.set_value("accessibilite", "lignes_vitesse", speed_lines)
 	cfg.set_value("audio", "general", volume_master)
 	cfg.set_value("audio", "effets", volume_sfx)
 	cfg.set_value("audio", "musique", volume_music)

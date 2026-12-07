@@ -23,6 +23,7 @@ var _key: Label
 var _prompt_text: Label
 var _speed_box: PanelContainer
 var _speed: Label
+var _speed_lines: SpeedLines
 var _hint: Label
 var _result: Label
 var _next: Label
@@ -193,6 +194,8 @@ func _build_mission(root: Control) -> void:
 	hb.add_child(_prompt_text)
 	_hint = _prompt_text
 	# Compteur de vitesse (bas droite, au volant).
+	_speed_lines = SpeedLines.new()
+	add_child(_speed_lines)
 	_speed_box = PanelContainer.new()
 	_speed_box.add_theme_stylebox_override("panel", ThemeUtil.hud_bar(ThemeUtil.BAR_BLACK, 8, 18))
 	_speed_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -355,6 +358,13 @@ func _build_pause(root: Control) -> void:
 		Settings.onomatopees = on
 		Settings.save_settings())
 	box.add_child(ono)
+	var sl := CheckButton.new()
+	sl.text = "Lignes de vitesse en véhicule"
+	sl.button_pressed = Settings.speed_lines
+	sl.toggled.connect(func(on: bool):
+		Settings.speed_lines = on
+		Settings.save_settings())
+	box.add_child(sl)
 	var voi := CheckButton.new()
 	voi.text = "Voix des personnages (marmonnements)"
 	voi.button_pressed = Settings.voices
@@ -546,6 +556,7 @@ func _process(_delta: float) -> void:
 			if me.is_driving() and me.vehicle:
 				_speed_box.visible = true
 				_speed.text = "%d km/h" % int(me.vehicle.speed_kmh())
+		_speed_lines.drive(me.vehicle.speed_kmh() if me and me.is_driving() and me.vehicle and not _bigmap.visible else 0.0, get_process_delta_time())
 		_result.text = mission.result_text()
 		_next.text = af.hint_text() if af else ""
 		_result.visible = not _bigmap.visible          # la grande carte reste lisible
